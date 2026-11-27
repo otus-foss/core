@@ -13,9 +13,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
@@ -64,7 +66,7 @@ public fun Dropdown(
     val room = with(density) { position.room.toDp() }
     val windowWidth = LocalWindowInfo.current.containerSize.width
     val window = with(density) { windowWidth.toDp() }
-    MenuPopup(position, onDismiss, focusable, unrolls) {
+    MenuPopup(position, onDismiss, focusable, unrolls, origin = { position.origin }) {
         DropdownPanel(
             modifier
                 .width(width ?: (window - MenuTokens.edge * 2))
@@ -120,6 +122,10 @@ private class BelowAnchor(
     var room by mutableIntStateOf(Int.MAX_VALUE)
         private set
 
+    /** The corner that touches the anchor, which the dropdown grows from. */
+    var origin by mutableStateOf(TransformOrigin(if (alignEnd) 1f else 0f, 0f))
+        private set
+
     override fun calculatePosition(
         anchorBounds: IntRect,
         windowSize: IntSize,
@@ -137,6 +143,7 @@ private class BelowAnchor(
         // Never over the anchor: with room on neither side, such as while the keyboard is up, it
         // opens below and moves once the window grows again.
         val y = if (fitsBelow || above < edge) below else above
+        origin = TransformOrigin(if (alignEnd) 1f else 0f, if (y == below) 0f else 1f)
         return IntOffset(x.keptInside(popupContentSize.width, windowSize.width, edge), y)
     }
 }
