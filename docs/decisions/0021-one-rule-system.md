@@ -276,8 +276,12 @@ time relevance. The v3 schema reserves room for it, so it needs no second migrat
 
 ## Open questions
 
-- **Stalwart's regex engine.** Confirm which syntax Stalwart's `regex` accepts, whether it can be
-  slow on a bad pattern, and how it treats case and Unicode. Settle this before build step 2.
+- **Stalwart's regex engine.** Answered from `sieve-rs` 0.7.3 on 2026-11-27: Stalwart compiles
+  `:regex` patterns with the `fancy-regex` crate (0.19) when the script is compiled, so a bad
+  pattern fails `SieveScript/validate`. It ignores the comparator for `:regex`, so matching is
+  always case-sensitive; the writer spells out both cases (`[aA]`). `fancy-regex` backtracks on
+  lookaround and backreferences, which the subset refuses. Still open: check other servers, such
+  as Cyrus, which use POSIX regex.
 - **Vacation reply.** Mail's guide says Stalwart keeps the vacation reply in a script named
   `vacation`. Stalwart's docs say JMAP `VacationResponse` writes a managed script that can replace
   the user's active script. Check on a live server.
@@ -290,7 +294,7 @@ time relevance. The v3 schema reserves room for it, so it needs no second migrat
 
 ## Build order
 
-1. A release that shows v3 blocks read-only. Settle the Stalwart regex question.
+1. A release that shows v3 blocks read-only.
 2. Rule model v3, the arrival compiler, the regex parser and matcher, migration from v2, and the
    facts pipeline. No new UI.
 3. Android worker changes, folder notification levels, and the Notify action.
