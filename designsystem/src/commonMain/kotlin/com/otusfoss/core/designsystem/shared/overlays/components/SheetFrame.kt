@@ -50,9 +50,10 @@ public fun SheetFrame(
     done: UiAction? = UiAction("Done", onClick = onDismiss),
     closeButton: Boolean = false,
     leadingAction: (@Composable (done: () -> Unit) -> Unit)? = null,
+    fitsContent: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    SheetSurface(title, onDismiss, onDone = { done?.onClick?.invoke() }) { close, finish, closing ->
+    SheetSurface(title, onDismiss, onDone = { done?.onClick?.invoke() }, fitsContent) { close, finish, closing ->
         if (closeButton) {
             ClosableHeader(title, close)
             content()

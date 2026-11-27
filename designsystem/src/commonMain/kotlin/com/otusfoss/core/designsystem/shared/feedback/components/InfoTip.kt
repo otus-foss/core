@@ -52,7 +52,7 @@ public fun InfoTip(
         }
     }
     if (open) {
-        SheetFrame(info.title, { open = false }, done = null, closeButton = true) {
+        SheetFrame(info.title, { open = false }, done = null, closeButton = true, fitsContent = true) {
             Column(
                 Modifier.fillMaxWidth().padding(
                     start = SheetTokens.inset,
@@ -62,6 +62,24 @@ public fun InfoTip(
                 verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
             ) {
                 info.paragraphs.forEach { Text(it, color = OtusColors.text2) }
+                if (info.examples.isNotEmpty()) InfoExamples(info.examples)
+            }
+        }
+    }
+}
+
+/** The examples under an explanation: each value in `text1`, what it does below it in `text2`. */
+@Composable
+private fun InfoExamples(examples: List<InfoExample>) {
+    Column(
+        Modifier.padding(top = SheetTokens.rowPadding),
+        verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
+    ) {
+        Text("Examples", color = OtusColors.text3, fontSize = SheetTokens.detailSize)
+        examples.forEach { example ->
+            Column {
+                Text(example.value)
+                Text(example.meaning, color = OtusColors.text2, fontSize = SheetTokens.detailSize)
             }
         }
     }
