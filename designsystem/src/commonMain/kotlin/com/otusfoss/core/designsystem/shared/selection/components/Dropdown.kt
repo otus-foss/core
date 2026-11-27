@@ -65,27 +65,44 @@ public fun Dropdown(
     val windowWidth = LocalWindowInfo.current.containerSize.width
     val window = with(density) { windowWidth.toDp() }
     MenuPopup(position, onDismiss, focusable, unrolls) {
-        Column(
+        DropdownPanel(
             modifier
                 .width(width ?: (window - MenuTokens.edge * 2))
-                .heightIn(max = minOf(MenuTokens.dropdownMaxHeight, room))
-                .animateContentSize(motionTween(MotionSpeed.Fast))
-                .menuSurface(),
-        ) {
-            header?.let {
-                Box(
-                    Modifier.padding(start = MenuTokens.inset, top = MenuTokens.inset, end = MenuTokens.inset),
-                ) { it() }
-            }
-            Column(
-                Modifier
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
-                    .selectableGroup()
-                    .padding(MenuTokens.inset),
-                content = content,
-            )
+                .heightIn(max = minOf(MenuTokens.dropdownMaxHeight, room)),
+            header,
+            content,
+        )
+    }
+}
+
+/**
+ * The box a [Dropdown] shows its rows in: the menu surface, an optional [header] that stays put,
+ * and rows that scroll, its height animating as they change. A screen that places the list itself,
+ * such as suggestions pinned above a field in a sheet, draws this without the popup.
+ */
+@Composable
+public fun DropdownPanel(
+    modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier
+            .heightIn(max = MenuTokens.dropdownMaxHeight)
+            .animateContentSize(motionTween(MotionSpeed.Fast))
+            .menuSurface(),
+    ) {
+        header?.let {
+            Box(Modifier.padding(start = MenuTokens.inset, top = MenuTokens.inset, end = MenuTokens.inset)) { it() }
         }
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+                .selectableGroup()
+                .padding(MenuTokens.inset),
+            content = content,
+        )
     }
 }
 
