@@ -257,6 +257,19 @@ time relevance. The v3 schema reserves room for it, so it needs no second migrat
 - **Mail behavior** keeps only how lists look and act: pills, the filter panel, and what the Inbox
   shows.
 
+## Revision: one list, placed automatically
+
+On 2026-11-27, after trying the two-section page on a phone, the user chose one list where the
+app decides where each part of a rule runs. This replaces principle 4 and the two Settings
+sections:
+
+- A rule may hold mail actions and phone actions together. Mail actions compile to Sieve; phone
+  actions run in the new-mail check. `stop` is no longer offered in the editor.
+- When the phone part needs a test the phone cannot run, the server adds the keyword
+  `$otus-<rule id>` to matching mail and the phone checks that keyword.
+- Mail actions never fall back to the phone, since filing late breaks principle 1.
+- Each rule shows a tag: On server, On this phone, or Server and phone.
+
 ## Rejected options
 
 - **An Otus rule server.** It would tie Otus to a service we run and break the
