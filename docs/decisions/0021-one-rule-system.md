@@ -77,7 +77,7 @@ Condition = All(list) | Any(list) | Not(condition) | Leaf(field, operator, value
 | Date and time window | `date`, `relational` | Yes |
 | Spam score | `spamtest` | No |
 | In folder | No | Yes, from `mailboxIds` after filing |
-| Sender is someone I know | No | Yes |
+| Sender is someone I know | `extlists`, where the server reads contacts (Stalwart: `:addrbook:default`) | Later |
 | Reply in a thread I wrote in | No | Yes, later |
 | Category is, relevance is | No | Yes |
 
