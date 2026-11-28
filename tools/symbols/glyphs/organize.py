@@ -30,12 +30,6 @@ def folder_shared():
     return Icon().back(folder_back()).front((pocket() - person).round(0.6))
 
 
-def folder_zip():
-    slot = stroke([(12, 9), (12, 13.4)], 2.4) | rbox(9.6, 13, 4.8, 5.6, 2.2)
-    back = folder_back() - pocket().grow(GAP)
-    return Icon().back(back).front((pocket() - slot).round(0.6))
-
-
 def label():
     tag = poly([(3, 3), (12, 3), (21.2, 12.2), (12.2, 21.2), (3, 12)]).round(2.6)
     return Icon().back(tag).mark(circle(8.2, 8.2, 2.2))
@@ -136,7 +130,6 @@ ICONS = {
     "folder_open": folder_open,
     "folder_open_fill": folder_open,
     "folder_shared": folder_shared,
-    "folder_zip": folder_zip,
     "label": label,
     "keep": keep,
     "bookmark": bookmark,

@@ -155,12 +155,6 @@ def hiking():
     return Icon().back(pack).front(union(head, torso, legs, arm, stick))
 
 
-def landscape():
-    back = poly([(2, 20.5), (9.6, 5.6), (17.2, 20.5)]).round(1.8)
-    front = poly([(9, 20.5), (15.6, 11), (22, 20.5)]).round(1.8)
-    return Icon().back(back).front(front).front(circle(18.4, 5.4, 2.4))
-
-
 def lightbulb():
     glass = (circle(12, 9.4, 7.4) | poly([(7.6, 13.6), (16.4, 13.6), (15, 18), (9, 18)])).round(1.5)
     base = pill(8.4, 16.4, 7.2, 2.8) | pill(9.8, 19.6, 4.4, 2.6)
@@ -220,7 +214,6 @@ ICONS = {
         flight,
         forest,
         hiking,
-        landscape,
         lightbulb,
         local_cafe,
         local_fire_department,
