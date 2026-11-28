@@ -32,38 +32,30 @@ internal data class PrimaryFace(
 )
 
 /**
- * What the frontmost bar shows: its primary's [face], which swaps as it changes, and its [context].
- * [inFront] says whether this bar is the frontmost hosted bar itself.
+ * What the frontmost bar shows: its primary's [face], which swaps as it changes. [inFront] says
+ * whether this bar is the frontmost hosted bar itself.
  */
 internal class FrontBar(
     val face: Transition<PrimaryFace>,
-    val context: BarContext?,
     val inFront: Boolean,
 )
 
 /**
- * The frontmost bar's primary face and context, which are [primary]'s and [context] while this bar
- * is in front. A new bar starts from what is in front, so it changes from the bar it covers or
+ * The frontmost bar's primary face, which is [primary]'s while this bar is in front. A new bar starts from what is in front, so it changes from the bar it covers or
  * replaces. That happens when a page opens over another, closes back to the one beneath, a
  * selection's bar replaces a list's, or a primary changes in place. Only bars in an
  * [ActionBarHost] take part; any other bar, such as a settings preview, shows its own.
  */
 @Composable
-internal fun rememberFrontBar(
-    primary: BarAction,
-    context: BarContext?,
-): FrontBar {
+internal fun rememberFrontBar(primary: BarAction): FrontBar {
     val own = PrimaryFace(primary.symbol, primary.action.label)
     val hosted = LocalHostedBar.current
-    val slot = remember { FrontBars.Slot(own, context) }
-    // This bar's own values while it is in front, since its slot catches up only after composing.
+    val slot = remember { FrontBars.Slot(own) }
+    // This bar's own face while it is in front, since its slot catches up only after composing.
     val front = FrontBars.slots.lastOrNull().takeIf { hosted && it !== slot }
     val face = front?.face ?: own
     val state = remember { MutableTransitionState(face) }
-    SideEffect {
-        slot.face = own
-        slot.context = context
-    }
+    SideEffect { slot.face = own }
     DisposableEffect(slot, hosted) {
         if (hosted) FrontBars.slots += slot
         onDispose { FrontBars.slots -= slot }
@@ -71,7 +63,6 @@ internal fun rememberFrontBar(
     state.targetState = face
     return FrontBar(
         rememberTransition(state, label = "Primary face"),
-        if (front != null) front.context else context,
         inFront = hosted && FrontBars.slots.lastOrNull() === slot,
     )
 }
@@ -112,9 +103,7 @@ private object FrontBars {
 
     class Slot(
         face: PrimaryFace,
-        context: BarContext?,
     ) {
         var face by mutableStateOf(face)
-        var context by mutableStateOf(context)
     }
 }

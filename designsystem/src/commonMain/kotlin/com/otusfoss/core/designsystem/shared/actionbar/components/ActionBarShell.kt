@@ -231,7 +231,7 @@ private fun Modifier.collapsingWidth(
     }
 
 @Composable
-internal fun ContextContent(
+private fun ContextContent(
     title: String,
     context: BarContext,
     subtitleColor: Color,

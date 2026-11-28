@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Design system: `ActionBar` drops the `minimized` parameter and `BarMinimized`, along with the
+  round minimized bar (`MinimizedBar`, `RoundPrimary`, and `BarMoreButton`). Every bar is a full
+  bar.
+
 - Design system: `FilterFolderRow` drops the empty chevron column at its start, so folder icons
   line up with the sheet's body. The chevron of a folder with subfolders sits right after the name
   at 16 dp, and thin guide lines run under each parent's icon, as in `FolderSettingRow`. A
