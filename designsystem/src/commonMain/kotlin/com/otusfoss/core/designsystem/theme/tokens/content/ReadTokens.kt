@@ -61,9 +61,12 @@ public object ReadTokens {
     /** The tallest the opened attachment rows get before they scroll. */
     public val openStripMaxHeight: Dp = 320.dp
 
-    /** The remote images banner, its text, and its button. */
+    /**
+     * The remote images banner, its text, and its button. It is a pill like the strips it lines up
+     * with, so its corners stay concentric with its pill buttons, which sit [bannerEnd] in.
+     */
     public val bannerHeight: Dp = 48.dp
-    public val bannerRadius: Dp = CornerTokens.row
+    public val bannerRadius: Dp = bannerHeight / 2
     public val bannerStart: Dp = 16.dp
     public val bannerEnd: Dp = 6.dp
     public val bannerTextSize: TextUnit = 13.sp
