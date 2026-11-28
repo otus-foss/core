@@ -15,7 +15,7 @@ import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 
 /**
- * Where a full bar drew its shell and action, as widths from the bar's end edge, and which
+ * Where a bar drew its shell and action, as widths from the bar's end edge, and which
  * [context] it drew how far faded in. Hosted bars share the screen's width, so these carry from
  * one to the next.
  */
@@ -119,7 +119,7 @@ internal fun rememberBarEntry(front: FrontBar): BarEntry {
     return entry
 }
 
-/** Where the frontmost full bar was last drawn. It is app-wide, like the bars it follows. */
+/** Where the frontmost bar was last drawn. It is app-wide, like the bars it follows. */
 private object FrontGeometry {
     var last: BarGeometry? by mutableStateOf(null)
 }

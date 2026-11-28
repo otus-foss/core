@@ -44,11 +44,4 @@ class ActionBarScreenshotTest {
                 secondary = listOf(BarAction(UiAction("Delete", Res.drawable.symbol_delete, enabled = false) {})),
             )
         }
-
-    @Test
-    fun minimized() = compose.screenshot("action_bar_minimized") { ActionBar(write, minimized = BarMinimized()) }
-
-    @Test
-    fun minimizedHidden() =
-        compose.screenshot("action_bar_minimized_hidden") { ActionBar(write, minimized = BarMinimized(hidden = true)) }
 }
