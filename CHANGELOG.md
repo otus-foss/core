@@ -6,6 +6,12 @@
   formats scroll and fade at the divider. While words are selected, it hides `leading` and the
   list buttons. `RichText` clears bold, italic, and links across a whole selection, even where
   they cover only part of it, and has `hasSelection`.
+- Design system: `Dropdown` takes a `modifier` again, applied to the list's surface.
+- Design system: `FilterFolderRow` drops the empty chevron column at its start, so folder icons
+  line up with the sheet's body. The chevron of a folder with subfolders sits right after the name
+  at 16 dp, and thin guide lines run under each parent's icon, as in `FolderSettingRow`. A
+  `subrow` slot shows content at the subfolders' indent, with the guide lines running past it.
+  `expansion: FolderExpansion?` replaces the `expanded` and `onExpandedChange` parameters.
 
 - Design system: every symbol is redrawn in the Otus style: solid, rounded, and two-tone, with
   back parts at 45% and a 1.5-unit gap where parts overlap. `tools/symbols/` generates the
