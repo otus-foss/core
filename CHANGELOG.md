@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Design system, breaking: `CompactContentRow` takes `read` instead of `dimmed`; `OtusAlpha.DIMMED` is removed.
+- Design system: `EntryNeighbors` and `entryNeighbors` group entry cards; `EntryTokens.gap` is 2 dp.
+- Design system: `EntrySize`, `Compact` or `Comfortable`, for entry cards.
+- Build: detekt's `LongParameterList` skips parameters with defaults.
 - Design system: `ImageBanner` is a pill. `ReadTokens.bannerRadius` is now half of `bannerHeight`,
   so the banner's corners stay concentric with its pill buttons.
 
