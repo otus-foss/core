@@ -5,6 +5,7 @@
 - Design system: `ImageBanner` is a pill. `ReadTokens.bannerRadius` is now half of `bannerHeight`,
   so the banner's corners stay concentric with its pill buttons.
 
+- Design system: `Dropdown` takes a `modifier` again, applied to the list's surface.
 - Design system: `FilterFolderRow` drops the empty chevron column at its start, so folder icons
   line up with the sheet's body. The chevron of a folder with subfolders sits right after the name
   at 16 dp, and thin guide lines run under each parent's icon, as in `FolderSettingRow`. A
