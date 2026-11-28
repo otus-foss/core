@@ -14,12 +14,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_expand_less
 import com.otusfoss.core.designsystem.resources.symbol_expand_more
@@ -33,9 +31,11 @@ import com.otusfoss.core.designsystem.theme.tokens.people.SenderTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * The address a message is sent from as a pill: its [avatar], the [address], which ends with an
- * ellipsis past [labelMaxWidth], and a down chevron, since tapping it opens the choice. The
- * chevron points up while what it opens is [expanded]. Screen readers read [description].
+ * The address a message is sent from as a pill: its [avatar], the [address], which fades out past
+ * [labelMaxWidth], and a down chevron, since tapping it opens the choice. With [Dp.Infinity] the
+ * address takes the width the row leaves it instead, so [modifier] must then bound the pill, as a
+ * weight in a row does. The chevron points up while what it opens is [expanded]. Screen readers
+ * read [description].
  */
 @Composable
 public fun AddressPill(
@@ -59,10 +59,11 @@ public fun AddressPill(
         var clipped by remember(address) { mutableStateOf(false) }
         Text(
             address,
-            Modifier
-                .weight(1f, fill = false)
-                .widthIn(max = labelMaxWidth)
-                .fadeEnd(clipped),
+            if (labelMaxWidth == Dp.Infinity) {
+                Modifier.weight(1f, fill = false).fadeRight(clipped)
+            } else {
+                Modifier.widthIn(max = labelMaxWidth).fadeRight(clipped)
+            },
             style = panelTextStyle().copy(color = Color.Unspecified),
             maxLines = 1,
             softWrap = false,
@@ -73,19 +74,23 @@ public fun AddressPill(
     }
 }
 
-/** Fades the end of a label that does not fit, in place of an ellipsis, when [clipped]. */
-@Composable
-private fun Modifier.fadeEnd(clipped: Boolean): Modifier {
-    if (!clipped) return this
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    return graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
-        drawContent()
-        val fade = ControlTokens.labelFade.toPx().coerceAtMost(size.width)
-        val start = if (rtl) fade else size.width - fade
-        val end = if (rtl) 0f else size.width
-        drawRect(
-            Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = start, endX = end),
-            blendMode = BlendMode.DstIn,
-        )
+/**
+ * Fades the right edge of a label that does not fit, in place of an ellipsis, when [clipped]. A
+ * line that does not wrap is laid out from the left and cut on the right, whatever its direction.
+ */
+private fun Modifier.fadeRight(clipped: Boolean): Modifier =
+    if (!clipped) {
+        this
+    } else {
+        graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
+            drawContent()
+            drawRect(
+                Brush.horizontalGradient(
+                    listOf(Color.Black, Color.Transparent),
+                    startX = size.width - ControlTokens.labelFade.toPx().coerceAtMost(size.width),
+                    endX = size.width,
+                ),
+                blendMode = BlendMode.DstIn,
+            )
+        }
     }
-}

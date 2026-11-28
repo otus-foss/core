@@ -233,16 +233,6 @@ def hide_image():
     return Icon().back(photo_frame()).mark(scenery()).front(slash())
 
 
-def pdf():
-    return Icon().back(rbox(6, 2, 14, 20, 4.5)).front(rbox(3, 12.4, 12.4, 6.4, 3.2))
-
-
-def slideshow():
-    screen = rbox(2.5, 3.5, 19, 17, 4.5)
-    play = poly([(9.4, 7.6), (16.6, 12), (9.4, 16.4)]).round(1.2)
-    return Icon().back(screen).mark(play.center_in(screen))
-
-
 # Calendar and time -----------------------------------------------------------------------------
 
 
@@ -319,8 +309,6 @@ ICONS = {
     "image": image,
     "add_photo_alternate": add_photo_alternate,
     "hide_image": hide_image,
-    "pdf": pdf,
-    "slideshow": slideshow,
     "calendar_add_on": calendar_add_on,
     "calendar_month": calendar_month,
     "calendar_today": calendar_today,

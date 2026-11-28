@@ -13,10 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.theme.tokens.content.FileKindTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -45,7 +45,8 @@ public fun FileIcon(
             )
         } else {
             Symbol(icon, size = size)
-            val labelSize = (size.value * FileKindTokens.LABEL_SIZE).sp
+            // In dp, not sp: the label is drawn on the page, so it grows with the icon, not the font scale.
+            val labelSize = with(LocalDensity.current) { (size * FileKindTokens.LABEL_SIZE).toSp() }
             Text(
                 label,
                 Modifier.padding(bottom = size * FileKindTokens.LABEL_INSET).clearAndSetSemantics {},
