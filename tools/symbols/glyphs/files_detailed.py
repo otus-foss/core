@@ -191,7 +191,11 @@ FOLD_GAP = 0.8
 
 
 def body():
-    return (page() - fold().grow(FOLD_GAP)).round(0.6)
+    """The page around its fold: the whole corner box the fold sits in, FOLD_GAP wider, is cut away,
+    so the gap's walls run straight to the page's edges instead of flaring along the fold's
+    rounded tips."""
+    corner = rbox(2.5 + CUT - FOLD_GAP, -1, 30, 21 - CUT + FOLD_GAP, 0)
+    return (page() - corner).round(1.2)
 
 
 def placed(kind):
