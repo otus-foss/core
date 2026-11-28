@@ -11,6 +11,9 @@ public object ControlTokens {
     public val chipDividerHeight: Dp = 14.dp
     public val chipAvatarOverlap: Dp = 6.dp
 
+    /** How much of a label that does not fit fades out at its end, in place of an ellipsis. */
+    public val labelFade: Dp = 24.dp
+
     /** How far each file symbol in a files pill slides under the next, about half the page's width. */
     public val chipFileOverlap: Dp = 9.dp
 

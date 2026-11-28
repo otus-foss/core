@@ -33,11 +33,8 @@ M = {
     "pdf": lambda: lines((11.2, 13.4), (6, 9)) | rbox(6.6, 15.4, 10.8, 4.4, 1.6),
     "document": lambda: rbox(7.2, 10.2, 5.2, 2.4, 1) | lines((14, 16.2, 18.4), (9, 9, 5.6), x=7.2),
     "text": lambda: lines((10.8, 13, 15.2, 17.4, 19.6), (6.4, 9, 9, 9, 5)),
-    "sheet": lambda: (
-        union(
-            *[rbox(x, y, 2.6, 1.7, 0.5) for x in (7, 10.3, 13.6) for y in (10.4, 12.8, 15.2, 17.6)]
-        )
-        | rbox(16.2, 10.4, 0.8, 0.1, 0)
+    "sheet": lambda: union(
+        *[rbox(x, y, 2.6, 1.7, 0.5) for x in (7, 10.3, 13.6) for y in (10.4, 12.8, 15.2, 17.6)]
     ),
     "data": lambda: (
         stroke([(9.6, 11), (8.6, 11.6), (8.6, 14), (7.4, 15), (8.6, 16), (8.6, 18.4), (9.6, 19)], T)
@@ -191,7 +188,11 @@ FOLD_GAP = 0.8
 
 
 def body():
-    return (page() - fold().grow(FOLD_GAP)).round(0.6)
+    """The page around its fold: the whole corner box the fold sits in, FOLD_GAP wider, is cut away,
+    so the gap's walls run straight to the page's edges instead of flaring along the fold's
+    rounded tips."""
+    corner = rbox(2.5 + CUT - FOLD_GAP, -1, 30, 21 - CUT + FOLD_GAP, 0)
+    return (page() - corner).round(1.2)
 
 
 def placed(kind):

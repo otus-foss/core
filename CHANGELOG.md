@@ -2,23 +2,19 @@
 
 ## Unreleased
 
-- Design system: `BarAction.on` and `BarIconButton(on = ...)`, a bar toggle's state: a secondary
-  that is on shows a round `selectedFill`, and either slot reports selected semantics; null means
-  no toggle.
-- Design system: `ActionBarTokens.onFillSize`, the size of that fill.
-- Design system: `InfoStrip` takes `framed`, a frameless strip that keeps only its button.
-- Design system: `StripTokens.buttonMinWidth`, the narrowest strip button.
-- Design system: `SettingsSection` takes a null `title`, and `ConfirmDialog` a null `message`.
-- Design system: a toast swiped after its action ran skips `onClose`.
-- Design system: `symbol_file_<kind>` and `symbol_file_<kind>_detailed`, a symbol for each of
-  the 26 `AttachmentKind`s. `tools/symbols/glyphs/files.py` and `files_detailed.py` draw them.
-- Design system: `AttachmentKind` adds Text, Data, Design, DiskImage, Email, Web, Key, Signature,
-  Encrypted, App, Font, Ebook, Location, and Database.
-- Design system: breaking: `FileIcon` takes an `icon: DrawableResource` and draws the kind's
-  detailed symbol with the extension label, or the picture. `FileKindTokens` loses its fills and
-  page shape constants and adds `LABEL_INSET`.
-- Design system: `ControlTokens.chipFileOverlap` and `chipFileRing`, which overlap the files pill's
-  symbols on bgDark page knockouts.
+- Design system, breaking: `CompactContentRow` takes `read` instead of `dimmed`; `OtusAlpha.DIMMED` is removed.
+- Design system: `EntryNeighbors` and `entryNeighbors` group entry cards; `EntryTokens.gap` is 2 dp.
+- Design system: `EntrySize`, `Compact` or `Comfortable`, for entry cards.
+- Build: detekt's `LongParameterList` skips parameters with defaults.
+- Design system: `ImageBanner` is a pill. `ReadTokens.bannerRadius` is now half of `bannerHeight`,
+  so the banner's corners stay concentric with its pill buttons.
+
+- Design system: `Dropdown` takes a `modifier` again, applied to the list's surface.
+- Design system: `FilterFolderRow` drops the empty chevron column at its start, so folder icons
+  line up with the sheet's body. The chevron of a folder with subfolders sits right after the name
+  at 16 dp, and thin guide lines run under each parent's icon, as in `FolderSettingRow`. A
+  `subrow` slot shows content at the subfolders' indent, with the guide lines running past it.
+  `expansion: FolderExpansion?` replaces the `expanded` and `onExpandedChange` parameters.
 
 - Design system: every symbol is redrawn in the Otus style: solid, rounded, and two-tone, with
   back parts at 45% and a 1.5-unit gap where parts overlap. `tools/symbols/` generates the
