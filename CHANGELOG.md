@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Design system: `FormattingBar` keeps its `leading` button, such as Attach, in place, and the
+  formats scroll and fade at the divider. While words are selected, it hides `leading` and the
+  list buttons. `RichText` clears bold, italic, and links across a whole selection, even where
+  they cover only part of it, and has `hasSelection`.
 - Design system: `Dropdown` takes a `modifier` again, applied to the list's surface.
 - Design system: `FilterFolderRow` drops the empty chevron column at its start, so folder icons
   line up with the sheet's body. The chevron of a folder with subfolders sits right after the name
