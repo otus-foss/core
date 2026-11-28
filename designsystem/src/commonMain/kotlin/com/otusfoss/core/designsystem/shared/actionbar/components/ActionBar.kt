@@ -39,12 +39,11 @@ import kotlin.math.roundToInt
  * its label; with one, it shrinks to its icon at the shell's end and the context fills the rest.
  * The whole shell then runs the primary. A bar that takes over from another, such as a page's bar
  * opening over the list's, moves its shell and action from where the other drew them in one motion;
- * see [BarEntry]. A [minimized] bar shows only the primary's icon, in a circle at the bar's end;
- * see [MinimizedBar] and [BarMinimized]. Inside a [BarMorph], a full bar's group and shell move
- * into the other bar's parts. With [onAdd], a full bar with room ends its group in a
- * [BarAddButton], such as where settings edit the bar. A secondary action with a [BarAction.menu]
- * grows the group into it, as one surface with a panel above the group; a drag up on the group
- * grows it into [allActions] the same way, in step with the finger.
+ * see [BarEntry]. Inside a [BarMorph], the bar's group and shell move into the other bar's parts.
+ * With [onAdd], a bar with room ends its group in a [BarAddButton], such as where settings
+ * edit the bar. A secondary action with a [BarAction.menu] grows the group into it, as one surface
+ * with a panel above the group; a drag up on the group grows it into [allActions] the same way, in
+ * step with the finger.
  */
 @Composable
 public fun ActionBar(
@@ -52,16 +51,11 @@ public fun ActionBar(
     modifier: Modifier = Modifier,
     secondary: List<BarAction> = emptyList(),
     context: BarContext? = null,
-    minimized: BarMinimized? = null,
     onAdd: (() -> Unit)? = null,
     allActions: List<UiAction> = emptyList(),
 ) {
     require(secondary.size <= MAX_SECONDARY) { "An action bar holds at most $MAX_SECONDARY secondary actions" }
-    if (minimized != null) {
-        MinimizedBar(primary, context, minimized.hidden, minimized.more, modifier)
-        return
-    }
-    val front = rememberFrontBar(primary, context)
+    val front = rememberFrontBar(primary)
     val entry = rememberBarEntry(front)
     val parts = LocalBarParts.current
     ProvideTextStyle(panelTextStyle()) {
@@ -91,16 +85,6 @@ public fun ActionBar(
         }
     }
 }
-
-/**
- * How a minimized [ActionBar] differs from the full one. It puts [more] behind a round button at its start, which opens
- * them in a [ContextMenu][com.otusfoss.core.designsystem.shared.overlays.components.ContextMenu]. While [hidden], such
- * as while a search field is about to take the keyboard, it scales out in place.
- */
-public class BarMinimized(
-    public val hidden: Boolean = false,
-    public val more: List<UiAction> = emptyList(),
-)
 
 /** Most secondary actions an [ActionBar] shows. */
 public const val MAX_SECONDARY: Int = 3

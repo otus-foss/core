@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Design system: `ActionBar` drops the `minimized` parameter and `BarMinimized`, along with the
+  round minimized bar (`MinimizedBar`, `RoundPrimary`, and `BarMoreButton`). Every bar is a full
+  bar.
 - Design system, breaking: `CompactContentRow` takes `read` instead of `dimmed`; `OtusAlpha.DIMMED` is removed.
 - Design system: `EntryNeighbors` and `entryNeighbors` group entry cards; `EntryTokens.gap` is 2 dp.
 - Design system: `EntrySize`, `Compact` or `Comfortable`, for entry cards.
