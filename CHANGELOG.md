@@ -2,10 +2,12 @@
 
 ## Unreleased
 
-- Design system: `InfoStrip` takes `framed`, a frameless strip that keeps only its button.
-- Design system: `StripTokens.buttonMinWidth`, the narrowest strip button.
-- Design system: `SettingsSection` takes a null `title`, and `ConfirmDialog` a null `message`.
-- Design system: a toast swiped after its action ran skips `onClose`.
+- Design system, breaking: `CompactContentRow` takes `read` instead of `dimmed`; `OtusAlpha.DIMMED` is removed.
+- Design system: `EntryNeighbors` and `entryNeighbors` group entry cards; `EntryTokens.gap` is 2 dp.
+- Design system: `EntrySize`, `Compact` or `Comfortable`, for entry cards.
+- Build: detekt's `LongParameterList` skips parameters with defaults.
+- Design system: `ImageBanner` is a pill. `ReadTokens.bannerRadius` is now half of `bannerHeight`,
+  so the banner's corners stay concentric with its pill buttons.
 
 - Design system: `Dropdown` takes a `modifier` again, applied to the list's surface.
 - Design system: `FilterFolderRow` drops the empty chevron column at its start, so folder icons
