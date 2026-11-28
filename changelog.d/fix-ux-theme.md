@@ -7,3 +7,5 @@
   with the custom themes saved without one.
 - Settings: "Reset to Otus" selects Otus without changing custom themes, and hides while Otus is
   selected.
+- Design system: under a dark theme, `HtmlView` gives a mail with its own colors the theme's page
+  color as its outermost background, so no darkened backdrop shows around the mail.
