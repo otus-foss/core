@@ -33,7 +33,7 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 /**
  * Connected JMAP accounts with their [avatars], and a form that verifies a new one before saving
  * it. [avatarEditor] edits the avatar of one address of an account, or of all of them when the
- * address is null.
+ * address is null. [accountRows] adds the app's own rows under each account, such as sender names.
  */
 @Composable
 public fun AccountSetupScreen(
@@ -43,6 +43,7 @@ public fun AccountSetupScreen(
     title: String,
     service: AccountService,
     onBack: () -> Unit,
+    accountRows: @Composable (ConnectedAccount) -> Unit = {},
 ) {
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
@@ -72,6 +73,7 @@ public fun AccountSetupScreen(
             onRemove = { removing = it },
             onEditAvatar = { id, email -> editing = id to email },
             onEditAll = { editing = it to null },
+            accountRows = accountRows,
         )
     }
     editing?.let { (accountId, email) ->
@@ -102,6 +104,7 @@ private fun ConnectedAccounts(
     onRemove: (String) -> Unit,
     onEditAvatar: (account: String, email: String) -> Unit,
     onEditAll: (account: String) -> Unit,
+    accountRows: @Composable (ConnectedAccount) -> Unit,
 ) {
     SettingsSection("Connected accounts", info = AvatarsInfo.takeIf { state.accounts.isNotEmpty() }) {
         if (state.accounts.isEmpty() && state.storageError == null) {
@@ -116,6 +119,7 @@ private fun ConnectedAccounts(
                 onEditAvatar = { onEditAvatar(account.id, it) },
                 onEditAll = { onEditAll(account.id) },
             )
+            accountRows(account)
         }
         avatars.error?.let { PageNote(it) }
     }
