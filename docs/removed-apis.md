@@ -7,6 +7,7 @@ that has it, on `origin/main` of core unless the entry names another branch. To 
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `mail.attachments.elements.FilesPill`, `filesPillWidth` | `designsystem` | 2026-11-29 | `2c653c67` | An older copy of the files pill and the width it reserved; `mail.attachments.components.FilesPill` is the one apps draw. |
 | `SidebarCount` | `designsystem` | 2026-11-29 | `2c653c67` | Forwarded to `SidebarDetail`, which apps now call directly. |
 | `InboxTokens.itemGap`, `ControlTokens.progressSize`, `ControlTokens.progressStroke` | `designsystem` | 2026-11-29 | `2c653c67` | Tokens that no code read. |
 | `ChangeLogHistorySheet(installedLabel)` | `designsystem` | 2026-11-29 | `2c653c67` | A parameter no caller passed; the divider always reads "Installed". |
