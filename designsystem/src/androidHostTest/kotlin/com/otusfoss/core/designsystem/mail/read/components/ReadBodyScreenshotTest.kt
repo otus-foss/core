@@ -85,10 +85,10 @@ class ReadBodyScreenshotTest {
                 PickRow(
                     "From people you know",
                     "Contacts, people you've written to and senders you allowed. Everyone else asks first.",
-                    PickMark(selected = true, atStart = true),
+                    PickMark(selected = true),
                     {},
                 )
-                PickRow("Never", "Always ask, for every mail.", PickMark(selected = false, atStart = true), {})
+                PickRow("Never", "Always ask, for every mail.", PickMark(selected = false), {})
             }
         }
 

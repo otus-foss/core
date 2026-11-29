@@ -1,0 +1,14 @@
+- Design system: `DropdownPanel`, a dropdown's surface, header, and scrolling rows without the
+  popup, for screens that place the list themselves.
+- Design system: `AmountField`, a number on the decimal keyboard with a unit button that lists
+  the other units.
+- Design system: menus and dropdowns scale in from the corner that touches their anchor.
+- Design system: `InfoExample` and `InfoText` examples, listed under the explanation in
+  `InfoTip`'s sheet; a sheet opened from another fits its content.
+- Design system: single choices show only the `selectedFill`, animated; `PickStyle.Fill` is the
+  default, and the radio `Mark` style, `atStart`, and `PickTokens.markDot` are gone.
+- Design system: `ChoiceRow(indent, action)` and `ChoiceAction`, a nested row and a trailing
+  button; `ChoiceOptions(bundle)` groups options, and rows grow and shrink as options change.
+- Design system: `FolderColor` is a class with three steps per base color (`step`, `steps`,
+  `root`, `next`, `MAX_STEP`), stored as names such as `Orange.2`; red is less pink.
+- Design system: `RuleChip(labelIcon)`, an icon in place of the label, and `symbol_palette_add`.

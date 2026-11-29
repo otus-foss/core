@@ -156,7 +156,9 @@ Every other selected or current state uses `OtusColors.selectedFill`, which is t
 selected `SegmentedToggle` segment, the current item of an options menu, `currentPlace`,
 picked people in a filter, the sidebar's current Inbox, tile, and folder, the chosen row in the
 Move to sheet and the Show mail from picker, calendar ranges, and a contact's primary address.
-Checkmarks, radio dots, the primary star, and Done in sheet headers use `text-1`. Unselected chips
+Lists that pick one option, such as `ChoiceSheet` and `PickRow`, show the chosen row only by
+this fill, edge to edge, with no radio or check; lists that pick several fill each picked row and
+keep a checkbox at the end. Checkboxes, the primary star, and Done in sheet headers use `text-1`. Unselected chips
 keep their `bg-light` outline. Folder colors the user picks are not the accent and do not change.
 
 ## Motion

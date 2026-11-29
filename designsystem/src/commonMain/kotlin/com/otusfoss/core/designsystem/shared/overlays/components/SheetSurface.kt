@@ -58,6 +58,7 @@ internal fun SheetSurface(
     title: String,
     onDismiss: () -> Unit,
     onDone: () -> Unit,
+    fitsContent: Boolean = false,
     content: @Composable ColumnScope.(close: () -> Unit, done: () -> Unit, closing: Boolean) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -65,7 +66,9 @@ internal fun SheetSurface(
     val motionScale = LocalMotionScale.current
     val position = remember { SheetPosition(motionScale) }
     val parent = LocalSheetHeight.current
-    val held = remember { HeldHeight(parent?.px ?: 0) }
+    // A sheet opened from another starts as tall, so the screen does not jump; one that [fitsContent],
+    // such as a short explanation, takes only the height its content needs.
+    val held = remember { HeldHeight(if (fitsContent) 0 else parent?.px ?: 0) }
     // Read when the slide ends, so a draft changed during the animation is the one finished.
     val currentOnDismiss by rememberUpdatedState(onDismiss)
     val currentOnDone by rememberUpdatedState(onDone)

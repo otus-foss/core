@@ -44,6 +44,44 @@ class FolderColorTest {
         )
     }
 
+    @Test
+    fun aStepReadsBackAsItself() {
+        val step = FolderColor.Red.steps[1]
+        assertEquals("Red.2", step.name)
+        assertEquals("Red 3", step.label)
+        assertEquals(step, FolderColor.named(step.name))
+        assertEquals(FolderColor.Red, step.root)
+        listOf(
+            "Red.",
+            "Red.0",
+            "Red.4",
+            "Red.x",
+        ).forEach { assertEquals(FolderColor.Default, FolderColor.named(it), it) }
+    }
+
+    @Test
+    fun aSubfolderTakesTheNextStepUntilTheLast() {
+        assertEquals(FolderColor.Blue.steps.first(), FolderColor.Blue.next)
+        assertNull(
+            FolderColor.Blue.steps
+                .last()
+                .next,
+        )
+        assertNull(FolderColor.Default.next)
+        assertEquals(FolderColor.MAX_STEP, FolderColor.Blue.steps.size)
+    }
+
+    @Test
+    fun stepsLookDifferentFromTheBaseAndFromEachOther() {
+        ThemeBase.entries.forEach { base ->
+            val palette = ThemeChoice(base).palette
+            (FolderColor.entries - FolderColor.Default).forEach { color ->
+                val tints = (listOf(color) + color.steps).map { it.tintIn(palette) }
+                assertEquals(tints.size, tints.toSet().size, "${color.name} on ${base.name}: $tints")
+            }
+        }
+    }
+
     private companion object {
         const val MIN_CONTRAST = 3f
     }
@@ -53,7 +91,7 @@ private fun contrastCases(
     theme: String,
     palette: OtusPalette,
 ): List<Pair<String, Float>> =
-    (FolderColor.entries - FolderColor.Default).flatMap { color ->
+    (FolderColor.entries - FolderColor.Default).flatMap { listOf(it) + it.steps }.flatMap { color ->
         val tint = assertNotNull(color.tintIn(palette), "${color.name} has a tint")
         listOf(
             "bgDark" to palette.bgDark,

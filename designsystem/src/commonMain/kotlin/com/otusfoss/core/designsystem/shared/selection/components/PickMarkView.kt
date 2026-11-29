@@ -26,18 +26,16 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 
 /**
  * The mark of a [PickRow] on its own, for rows built from other parts, such as a folder tree row.
- * Unchosen radios and checkboxes have a dim `text3` outline; a ticked checkbox fills with `text1`
- * around a `bgDark` tick, and a chosen radio turns `text1`. A check circle fills in `text1`. A
- * check keeps its room while unchosen, so moving it never rewraps a long label. A single-choice
- * [PickStyle.Card] draws nothing; its fill is the mark.
+ * A [multiple] mark is a checkbox: unticked it has a dim `text3` outline, ticked it fills with
+ * `text1` around a `bgDark` tick. A check circle fills in `text1`. A single-choice mark draws
+ * nothing; the row's fill is the mark.
  */
 @Composable
 public fun PickMarkView(mark: PickMark) {
     when (mark.style) {
-        PickStyle.Mark -> DrawnMark(mark)
         PickStyle.Card -> if (mark.multiple) DrawnMark(mark)
         PickStyle.CheckCircle -> CheckCircle(mark.selected)
-        PickStyle.Check -> Box(Modifier.size(Sizes.iconSize)) { if (mark.selected) Symbol(Res.drawable.symbol_check) }
+        PickStyle.Fill -> if (mark.multiple) DrawnMark(mark)
     }
 }
 
@@ -53,7 +51,7 @@ private fun DrawnMark(mark: PickMark) {
     Canvas(Modifier.size(PickTokens.markSize)) {
         // Unchosen marks keep a quiet text3 outline, so the text1 of a chosen one stands out.
         val outline = if (mark.selected) OtusColors.text1 else OtusColors.text3
-        if (mark.multiple) checkbox(mark.selected, outline) else radio(mark.selected, outline)
+        checkbox(mark.selected, outline)
     }
 }
 
@@ -80,15 +78,6 @@ private fun DrawScope.checkbox(
         corner,
         Stroke(stroke),
     )
-}
-
-private fun DrawScope.radio(
-    selected: Boolean,
-    outline: Color,
-) {
-    val stroke = PickTokens.markStroke.toPx()
-    drawCircle(outline, radius = size.minDimension / 2 - stroke / 2, style = Stroke(stroke))
-    if (selected) drawCircle(OtusColors.text1, radius = PickTokens.markDot.toPx() / 2)
 }
 
 private const val CHECK_START_X = 0.25f

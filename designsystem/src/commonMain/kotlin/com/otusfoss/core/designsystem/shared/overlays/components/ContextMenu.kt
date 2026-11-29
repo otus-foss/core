@@ -1,14 +1,13 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.expandVertically
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -21,10 +20,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -104,10 +106,10 @@ internal fun MenuRows(
 }
 
 /**
- * A popup at [position] that opens at full size and, when it [unrolls], unrolls from its top edge,
- * so its first rows are readable at once; otherwise it shows in the same frame. While [focusable]
- * it takes focus and closes on a tap outside; otherwise taps on the keyboard count as outside, so
- * the caller closes it.
+ * A popup at [position]. When it [unrolls], it grows and fades in from [origin], the corner that
+ * touches what opened it, such as the top end under an end-aligned button; otherwise it shows in
+ * the same frame. While [focusable] it takes focus and closes on a tap outside; otherwise taps on
+ * the keyboard count as outside, so the caller closes it.
  */
 @Composable
 internal fun MenuPopup(
@@ -115,17 +117,29 @@ internal fun MenuPopup(
     onDismiss: () -> Unit,
     focusable: Boolean = true,
     unrolls: Boolean = true,
+    origin: () -> TransformOrigin = { TransformOrigin(0f, 0f) },
     content: @Composable () -> Unit,
 ) {
-    val shown = remember { MutableTransitionState(!unrolls).apply { targetState = true } }
+    val progress = remember { Animatable(if (unrolls) 0f else 1f) }
+    val spec = motionTween<Float>(MotionSpeed.Fast)
+    LaunchedEffect(progress) { progress.animateTo(1f, spec) }
     val properties = PopupProperties(focusable = focusable, dismissOnClickOutside = focusable)
     Popup(position, onDismissRequest = onDismiss, properties = properties) {
-        AnimatedVisibility(
-            shown,
-            enter = expandVertically(motionTween(MotionSpeed.Fast), expandFrom = Alignment.Top),
+        Box(
+            Modifier.graphicsLayer {
+                // Read each frame, so the corner follows the side the position provider picked.
+                transformOrigin = origin()
+                val scale = START_SCALE + (1f - START_SCALE) * progress.value
+                scaleX = scale
+                scaleY = scale
+                alpha = progress.value
+            },
         ) { content() }
     }
 }
+
+/** How large a menu starts as it grows from what opened it. */
+private const val START_SCALE = 0.85f
 
 /** The raised `bgDark` surface with a `bgLight` outline that every menu sits on. */
 internal fun Modifier.menuSurface(): Modifier {

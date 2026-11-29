@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -44,7 +45,9 @@ import org.jetbrains.compose.resources.DrawableResource
  * One rule condition in an outline: a fixed label column, a slot with an avatar or grey icon, and
  * the value, which ends in an ellipsis when it is too long. A [RowDensity.Compact] chip is 24 dp
  * tall for a folder row: its label takes only the width it needs, its avatar is 16 dp, and it
- * leaves out the icon. With [onClick], the whole chip is one button. It fits its content unless
+ * leaves out the icon. With [labelIcon], such as for a rule's actions, the line's icon stands in
+ * for its label at the start and screen readers hear the label; a line with no value shows its
+ * label as the text. With [onClick], the whole chip is one button. It fits its content unless
  * [modifier] gives it a width.
  */
 @Composable
@@ -52,19 +55,44 @@ public fun RuleChip(
     line: RuleChipLine,
     modifier: Modifier = Modifier,
     density: RowDensity = RowDensity.Regular,
+    labelIcon: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val compact = density == RowDensity.Compact
     val shape = SmoothCornerShape(if (compact) RuleChipTokens.compactRadius else RuleChipTokens.radius)
-    RuleLineRow(
-        line,
-        compact,
+    val row =
         modifier
             .valueOutline(shape)
             .ruleTarget(onClick, shape)
             .height(if (compact) RuleChipTokens.compactHeight else RuleChipTokens.height)
-            .padding(horizontal = if (compact) RuleChipTokens.compactPadding else RuleChipTokens.padding),
-    )
+            .padding(horizontal = if (compact) RuleChipTokens.compactPadding else RuleChipTokens.padding)
+    if (labelIcon) IconLineRow(line, row) else RuleLineRow(line, compact, row)
+}
+
+/** [line] as its icon, read out as its label, then its value, or its label when it has none. */
+@Composable
+private fun IconLineRow(
+    line: RuleChipLine,
+    modifier: Modifier,
+) {
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.gap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(RuleChipTokens.slot).semantics { contentDescription = line.label },
+            contentAlignment = Alignment.Center,
+        ) {
+            line.icon?.let { SlotIcon(it) }
+        }
+        RuleValue(
+            line.value.takeIf { it.segments.isNotEmpty() } ?: RuleChipValue(listOf(RuleSegment(line.label))),
+            Modifier.weight(1f, fill = false),
+            RuleChipTokens.valueSize,
+            RuleChipTokens.valueLineHeight,
+        )
+    }
 }
 
 /** Fades a [RuleChip] or [RuleChipGroup] shown only for context, such as a parent folder's rule. */

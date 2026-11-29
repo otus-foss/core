@@ -76,5 +76,6 @@ More modules follow as code moves out of the apps. See
 - [0018: UI domain packages](decisions/0018-ui-domain-packages.md)
 - [0019: Landing partner pull requests together](decisions/0019-linked-landing.md), proposed
 - [0020: Core publishes no artifacts](decisions/0020-no-library-publishing.md)
+- [0021: One rule system for filing, notifications, and categories](decisions/0021-one-rule-system.md), proposed
 
 Decisions 0001 to 0004 were made in the app repositories and apply to every Otus repository.
