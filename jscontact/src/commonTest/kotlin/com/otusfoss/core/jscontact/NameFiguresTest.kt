@@ -50,25 +50,11 @@ class NameFiguresTest {
     }
 
     @Test
-    fun localizationFigureAddsPhoneticsToTheName() {
+    fun localizationFigureNameRoundTripsWithoutPhonetics() {
         val card = JsContactJson.parseToJsonElement(CARD_FIGURE_20).jsonObject
         val base = RoundTrip.assertRoundTrip(Name.serializer(), card.getValue("name"))
         assertEquals(listOf("孫", "中山", "文", "逸仙"), base.components.orEmpty().map { it.value })
         assertNull(base.phoneticSystem)
-        val yue =
-            card
-                .getValue("localizations")
-                .jsonObject
-                .getValue("yue")
-                .jsonObject
-        val localized =
-            JsContactJson.decodeFromJsonElement(Name.serializer(), JsContactPatch.apply(card, yue).getValue("name"))
-        assertEquals(PhoneticSystem.Jyut, localized.phoneticSystem)
-        assertEquals("Latn", localized.phoneticScript)
-        assertEquals(
-            listOf("syun1", "zung1saan1", "man4", "jat6sin1"),
-            localized.components.orEmpty().map { it.phonetic },
-        )
     }
 
     @Test

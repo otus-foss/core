@@ -253,7 +253,7 @@ private fun checkSupported(
 }
 
 private fun JmapCall<*>.lacksAccountCapability(session: JmapSession): Boolean =
-    method.accountIds.any { method.capability !in session.accounts[it]?.capabilities.orEmpty() }
+    listOfNotNull(method.accountId).any { method.capability !in session.accounts[it]?.capabilities.orEmpty() }
 
 private fun JmapCall<*>.toJson() =
     buildJsonArray {

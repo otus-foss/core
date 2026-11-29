@@ -103,7 +103,3 @@ class ConfigTests(unittest.TestCase):
         modules = library_modules(META)
         self.assertIn("jmap-push", modules)
         self.assertNotIn("build-logic", modules)
-
-
-if __name__ == "__main__":
-    unittest.main()

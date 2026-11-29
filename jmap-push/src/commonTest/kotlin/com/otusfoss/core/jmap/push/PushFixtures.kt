@@ -7,6 +7,7 @@ import com.otusfoss.core.jmap.PushMessage
 import com.otusfoss.core.jmap.login.InMemoryLoginStore
 import com.otusfoss.core.jmap.login.JmapLogin
 import com.otusfoss.core.jmap.login.LoginStore
+import com.otusfoss.core.storage.InMemoryStringMapStore
 import com.otusfoss.core.storage.StringMapStore
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -21,16 +22,6 @@ import kotlin.time.Instant
 internal val login = JmapLogin("ada", "https://mail.example.org/jmap/session", "ada@example.org", "Ada")
 internal val endpoint = PushEndpoint("https://ntfy.example.net/upA", PushKeys("BKey", "c2Vj"))
 internal val now = Instant.parse("2026-10-14T08:00:00Z")
-
-internal class Store : StringMapStore {
-    var records: Map<String, String> = emptyMap()
-
-    override fun read() = records
-
-    override fun write(values: Map<String, String>) {
-        records = values
-    }
-}
 
 internal class Server(
     val reply: (String) -> String,
@@ -51,7 +42,7 @@ internal class Server(
 
 internal fun subscriptions(
     server: Server,
-    store: Store,
+    store: InMemoryStringMapStore,
     at: Instant = now,
     logins: LoginStore = InMemoryLoginStore().apply { save(login, "secret") },
     types: List<String> = listOf("EmailDelivery"),
@@ -94,7 +85,7 @@ private const val SESSION = """
 
 /** Leaves the store with a created and verified subscription `ps1`, made at [now]. */
 internal suspend fun subscribed(
-    store: Store,
+    store: InMemoryStringMapStore,
     expires: String = "2026-10-21T08:00:00Z",
 ) {
     createdSubscription(store, subscribingServer(expires)).receive("ada", PushMessage.Verification("ps1", "v1"))
@@ -102,7 +93,7 @@ internal suspend fun subscribed(
 }
 
 internal suspend fun createdSubscription(
-    store: Store,
+    store: InMemoryStringMapStore,
     server: Server = subscribingServer(),
 ): PushSubscriptions =
     subscriptions(server, store).apply {

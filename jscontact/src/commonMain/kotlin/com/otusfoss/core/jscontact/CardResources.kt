@@ -27,7 +27,6 @@ public data class CryptoKey(
 ) : ContactResource {
     internal object Serializer : JsContactSerializer<CryptoKey>(
         generatedSerializer(),
-        "CryptoKey",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -55,7 +54,6 @@ public data class Directory(
 ) : ContactResource {
     internal object Serializer : JsContactSerializer<Directory>(
         generatedSerializer(),
-        "Directory",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -97,7 +95,6 @@ public data class Link(
 ) : ContactResource {
     internal object Serializer : JsContactSerializer<Link>(
         generatedSerializer(),
-        "Link",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )

@@ -56,10 +56,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
 - `jmapPatch { set(value, "keywords", "chopin"); remove("name") }` builds a `/set` PatchObject
   (section 5.3). Each path segment escapes `~` and `/` as JSON Pointer does, and `patchPath` from
   `json-types` writes one such key. Two paths where one is a prefix of the other throw
-  (`overlappingPatchPath`), because the server would answer `invalidPatch`. `jscontact` reads and
-  checks its patches with the same `json-types` rules. `include` adds the entries of another patch.
-- `JmapSort` takes a `collation`, an RFC 4790 algorithm from the core capability's
-  `collationAlgorithms`. It is sent only when set.
+  (`overlappingPatchPath`), because the server would answer `invalidPatch`. `include` adds the
+  entries of another patch.
 - `QueryResult.canCalculateChanges` says whether `/queryChanges` can follow the query.
   `QueryResult.limit` holds the limit the server applied when it set or changed one, and callers
   page by that size. Paging arguments such as `position`, `anchor`, and `calculateTotal` go in
@@ -74,7 +72,7 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   `Instant` holds neither a leap second nor more than nine fraction digits, so `23:59:60` reads as
   `23:59:59.999999999`, and reading drops the digits after the ninth. A seconds field of three
   digits, such as `:600`, is malformed. A year outside 0000 to 9999 fails in both directions,
-  because RFC 3339 cannot write it. `jscontact` and `ContactCardFilter` use the same serializer.
+  because RFC 3339 cannot write it. `jscontact` uses the same serializer.
 - Failures: `JmapException.category` reads any failure as one `JmapErrorCategory` (`Auth`,
   `Permission`, `Credentials`, `Offline`, `Unsupported`, or `Server`), so apps map it once.
   `MethodError.isTemporary` says whether `serverUnavailable`, `serverFail`, or `serverPartialFail`
@@ -82,7 +80,7 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   or the saved logins cannot be read, for optional work such as a count.
 - `SetMethod` sends creations, patches, and destructions as JSON, with optional `ifInState` and
   type-specific arguments. `SetResult` keeps each object's outcome; `SetError` carries `type`,
-  `description`, `properties`, and `existingId`. Refer to an object created earlier in the same
+  `description`, and `properties`. Refer to an object created earlier in the same
   request as `#creationId`. A `stateMismatch` fails the whole call as `MethodError`.
   A response must contain `newState`, IDs for created objects, and outcomes for submitted literal
   IDs and creation references resolved within the same method. Additional server updates are
@@ -154,7 +152,7 @@ only), OAuth, and sharing logins between the two installed apps.
 | 5.1, 5.2, 5.5 | `/get`, `/changes`, `/query` | `JmapRequestTest`, Mail tests |
 | 5.3 | `/set` creations, patches, destructions, `ifInState`, creation references, per-object errors and outcome validation | `JmapSetTest`, `JmapSetValidationTest` |
 | 5.3 | PatchObjects with escaped JSON Pointer keys; overlapping paths rejected before sending | `JmapPatchTest` |
-| 5.5 | FilterOperator trees, Comparator `collation`, `canCalculateChanges`, and the server's `limit` | `JmapFilterTest`, `JmapQueryTest` |
+| 5.5 | FilterOperator trees, Comparators, `canCalculateChanges`, and the server's `limit` | `JmapFilterTest`, `JmapQueryTest` |
 | 5.6 | `/queryChanges` with the cached filter and sort, `maxChanges`, and `extra`; `added` in index order | `JmapQueryChangesTest` |
 | 2 | Blob endpoints on another origin are approved at sign-in and fail only blob calls until then | `JmapDiscoveryTest`, `JmapBlobRecoveryTest`, `JmapAccountRepositoryTest` in `accounts` |
 | 6.1 | Authenticated uploads through the advertised URI template, within `maxSizeUpload`, without a whole-call time limit | `JmapUploadTest`, `JmapTimeoutTest` |
