@@ -9,6 +9,7 @@ that has it, on `origin/main` of core unless the entry names another branch. To 
 | --- | --- | --- | --- | --- |
 | `SidebarCount` | `designsystem` | 2026-11-29 | `40deb982` | Forwarded to `SidebarDetail`, which apps now call directly. |
 | `InboxTokens.itemGap`, `CalendarTokens.rangeCalendarHeight`, `ControlTokens.progressSize`, `ControlTokens.progressStroke` | `designsystem` | 2026-11-29 | `40deb982` | Tokens that no code read. |
+| `ChangeLogHistorySheet(installedLabel)` | `designsystem` | 2026-11-29 | `40deb982` | A parameter no caller passed; the divider always reads "Installed". |
 | `DateChip` | `designsystem` | 2026-11-29 | `40deb982` | A date pill that showed the full date and time in a dropdown while pressed. |
 | `PullToRefresh(enabled)`, `BirthdayPicker(title)`, `AccountGroupRow(detail)` | `designsystem` | 2026-11-29 | `40deb982` | Parameters no caller passed; each now uses its old default. |
 | `SettingRow(title, onClick, description, person)` | `designsystem` | 2026-11-29 | `40deb982` | A settings row whose description showed a person's avatar before their name. |

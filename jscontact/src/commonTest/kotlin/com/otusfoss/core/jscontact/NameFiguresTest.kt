@@ -58,6 +58,14 @@ class NameFiguresTest {
     }
 
     @Test
+    fun phoneticSystemAndScriptSurviveARoundTrip() {
+        // The values the "yue" localization of Figure 20 sets (RFC 9553, section 2.7.1).
+        val phonetics = """{"phoneticSystem": "jyut", "phoneticScript": "Latn"}"""
+        val name = RoundTrip.assertRoundTrip(Name.serializer(), JsContactJson.parseToJsonElement(phonetics))
+        assertEquals(Name(phoneticSystem = PhoneticSystem("jyut"), phoneticScript = "Latn"), name)
+    }
+
+    @Test
     fun vendorKindsAndPropertiesSurviveARoundTrip() {
         // The vendor kind is Figure 4 and the vendor properties are Figure 3 (RFC 9553, section 1.8).
         val component =

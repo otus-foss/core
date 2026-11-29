@@ -6,6 +6,8 @@
   overload, `SettingsSection(avatar)`, `PickMark.atStart`, `FilterPanelFooter(counting)`,
   `ColorSheet(footer)`, `FeaturedAvatars(labelLines)`, `ActionButton(contentPadding)`, and
   `rememberImage(maxSize)`. Breaking; see docs/removed-apis.md.
+- Design system: `ChangeLogHistorySheet` drops `installedLabel`, which no caller passed, and
+  always labels the divider "Installed". Breaking; see docs/removed-apis.md.
 - Design system: remove `DateChip`, which no app drew, and the parameters no caller passed:
   `PullToRefresh(enabled)`, `BirthdayPicker(title)`, and `AccountGroupRow(detail)`. Breaking; see
   docs/removed-apis.md.

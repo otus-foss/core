@@ -224,7 +224,7 @@ sends, so the tests use figures 1 and 2.
 | 2.7.1 | `localizations` kept as PatchObjects and not applied | `CardTest` |
 | 2.8 | `anniversaries` with PartialDate as the default type, `keywords`, `notes`, `personalInfo` | `CardAnniversariesTest`, `CardNotesTest` |
 | 2 | One card with every property, from the section 2 figures, round-trips | `CardTest` |
-| 3.7 | Companion constants match the IANA registry for six enumerations: Card kinds, relation types, name component kinds, phonetic systems, grammatical genders, title kinds | `CardNamesRegistryTest` |
+| 3.7 | The kept companion constants match the IANA registry for six enumerations: Card kinds, relation types, name component kinds, phonetic systems, grammatical genders, title kinds | `CardNamesRegistryTest` |
 
 vCard conversion (RFC 9555) covers the properties listed under [vCard](#vcard), and its tests are
 `VCardTest` and `VCardWriteTest`.
