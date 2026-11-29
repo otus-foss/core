@@ -5,11 +5,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -36,8 +34,7 @@ import com.otusfoss.core.designsystem.theme.tokens.selection.RuleChipTokens
 
 /**
  * A dashed [RuleChip][com.otusfoss.core.designsystem.mail.folders.components.RuleChip]-sized button that
- * adds a rule, such as "Add rule". Its plus sits in the avatar column and [label] in the value
- * column, so both line up with the chips above it.
+ * adds a rule or part of one, such as "Add rule": a plus at the start, then [label].
  */
 @Composable
 public fun AddRuleChip(
@@ -57,9 +54,10 @@ public fun AddRuleChip(
         horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Spacer(Modifier.width(RuleChipTokens.labelWidth))
         Box(Modifier.size(RuleChipTokens.slot), contentAlignment = Alignment.Center) {
-            CompositionLocalProvider(LocalContentColor provides OtusColors.text2) { Symbol(Res.drawable.symbol_add) }
+            CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
+                Symbol(Res.drawable.symbol_add, size = RuleChipTokens.slotIcon)
+            }
         }
         Text(
             label,
