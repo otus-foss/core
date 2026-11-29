@@ -35,17 +35,18 @@ import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarDetail
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarOwl
+import com.otusfoss.core.designsystem.theme.brand.AppIconStyle
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
 
 /**
- * The [Sidebar]'s footer: the [SidebarOwl] in the sidebar's bottom corner, then the app's release
- * [channel], such as "Nightly", and its [version] at the end, both in the same small type and
- * centered on the owl. When a newer build is out, pass [onUpdate]: a circled arrow then leads the
- * version, and tapping the version calls it. While the update downloads, pass its [updateProgress]
- * from 0 to 1: a ring fills around the arrow, and tapping does nothing.
+ * The [Sidebar]'s footer: the [SidebarOwl] in [iconStyle] in the sidebar's bottom corner, then the
+ * app's release [channel], such as "Nightly", and its [version] at the end, both in the same small
+ * type and centered on the owl. When a newer build is out, pass [onUpdate]: a circled arrow then
+ * leads the version, and tapping the version calls it. While the update downloads, pass its
+ * [updateProgress] from 0 to 1: a ring fills around the arrow, and tapping does nothing.
  */
 @Composable
 public fun SidebarFooter(
@@ -54,13 +55,14 @@ public fun SidebarFooter(
     modifier: Modifier = Modifier,
     onUpdate: (() -> Unit)? = null,
     updateProgress: Float? = null,
+    iconStyle: AppIconStyle = AppIconStyle.Accent,
 ) {
     Row(
         modifier.fillMaxWidth().padding(bottom = SidebarTokens.owlBottomGap),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SidebarTokens.inset),
     ) {
-        SidebarOwl(Modifier.height(SidebarTokens.owlHeight))
+        SidebarOwl(Modifier.height(SidebarTokens.owlHeight), style = iconStyle)
         SidebarDetail(channel, Modifier.weight(1f))
         FooterVersion(version, onUpdate.takeIf { updateProgress == null }) {
             if (onUpdate != null || updateProgress != null) UpdateBadge(updateProgress)

@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -27,11 +28,19 @@ import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.brand_owl_beak
 import com.otusfoss.core.designsystem.resources.brand_owl_body
+import com.otusfoss.core.designsystem.resources.brand_owl_body_bi
+import com.otusfoss.core.designsystem.resources.brand_owl_body_chrome
+import com.otusfoss.core.designsystem.resources.brand_owl_body_lesbian
+import com.otusfoss.core.designsystem.resources.brand_owl_body_rainbow
+import com.otusfoss.core.designsystem.resources.brand_owl_body_trans
 import com.otusfoss.core.designsystem.resources.brand_owl_eye_left
 import com.otusfoss.core.designsystem.resources.brand_owl_eye_right
 import com.otusfoss.core.designsystem.resources.brand_owl_glint_left
+import com.otusfoss.core.designsystem.resources.brand_owl_glint_left_chrome
 import com.otusfoss.core.designsystem.resources.brand_owl_glint_right
+import com.otusfoss.core.designsystem.resources.brand_owl_glint_right_chrome
 import com.otusfoss.core.designsystem.resources.brand_owl_happy
+import com.otusfoss.core.designsystem.theme.brand.AppIconStyle
 import com.otusfoss.core.designsystem.theme.brand.OWL_ART_HEIGHT
 import com.otusfoss.core.designsystem.theme.brand.OWL_ART_WIDTH
 import com.otusfoss.core.designsystem.theme.brand.OwlArt
@@ -44,11 +53,14 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The Otus owl, which glances aside now and then. A tap makes it hop and smile. Its width follows
- * from its height.
+ * The Otus owl in [style], which glances aside now and then. A tap makes it hop and smile. Its
+ * width follows from its height. Any body drawable works with the animated eyes, beak, and smile.
  */
 @Composable
-internal fun SidebarOwl(modifier: Modifier = Modifier) {
+internal fun SidebarOwl(
+    modifier: Modifier = Modifier,
+    style: AppIconStyle = AppIconStyle.Accent,
+) {
     val motionScale = LocalMotionScale.current
     val playback = remember { OwlPlayback() }
     var smiles by remember { mutableIntStateOf(0) }
@@ -63,6 +75,9 @@ internal fun SidebarOwl(modifier: Modifier = Modifier) {
         }
         coroutineContext[InfiniteAnimationPolicy]?.onInfiniteOperation { idle() } ?: idle()
     }
+    val look = style.owlLook()
+    val detailFilter = look.detailTint?.let(ColorFilter::tint)
+    val glintFilter = look.glintTint?.let(ColorFilter::tint)
     Box(
         modifier
             .aspectRatio(OWL_ART_WIDTH / OWL_ART_HEIGHT)
@@ -78,14 +93,63 @@ internal fun SidebarOwl(modifier: Modifier = Modifier) {
                 transformOrigin = OwlArt.tiltOrigin
             },
         ) {
-            Layer(Res.drawable.brand_owl_body, colorFilter = ColorFilter.tint(OtusColors.accentRegular))
-            Layer(Res.drawable.brand_owl_beak)
-            Eye(Res.drawable.brand_owl_eye_left, Res.drawable.brand_owl_glint_left, OwlArt.leftEye, playback)
-            Eye(Res.drawable.brand_owl_eye_right, Res.drawable.brand_owl_glint_right, OwlArt.rightEye, playback)
-            Layer(Res.drawable.brand_owl_happy, Modifier.graphicsLayer { alpha = playback.value { happy } })
+            Layer(look.body, colorFilter = look.bodyTint?.let(ColorFilter::tint))
+            Layer(Res.drawable.brand_owl_beak, colorFilter = detailFilter)
+            Eye(Res.drawable.brand_owl_eye_left, look.leftGlint, OwlArt.leftEye, playback, detailFilter, glintFilter)
+            Eye(Res.drawable.brand_owl_eye_right, look.rightGlint, OwlArt.rightEye, playback, detailFilter, glintFilter)
+            Layer(
+                Res.drawable.brand_owl_happy,
+                Modifier.graphicsLayer { alpha = playback.value { happy } },
+                colorFilter = detailFilter,
+            )
         }
     }
 }
+
+/**
+ * The owl's body and eye-glint assets for one [AppIconStyle], plus optional tints when the body or
+ * facial details follow the theme rather than baked-in art colors.
+ */
+private class OwlLook(
+    val body: DrawableResource,
+    val bodyTint: Color? = null,
+    val detailTint: Color? = null,
+    val leftGlint: DrawableResource = Res.drawable.brand_owl_glint_left,
+    val rightGlint: DrawableResource = Res.drawable.brand_owl_glint_right,
+    val glintTint: Color? = null,
+)
+
+@Composable
+private fun AppIconStyle.owlLook(): OwlLook =
+    when (this) {
+        AppIconStyle.Accent -> accentOwlLook()
+        AppIconStyle.Monochrome -> monochromeOwlLook()
+        AppIconStyle.Chrome -> chromeOwlLook()
+        AppIconStyle.Rainbow -> OwlLook(Res.drawable.brand_owl_body_rainbow)
+        AppIconStyle.Trans -> OwlLook(Res.drawable.brand_owl_body_trans)
+        AppIconStyle.Bi -> OwlLook(Res.drawable.brand_owl_body_bi)
+        AppIconStyle.Lesbian -> OwlLook(Res.drawable.brand_owl_body_lesbian)
+    }
+
+@Composable
+private fun accentOwlLook(): OwlLook =
+    OwlLook(Res.drawable.brand_owl_body, bodyTint = OtusColors.accentRegular, glintTint = OtusColors.accentRegular)
+
+@Composable
+private fun monochromeOwlLook(): OwlLook =
+    OwlLook(
+        Res.drawable.brand_owl_body,
+        bodyTint = OtusColors.text1,
+        detailTint = OtusColors.bgDark,
+        glintTint = OtusColors.text1,
+    )
+
+private fun chromeOwlLook(): OwlLook =
+    OwlLook(
+        Res.drawable.brand_owl_body_chrome,
+        leftGlint = Res.drawable.brand_owl_glint_left_chrome,
+        rightGlint = Res.drawable.brand_owl_glint_right_chrome,
+    )
 
 /** Which run the owl is in, and how far through it. */
 @Stable
@@ -106,16 +170,15 @@ private class OwlPlayback {
     }
 }
 
-/**
- * One eye, which squints around its [center]; its [glint], in the accent like the body, moves as
- * the owl glances aside.
- */
+/** One eye, which squints around its [center]; its [glint] moves as the owl glances aside. */
 @Composable
 private fun Eye(
     eye: DrawableResource,
     glint: DrawableResource,
     center: TransformOrigin,
     playback: OwlPlayback,
+    eyeFilter: ColorFilter?,
+    glintFilter: ColorFilter?,
 ) = Box(
     Modifier.fillMaxSize().graphicsLayer {
         val open = playback.value { eyes }
@@ -124,10 +187,10 @@ private fun Eye(
         transformOrigin = center
     },
 ) {
-    Layer(eye)
+    Layer(eye, colorFilter = eyeFilter)
     Layer(
         glint,
-        colorFilter = ColorFilter.tint(OtusColors.accentRegular),
+        colorFilter = glintFilter,
         modifier =
             Modifier.graphicsLayer {
                 translationX = playback.value { glanceX } * size.width / OWL_ART_WIDTH

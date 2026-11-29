@@ -28,7 +28,7 @@ public fun appIconRow(
         { AppIconSheet(appIcon, icon, it) },
         AppIconStyle.entries.map { it.label },
         Res.drawable.symbol_owl,
-        description = "Also colors the launch animation",
+        description = "Also colors the launch animation and sidebar owl",
         keywords = listOf("Launcher", "Home screen"),
     )
 
