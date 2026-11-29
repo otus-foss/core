@@ -39,8 +39,9 @@ import kotlinx.datetime.yearMonth
 
 /**
  * Picks a range of dates up to today: a summary of the range, shortcuts such as Last 7 days, and a
- * [DateRangeCalendar] in the rest of its room. [start] and [end] are ISO dates; [onChange] gets the
- * new pair, with a null end while only the start is chosen.
+ * calendar in the rest of its room, where taps pick the start and then the end, and a hold and drag
+ * picks a range. [start] and [end] are ISO dates; [onChange] gets the new pair, with a null end
+ * while only the start is chosen.
  */
 @Composable
 public fun DateRangePicker(
@@ -66,22 +67,6 @@ public fun DateRangePicker(
             RangeCalendarBody(calendar, start, end, onChange, Modifier.weight(1f))
         }
     }
-}
-
-/**
- * The calendar of a [DateRangePicker] on its own, for a page that offers its own shortcuts, such
- * as the Date page of a filter panel. It fills the height [modifier] gives it, which must be
- * bounded, such as [com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens.rangeCalendarHeight] inside a
- * scrolling page. Taps pick the start and then the end, and a hold and drag picks a range.
- */
-@Composable
-internal fun DateRangeCalendar(
-    start: String?,
-    end: String?,
-    onChange: (String?, String?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    RangeCalendarBody(rememberRangeCalendar(start), start, end, onChange, modifier)
 }
 
 /**

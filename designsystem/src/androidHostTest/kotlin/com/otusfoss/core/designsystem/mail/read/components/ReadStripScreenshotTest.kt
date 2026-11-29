@@ -31,13 +31,9 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ReadStripScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
@@ -120,25 +116,25 @@ class ReadStripScreenshotTest {
 @Composable
 private fun PositionStrips() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        PositionStrip(
-            NamedAvatar("Latest", DemoPeople.grace),
+        TurningPositionStrip(
             count = 6,
             current = 0,
-            detail = "1/6 · 12 Oct",
+            turn = null,
+            page = { PositionPage(NamedAvatar("Latest", DemoPeople.grace), "1/6 · 12 Oct") },
             onClick = {},
         )
-        PositionStrip(
-            NamedAvatar("Margaret Knuth", DemoPeople.margaret),
+        TurningPositionStrip(
             count = 6,
             current = 4,
-            detail = "5/6 · 10 Oct",
+            turn = null,
+            page = { PositionPage(NamedAvatar("Margaret Knuth", DemoPeople.margaret), "5/6 · 10 Oct") },
             onClick = {},
         ) { FolderSlot() }
-        PositionStrip(
-            NamedAvatar("Margaret Hamilton-Knuth", DemoPeople.margaret),
+        TurningPositionStrip(
             count = 24,
             current = 11,
-            detail = "12/24 · Yesterday",
+            turn = null,
+            page = { PositionPage(NamedAvatar("Margaret Hamilton-Knuth", DemoPeople.margaret), "12/24 · Yesterday") },
             onClick = {},
         ) { FolderSlot() }
     }

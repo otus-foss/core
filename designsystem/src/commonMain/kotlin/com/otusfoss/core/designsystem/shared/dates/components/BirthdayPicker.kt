@@ -28,7 +28,6 @@ public fun BirthdayPicker(
     initial: YearlyDate?,
     onDismiss: () -> Unit,
     onConfirm: (YearlyDate) -> Unit,
-    title: String = "Birthday",
     onRemove: (() -> Unit)? = null,
 ) {
     val thisYear = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()).year }
@@ -43,7 +42,7 @@ public fun BirthdayPicker(
     val days = 1..YearMonth(year ?: LEAP_YEAR, month).numberOfDays
     val shownDay = day.coerceIn(days)
     DatePickerDialog(onDismiss) {
-        DatePickerHeading(title, null, onDismiss)
+        DatePickerHeading("Birthday", null, onDismiss)
         DateWheels(Modifier.weight(1f)) {
             DatePickerColumn("Day", days.map(Int::toString), shownDay - 1, { day = it + 1 }, Modifier.weight(1f))
             DatePickerColumn(

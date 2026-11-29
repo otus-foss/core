@@ -14,15 +14,11 @@ import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** An [ActionBar] with a [BarContext], one shot per [BarToken] kind. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BarContextScreenshotTest {
     @get:Rule
     val compose = createComposeRule()

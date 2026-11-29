@@ -31,15 +31,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
 /**
  * The formatting row the compose page shows above the keyboard, rendered on its own because a
  * Robolectric window has no keyboard to raise.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h400dp-xxhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h400dp-xxhdpi")
 @OptIn(ExperimentalRoborazziApi::class)
 class FormattingRowTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()

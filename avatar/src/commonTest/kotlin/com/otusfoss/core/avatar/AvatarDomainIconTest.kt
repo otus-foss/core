@@ -24,11 +24,7 @@ class AvatarDomainIconTest {
                 val fetched = mutableListOf<String>()
                 val service =
                     AvatarService(
-                        images =
-                            AvatarImageLoader {
-                                fetched += it
-                                image
-                            },
+                        images = recordingLoader(fetched) { image },
                         domains =
                             AvatarDomainResolver {
                                 resolvedHosts += it
@@ -66,11 +62,7 @@ class AvatarDomainIconTest {
             val urls = mutableListOf<String>()
             val service =
                 AvatarService(
-                    images =
-                        AvatarImageLoader {
-                            urls += it
-                            null
-                        },
+                    images = recordingLoader(urls) { null },
                     domains = domains,
                 )
             val result = service.resolve(request, options)
@@ -120,11 +112,7 @@ class AvatarDomainIconTest {
             val urls = mutableListOf<String>()
             val service =
                 AvatarService(
-                    images =
-                        AvatarImageLoader {
-                            urls += it
-                            image
-                        },
+                    images = recordingLoader(urls) { image },
                     domains = domains,
                 )
             assertSame(image, service.resolve(request, proxied).image)
@@ -137,11 +125,7 @@ class AvatarDomainIconTest {
             val urls = mutableListOf<String>()
             val service =
                 AvatarService(
-                    images =
-                        AvatarImageLoader {
-                            urls += it
-                            null
-                        },
+                    images = recordingLoader(urls) { null },
                     domains = domains,
                 )
             assertNull(service.resolve(request, proxied).image)
@@ -154,11 +138,7 @@ class AvatarDomainIconTest {
             val urls = mutableListOf<String>()
             val service =
                 AvatarService(
-                    images =
-                        AvatarImageLoader {
-                            urls += it
-                            if (it.endsWith("favicon.ico")) image else null
-                        },
+                    images = recordingLoader(urls) { if (it.endsWith("favicon.ico")) image else null },
                     domains = domains,
                 )
             val result = service.resolve(request.copy(email = "ada@proton.me"), options)
@@ -175,11 +155,7 @@ class AvatarDomainIconTest {
             val service =
                 AvatarService(
                     contacts = ContactAvatarSource { _, _ -> website },
-                    images =
-                        AvatarImageLoader {
-                            urls += it
-                            image
-                        },
+                    images = recordingLoader(urls) { image },
                     domains = domains,
                 )
             val unusable = AvatarOptions(iconProxy = IconProxy(iconUrl = null))

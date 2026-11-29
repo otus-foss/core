@@ -16,17 +16,7 @@ class JmapDownloadTest {
     private val pngHeaders = headersOf(HttpHeaders.ContentType, "image/png")
 
     private fun session(template: String): JmapSession =
-        JmapSession(
-            "https://mail.example.org/jmap/session",
-            "https://mail.example.org/jmap/",
-            "Ada",
-            setOf(JmapCapability.CORE),
-            mapOf("contacts" to JmapAccount("Ada", isPersonal = true, isReadOnly = false, emptySet())),
-            emptyMap(),
-            "s",
-            setOf("https://mail.example.org:443"),
-            template,
-        )
+        testSession(accounts = mapOf("contacts" to adaAccount()), downloadUrl = template)
 
     @Test
     fun templateValuesArePercentEncodedAndAuthenticated() =
@@ -57,13 +47,7 @@ class JmapDownloadTest {
     fun theCallersFileNameFillsTheTemplatePercentEncoded() =
         runTest {
             val paths = mutableListOf<String>()
-            val client =
-                JmapClient(
-                    MockEngine { request ->
-                        paths += request.url.encodedPath
-                        respond(byteArrayOf(1), headers = pngHeaders)
-                    },
-                )
+            val client = pathRecordingClient(paths)
             val target = session("/download/{accountId}/{blobId}/{name}?type={type}")
             client.download(target, ADA, "contacts", "rules", "application/sieve", 10, name = "my rules/v1.sieve")
             client.download(target, ADA, "contacts", "rules", "application/sieve", 10)
@@ -98,13 +82,7 @@ class JmapDownloadTest {
     fun dotSegmentFileNamesCannotMoveTheDownloadPath() =
         runTest {
             val paths = mutableListOf<String>()
-            val client =
-                JmapClient(
-                    MockEngine { request ->
-                        paths += request.url.encodedPath
-                        respond(byteArrayOf(1), headers = pngHeaders)
-                    },
-                )
+            val client = pathRecordingClient(paths)
             val target = session("/download/{accountId}/{blobId}/{name}?type={type}")
             listOf("..", ".").forEach { name ->
                 client.download(target, ADA, "contacts", "rules", "application/sieve", 10, name = name)
@@ -176,6 +154,15 @@ class JmapDownloadTest {
                 client.download(session("/download/{blobId}"), ADA, "contacts", "photo", "image/png", 10)
             }
         }
+
+    /** A client whose server answers every download with one byte and adds its path to [paths]. */
+    private fun pathRecordingClient(paths: MutableList<String>): JmapClient =
+        JmapClient(
+            MockEngine { request ->
+                paths += request.url.encodedPath
+                respond(byteArrayOf(1), headers = pngHeaders)
+            },
+        )
 }
 
 private const val DOWNLOAD_SESSION = """

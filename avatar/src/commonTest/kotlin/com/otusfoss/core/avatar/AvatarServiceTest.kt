@@ -49,11 +49,7 @@ class AvatarServiceTest {
             val urls = mutableListOf<String>()
             val service =
                 AvatarService(
-                    images =
-                        AvatarImageLoader {
-                            urls += it
-                            if (it.endsWith("favicon.png")) image else null
-                        },
+                    images = recordingLoader(urls) { if (it.endsWith("favicon.png")) image else null },
                 )
             val result = service.resolve(request, AvatarOptions(domainIcons = true))
             assertEquals(

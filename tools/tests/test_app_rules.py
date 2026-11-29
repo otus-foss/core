@@ -267,7 +267,3 @@ class AppRuleTests(unittest.TestCase):
             errors = drawable_violations(root)
         self.assertEqual(3, len(errors), errors)
         self.assertFalse(any("values" in error for error in errors))
-
-
-if __name__ == "__main__":
-    unittest.main()

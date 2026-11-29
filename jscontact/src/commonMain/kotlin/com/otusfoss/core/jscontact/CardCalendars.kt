@@ -26,7 +26,6 @@ public data class Calendar(
 ) : ContactResource {
     internal object Serializer : JsContactSerializer<Calendar>(
         generatedSerializer(),
-        "Calendar",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -70,7 +69,6 @@ public data class SchedulingAddress(
 ) {
     internal object Serializer : JsContactSerializer<SchedulingAddress>(
         generatedSerializer(),
-        "SchedulingAddress",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )

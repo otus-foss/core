@@ -842,7 +842,3 @@ class VisualResourceTests(unittest.TestCase):
             "avatar/src/commonMain/composeResources/files/public_suffix_list.dat",
         ):
             self.assertFalse(visual_resource_violations(Path(path)))
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -94,10 +94,6 @@ public class AccountsState(
         connect(draft.copy(trustedOrigins = draft.trustedOrigins + origin))
     }
 
-    public fun cancelHost() {
-        cancelConnect()
-    }
-
     /** Drops pending credentials and cancels a connection when its sheet closes. */
     public fun cancelConnect() {
         connecting?.cancel()

@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -20,16 +19,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
@@ -216,6 +212,7 @@ internal fun PanelHeader(
     actions: (@Composable RowScope.() -> Unit)?,
     content: @Composable () -> Unit,
 ) {
+    val endInset = if (actions == null && action.content == null) PanelTokens.headerInset else PanelTokens.panelInset
     Box(
         Modifier
             .fillMaxWidth()
@@ -227,14 +224,7 @@ internal fun PanelHeader(
                 .heightIn(min = PanelTokens.headerRowHeight)
                 .padding(
                     start = if (navigation == null) PanelTokens.headerInset else PanelTokens.navigationContentStart,
-                    end =
-                        if (actions == null &&
-                            action.content == null
-                        ) {
-                            PanelTokens.headerInset
-                        } else {
-                            PanelTokens.panelInset
-                        },
+                    end = endInset,
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -267,14 +257,7 @@ internal fun PanelHeader(
 private fun ExpansionRoom(motion: PanelMotion) {
     Column(Modifier.clipToBounds()) {
         Box(Modifier.weight(1f).fillMaxWidth()) { motion.expanded() }
-        Box(
-            Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(vertical = PanelTokens.handlePadding)
-                .size(PanelTokens.handleWidth, PanelTokens.handleHeight)
-                .clip(CircleShape)
-                .background(OtusColors.bgLight),
-        )
+        PanelHandle()
     }
 }
 

@@ -108,7 +108,7 @@ internal fun PrimaryShell(
             )
             PrimaryLabel(front.face, Modifier.align(Alignment.CenterStart)) { 1f - progress() / fadeStart }
         }
-        menu.Menu(primary, end = true)
+        menu.Menu(primary.menu, end = true)
         if (context != null && context.choices.isNotEmpty()) ContextChoices(context, Modifier.matchParentSize())
     }
 }

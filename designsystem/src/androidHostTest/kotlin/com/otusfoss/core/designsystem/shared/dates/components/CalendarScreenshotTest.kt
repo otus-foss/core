@@ -16,8 +16,6 @@ import kotlinx.datetime.YearMonth
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 
 /**
@@ -25,8 +23,6 @@ import kotlin.test.Test
  * so every shot passes a start date in a past month and none shows the unselected state.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CalendarScreenshotTest {
     @get:Rule
     val compose = createComposeRule()

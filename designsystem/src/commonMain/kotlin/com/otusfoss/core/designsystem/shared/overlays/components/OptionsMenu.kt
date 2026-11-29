@@ -95,7 +95,7 @@ private fun ToggleOption(item: OptionsItem.Toggle) {
     OptionsRow(
         item.icon,
         item.label,
-        item.detail,
+        detail = null,
         Modifier.toggleable(item.checked, role = Role.Switch, onValueChange = item.onCheckedChange),
     ) { ToggleSwitch(item.checked) }
 }

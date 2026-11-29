@@ -24,7 +24,6 @@ public data class SpeakToAs(
 ) {
     internal object Serializer : JsContactSerializer<SpeakToAs>(
         generatedSerializer(),
-        "SpeakToAs",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -45,7 +44,6 @@ public data class Pronouns(
 ) {
     internal object Serializer : JsContactSerializer<Pronouns>(
         generatedSerializer(),
-        "Pronouns",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -61,22 +59,10 @@ public data class Pronouns(
 public value class GrammaticalGender(
     public val value: String,
 ) {
-    /** The registered grammatical genders (RFC 9553, section 2.2.4). */
+    /** Some registered grammatical genders (RFC 9553, section 2.2.4). */
     public companion object {
-        /** The animate gender, in languages that split nouns into animate and inanimate. */
-        public val Animate: GrammaticalGender = GrammaticalGender("animate")
-
-        /** The common gender, in languages such as Swedish that merged masculine and feminine. */
-        public val Common: GrammaticalGender = GrammaticalGender("common")
-
         /** The feminine gender, as in the German salutation "Sehr geehrte". */
         public val Feminine: GrammaticalGender = GrammaticalGender("feminine")
-
-        /** The inanimate gender, the counterpart of [Animate]. */
-        public val Inanimate: GrammaticalGender = GrammaticalGender("inanimate")
-
-        /** The masculine gender, as in the German salutation "Sehr geehrter". */
-        public val Masculine: GrammaticalGender = GrammaticalGender("masculine")
 
         /** The neuter gender, in languages such as German that have one. */
         public val Neuter: GrammaticalGender = GrammaticalGender("neuter")

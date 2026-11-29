@@ -5,6 +5,7 @@ import com.otusfoss.core.jmap.login.JmapLogin
 import com.otusfoss.core.jmap.login.LoginSecret
 import com.otusfoss.core.jmap.login.LoginStore
 import com.otusfoss.core.jmap.login.LoginStoreException
+import com.otusfoss.core.storage.InMemoryStringMapStore
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +15,7 @@ class PushSubscriptionFailuresTest {
     @Test
     fun anEndpointWithoutKeysIsRefusedWithoutAskingTheServer() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             val server = Server { created() }
             subscriptions(server, store).run {
                 setEndpoint("ada", endpoint.copy(keys = null))
@@ -27,19 +28,19 @@ class PushSubscriptionFailuresTest {
     @Test
     fun unreadableLoginsLeaveTheRecordsAsTheyAre() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             subscribed(store)
-            val before = store.records
+            val before = store.saved
             val server = Server { created() }
             subscriptions(server, store, logins = Broken(listsLogins = false)).sync()
-            assertEquals(before, store.records)
+            assertEquals(before, store.saved)
             assertTrue(server.sent.isEmpty(), server.sent.toString())
         }
 
     @Test
     fun anUnreadableSecretKeepsTheRecordForTheNextSync() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             subscriptions(Server { created() }, store, logins = Broken(listsLogins = true)).run {
                 setEndpoint("ada", endpoint)
                 sync()
@@ -50,7 +51,7 @@ class PushSubscriptionFailuresTest {
     @Test
     fun forgettingWithUnreadableLoginsStillDropsTheRecord() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             subscribed(store)
             subscriptions(Server { created() }, store, logins = Broken(listsLogins = false)).run {
                 forget("ada")

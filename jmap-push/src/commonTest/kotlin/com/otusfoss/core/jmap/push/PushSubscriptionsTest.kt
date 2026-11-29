@@ -1,6 +1,7 @@
 package com.otusfoss.core.jmap.push
 
 import com.otusfoss.core.jmap.PushMessage
+import com.otusfoss.core.storage.InMemoryStringMapStore
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,7 +12,7 @@ class PushSubscriptionsTest {
     @Test
     fun anEndpointBecomesASubscriptionThatAVerificationActivates() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             val server = subscribingServer()
             val push = subscriptions(server, store)
             push.setEndpoint("ada", endpoint)
@@ -40,7 +41,7 @@ class PushSubscriptionsTest {
     @Test
     fun aNewEndpointReplacesTheOldAndEarlierSubscriptionsOfThisDevice() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             val first = subscribingServer()
             createdSubscription(store, first)
             val second =
@@ -65,7 +66,7 @@ class PushSubscriptionsTest {
     @Test
     fun pushingMoreTypesReplacesTheSubscription() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             subscribed(store)
             val server = subscribingServer()
             subscriptions(server, store, types = listOf("EmailDelivery", "Email")).sync()
@@ -77,7 +78,7 @@ class PushSubscriptionsTest {
     @Test
     fun aServerWithoutPushSubscriptionsIsMarkedRefused() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             val server = Server { """{"methodResponses": [["error", {"type": "unknownMethod"}, "c0"]]}""" }
             subscriptions(server, store).run {
                 setEndpoint("ada", endpoint)
@@ -89,7 +90,7 @@ class PushSubscriptionsTest {
     @Test
     fun clearingTheEndpointDeletesTheSubscription() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             createdSubscription(store)
             val server = Server { DESTROYED }
             subscriptions(server, store).run {
@@ -103,13 +104,13 @@ class PushSubscriptionsTest {
     @Test
     fun anUnreachableServerKeepsTheRecordForTheNextSync() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             val server = Server { """{"methodResponses": [["error", {"type": "serverFail"}, "c0"]]}""" }
             subscriptions(server, store).run {
                 setEndpoint("ada", endpoint)
                 sync()
                 assertEquals(mapOf("ada" to PushStatus.Waiting), status())
             }
-            assertFalse(store.records.isEmpty())
+            assertFalse(store.saved.isEmpty())
         }
 }

@@ -34,7 +34,6 @@ public data class Name(
 ) {
     internal object Serializer : JsContactSerializer<Name>(
         generatedSerializer(),
-        "Name",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -55,7 +54,6 @@ public data class NameComponent(
 ) {
     internal object Serializer : JsContactSerializer<NameComponent>(
         generatedSerializer(),
-        "NameComponent",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -70,7 +68,7 @@ public data class NameComponent(
 public value class NameComponentKind(
     public val value: String,
 ) {
-    /** The registered component kinds (RFC 9553, section 2.2.1.2). */
+    /** Some registered component kinds (RFC 9553, section 2.2.1.2). */
     public companion object {
         /** An honorific title or prefix, such as "Mr.", "Ms.", or "Dr.". */
         public val Title: NameComponentKind = NameComponentKind("title")
@@ -92,12 +90,6 @@ public value class NameComponentKind(
 
         /** A generation marker, such as "Jr." or "III". */
         public val Generation: NameComponentKind = NameComponentKind("generation")
-
-        /**
-         * The verbatim text between two ordered components. It takes precedence over
-         * [Name.defaultSeparator]. Two separators must not be adjacent, and unordered names have none.
-         */
-        public val Separator: NameComponentKind = NameComponentKind("separator")
     }
 }
 
@@ -110,15 +102,9 @@ public value class NameComponentKind(
 public value class PhoneticSystem(
     public val value: String,
 ) {
-    /** The registered phonetic systems (RFC 9553, section 1.5.4). */
+    /** Some registered phonetic systems (RFC 9553, section 1.5.4). */
     public companion object {
         /** The International Phonetic Alphabet. */
         public val Ipa: PhoneticSystem = PhoneticSystem("ipa")
-
-        /** Jyutping, the Cantonese romanization system. */
-        public val Jyut: PhoneticSystem = PhoneticSystem("jyut")
-
-        /** Hanyu Pinyin, the Standard Mandarin romanization system. */
-        public val Piny: PhoneticSystem = PhoneticSystem("piny")
     }
 }

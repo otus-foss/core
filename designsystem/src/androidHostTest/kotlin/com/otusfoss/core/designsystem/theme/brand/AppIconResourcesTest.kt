@@ -2,15 +2,18 @@ package com.otusfoss.core.designsystem.theme.brand
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import com.otusfoss.core.designsystem.theme.colors.AccentPreset
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertNotEquals
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(qualifiers = ROBOLECTRIC_DEFAULT_DEVICE)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
 class AppIconResourcesTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 

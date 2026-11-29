@@ -31,57 +31,12 @@ import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
-/**
- * The thread strip above the read view's action bar: the [heading], the avatar of the page's
- * sender with a title such as "Latest" or the sender's name, and under it [PageDots] for the page
- * at [current] of [count] with the [detail], such as "5/6 · 10 Oct". [trailing] holds short folder
- * hints before the chevron. The dots and [detail] always show in full; [trailing] gets the width
- * they leave, and the title gives way to both. A `FirstFit` lets it shorten itself. The whole strip
- * is one button that runs [onClick], usually to grow it into a [ThreadList]; screen readers hear
- * "<title>, message x of n, <detail>".
- */
-@Composable
-internal fun PositionStrip(
-    heading: NamedAvatar,
-    count: Int,
-    current: Int,
-    detail: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    trailing: @Composable RowScope.() -> Unit = {},
-) {
-    val position = StripPosition(count, current, detail)
-    PositionCard(position.spoken(heading), onClick, modifier) {
-        PositionInfo(heading, position, Modifier.weight(1f), trailing)
-    }
-}
-
-/**
- * The same strip, which screen readers hear as [description] when it is not null. The caller
- * then names what [trailing] shows too, such as the sender, the date, and the folders.
- */
-@Composable
-internal fun PositionStrip(
-    heading: NamedAvatar,
-    count: Int,
-    current: Int,
-    detail: String,
-    onClick: () -> Unit,
-    description: String?,
-    trailing: @Composable RowScope.() -> Unit = {},
-) {
-    val position = StripPosition(count, current, detail)
-    PositionCard(description ?: position.spoken(heading), onClick, Modifier) {
-        PositionInfo(heading, position, Modifier.weight(1f), trailing)
-    }
-}
-
-/** Where the page sits, as a [PositionStrip] shows it. */
+/** Where the page sits, as a [TurningPositionStrip] shows it. */
 internal class StripPosition(
     val count: Int,
     val current: Int,
     val detail: String,
-    val turn: TurnProgress? = null,
+    val turn: TurnProgress?,
 ) {
     /** What screen readers hear without a description of the caller's: "<title>, message x of n, <detail>". */
     fun spoken(heading: NamedAvatar): String = "${heading.name}, message ${current + 1} of $count, $detail"

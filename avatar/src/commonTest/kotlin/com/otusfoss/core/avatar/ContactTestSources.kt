@@ -13,6 +13,16 @@ internal suspend fun ContactAvatarSource.photoOf(
     external: Boolean,
 ): AvatarImage? = (avatar(request, external) as? ContactAvatar.Photo)?.image
 
+/** An image loader that adds each URL it is asked for to [urls] and answers with [answer]. */
+internal fun recordingLoader(
+    urls: MutableList<String>,
+    answer: (String) -> AvatarImage?,
+): AvatarImageLoader =
+    AvatarImageLoader { url ->
+        urls += url
+        answer(url)
+    }
+
 /** Ada's saved login, with the password "secret", on the test server. */
 internal fun adaLogins(): InMemoryLoginStore =
     InMemoryLoginStore().apply {

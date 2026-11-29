@@ -2,15 +2,11 @@ package com.otusfoss.core.designsystem.shared.controls.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.GenericShape
-import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -58,7 +54,7 @@ public fun ButtonPair(
         {
             SecondaryHalf(secondary)
             ActionButton(primary.label, primary.onClick, primary = true, enabled = primary.enabled) {
-                PrimaryLabel(primary.label, primary.enabled, busy = false)
+                PrimaryLabel(primary.label, primary.enabled)
             }
         },
         modifier
@@ -112,34 +108,20 @@ private fun Modifier.pairTrack(): Modifier =
         )
     }
 
-/** A primary button's label, with a progress ring after it while [busy]. */
+/** A primary button's label, greyed out while not [enabled]. */
 @Composable
 internal fun PrimaryLabel(
     label: String,
     enabled: Boolean,
-    busy: Boolean,
 ) {
-    val color = if (enabled) OtusColors.text1 else OtusColors.text3
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.inlineGap),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            label,
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = panelTextStyle(),
-            color = color,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-        )
-        if (busy) {
-            CircularProgressIndicator(
-                Modifier.size(ControlTokens.progressSize),
-                color = color,
-                strokeWidth = ControlTokens.progressStroke,
-            )
-        }
-    }
+    Text(
+        label,
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        style = panelTextStyle(),
+        color = if (enabled) OtusColors.text1 else OtusColors.text3,
+        fontWeight = FontWeight.SemiBold,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable

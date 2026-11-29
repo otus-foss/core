@@ -27,18 +27,14 @@ class HttpAvatarImageLoaderTest {
     fun publicImagesNeverReceiveCredentials() =
         runTest {
             val bytes = byteArrayOf(1, 2, 3)
-            val loader =
-                HttpAvatarImageLoader(
-                    avatarEngine { request ->
-                        assertNull(request.headers[HttpHeaders.Authorization])
-                        assertNull(request.headers[HttpHeaders.Cookie])
-                        respond(bytes, headers = pngHeaders)
-                    },
-                )
-            try {
+            HttpAvatarImageLoader(
+                avatarEngine { request ->
+                    assertNull(request.headers[HttpHeaders.Authorization])
+                    assertNull(request.headers[HttpHeaders.Cookie])
+                    respond(bytes, headers = pngHeaders)
+                },
+            ).use { loader ->
                 assertContentEquals(bytes, loader.load("https://company.com/favicon.png")?.bytes)
-            } finally {
-                loader.close()
             }
         }
 
@@ -46,14 +42,12 @@ class HttpAvatarImageLoaderTest {
     fun insecureCredentialBearingAndInternalUrlsAreRefusedBeforeFetching() =
         runTest {
             var calls = 0
-            val loader =
-                HttpAvatarImageLoader(
-                    avatarEngine {
-                        calls++
-                        error("URL must be refused")
-                    },
-                )
-            try {
+            HttpAvatarImageLoader(
+                avatarEngine {
+                    calls++
+                    error("URL must be refused")
+                },
+            ).use { loader ->
                 listOf(
                     "http://company.com/a.png",
                     "https://user:pass@company.com/a.png",
@@ -66,8 +60,6 @@ class HttpAvatarImageLoaderTest {
                     "https://company.com:22/a.png",
                 ).forEach { assertNull(loader.load(it)) }
                 assertEquals(0, calls)
-            } finally {
-                loader.close()
             }
         }
 
@@ -76,32 +68,30 @@ class HttpAvatarImageLoaderTest {
         runTest {
             val urls = mutableListOf<String>()
             val bytes = byteArrayOf(1, 2, 3)
-            val loader =
-                HttpAvatarImageLoader(
-                    avatarEngine { request ->
-                        urls += request.url.toString()
-                        assertNull(request.headers[HttpHeaders.Authorization])
-                        assertNull(request.headers[HttpHeaders.Cookie])
-                        when (request.url.encodedPath) {
-                            "/favicon.png" -> {
-                                respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "/icons/icon"))
-                            }
-
-                            "/icons/icon" -> {
-                                respond(
-                                    "",
-                                    HttpStatusCode.MovedPermanently,
-                                    headersOf(HttpHeaders.Location, "https://cdn.example.net/icon.png"),
-                                )
-                            }
-
-                            else -> {
-                                respond(bytes, headers = pngHeaders)
-                            }
+            HttpAvatarImageLoader(
+                avatarEngine { request ->
+                    urls += request.url.toString()
+                    assertNull(request.headers[HttpHeaders.Authorization])
+                    assertNull(request.headers[HttpHeaders.Cookie])
+                    when (request.url.encodedPath) {
+                        "/favicon.png" -> {
+                            respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "/icons/icon"))
                         }
-                    },
-                )
-            try {
+
+                        "/icons/icon" -> {
+                            respond(
+                                "",
+                                HttpStatusCode.MovedPermanently,
+                                headersOf(HttpHeaders.Location, "https://cdn.example.net/icon.png"),
+                            )
+                        }
+
+                        else -> {
+                            respond(bytes, headers = pngHeaders)
+                        }
+                    }
+                },
+            ).use { loader ->
                 assertContentEquals(bytes, loader.load("https://company.com/favicon.png?old=1")?.bytes)
                 assertEquals(
                     listOf(
@@ -111,8 +101,6 @@ class HttpAvatarImageLoaderTest {
                     ),
                     urls,
                 )
-            } finally {
-                loader.close()
             }
         }
 
@@ -133,18 +121,14 @@ class HttpAvatarImageLoaderTest {
                 "https://[fe80::1]/icon.png",
             )) {
                 var calls = 0
-                val loader =
-                    HttpAvatarImageLoader(
-                        avatarEngine {
-                            calls++
-                            respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, target))
-                        },
-                    )
-                try {
+                HttpAvatarImageLoader(
+                    avatarEngine {
+                        calls++
+                        respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, target))
+                    },
+                ).use { loader ->
                     assertNull(loader.load("https://company.com/favicon.png"))
                     assertEquals(1, calls)
-                } finally {
-                    loader.close()
                 }
             }
         }
@@ -154,20 +138,16 @@ class HttpAvatarImageLoaderTest {
         runTest {
             for (loop in listOf(true, false)) {
                 var calls = 0
-                val loader =
-                    HttpAvatarImageLoader(
-                        avatarEngine {
-                            calls++
-                            val next =
-                                if (loop) "https://company.com/icon" else "https://company.com/icon$calls"
-                            respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, next))
-                        },
-                    )
-                try {
+                HttpAvatarImageLoader(
+                    avatarEngine {
+                        calls++
+                        val next =
+                            if (loop) "https://company.com/icon" else "https://company.com/icon$calls"
+                        respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, next))
+                    },
+                ).use { loader ->
                     assertNull(loader.load("https://company.com/icon"))
                     assertEquals(if (loop) 1 else 4, calls)
-                } finally {
-                    loader.close()
                 }
             }
         }
@@ -175,37 +155,29 @@ class HttpAvatarImageLoaderTest {
     @Test
     fun oversizedBodiesAreRejectedWithoutAContentLength() =
         runTest {
-            val loader =
-                HttpAvatarImageLoader(
-                    avatarEngine {
-                        val bytes = ByteArray(MAX_AVATAR_BYTES.toInt() + 1)
-                        respond(bytes, headers = pngHeaders)
-                    },
-                )
-            try {
+            HttpAvatarImageLoader(
+                avatarEngine {
+                    val bytes = ByteArray(MAX_AVATAR_BYTES.toInt() + 1)
+                    respond(bytes, headers = pngHeaders)
+                },
+            ).use { loader ->
                 assertNull(loader.load("https://company.com/a.png"))
-            } finally {
-                loader.close()
             }
         }
 
     @Test
     fun htmlSvgAndHttpErrorsDoNotBecomeAvatars() =
         runTest {
-            val loader =
-                HttpAvatarImageLoader(
-                    avatarEngine { request ->
-                        when (request.url.encodedPath) {
-                            "/html" -> respond("<html/>", headers = htmlHeaders)
-                            "/svg" -> respond("<svg/>", headers = svgHeaders)
-                            else -> respond("", HttpStatusCode.NotFound)
-                        }
-                    },
-                )
-            try {
+            HttpAvatarImageLoader(
+                avatarEngine { request ->
+                    when (request.url.encodedPath) {
+                        "/html" -> respond("<html/>", headers = htmlHeaders)
+                        "/svg" -> respond("<svg/>", headers = svgHeaders)
+                        else -> respond("", HttpStatusCode.NotFound)
+                    }
+                },
+            ).use { loader ->
                 listOf("html", "svg", "missing").forEach { assertNull(loader.load("https://company.com/$it")) }
-            } finally {
-                loader.close()
             }
         }
 
@@ -214,18 +186,14 @@ class HttpAvatarImageLoaderTest {
         runTest {
             for (failure in listOf(IllegalStateException("Offline"), AssertionError("Page failed"))) {
                 var calls = 0
-                val loader =
-                    HttpAvatarImageLoader(
-                        avatarEngine {
-                            calls++
-                            throw failure
-                        },
-                    )
-                try {
+                HttpAvatarImageLoader(
+                    avatarEngine {
+                        calls++
+                        throw failure
+                    },
+                ).use { loader ->
                     assertNull(loader.websitePage("https://company.com/"))
                     assertEquals(1, calls)
-                } finally {
-                    loader.close()
                 }
             }
         }
@@ -233,12 +201,9 @@ class HttpAvatarImageLoaderTest {
     @Test
     fun websitePageCancellationPropagates() =
         runTest {
-            val loader = HttpAvatarImageLoader(avatarEngine { throw CancellationException("Page cancelled") })
-            try {
+            HttpAvatarImageLoader(avatarEngine { throw CancellationException("Page cancelled") }).use { loader ->
                 val cancellation = assertFailsWith<CancellationException> { loader.websitePage("https://company.com/") }
                 assertEquals("Page cancelled", cancellation.message)
-            } finally {
-                loader.close()
             }
         }
 
@@ -246,22 +211,18 @@ class HttpAvatarImageLoaderTest {
     fun timeoutIncludesTheEntireRedirectChain() =
         runTest {
             var calls = 0
-            val loader =
-                HttpAvatarImageLoader(
-                    avatarEngine {
-                        calls++
-                        delay(3_000)
-                        respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "/icon$calls"))
-                    },
-                )
-            try {
+            HttpAvatarImageLoader(
+                avatarEngine {
+                    calls++
+                    delay(3_000)
+                    respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "/icon$calls"))
+                },
+            ).use { loader ->
                 assertNull(loader.load("https://company.com/favicon.png"))
                 assertEquals(2, calls)
                 calls = 0
                 assertNull(loader.websitePage("https://company.com/"))
                 assertEquals(2, calls)
-            } finally {
-                loader.close()
             }
         }
 

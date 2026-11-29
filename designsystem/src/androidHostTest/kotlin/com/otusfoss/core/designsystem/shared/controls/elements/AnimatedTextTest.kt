@@ -22,9 +22,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w320dp-h480dp-mdpi")
+@Config(qualifiers = "w320dp-h480dp-mdpi")
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
 class AnimatedTextTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val label = mutableStateOf("January")

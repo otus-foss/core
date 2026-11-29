@@ -29,8 +29,6 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 internal class BarMenu {
     private var open by mutableStateOf(false)
 
-    fun click(action: BarAction): () -> Unit = click(action.menu, action.action.onClick)
-
     /** Runs [run], or opens [menu] when it has choices. */
     fun click(
         menu: List<UiAction>,
@@ -38,18 +36,9 @@ internal class BarMenu {
     ): () -> Unit = { if (menu.isEmpty()) run() else open = true }
 
     /**
-     * [action]'s open menu, one bar gap above the button and lined up with its [end] or start edge.
-     * It shows at once, without unrolling, since the button's tap asked for it.
+     * [actions] in the open menu, one bar gap above the button and lined up with its [end] or start
+     * edge. It shows at once, without unrolling, since the button's tap asked for it.
      */
-    @Composable
-    fun Menu(
-        action: BarAction,
-        end: Boolean = false,
-    ) {
-        Menu(action.menu, end)
-    }
-
-    /** [actions] in the open menu, placed as for an action's own. */
     @Composable
     fun Menu(
         actions: List<UiAction>,
@@ -86,7 +75,7 @@ internal fun Modifier.primaryButton(
     shape: Shape,
 ): Modifier {
     val interactions = remember { MutableInteractionSource() }
-    val onClick = menu.click(primary)
+    val onClick = menu.click(primary.menu, primary.action.onClick)
     return semantics {
         contentDescription =
             listOfNotNull(
