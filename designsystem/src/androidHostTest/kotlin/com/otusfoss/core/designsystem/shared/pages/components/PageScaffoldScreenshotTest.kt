@@ -12,13 +12,9 @@ import com.otusfoss.core.designsystem.shared.settings.elements.ValueButton
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PageScaffoldScreenshotTest {
     @get:Rule
     val compose = createComposeRule()

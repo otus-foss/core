@@ -7,11 +7,9 @@ import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
 class AccountAvatarEditorTest {
     @get:Rule
     val compose = createComposeRule()

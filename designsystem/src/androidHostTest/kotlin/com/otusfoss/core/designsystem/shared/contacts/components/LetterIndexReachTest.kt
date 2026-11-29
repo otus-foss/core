@@ -20,18 +20,21 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
-import kotlin.test.assertFalse
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** Letters past the screen stay reachable, and the press zone follows the layout direction. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(qualifiers = ROBOLECTRIC_DEFAULT_DEVICE)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
 class LetterIndexReachTest {
     @get:Rule
     val compose = createComposeRule()
@@ -54,48 +57,35 @@ class LetterIndexReachTest {
     }
 
     @Test
-    fun inRightToLeftAPressNearTheRightEdgeOpensTheIndex() {
-        show(SHORT, LayoutDirection.Rtl)
-
-        pressAt(fromLeft = false)
-
-        assertTrue(indexShown())
-    }
+    fun inRightToLeftAPressNearTheRightEdgeOpensTheIndex() =
+        assertPress(LayoutDirection.Rtl, LetterIndexSide.Start, fromLeft = false, opens = true)
 
     @Test
-    fun inRightToLeftAShortPressNearTheLeftEdgeDoesNotOpenTheIndex() {
-        show(SHORT, LayoutDirection.Rtl)
-
-        pressAt(fromLeft = true)
-
-        assertFalse(indexShown())
-    }
+    fun inRightToLeftAShortPressNearTheLeftEdgeDoesNotOpenTheIndex() =
+        assertPress(LayoutDirection.Rtl, LetterIndexSide.Start, fromLeft = true, opens = false)
 
     @Test
-    fun inLeftToRightAPressNearTheLeftEdgeOpensTheIndex() {
-        show(SHORT, LayoutDirection.Ltr)
-
-        pressAt(fromLeft = true)
-
-        assertTrue(indexShown())
-    }
+    fun inLeftToRightAPressNearTheLeftEdgeOpensTheIndex() =
+        assertPress(LayoutDirection.Ltr, LetterIndexSide.Start, fromLeft = true, opens = true)
 
     @Test
-    fun withLettersOnTheEndAPressNearTheRightEdgeOpensTheIndex() {
-        show(SHORT, LayoutDirection.Ltr, LetterIndexSide.End)
-
-        pressAt(fromLeft = false)
-
-        assertTrue(indexShown())
-    }
+    fun withLettersOnTheEndAPressNearTheRightEdgeOpensTheIndex() =
+        assertPress(LayoutDirection.Ltr, LetterIndexSide.End, fromLeft = false, opens = true)
 
     @Test
-    fun withLettersOnTheEndAShortPressNearTheLeftEdgeDoesNotOpenTheIndex() {
-        show(SHORT, LayoutDirection.Ltr, LetterIndexSide.End)
+    fun withLettersOnTheEndAShortPressNearTheLeftEdgeDoesNotOpenTheIndex() =
+        assertPress(LayoutDirection.Ltr, LetterIndexSide.End, fromLeft = true, opens = false)
 
-        pressAt(fromLeft = true)
-
-        assertFalse(indexShown())
+    /** Presses near one edge of [SHORT]'s handle and checks whether that opened the index. */
+    private fun assertPress(
+        direction: LayoutDirection,
+        side: LetterIndexSide,
+        fromLeft: Boolean,
+        opens: Boolean,
+    ) {
+        show(SHORT, direction, side)
+        pressAt(fromLeft)
+        assertEquals(opens, indexShown())
     }
 
     private fun show(
