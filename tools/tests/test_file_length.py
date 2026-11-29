@@ -19,41 +19,29 @@ class FileLengthTests(unittest.TestCase):
     def check(self, lines, header="// Source file", suffix=".kt"):
         return file_length_violations(Path("Example" + suffix), source(lines, header))
 
-    def test_kotlin_boundary(self):
-        self.assertFalse(self.check(300))
-        self.assertTrue(self.check(301))
-
-    def test_swift_boundary(self):
-        self.assertFalse(self.check(200, suffix=".swift"))
-        self.assertTrue(self.check(201, suffix=".swift"))
-
-    def test_valid_kotlin_exception_and_its_boundary(self):
-        self.assertFalse(self.check(420, HEADER))
-        self.assertTrue(self.check(421, HEADER))
-
-    def test_valid_swift_exception(self):
-        self.assertFalse(self.check(250, HEADER, suffix=".swift"))
-
-    def test_unused_exception_fails(self):
-        self.assertTrue(self.check(300, HEADER))
-
-    def test_reason_required(self):
-        self.assertTrue(self.check(301, "// otus-file-length: 420"))
-        self.assertTrue(self.check(301, "// otus-file-length: 420 -- too long"))
-
-    def test_limit_must_be_larger_than_default(self):
-        self.assertTrue(self.check(301, HEADER.replace("420", "300")))
-
-    def test_unbounded_or_negative_limits_rejected(self):
-        for limit in ["ignore", "-1", "0", "9999999"]:
-            with self.subTest(limit=limit):
-                self.assertTrue(self.check(301, HEADER.replace("420", limit)))
-
-    def test_exception_must_be_on_first_line(self):
-        self.assertTrue(self.check(301, "// license\n" + HEADER))
-
-    def test_duplicate_directives_rejected(self):
-        self.assertTrue(self.check(301, HEADER + "\n" + HEADER))
+    def test_limits_and_exceptions(self):
+        # (case, lines, first line, suffix, whether the file fails)
+        cases = [
+            ("kotlin at the limit", 300, None, ".kt", False),
+            ("kotlin over the limit", 301, None, ".kt", True),
+            ("swift at the limit", 200, None, ".swift", False),
+            ("swift over the limit", 201, None, ".swift", True),
+            ("kotlin within its exception", 420, HEADER, ".kt", False),
+            ("kotlin over its exception", 421, HEADER, ".kt", True),
+            ("swift within its exception", 250, HEADER, ".swift", False),
+            ("unused exception", 300, HEADER, ".kt", True),
+            ("missing reason", 301, "// otus-file-length: 420", ".kt", True),
+            ("short reason", 301, "// otus-file-length: 420 -- too long", ".kt", True),
+            ("limit not above the default", 301, HEADER.replace("420", "300"), ".kt", True),
+            ("exception not on the first line", 301, "// license\n" + HEADER, ".kt", True),
+            ("duplicate directives", 301, HEADER + "\n" + HEADER, ".kt", True),
+        ] + [
+            (f"limit {limit}", 301, HEADER.replace("420", limit), ".kt", True)
+            for limit in ["ignore", "-1", "0", "9999999"]
+        ]
+        for case, lines, header, suffix, fails in cases:
+            with self.subTest(case):
+                self.assertEqual(bool(self.check(lines, header or "// Source file", suffix)), fails)
 
     def test_newline_styles_count_equally(self):
         text = source(301).replace("\n", "\r\n")
@@ -65,7 +53,3 @@ class FileLengthTests(unittest.TestCase):
         errors = violations(path, source(310, header))
         self.assertTrue(any("cannot depend on Mail" in error for error in errors))
         self.assertFalse(any("file has" in error for error in errors))
-
-
-if __name__ == "__main__":
-    unittest.main()

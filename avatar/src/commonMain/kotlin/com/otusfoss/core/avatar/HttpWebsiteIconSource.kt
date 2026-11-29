@@ -5,11 +5,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Prefer large raster icons advertised by the website over small legacy favicons. */
-public class HttpWebsiteIconSource(
+internal class HttpWebsiteIconSource(
     private val images: HttpAvatarImageLoader,
-) : DomainIconSource {
-    /** Parses off the caller's thread, which may be the UI thread, since the page is untrusted. */
-    override suspend fun icon(domain: String): AvatarImage? =
+) {
+    /**
+     * The icon of the website at [domain], a hostname, never an email address or credentials. Parses
+     * off the caller's thread, which may be the UI thread, since the page is untrusted.
+     */
+    suspend fun icon(domain: String): AvatarImage? =
         avatarOrNull {
             val page = images.websitePage("https://$domain/") ?: return@avatarOrNull null
             val urls = withContext(Dispatchers.Default) { websiteIconUrls(page) }

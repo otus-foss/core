@@ -20,7 +20,6 @@ import com.otusfoss.core.designsystem.shared.controls.elements.ExpandChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.SilentAvatarStack
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ScopeSheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
@@ -29,8 +28,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * Heads one account's part of a list, such as its folders: a small [avatar], the account's
- * [title], a [detail] such as "6 folders", an optional [action] such as a New folder button, and
- * a chevron. Tapping it folds the part away.
+ * [title], an optional [action] such as a New folder button, and a chevron. Tapping it folds the
+ * part away.
  */
 @Composable
 public fun AccountGroupRow(
@@ -39,7 +38,6 @@ public fun AccountGroupRow(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    detail: String? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
@@ -56,7 +54,6 @@ public fun AccountGroupRow(
     ) {
         SilentAvatarStack(listOf(avatar), ScopeSheetTokens.childAvatar)
         Text(title, Modifier.weight(1f), style = panelTextStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (detail != null) Text(detail, style = panelTextStyle(), color = OtusColors.text3, maxLines = 1)
         // The same two columns as a FolderSettingRow's settings icon and drag handle.
         TrailingIcons(first = action, last = { ExpandChevron(expanded) })
     }

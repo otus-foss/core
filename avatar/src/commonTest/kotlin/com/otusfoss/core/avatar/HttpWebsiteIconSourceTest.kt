@@ -22,42 +22,40 @@ class HttpWebsiteIconSourceTest {
         runTest {
             val urls = mutableListOf<String>()
             val bytes = byteArrayOf(1, 2, 3)
-            val loader =
-                HttpAvatarImageLoader(
-                    MockEngine(
-                        MockEngineConfig().apply {
-                            dispatcher = StandardTestDispatcher(testScheduler)
-                            addHandler { request ->
-                                urls += request.url.toString()
-                                when (request.url.host) {
-                                    "pm.me" -> {
-                                        respond(
-                                            "",
-                                            HttpStatusCode.Found,
-                                            headersOf(HttpHeaders.Location, "https://proton.me/mail"),
-                                        )
-                                    }
+            HttpAvatarImageLoader(
+                MockEngine(
+                    MockEngineConfig().apply {
+                        dispatcher = StandardTestDispatcher(testScheduler)
+                        addHandler { request ->
+                            urls += request.url.toString()
+                            when (request.url.host) {
+                                "pm.me" -> {
+                                    respond(
+                                        "",
+                                        HttpStatusCode.Found,
+                                        headersOf(HttpHeaders.Location, "https://proton.me/mail"),
+                                    )
+                                }
 
-                                    else -> {
-                                        if (request.url.encodedPath == "/mail") {
-                                            val html =
-                                                """
-                                                <head>
-                                                <link rel="icon" sizes="32x32" href="/favicons/small.png">
-                                                <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png">
-                                                </head>
-                                                """.trimIndent() + "x".repeat(100_000)
-                                            respond(html, headers = headersOf(HttpHeaders.ContentType, "text/html"))
-                                        } else {
-                                            respond(bytes, headers = headersOf(HttpHeaders.ContentType, "image/png"))
-                                        }
+                                else -> {
+                                    if (request.url.encodedPath == "/mail") {
+                                        val html =
+                                            """
+                                            <head>
+                                            <link rel="icon" sizes="32x32" href="/favicons/small.png">
+                                            <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png">
+                                            </head>
+                                            """.trimIndent() + "x".repeat(100_000)
+                                        respond(html, headers = headersOf(HttpHeaders.ContentType, "text/html"))
+                                    } else {
+                                        respond(bytes, headers = headersOf(HttpHeaders.ContentType, "image/png"))
                                     }
                                 }
                             }
-                        },
-                    ),
-                )
-            try {
+                        }
+                    },
+                ),
+            ).use { loader ->
                 assertContentEquals(bytes, HttpWebsiteIconSource(loader).icon("pm.me")?.bytes)
                 assertEquals(
                     listOf(
@@ -67,8 +65,6 @@ class HttpWebsiteIconSourceTest {
                     ),
                     urls,
                 )
-            } finally {
-                loader.close()
             }
         }
 
@@ -76,27 +72,23 @@ class HttpWebsiteIconSourceTest {
     fun websiteRedirectIntoTheLocalNetworkIsRefusedBeforeFetching() =
         runTest {
             val urls = mutableListOf<String>()
-            val loader =
-                HttpAvatarImageLoader(
-                    MockEngine(
-                        MockEngineConfig().apply {
-                            dispatcher = StandardTestDispatcher(testScheduler)
-                            addHandler { request ->
-                                urls += request.url.toString()
-                                respond(
-                                    "",
-                                    HttpStatusCode.Found,
-                                    headersOf(HttpHeaders.Location, "https://printer.lan/admin"),
-                                )
-                            }
-                        },
-                    ),
-                )
-            try {
+            HttpAvatarImageLoader(
+                MockEngine(
+                    MockEngineConfig().apply {
+                        dispatcher = StandardTestDispatcher(testScheduler)
+                        addHandler { request ->
+                            urls += request.url.toString()
+                            respond(
+                                "",
+                                HttpStatusCode.Found,
+                                headersOf(HttpHeaders.Location, "https://printer.lan/admin"),
+                            )
+                        }
+                    },
+                ),
+            ).use { loader ->
                 assertNull(HttpWebsiteIconSource(loader).icon("attacker.com"))
                 assertEquals(listOf("https://attacker.com/"), urls)
-            } finally {
-                loader.close()
             }
         }
 
@@ -159,36 +151,32 @@ class HttpWebsiteIconSourceTest {
         runTest {
             val paths = mutableListOf<String>()
             val bytes = byteArrayOf(1)
-            val loader =
-                HttpAvatarImageLoader(
-                    MockEngine(
-                        MockEngineConfig().apply {
-                            dispatcher = StandardTestDispatcher(testScheduler)
-                            addHandler { request ->
-                                paths += request.url.encodedPath
-                                if (request.url.encodedPath == "/") {
-                                    respond(
-                                        """
-                                        <link rel=apple-touch-icon href='https://user:pass@other.com/secret.png'>
-                                        <link rel=apple-touch-icon href='http://other.com/insecure.png'>
-                                        <link rel=apple-touch-icon href='https://printer.lan/admin.png'>
-                                        <link rel=apple-touch-icon href='//10.0.0.1/admin.png'>
-                                        <link rel=icon href='/safe.png'>
-                                        """.trimIndent(),
-                                        headers = headersOf(HttpHeaders.ContentType, "text/html"),
-                                    )
-                                } else {
-                                    respond(bytes, headers = headersOf(HttpHeaders.ContentType, "image/png"))
-                                }
+            HttpAvatarImageLoader(
+                MockEngine(
+                    MockEngineConfig().apply {
+                        dispatcher = StandardTestDispatcher(testScheduler)
+                        addHandler { request ->
+                            paths += request.url.encodedPath
+                            if (request.url.encodedPath == "/") {
+                                respond(
+                                    """
+                                    <link rel=apple-touch-icon href='https://user:pass@other.com/secret.png'>
+                                    <link rel=apple-touch-icon href='http://other.com/insecure.png'>
+                                    <link rel=apple-touch-icon href='https://printer.lan/admin.png'>
+                                    <link rel=apple-touch-icon href='//10.0.0.1/admin.png'>
+                                    <link rel=icon href='/safe.png'>
+                                    """.trimIndent(),
+                                    headers = headersOf(HttpHeaders.ContentType, "text/html"),
+                                )
+                            } else {
+                                respond(bytes, headers = headersOf(HttpHeaders.ContentType, "image/png"))
                             }
-                        },
-                    ),
-                )
-            try {
+                        }
+                    },
+                ),
+            ).use { loader ->
                 assertContentEquals(bytes, HttpWebsiteIconSource(loader).icon("company.com")?.bytes)
                 assertEquals(listOf("/", "/safe.png"), paths)
-            } finally {
-                loader.close()
             }
         }
 }

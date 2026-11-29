@@ -126,11 +126,7 @@ class AvatarPersistenceTest {
             val urls = mutableListOf<String>()
             val service =
                 AvatarService(
-                    images =
-                        AvatarImageLoader {
-                            urls += it
-                            null
-                        },
+                    images = recordingLoader(urls) { null },
                     cacheConfig = AvatarCacheConfig(nowMillis = { now }),
                 )
             val proxied = options.copy(iconProxy = IconProxy("https://icons.example.net/{domain}.ico"))

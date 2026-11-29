@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -19,17 +18,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.otusfoss.core.designsystem.resources.Res
-import com.otusfoss.core.designsystem.resources.symbol_close
-import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
-import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
-import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.overlays.elements.Scrim
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -39,14 +34,13 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * A centered popup over a scrim, with a title and a close button. Dismissing changes nothing.
- * Without [closeButton], the popup's own buttons, such as Cancel, are the way out besides the scrim.
+ * A centered popup over a scrim, with a title. Dismissing changes nothing; the popup's own buttons,
+ * such as Cancel, are the way out besides the scrim.
  */
 @Composable
 internal fun DialogFrame(
     title: String,
     onDismiss: () -> Unit,
-    closeButton: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val density = LocalDensity.current
@@ -54,21 +48,8 @@ internal fun DialogFrame(
         CompositionLocalProvider(LocalDensity provides density) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Scrim("Dismiss $title", visible = 1f, onClick = onDismiss)
-                DialogSurface(title, onDismiss.takeIf { closeButton }, content)
+                DialogSurface(title, content)
             }
-        }
-    }
-}
-
-@Composable
-private fun DialogHeading(
-    title: String,
-    onClose: (() -> Unit)?,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f).semantics { heading() }, fontSize = SheetTokens.titleSize)
-        if (onClose != null) {
-            IconButton("Close", onClose, look = IconButtonLook.Plain) { Symbol(Res.drawable.symbol_close) }
         }
     }
 }
@@ -76,10 +57,9 @@ private fun DialogHeading(
 @Composable
 private fun DialogSurface(
     title: String,
-    onClose: (() -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(
+    DialogPanel(
         Modifier
             .safeDrawingPadding()
             .imePadding()
@@ -87,7 +67,26 @@ private fun DialogSurface(
             .widthIn(max = PageTokens.dialogMaxWidth)
             .fillMaxWidth()
             .semantics { paneTitle = title },
-        shape = SmoothCornerShape(SheetTokens.radius),
+        SmoothCornerShape(SheetTokens.radius),
+    ) {
+        Text(title, Modifier.semantics { heading() }, fontSize = SheetTokens.titleSize)
+        content()
+    }
+}
+
+/**
+ * The `bgDark` panel of a popup, cut to [shape] and ringed in `strokeBgDark`, with [content] in a
+ * column inset and spaced as in a sheet.
+ */
+@Composable
+internal fun DialogPanel(
+    modifier: Modifier,
+    shape: Shape,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        modifier,
+        shape = shape,
         color = OtusColors.bgDark,
         contentColor = OtusColors.text1,
         border = BorderStroke(Sizes.borderWidth, OtusColors.strokeBgDark),
@@ -96,10 +95,8 @@ private fun DialogSurface(
             Column(
                 Modifier.padding(SheetTokens.inset),
                 verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
-            ) {
-                DialogHeading(title, onClose)
-                content()
-            }
+                content = content,
+            )
         }
     }
 }

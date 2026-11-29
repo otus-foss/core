@@ -18,11 +18,7 @@ class AvatarBrandLogoTest {
     private val urls = mutableListOf<String>()
     private val service =
         AvatarService(
-            images =
-                AvatarImageLoader {
-                    urls += it
-                    if ("/logo/" in it) logo else icon
-                },
+            images = recordingLoader(urls) { if ("/logo/" in it) logo else icon },
             domains = domains,
         )
 

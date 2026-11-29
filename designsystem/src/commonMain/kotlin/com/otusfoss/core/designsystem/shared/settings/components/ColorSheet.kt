@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,7 +42,7 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
  * Picks any color by hue, intensity and lightness, or by hex code, starting from [initial]. Done
  * runs [onPick] with the color. With [onReset], a Reset button runs it instead, such as to put back
  * the color Otus gives a theme. However the sheet closes, it then runs [onDismiss], so the caller
- * can remove it. [footer] follows the sliders and sees the color as it changes.
+ * can remove it.
  */
 @Composable
 public fun ColorSheet(
@@ -52,7 +51,6 @@ public fun ColorSheet(
     onPick: (Color) -> Unit,
     onDismiss: () -> Unit,
     onReset: (() -> Unit)? = null,
-    footer: @Composable ColumnScope.(Color) -> Unit = {},
 ) {
     var color by remember { mutableStateOf(initial) }
     var hex by remember { mutableStateOf(initial.toHex()) }
@@ -107,7 +105,6 @@ public fun ColorSheet(
                 Brush.horizontalGradient(listOf(0f, HALF, 1f).map { hslColor(hsl.hue, hsl.saturation, it) }),
                 "Lightness",
             )
-            footer(color)
         }
     }
 }

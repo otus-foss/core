@@ -16,17 +16,7 @@ class JmapDownloadStreamTest {
     private val pdfHeaders = headersOf(HttpHeaders.ContentType, "application/pdf; charset=binary")
 
     private fun session(template: String): JmapSession =
-        JmapSession(
-            "https://mail.example.org/jmap/session",
-            "https://mail.example.org/jmap/",
-            "Ada",
-            setOf(JmapCapability.CORE),
-            mapOf("mail" to JmapAccount("Ada", isPersonal = true, isReadOnly = false, emptySet())),
-            emptyMap(),
-            "s",
-            setOf("https://mail.example.org:443"),
-            template,
-        )
+        testSession(accounts = mapOf("mail" to adaAccount()), downloadUrl = template)
 
     @Test
     fun aBlobLargerThanTheResponseLimitArrivesInPieces() =

@@ -43,6 +43,8 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.MenuRows
+import com.otusfoss.core.designsystem.shared.overlays.elements.PopupAlign
+import com.otusfoss.core.designsystem.shared.overlays.elements.popupStart
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
@@ -282,13 +284,7 @@ private object AtGroupBottom : PopupPositionProvider {
         popupContentSize: IntSize,
     ): IntOffset =
         IntOffset(
-            if (layoutDirection ==
-                LayoutDirection.Ltr
-            ) {
-                anchorBounds.left
-            } else {
-                anchorBounds.right - popupContentSize.width
-            },
+            anchorBounds.popupStart(PopupAlign.Start, popupContentSize.width, layoutDirection),
             anchorBounds.bottom - popupContentSize.height,
         )
 }

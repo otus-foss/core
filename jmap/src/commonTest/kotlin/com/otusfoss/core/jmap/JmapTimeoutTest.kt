@@ -17,15 +17,9 @@ class JmapTimeoutTest {
     private val policy = JmapPolicy(requestTimeoutMillis = LIMIT_MILLIS)
 
     private val session =
-        JmapSession(
-            "https://mail.example.org/jmap/session",
-            "https://mail.example.org/jmap/",
-            "Ada",
-            setOf(JmapCapability.CORE, JmapCapability.MAIL),
-            mapOf("d1" to JmapAccount("Ada", isPersonal = true, isReadOnly = false, setOf(JmapCapability.MAIL))),
-            emptyMap(),
-            "s1",
-            setOf("https://mail.example.org:443"),
+        testSession(
+            accounts = mapOf("d1" to adaAccount(setOf(JmapCapability.MAIL))),
+            capabilities = setOf(JmapCapability.CORE, JmapCapability.MAIL),
             downloadUrl = "/download/{accountId}/{blobId}/{name}",
             uploadUrl = "/upload/{accountId}/",
         )

@@ -64,6 +64,9 @@ public fun Instant.toUtcDate(): String {
     return if ('.' in text) text.dropLast(1).trimEnd('0') + "Z" else text
 }
 
+/** [toUtcDate] without the fraction of a second, such as `2026-10-14T08:00:00Z`. */
+public fun Instant.toUtcDateSeconds(): String = Instant.fromEpochSeconds(epochSeconds).toUtcDate()
+
 // date-fullyear = 4DIGIT (RFC 3339, section 5.6). Instant also reads a sign and longer years, and
 // "-0000" would even land inside the range below.
 private val UNSIGNED_YEAR = Regex("""^\d{4}-""")

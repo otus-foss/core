@@ -93,7 +93,7 @@ private fun ConfirmHostPrompt(
     state: AccountsState,
 ) {
     PageNote(confirmHostMessage(host))
-    ButtonPair(UiAction("Cancel", onClick = state::cancelHost), UiAction("Trust $host", onClick = state::trustHost))
+    ButtonPair(UiAction("Cancel", onClick = state::cancelConnect), UiAction("Trust $host", onClick = state::trustHost))
 }
 
 private fun statusText(

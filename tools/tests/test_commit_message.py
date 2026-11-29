@@ -111,15 +111,18 @@ class GitHookTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="otus commit test ") as directory:
             repo = Path(directory)
 
-            def git(*args, check=True):
+            def run(*command, check=True):
                 return subprocess.run(
-                    ["git", *args],
+                    [str(part) for part in command],
                     cwd=repo,
                     env=ISOLATED_GIT_ENV,
                     text=True,
                     capture_output=True,
                     check=check,
                 )
+
+            def git(*args, check=True):
+                return run("git", *args, check=check)
 
             git("init", "--quiet")
             git("config", "user.name", "Otus test")
@@ -150,31 +153,14 @@ class GitHookTests(unittest.TestCase):
             git("config", "core.commentChar", ";")
             message_file = repo / "message.txt"
             message_file.write_text(VALID + "; Editor comment\n", encoding="utf-8")
-            subprocess.run(
-                [str(hook), str(message_file)],
-                cwd=repo,
-                env=ISOLATED_GIT_ENV,
-                check=True,
-                capture_output=True,
-                text=True,
-            )
+            run(hook, message_file)
             primary_branch = git("branch", "--show-current").stdout.strip()
             git("checkout", "-b", "topic")
             git("commit", "--allow-empty", "-m", "feat(calendar): add events\n\n- Add events.")
             git("checkout", primary_branch)
             git("merge", "--no-ff", "--no-commit", "topic")
             message_file.write_text("update stuff\n", encoding="utf-8")
-            rejected = subprocess.run(
-                [str(hook), str(message_file)],
-                cwd=repo,
-                env=ISOLATED_GIT_ENV,
-                capture_output=True,
-                text=True,
-            )
+            rejected = run(hook, message_file, check=False)
             self.assertNotEqual(rejected.returncode, 0)
             git("commit", "--no-edit")
             self.assertTrue(git("log", "-1", "--format=%s").stdout.startswith("Merge "))
-
-
-if __name__ == "__main__":
-    unittest.main()

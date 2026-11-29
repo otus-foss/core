@@ -7,7 +7,6 @@ import androidx.compose.ui.unit.sp
 
 public object InboxTokens {
     public val pageInset: Dp = 8.dp
-    public val itemGap: Dp = 12.dp
     public val rowPadding: Dp = 8.dp
     public val metadataSize: TextUnit = 12.sp
 

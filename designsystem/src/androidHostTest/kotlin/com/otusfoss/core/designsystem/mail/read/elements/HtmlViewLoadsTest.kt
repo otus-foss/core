@@ -22,15 +22,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowWebView
 
 /** How often [HtmlView] loads its page, and how often [HtmlViewWarmUp] starts the web engine. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi", shadows = [RecordingWebView::class])
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(shadows = [RecordingWebView::class])
 class HtmlViewLoadsTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 

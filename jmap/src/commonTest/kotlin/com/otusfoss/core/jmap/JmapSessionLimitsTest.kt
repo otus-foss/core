@@ -22,15 +22,7 @@ class JmapSessionLimitsTest {
     }
 
     private fun session(maxObjectsInGet: JsonPrimitive?): JmapSession =
-        JmapSession(
-            sessionUrl = "https://mail.example.org/jmap/session",
-            apiUrl = "https://mail.example.org/jmap/",
-            username = "ada@example.org",
-            capabilities = setOf(JmapCapability.CORE),
-            accounts = emptyMap(),
-            primaryAccounts = emptyMap(),
-            state = "s1",
-            trustedOrigins = setOf("https://mail.example.org:443"),
+        testSession(
             capabilityObjects =
                 mapOf(
                     JmapCapability.CORE to

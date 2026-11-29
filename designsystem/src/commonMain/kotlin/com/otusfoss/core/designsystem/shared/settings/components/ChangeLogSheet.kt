@@ -11,8 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.shared.controls.components.ButtonPair
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
-import com.otusfoss.core.designsystem.shared.overlays.components.SheetHeader
-import com.otusfoss.core.designsystem.shared.overlays.components.SheetSurface
+import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.shared.rows.elements.SectionCaption
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -35,8 +34,7 @@ public fun ChangeLogSheet(
     onSecondary: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    SheetSurface(title, onDismiss, onDone = onDismiss) { _, _, _ ->
-        SheetHeader(title, onDone = null)
+    SheetFrame(title, onDismiss, done = null) {
         Column(
             Modifier
                 .weight(1f, fill = false)

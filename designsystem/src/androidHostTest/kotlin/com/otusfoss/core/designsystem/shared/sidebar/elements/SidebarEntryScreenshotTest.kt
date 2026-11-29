@@ -16,14 +16,10 @@ import com.otusfoss.core.designsystem.screenshot.screenshot
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SidebarEntryScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
@@ -37,7 +33,7 @@ class SidebarEntryScreenshotTest {
     @Test
     fun selectedWithCount() =
         compose.screenshot("sidebar_entry_selected_count") {
-            SidebarEntry("Inbox", Res.drawable.symbol_inbox, selected = true, {}, WIDTH) { SidebarCount("12") }
+            SidebarEntry("Inbox", Res.drawable.symbol_inbox, selected = true, {}, WIDTH) { SidebarDetail("12") }
         }
 
     @Test
@@ -57,7 +53,7 @@ class SidebarEntryScreenshotTest {
                     {},
                     depth = 1,
                 ) { SidebarExpandButton("Engine", expanded = false, {}) }
-                SidebarEntry("Notes", Res.drawable.symbol_folder, selected = true, {}, depth = 1) { SidebarCount("3") }
+                SidebarEntry("Notes", Res.drawable.symbol_folder, selected = true, {}, depth = 1) { SidebarDetail("3") }
             }
         }
 
@@ -71,7 +67,7 @@ class SidebarEntryScreenshotTest {
                 {},
                 WIDTH,
             ) {
-                SidebarCount("1,204")
+                SidebarDetail("1,204")
             }
         }
 

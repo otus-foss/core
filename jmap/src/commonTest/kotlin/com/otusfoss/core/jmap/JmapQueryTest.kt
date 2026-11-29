@@ -44,12 +44,11 @@ class JmapQueryTest {
     }
 
     @Test
-    fun aCollationIsSentOnlyWhenChosen() {
-        val sort = listOf(JmapSort("name"), JmapSort("name", isAscending = false, collation = "i;unicode-casemap"))
+    fun comparatorsSendTheirPropertyAndDirection() {
+        val sort = listOf(JmapSort("name"), JmapSort("name", isAscending = false))
         assertEquals(
             JmapJson.parseToJsonElement(
-                """[{"property": "name", "isAscending": true},
-                {"property": "name", "isAscending": false, "collation": "i;unicode-casemap"}]""",
+                """[{"property": "name", "isAscending": true}, {"property": "name", "isAscending": false}]""",
             ),
             sortJson(sort),
         )

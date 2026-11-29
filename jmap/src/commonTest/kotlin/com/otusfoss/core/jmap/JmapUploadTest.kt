@@ -19,15 +19,8 @@ class JmapUploadTest {
         template: String? = "/upload/{accountId}/",
         maxSizeUpload: Long? = null,
     ): JmapSession =
-        JmapSession(
-            "https://mail.example.org/jmap/session",
-            "https://mail.example.org/jmap/",
-            "Ada",
-            setOf(JmapCapability.CORE),
-            mapOf("d 1" to JmapAccount("Ada", isPersonal = true, isReadOnly = false, emptySet())),
-            emptyMap(),
-            "s",
-            setOf("https://mail.example.org:443"),
+        testSession(
+            accounts = mapOf("d 1" to adaAccount()),
             uploadUrl = template,
             capabilityObjects =
                 mapOf(

@@ -29,7 +29,6 @@ public fun PullToRefresh(
     refreshing: Boolean,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
     indicatorInset: Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
@@ -44,7 +43,7 @@ public fun PullToRefresh(
             refreshThreshold = RefreshTokens.threshold,
             refreshingOffset = RefreshTokens.restOffset,
         )
-    Box(modifier.pullRefresh(state, enabled)) {
+    Box(modifier.pullRefresh(state)) {
         content()
         RefreshIndicator(
             progress = { state.progress },

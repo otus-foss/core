@@ -69,7 +69,7 @@ class JmapSetTest {
                        "notDestroyed": {"b": {"type": "mailboxHasEmail"}}}, "c0"]]}""",
                 )
             assertNull(result.createdId("new"))
-            assertEquals(SetError("alreadyExists", "taken", existingId = "x1"), result.firstError)
+            assertEquals(SetError("alreadyExists", "taken"), result.firstError)
             assertEquals("mailboxHasEmail", result.notDestroyed.getValue("b").type)
         }
 

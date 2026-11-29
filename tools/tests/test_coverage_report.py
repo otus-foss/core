@@ -186,7 +186,3 @@ class CoverageReportTests(unittest.TestCase):
         self.assertTrue(coverage_report.method_matches("Row", "Row-8_81llA$default"))
         self.assertFalse(coverage_report.method_matches("Row", "Row$lambda$0"))
         self.assertFalse(coverage_report.method_matches("Row", "RowItem"))
-
-
-if __name__ == "__main__":
-    unittest.main()

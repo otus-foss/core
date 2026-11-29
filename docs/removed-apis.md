@@ -1,12 +1,26 @@
 # Removed APIs
 
 Public APIs that no code in Mail or Calendar called, outside their own tests, were removed on
-2026-11-06 and 2026-11-07 (decision 3 of the untangle refactor). Each entry names the last commit
+2026-11-06 and 2026-11-07 (decision 3 of the untangle refactor) and on 2026-11-29. Each entry names the last commit
 that has it, on `origin/main` of core unless the entry names another branch. To bring one back, restore its files from that commit with
 `git checkout 2b8a290b -- <path>` and its tests with them.
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `mail.attachments.elements.FilesPill`, `filesPillWidth` | `designsystem` | 2026-11-29 | `2c653c67` | An older copy of the files pill and the width it reserved; `mail.attachments.components.FilesPill` is the one apps draw. |
+| `SidebarCount` | `designsystem` | 2026-11-29 | `2c653c67` | Forwarded to `SidebarDetail`, which apps now call directly. |
+| `InboxTokens.itemGap`, `ControlTokens.progressSize`, `ControlTokens.progressStroke` | `designsystem` | 2026-11-29 | `2c653c67` | Tokens that no code read. |
+| `ChangeLogHistorySheet(installedLabel)` | `designsystem` | 2026-11-29 | `2c653c67` | A parameter no caller passed; the divider always reads "Installed". |
+| `OnboardingStepBody(body)` | `designsystem` | 2026-11-29 | `2c653c67` | Body text under an onboarding step's title, which no step passed. |
+| `OptionsItem.Toggle.detail` | `designsystem` | 2026-11-29 | `2c653c67` | A second line under a toggle in an options menu, which no caller set. |
+| `DateChip` | `designsystem` | 2026-11-29 | `2c653c67` | A date pill that showed the full date and time in a dropdown while pressed. |
+| `PullToRefresh(enabled)`, `BirthdayPicker(title)`, `AccountGroupRow(detail)` | `designsystem` | 2026-11-29 | `2c653c67` | Parameters no caller passed; each now uses its old default. |
+| `SettingRow(title, onClick, description, person)` | `designsystem` | 2026-11-29 | `2c653c67` | A settings row whose description showed a person's avatar before their name. |
+| `SettingsSection(avatar)` | `designsystem` | 2026-11-29 | `2c653c67` | An avatar before a settings section's title. |
+| `PickMark.atStart` | `designsystem` | 2026-11-29 | `2c653c67` | Put a pick row's radio or checkbox first instead of last. |
+| `FilterPanelFooter(counting)` | `designsystem` | 2026-11-29 | `2c653c67` | A progress ring after the apply label while a count loaded. |
+| `ColorSheet(footer)`, `FeaturedAvatars(labelLines)`, `ActionButton(contentPadding)`, `rememberImage(maxSize)` | `designsystem` | 2026-11-29 | `2c653c67` | Parameters no caller passed; each now uses its old default. |
+| `FolderSettingRow` without `ReorderableScope` | `designsystem` | 2026-11-29 | `2c653c67` | A folder settings row without a drag handle; only a test drew it. |
 | `SlidingPositionStrip` | `designsystem` | 2026-11-10 | `67f5ced4` | Slid each page's strip content with the pager; `TurningPositionStrip` keeps the strip still and shows how far a swipe is from turning the page. |
 | `com.otusfoss.core.jmap.sharing` (`Principal`, `PrincipalFilter`, `ShareNotification`, `ShareNotificationQuery`, the sharing capabilities) | `jmap` | 2026-11-06 | `2b8a290b` | Read and queried RFC 9670 Principals and ShareNotifications. |
 | `JmapCapability.PRINCIPALS`, `JmapCapability.PRINCIPALS_OWNER` | `jmap` | 2026-11-06 | `2b8a290b` | The RFC 9670 capability URIs the sharing package used. |
@@ -16,6 +30,13 @@ that has it, on `origin/main` of core unless the entry names another branch. To 
 | `ContactCardSort` | `jmap-contacts` | 2026-11-06 | `2b8a290b` | Built the `ContactCard/query` sorts of RFC 9610, section 3.3.2. |
 | `ContactsCapability`, `JmapAccount.contacts` | `jmap-contacts` | 2026-11-06 | `2b8a290b` | Read an account's contacts limits, `maxAddressBooksPerCard` and `mayCreateAddressBook`. |
 | `Card.validate`, `JsContactProblem`, the `validation` package | `jscontact` | 2026-11-06 | `2b8a290b` | Reported each RFC 9553 rule a card broke, with its JSON Pointer. |
+| `Card.localized`, `JsContactPatch` | `jscontact` | 2026-11-29 | `2c653c67` | Applied a localization PatchObject to a card (RFC 9553, sections 1.4.3 and 2.7.1); Mail keeps `localizations` as data and never showed a localized card. |
+| 18 `RelationType` constants, `GrammaticalGender.Animate`, `Common`, `Inanimate`, `Masculine`, `PhoneticSystem.Jyut`, `Piny`, `NameComponentKind.Separator`, `CardKind.Location`, `Device`, `Application`, `AddressComponentKind.Direction`, `Landmark` | `jscontact` | 2026-11-29 | `2c653c67` | Named registered JSContact values (RFC 9553, section 3.7) that only their own test read; the value classes still take any string. |
+| `ContactCardFilter.hasMember`, `kind`, `createdBefore`, `createdAfter`, `updatedBefore`, `updatedAfter`, `text`, `name`, `nameGiven`, `nameSurname`, `nameSurname2`, `nickname`, `organization`, `phone`, `onlineService`, `address`, `note` | `jmap-contacts` | 2026-11-29 | `2c653c67` | The other `ContactCard/query` conditions of RFC 9610, section 3.3.1; the apps send only `inAddressBook`, `uid`, and `email`. |
+| `JmapSort.collation`, `SetError.existingId`, `PushSubscriptionGetMethod(ids)` | `jmap` | 2026-11-29 | `2c653c67` | Sent an RFC 4790 collation with a sort, read the conflicting id of `alreadyExists`, and fetched chosen push subscriptions. |
+| `DomainIconSource` | `avatar` | 2026-11-29 | `2c653c67` | An interface for website icon sources; `HttpWebsiteIconSource` was its only implementation and is now internal. |
+| `AccountsState.cancelHost` | `accounts` | 2026-11-29 | `2c653c67` | Forwarded to `cancelConnect`. |
+| `dateFormatExample` | `settings` | 2026-11-29 | `2c653c67` | Formatted today in a date format preference; the Appearance page keeps it as a private function. |
 | `DateFormatter.formatIsoDate` | `dateformat` | 2026-11-06 | `2b8a290b` | Formatted an ISO date string; `format(LocalDate.parse(text))` does the same. |
 | `ContentRow`, `ContentRowText`, `RowLabel` | `designsystem` | 2026-11-06 | `2b8a290b` | An inbox-style row with title, subtitle, trailing text, labels, and selection; Mail draws `CompactContentRow`. |
 | `DetailRow` | `designsystem` | 2026-11-06 | `2b8a290b` | A row of caller-supplied details with tree indentation. |
