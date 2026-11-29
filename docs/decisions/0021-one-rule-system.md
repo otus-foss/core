@@ -57,7 +57,8 @@ Condition = All(list) | Any(list) | Not(condition) | Leaf(field, operator, value
 - `rev` counts edits. It decides between copies of the same rule, as described in
   [Storage and sync](#storage-and-sync).
 - Condition trees nest at most 3 levels.
-- `enabled` pauses one rule (#203). A paused rule stays in the list and compiles to nothing.
+- Rules have no on/off switch. To stop a rule, delete it. #203 asked to pause rules; the user
+  dropped that on 2026-11-28 because Sieve has no per-rule switch and deleting does the same job.
 - `stop` ends processing of the remaining phone rules. Arrival rules have no `stop` switch; see
   [Actions](#actions).
 - Rules no longer take their order from the folder tree, so reordering folders never changes
