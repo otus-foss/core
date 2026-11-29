@@ -15,14 +15,14 @@ import kotlin.math.sin
  * (grey) up, and [hue] in degrees. Equal steps in it look about equally far apart, which HSL does
  * not promise, so a shade halfway between two others also looks halfway.
  */
-public data class Oklch(
-    public val lightness: Float,
-    public val chroma: Float,
-    public val hue: Float,
+internal data class Oklch(
+    val lightness: Float,
+    val chroma: Float,
+    val hue: Float,
 )
 
 /** This opaque color in OKLCH. */
-public fun Color.toOklch(): Oklch {
+internal fun Color.toOklch(): Oklch {
     val r = red.toLinear()
     val g = green.toLinear()
     val b = blue.toLinear()
@@ -40,7 +40,7 @@ public fun Color.toOklch(): Oklch {
  * The opaque color for [color], rounded to 8 bits per channel. A color outside what a screen can
  * show keeps its lightness and hue and loses chroma until it fits.
  */
-public fun oklchColor(color: Oklch): Color {
+internal fun oklchColor(color: Oklch): Color {
     val lightness = color.lightness.coerceIn(0f, 1f).toDouble()
     val hue = radians(color.hue.toDouble())
     val fits = { chroma: Double -> linearRgb(lightness, chroma, hue).all { it in -GAMUT_SLACK..1 + GAMUT_SLACK } }
