@@ -7,6 +7,8 @@
   `Landmark`. Every value still decodes and encodes; write `RelationType("spouse")` instead.
 - Breaking: `ContactCardFilter` keeps only `inAddressBook`, `uid`, and `email`, the conditions
   the apps send. See docs/removed-apis.md.
+- jmap: add `JmapRequestBuilder.getFound`, which reads the objects a query finds with a `/get`
+  in the same request.
 - json-types: add `Instant.toUtcDateSeconds()`, a UTCDate without the fraction of a second.
 - Breaking: jmap drops `JmapSort.collation`, `SetError.existingId`, and the `ids` parameter of
   `PushSubscriptionGetMethod`, which no app used. See docs/removed-apis.md.
