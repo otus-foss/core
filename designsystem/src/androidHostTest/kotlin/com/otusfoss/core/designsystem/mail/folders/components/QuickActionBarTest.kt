@@ -17,6 +17,7 @@ import com.otusfoss.core.designsystem.resources.symbol_edit
 import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import com.otusfoss.core.designsystem.shared.actionbar.components.QuickActionBar
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.reorder.components.ReorderableColumn
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarFolder
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -39,13 +40,15 @@ class QuickActionBarTest {
         var clicks = 0
         compose.setContent {
             var at by remember { mutableStateOf<Offset?>(null) }
-            FolderSettingRow(
-                SidebarFolder("Receipts"),
-                expanded = null,
-                onExpandedChange = {},
-                onClick = { clicks++ },
-                onLongClick = { at = it },
-            )
+            ReorderableColumn(listOf("Receipts"), key = { it }, onMove = { _, _ -> }) { name ->
+                FolderSettingRow(
+                    SidebarFolder(name),
+                    expanded = null,
+                    onExpandedChange = {},
+                    onClick = { clicks++ },
+                    onLongClick = { at = it },
+                )
+            }
             val point = at
             if (point != null) {
                 val actions =

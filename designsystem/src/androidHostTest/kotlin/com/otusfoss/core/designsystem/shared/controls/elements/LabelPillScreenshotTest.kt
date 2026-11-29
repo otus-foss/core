@@ -1,7 +1,5 @@
 package com.otusfoss.core.designsystem.shared.controls.elements
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -24,15 +22,6 @@ class LabelPillScreenshotTest {
 
     @Test
     fun icon() = compose.screenshot("label_pill_icon") { LabelPill("Receipts", icon = Res.drawable.symbol_folder) }
-
-    @Test
-    fun highlighted() =
-        compose.screenshot("label_pill_highlighted") {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                LabelPill("Inbox", icon = Res.drawable.symbol_folder, highlighted = true)
-                LabelPill("Receipts")
-            }
-        }
 
     @Test
     fun longText() =

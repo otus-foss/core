@@ -17,7 +17,7 @@ import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
 import com.otusfoss.core.designsystem.shared.pages.components.PageScaffold
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
-import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarCount
+import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarDetail
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarEntry
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -71,12 +71,12 @@ class SidebarScreenshotTest {
 
     @Composable
     private fun Entries() {
-        SidebarEntry("Inbox", Res.drawable.symbol_inbox, selected = true, {}) { SidebarCount("12") }
-        SidebarEntry("Drafts", Res.drawable.symbol_draft, selected = false, {}) { SidebarCount("2") }
+        SidebarEntry("Inbox", Res.drawable.symbol_inbox, selected = true, {}) { SidebarDetail("12") }
+        SidebarEntry("Drafts", Res.drawable.symbol_draft, selected = false, {}) { SidebarDetail("2") }
         SidebarEntry("Sent", Res.drawable.symbol_send, selected = false, {})
         SidebarEntry("Archive", Res.drawable.symbol_archive, selected = false, {})
         SidebarEntry("Receipts", Res.drawable.symbol_folder, selected = false, {})
-        SidebarEntry("2026", Res.drawable.symbol_folder, selected = false, {}, depth = 1) { SidebarCount("3") }
+        SidebarEntry("2026", Res.drawable.symbol_folder, selected = false, {}, depth = 1) { SidebarDetail("3") }
         SidebarEntry("Travel", Res.drawable.symbol_folder, selected = false, {})
     }
 }

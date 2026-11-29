@@ -34,8 +34,6 @@ import com.otusfoss.core.designsystem.shared.controls.elements.ToggleSwitch
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoText
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoTip
-import com.otusfoss.core.designsystem.shared.people.components.NamedAvatar
-import com.otusfoss.core.designsystem.shared.people.components.PersonText
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.designsystem.shared.rows.components.topHairline
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -87,36 +85,10 @@ public fun SettingRow(
     SettingRowLayout(
         RowTitle(title),
         description,
-        person = null,
         leading,
         trailing,
         density,
         onClick?.let { modifier.rowButton(it) } ?: modifier,
-    )
-}
-
-/**
- * A [SettingRow] button whose [description] names [person], with their avatar before the name, such
- * as the person whose mail usually goes to a suggested folder.
- */
-@Composable
-public fun SettingRow(
-    title: String,
-    onClick: () -> Unit,
-    description: String,
-    person: NamedAvatar,
-    modifier: Modifier = Modifier,
-    icon: DrawableResource? = null,
-    density: RowDensity = RowDensity.Regular,
-) {
-    SettingRowLayout(
-        RowTitle(title),
-        description,
-        person,
-        icon?.let { { LeadingSymbol(it) } },
-        trailing = {},
-        density,
-        modifier.rowButton(onClick),
     )
 }
 
@@ -156,7 +128,6 @@ public fun SettingToggleRow(
     SettingRowLayout(
         RowTitle(title, info),
         description,
-        person = null,
         icon?.let { { LeadingSymbol(it, enabled = enabled) } },
         trailing = { ToggleSwitch(checked, enabled = enabled) },
         density = LocalToggleRowDensity.current,
@@ -177,7 +148,6 @@ public fun SettingToggleRow(
 private fun SettingRowLayout(
     title: RowTitle,
     description: String?,
-    person: NamedAvatar?,
     leading: (@Composable () -> Unit)?,
     trailing: @Composable () -> Unit,
     density: RowDensity,
@@ -210,9 +180,8 @@ private fun SettingRowLayout(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap)) {
                 SettingTitle(title, compact)
                 if (description != null) {
-                    PersonText(
+                    Text(
                         description,
-                        person,
                         color = OtusColors.text2,
                         fontSize = SettingTokens.descriptionSize,
                         lineHeight = SettingTokens.descriptionLineHeight,

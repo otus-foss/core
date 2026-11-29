@@ -117,9 +117,8 @@ private fun PickDetail(text: String) {
 
 /**
  * The frame of a [PickRow] for rows whose text is not a plain title: the [leading] slot, the
- * [content] column, an optional [trailing] slot, and the [mark] at the end, or first when
- * [PickMark.atStart]. [modifier] sets the row's least height, and [verticalPadding] keeps a tall
- * row's text off its edges.
+ * [content] column, an optional [trailing] slot, and the [mark] at the end. [modifier] sets the
+ * row's least height, and [verticalPadding] keeps a tall row's text off its edges.
  */
 @Composable
 internal fun PickRowFrame(
@@ -146,11 +145,10 @@ internal fun PickRowFrame(
         horizontalArrangement = Arrangement.spacedBy(SheetTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (mark.atStart) PickMarkView(mark)
         leading?.invoke()
         Column(Modifier.weight(1f), content = content)
         trailing?.invoke()
-        if (!mark.atStart) PickMarkView(mark)
+        PickMarkView(mark)
     }
 }
 

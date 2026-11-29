@@ -19,10 +19,18 @@ import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 
 /**
- * A [PositionStrip] for pages that turn under a finger. It keeps still during the drag: the dot of
- * the page the drag heads to swells with [turn], and once letting go would turn the page the strip
- * shows that page instead of the one at [current]. [page] gives each page's content, and
- * [trailing] shows on every page. Screen readers hear the page the strip shows.
+ * The thread strip above the read view's action bar: the avatar of the page's sender with a title
+ * such as "Latest" or the sender's name, and under it [PageDots] for the page at [current] of
+ * [count] with the page's detail, such as "5/6 · 10 Oct". [page] gives each page's content, and
+ * [trailing] holds short folder hints before the chevron on every page. The dots and detail always
+ * show in full; [trailing] gets the width they leave, and the title gives way to both. A `FirstFit`
+ * lets it shorten itself. The whole strip is one button that runs [onClick], usually to grow it
+ * into a [ThreadList].
+ *
+ * The strip keeps still while pages turn under a finger: the dot of the page the drag heads to
+ * swells with [turn], and once letting go would turn the page the strip shows that page instead of
+ * the one at [current]. Screen readers hear the page the strip shows, as the page's description
+ * or "<title>, message x of n, <detail>".
  */
 @Composable
 public fun TurningPositionStrip(

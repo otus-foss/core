@@ -81,12 +81,6 @@ class FilterPanelScreenshotTest {
         }
 
     @Test
-    fun footerCounting() =
-        compose.screenshot("filter_panel_footer_counting") {
-            FilterPanelFooter("Show conversations", {}, counting = true)
-        }
-
-    @Test
     fun folderRows() =
         compose.screenshot("filter_folder_rows") {
             Column {

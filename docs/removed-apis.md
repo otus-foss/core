@@ -7,6 +7,16 @@ that has it, on `origin/main` of core unless the entry names another branch. To 
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `SidebarCount` | `designsystem` | 2026-11-29 | `40deb982` | Forwarded to `SidebarDetail`, which apps now call directly. |
+| `InboxTokens.itemGap`, `CalendarTokens.rangeCalendarHeight`, `ControlTokens.progressSize`, `ControlTokens.progressStroke` | `designsystem` | 2026-11-29 | `40deb982` | Tokens that no code read. |
+| `DateChip` | `designsystem` | 2026-11-29 | `40deb982` | A date pill that showed the full date and time in a dropdown while pressed. |
+| `PullToRefresh(enabled)`, `BirthdayPicker(title)`, `AccountGroupRow(detail)` | `designsystem` | 2026-11-29 | `40deb982` | Parameters no caller passed; each now uses its old default. |
+| `SettingRow(title, onClick, description, person)` | `designsystem` | 2026-11-29 | `40deb982` | A settings row whose description showed a person's avatar before their name. |
+| `SettingsSection(avatar)`, `SettingTokens.sectionAvatar` | `designsystem` | 2026-11-29 | `40deb982` | An avatar before a settings section's title. |
+| `PickMark.atStart` | `designsystem` | 2026-11-29 | `40deb982` | Put a pick row's radio or checkbox first instead of last. |
+| `FilterPanelFooter(counting)` | `designsystem` | 2026-11-29 | `40deb982` | A progress ring after the apply label while a count loaded. |
+| `ColorSheet(footer)`, `FeaturedAvatars(labelLines)`, `ActionButton(contentPadding)`, `rememberImage(maxSize)` | `designsystem` | 2026-11-29 | `40deb982` | Parameters no caller passed; each now uses its old default. |
+| `FolderSettingRow` without `ReorderableScope` | `designsystem` | 2026-11-29 | `40deb982` | A folder settings row without a drag handle; only a test drew it. |
 | `SlidingPositionStrip` | `designsystem` | 2026-11-10 | `67f5ced4` | Slid each page's strip content with the pager; `TurningPositionStrip` keeps the strip still and shows how far a swipe is from turning the page. |
 | `com.otusfoss.core.jmap.sharing` (`Principal`, `PrincipalFilter`, `ShareNotification`, `ShareNotificationQuery`, the sharing capabilities) | `jmap` | 2026-11-06 | `2b8a290b` | Read and queried RFC 9670 Principals and ShareNotifications. |
 | `JmapCapability.PRINCIPALS`, `JmapCapability.PRINCIPALS_OWNER` | `jmap` | 2026-11-06 | `2b8a290b` | The RFC 9670 capability URIs the sharing package used. |

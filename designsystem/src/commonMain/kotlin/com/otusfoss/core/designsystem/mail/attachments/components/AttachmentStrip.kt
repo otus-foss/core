@@ -18,9 +18,9 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_download
 import com.otusfoss.core.designsystem.shared.controls.components.StripChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.PlainAction
+import com.otusfoss.core.designsystem.shared.pages.elements.hiddenWhen
 import com.otusfoss.core.designsystem.shared.rows.components.Unfold
 import com.otusfoss.core.designsystem.shared.rows.components.foldedForm
-import com.otusfoss.core.designsystem.shared.rows.components.hiddenWhenFolded
 import com.otusfoss.core.designsystem.shared.rows.components.stripCardFrame
 import com.otusfoss.core.designsystem.shared.rows.components.unfoldedForm
 import com.otusfoss.core.designsystem.shared.rows.components.unfolding
@@ -50,7 +50,7 @@ public fun AttachmentStrip(
             Modifier
                 .unfolding(unfold, ReadTokens.attachmentHeight)
                 .unfoldedForm(unfold)
-                .hiddenWhenFolded(folded),
+                .hiddenWhen(folded),
         ) {
             AttachmentHeader(summary, onToggle, actions.onSaveAll)
             Column(Modifier.heightIn(max = ReadTokens.openStripMaxHeight).verticalScroll(rememberScrollState())) {

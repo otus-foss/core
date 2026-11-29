@@ -31,7 +31,7 @@ import com.otusfoss.core.designsystem.resources.symbol_keep
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.people.components.SilentAvatarStack
-import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarCount
+import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarDetail
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarExpandButton
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -113,7 +113,7 @@ private fun ScopeRowFrame(
     ) {
         SilentAvatarStack(option.avatars, if (nested) ScopeSheetTokens.childAvatar else ScopeSheetTokens.avatar)
         ScopeText(option, Modifier.weight(1f))
-        if (option.count != null) SidebarCount(option.count)
+        if (option.count != null) SidebarDetail(option.count)
         if (option.pinned) {
             CompositionLocalProvider(LocalContentColor provides OtusColors.text2) { Symbol(Res.drawable.symbol_keep) }
         }

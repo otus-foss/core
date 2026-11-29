@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
-import androidx.compose.material.Text
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -27,14 +26,6 @@ class DialogScreenshotTest {
                 {},
                 {},
             )
-        }
-
-    @Test
-    fun dialogFrameWithCloseButton() =
-        compose.screenScreenshot("dialog_frame") {
-            DialogFrame("About this message", {}) {
-                Text("Sent through a mailing list.")
-            }
         }
 
     @Test

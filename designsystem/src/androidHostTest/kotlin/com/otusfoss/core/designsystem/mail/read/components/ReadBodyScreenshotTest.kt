@@ -23,8 +23,6 @@ import com.otusfoss.core.designsystem.shared.people.components.PersonChip
 import com.otusfoss.core.designsystem.shared.people.components.Recipient
 import com.otusfoss.core.designsystem.shared.rows.components.DetailLine
 import com.otusfoss.core.designsystem.shared.rows.components.DetailRows
-import com.otusfoss.core.designsystem.shared.selection.components.PickMark
-import com.otusfoss.core.designsystem.shared.selection.components.PickRow
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -71,20 +69,6 @@ class ReadBodyScreenshotTest {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 QuoteFold(QuotedLevel(DemoPeople.mira, "10 Oct", QUOTE, onPerson = {}), expanded = false, onToggle = {})
                 QuoteFold(QuotedLevel(person = null, "10 Oct", QUOTE), expanded = true, onToggle = {})
-            }
-        }
-
-    @Test
-    fun choicePicks() =
-        compose.screenshot("pick_row_radio_first") {
-            Column {
-                PickRow(
-                    "From people you know",
-                    "Contacts, people you've written to and senders you allowed. Everyone else asks first.",
-                    PickMark(selected = true, atStart = true),
-                    {},
-                )
-                PickRow("Never", "Always ask, for every mail.", PickMark(selected = false, atStart = true), {})
             }
         }
 

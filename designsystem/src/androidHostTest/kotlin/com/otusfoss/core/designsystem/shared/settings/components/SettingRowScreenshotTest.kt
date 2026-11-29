@@ -5,12 +5,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_archive
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
-import com.otusfoss.core.designsystem.resources.symbol_folder
 import com.otusfoss.core.designsystem.resources.symbol_inbox
 import com.otusfoss.core.designsystem.resources.symbol_send
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
-import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.designsystem.shared.rows.elements.RowButton
 import com.otusfoss.core.designsystem.shared.settings.elements.ValueButton
@@ -37,18 +35,6 @@ class SettingRowScreenshotTest {
                     RowButton("Remove", {})
                 }
             }
-        }
-
-    @Test
-    fun withPerson() =
-        compose.screenshot("setting_row_person") {
-            SettingRow(
-                "Receipts",
-                {},
-                description = "Mostly from Mira Chen",
-                person = DemoPeople.mira,
-                icon = Res.drawable.symbol_folder,
-            )
         }
 
     @Test
