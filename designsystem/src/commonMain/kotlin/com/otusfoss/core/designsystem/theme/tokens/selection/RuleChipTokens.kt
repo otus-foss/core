@@ -39,17 +39,20 @@ internal object RuleChipTokens {
     /** The space inside a group of conditions, around and between its chips. */
     val groupInset: Dp = 8.dp
 
-    /** A rule summary row: vertical padding, section gap, line gap, and chip/connector spacing. */
-    val summaryPadding: Dp = SettingTokens.rowPadding
-    val summarySectionGap: Dp = 14.dp
-    val summaryLineGap: Dp = 8.dp
-    val summaryJoinGap: Dp = 10.dp
+    /** A rule summary card: its side and part padding, and the icon beside each part's title. */
+    val summaryInset: Dp = 16.dp
+    val summaryPadding: Dp = 13.dp
+    val summaryIconGap: Dp = 10.dp
+    val summaryIconTop: Dp = 1.dp
+    val summaryTitleSize: TextUnit = 15.sp
 
-    /** The vertical guide beside a grouped set of conditions in a rule summary. */
-    val summaryGroupRail: Dp = 2.dp
-    val summaryGroupRailInset: Dp = 4.dp
-    val summaryGroupInset: Dp = 12.dp
-    const val SUMMARY_GROUP_RAIL_ALPHA: Float = 0.4f
+    /** The lines of a rule summary, the words and tags in them, and the tags around values. */
+    val summaryLineGap: Dp = 6.dp
+    val summaryWordGap: Dp = 4.dp
+    val summaryLineHeight: TextUnit = 24.sp
+    val summaryTagPadding: Dp = 8.dp
+    val summaryTagPaddingVertical: Dp = 2.dp
+    val summaryTagLineHeight: TextUnit = 20.sp
 
     /** The small title over an "All of" group. */
     val groupTitleTop: Dp = 8.dp

@@ -1,0 +1,61 @@
+package com.otusfoss.core.designsystem.shared.overlays.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.material.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.input.elements.InputField
+import org.junit.Rule
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class SheetPagesTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun aPagesDoneRunsWithWhatWasTypedOnIt() {
+        var saved: String? = null
+        compose.setContent {
+            var open by remember { mutableStateOf(false) }
+            SheetFrame("Rule", {}) {
+                Text("Open", Modifier.clickable { open = true })
+                if (open) {
+                    var text by remember { mutableStateOf("") }
+                    SheetFrame(
+                        "Add condition",
+                        { open = false },
+                        done =
+                            UiAction("Add", enabled = text.isNotEmpty()) {
+                                saved =
+                                    text
+                            },
+                    ) {
+                        InputField("Text", text, { text = it })
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("Open").performClick()
+        compose.waitForIdle()
+        compose.onNode(hasSetTextAction()).performTextInput("test")
+        compose.onNodeWithContentDescription("Add").performClick()
+        compose.waitForIdle()
+        assertEquals("test", saved)
+    }
+}

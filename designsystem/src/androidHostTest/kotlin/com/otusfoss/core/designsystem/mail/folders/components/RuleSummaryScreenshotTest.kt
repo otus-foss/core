@@ -1,8 +1,12 @@
 package com.otusfoss.core.designsystem.mail.folders.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_contacts
@@ -23,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
+@Config(sdk = [35], qualifiers = "w360dp-h860dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RuleSummaryScreenshotTest {
     @get:Rule
@@ -44,7 +48,7 @@ class RuleSummaryScreenshotTest {
 
     @Composable
     private fun Summaries() {
-        Column {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             RuleSummary(
                 listOf(
                     RuleTerm.Test(
