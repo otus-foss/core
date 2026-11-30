@@ -1,5 +1,8 @@
 package com.otusfoss.core.avatar.ui.presentation.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.otusfoss.core.avatar.ui.presentation.AccountAvatarEdit
@@ -16,9 +19,15 @@ class AccountAvatarEditorTest {
 
     @Test
     fun theEditorShowsNothingForAnAccountWithoutAddresses() {
-        val edit =
-            AccountAvatarEdit("Jdoe", emptyList(), null, null, { emptyList() }, { ChipAvatar("J", 1) }) { _, _ -> }
-        compose.setContent { AccountAvatarEditor(edit) {} }
+        var emails by mutableStateOf(listOf("jdoe@example.org"))
+        compose.setContent { AccountAvatarEditor(edit(emails)) {} }
+        compose.onNodeWithText("All addresses of Jdoe").assertExists()
+
+        emails = emptyList()
+
         compose.onNodeWithText("All addresses of Jdoe").assertDoesNotExist()
     }
+
+    private fun edit(emails: List<String>) =
+        AccountAvatarEdit("Jdoe", emails, null, null, { emptyList() }, { ChipAvatar("J", 1) }) { _, _ -> }
 }

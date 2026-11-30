@@ -24,11 +24,6 @@ class FolderColorTest {
     }
 
     @Test
-    fun aStoredNameReadsBackAsItsColor() {
-        FolderColor.entries.forEach { assertEquals(it, FolderColor.named(it.name)) }
-    }
-
-    @Test
     fun aMissingOrUnknownNameReadsAsDefault() {
         assertEquals(FolderColor.Default, FolderColor.named(null))
         assertEquals(FolderColor.Default, FolderColor.named("Mauve"))

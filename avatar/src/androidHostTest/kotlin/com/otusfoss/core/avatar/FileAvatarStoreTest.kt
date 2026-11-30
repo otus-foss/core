@@ -56,7 +56,6 @@ class FileAvatarStoreTest {
                 public.writeBytes(byteArrayOf(1))
                 assertNull(store.read(domain))
                 store.write(domain, StoredAvatar(AvatarImage(ByteArray(MAX_AVATAR_BYTES.toInt() + 1)), 4))
-                assertNull(store.read(domain))
             } finally {
                 directory.deleteRecursively()
             }

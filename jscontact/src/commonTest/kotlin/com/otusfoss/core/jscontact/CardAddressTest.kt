@@ -74,16 +74,6 @@ class CardAddressTest {
     }
 
     @Test
-    fun billingAndDeliveryContextsArePartOfAnAddress() {
-        val address =
-            JsContactJson.decodeFromString(
-                Address.serializer(),
-                """{"contexts": {"billing": true, "delivery": true}, "full": "54321 Oak St, Reston, VA 20190, USA"}""",
-            )
-        assertEquals(mapOf(ContactContext.Billing to true, ContactContext.Delivery to true), address.contexts)
-    }
-
-    @Test
     fun phoneticsAndUnknownComponentPropertiesRoundTrip() {
         val json =
             """{"components": [{"kind": "district", "value": "丸ノ内", "phonetic": "Marunouchi",

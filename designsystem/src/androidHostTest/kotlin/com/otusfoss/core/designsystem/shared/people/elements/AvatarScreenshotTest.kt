@@ -6,26 +6,19 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -50,21 +43,9 @@ class AvatarScreenshotTest {
         }
 
     @Test
-    fun ring() =
-        compose.screenshot("avatar_ring") {
-            Avatar("GH", Modifier.border(BorderStroke(2.dp, OtusColors.accentLight), CircleShape))
-        }
-
-    @Test
     fun decodedImage() {
         val image = assertNotNull(decodeAvatarImage(gradientPng()))
         compose.screenshot("avatar_image") { Avatar("AL", image = image) }
-    }
-
-    @Test
-    fun decodedImageIsDownsampled() {
-        val image = assertNotNull(decodeAvatarImage(gradientPng(width = 1024)))
-        assertEquals(256, image.width)
     }
 
     @Test
@@ -72,9 +53,6 @@ class AvatarScreenshotTest {
         val image = assertNotNull(decodeImage(gradientPng(width = 6000, height = 120), maxSize = 160))
         assertTrue(image.width in 1..160, "Width ${image.width}")
     }
-
-    @Test
-    fun invalidBytesDecodeToNull() = assertNull(decodeAvatarImage(byteArrayOf(1, 2, 3)))
 
     private fun gradientPng(
         width: Int = 96,

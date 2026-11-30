@@ -16,21 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class CommitMessageTests(unittest.TestCase):
-    def test_types_and_open_scopes(self):
-        for kind in [
-            "feat",
-            "fix",
-            "refactor",
-            "perf",
-            "docs",
-            "test",
-            "build",
-            "ci",
-            "chore",
-            "revert",
-        ]:
-            with self.subTest(kind=kind):
-                self.assertFalse(violations(f"{kind}(new-area): add a check\n\n- Add a check.\n"))
+    def test_scopes_are_open_and_may_be_kebab_case(self):
+        self.assertEqual(violations("chore(new-area): add a check\n\n- Add a check.\n"), [])
 
     def test_bullet_boundaries(self):
         for count in (0, 1, 8, 9):

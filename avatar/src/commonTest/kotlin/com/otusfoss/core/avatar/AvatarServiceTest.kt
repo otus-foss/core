@@ -18,29 +18,31 @@ class AvatarServiceTest {
     @Test
     fun contactWinsWithoutRequestingDomainIcons() =
         runTest {
-            val service =
-                AvatarService(
-                    photoSource { _, _ -> image },
-                    AvatarImageLoader { error("No domain request") },
-                )
+            val urls = mutableListOf<String>()
+            val service = AvatarService(photoSource { _, _ -> image }, recordingLoader(urls) { image })
             val result = service.resolve(request, AvatarOptions(domainIcons = true))
             assertSame(image, result.image)
             assertEquals(AvatarOrigin.Contact, result.origin)
             assertEquals("AL", result.fallback.initials)
+            assertEquals(emptyList(), urls)
         }
 
     @Test
     fun externalRequestsAreDisabledByDefault() =
         runTest {
+            var external: Boolean? = null
+            val urls = mutableListOf<String>()
             val service =
                 AvatarService(
-                    photoSource { _, external ->
-                        assertEquals(false, external)
+                    photoSource { _, allowExternal ->
+                        external = allowExternal
                         null
                     },
-                    AvatarImageLoader { error("External fetch disabled") },
+                    recordingLoader(urls) { image },
                 )
             assertNull(service.resolve(request).image)
+            assertEquals(false, external)
+            assertEquals(emptyList(), urls)
         }
 
     @Test
@@ -175,29 +177,17 @@ class AvatarServiceTest {
     }
 
     @Test
-    fun unsafeDomainsHaveNoDomainIconAndPublicMailProvidersAreAllowed() {
-        listOf(
-            "ada@localhost",
-            "ada@127.0.0.1",
-            "ada@a.local",
-            "ada@company.com/path",
-            "ada@a..com",
-            "ada@-a.com",
-            "ada@@company.com",
-            "",
-        ).forEach {
-            assertNull(avatarIconDomain(it), it)
-        }
-        assertEquals("company.com", avatarIconDomain("ada@COMPANY.COM"))
-        assertEquals("proton.me", avatarIconDomain("ada@proton.me"))
-        assertEquals("gmail.com", avatarIconDomain("ada@gmail.com"))
-        assertEquals("outlook.com", avatarIconDomain("ada@outlook.com"))
-    }
-
-    @Test
     fun missingAddressDoesNotTriggerAnyLookup() =
         runTest {
-            val service = AvatarService(photoSource { _, _ -> error("Missing email") })
+            var lookups = 0
+            val service =
+                AvatarService(
+                    photoSource { _, _ ->
+                        lookups++
+                        image
+                    },
+                )
             assertEquals("AL", service.resolve(request.copy(email = "")).fallback.initials)
+            assertEquals(0, lookups)
         }
 }

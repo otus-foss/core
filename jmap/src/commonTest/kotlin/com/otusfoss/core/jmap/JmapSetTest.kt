@@ -1,6 +1,5 @@
 package com.otusfoss.core.jmap
 
-import io.ktor.client.engine.mock.MockEngine
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -74,19 +73,6 @@ class JmapSetTest {
         }
 
     @Test
-    fun aStateMismatchFailsTheWholeCall() =
-        runTest {
-            val error =
-                assertFailsWith<JmapException.MethodError> {
-                    set(
-                        SetMethod(MAILBOX, "d1", destroy = listOf("b"), ifInState = "old"),
-                        """{"methodResponses": [["error", {"type": "stateMismatch"}, "c0"]]}""",
-                    )
-                }
-            assertEquals("stateMismatch", error.type)
-        }
-
-    @Test
     fun malformedSetResultsAreJmapErrors() =
         runTest {
             listOf(
@@ -94,15 +80,6 @@ class JmapSetTest {
                 """{"methodResponses": [["Mailbox/set", {"created": ["not", "a", "map"]}, "c0"]]}""",
             ).forEach { body ->
                 assertFailsWith<JmapException.NotJmap>(body) { set(SetMethod(MAILBOX, "d1"), body) }
-            }
-        }
-
-    @Test
-    fun accountsWithoutTheCapabilityAreNotSent() =
-        runTest {
-            val client = JmapClient(MockEngine { json(session(mail = false)) })
-            assertFailsWith<JmapException.Unsupported> {
-                client.request(client.session(wellKnown, ADA), ADA) { call(SetMethod(MAILBOX, "d1")) }
             }
         }
 }

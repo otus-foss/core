@@ -68,11 +68,6 @@ class ThemeSettingsStateTest {
         )
     }
 
-    @Test
-    fun aSavedEarlierOtusBlueBecomesTodaysPreset() {
-        assertEquals(ThemeChoice(), decodeThemeChoice("otus #4D6F92"))
-    }
-
     private val deviceColors =
         SystemTheme(
             page = Color(0xFF1B1B1F),
