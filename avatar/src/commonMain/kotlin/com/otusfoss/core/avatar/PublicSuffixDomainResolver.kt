@@ -48,7 +48,8 @@ internal class PublicSuffixRules(
     private val exact = rules.filterNot { it.startsWith("!") || it.startsWith("*.") }.toSet()
 
     fun registrableDomain(host: String): String? {
-        if (!isPublicAvatarHost(host)) return null
+        // A longer name is no DNS name (RFC 1035, section 2.3.4), and the suffixes below cost its length squared.
+        if (host.length > MAX_HOST_LENGTH || !isPublicAvatarHost(host)) return null
         val labels = host.lowercase().split('.')
         // Each suffix of the host, longest first: "a.b.c", "b.c", "c".
         val suffixes = labels.indices.map { labels.drop(it).joinToString(".") }
@@ -75,3 +76,5 @@ private fun ruleOf(line: String): String =
         .substringBefore(' ')
         .substringBefore('\t')
         .lowercase()
+
+private const val MAX_HOST_LENGTH = 253

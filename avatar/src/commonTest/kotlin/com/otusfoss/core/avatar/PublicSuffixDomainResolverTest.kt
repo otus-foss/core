@@ -18,6 +18,13 @@ class PublicSuffixDomainResolverTest {
     }
 
     @Test
+    fun aNameLongerThanDnsAllowsHasNoDomainAndCostsNothing() {
+        assertEquals("b.com", rules.registrableDomain("a.".repeat(120) + "b.com"))
+        assertNull(rules.registrableDomain("a.".repeat(125) + "b.com"))
+        assertNull(rules.registrableDomain("a.".repeat(200_000) + "b.com"))
+    }
+
+    @Test
     fun privateHostingSuffixesDoNotMergeIndependentSites() {
         assertEquals("ada.github.io", rules.registrableDomain("email.ada.github.io"))
         assertNull(rules.registrableDomain("github.io"))
