@@ -18,3 +18,6 @@
 - Design system: `RuleChipLine.negated`; icon chips show a block icon for "not", others the word.
 - Design system: a sheet header's done action is a check that screen readers hear by its label,
   and `SheetHeaderAction(icon)` shows an icon in place of its label, such as the trash for Delete.
+- Design system: smaller chevron symbols (`chevron_left`, `chevron_right`, `expand_more`,
+  `expand_less`), a 26 dp panel back chevron, and `StripTokens.chevronEnd`, which lines up every
+  strip's chevron; `ReadTokens.slimEnd` is gone.

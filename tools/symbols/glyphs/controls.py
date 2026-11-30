@@ -69,19 +69,19 @@ def close():
 
 
 def chevron_left():
-    return one(strokes([(14.5, 5), (7.5, 12), (14.5, 19)]))
+    return one(strokes([(14.5, 7), (9.5, 12), (14.5, 17)]))
 
 
 def chevron_right():
-    return one(strokes([(9.5, 5), (16.5, 12), (9.5, 19)]))
+    return one(strokes([(9.5, 7), (14.5, 12), (9.5, 17)]))
 
 
 def expand_more():
-    return one(strokes([(5, 9), (12, 16), (19, 9)]))
+    return one(strokes([(7, 9.5), (12, 14.5), (17, 9.5)]))
 
 
 def expand_less():
-    return one(strokes([(5, 15), (12, 8), (19, 15)]))
+    return one(strokes([(7, 14.5), (12, 9.5), (17, 14.5)]))
 
 
 def unfold_more():

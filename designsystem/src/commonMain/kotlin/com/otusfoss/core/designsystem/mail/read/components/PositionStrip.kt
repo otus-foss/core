@@ -108,7 +108,7 @@ internal fun PositionCard(
                         onClick()
                         true
                     }
-                }.padding(start = StripTokens.start, end = StripTokens.end),
+                }.padding(start = StripTokens.start, end = StripTokens.chevronEnd),
             horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {

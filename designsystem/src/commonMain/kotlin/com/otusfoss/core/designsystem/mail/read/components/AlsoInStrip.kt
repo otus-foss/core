@@ -35,7 +35,7 @@ public fun AlsoInStrip(
                 .fillMaxWidth()
                 .heightIn(min = ReadTokens.slimHeight)
                 .clickable(role = Role.Button, onClick = onClick)
-                .padding(start = ReadTokens.slimStart, end = ReadTokens.slimEnd),
+                .padding(start = ReadTokens.slimStart, end = StripTokens.chevronEnd),
             horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {

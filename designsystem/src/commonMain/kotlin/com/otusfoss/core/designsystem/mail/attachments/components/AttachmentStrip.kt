@@ -78,7 +78,7 @@ private fun FoldedLine(
             .fillMaxWidth()
             .heightIn(min = ReadTokens.attachmentHeight)
             .clickable(onClickLabel = "Show attachments", role = Role.Button, onClick = onToggle)
-            .padding(start = StripTokens.start, end = ReadTokens.slimEnd),
+            .padding(start = StripTokens.start, end = StripTokens.chevronEnd),
         horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -99,7 +99,7 @@ private fun AttachmentHeader(
             .fillMaxWidth()
             .heightIn(min = ReadTokens.attachmentHeight)
             .clickable(onClickLabel = "Fold", role = Role.Button, onClick = onFold)
-            .padding(start = ReadTokens.slimStart, end = ReadTokens.slimEnd),
+            .padding(start = ReadTokens.slimStart, end = StripTokens.chevronEnd),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SummaryText(summary, StripTokens.titleSize, bold = true, Modifier.weight(1f))

@@ -39,17 +39,17 @@ internal object RuleChipTokens {
     /** The space inside a group of conditions, around and between its chips. */
     val groupInset: Dp = 8.dp
 
-    /** A rule summary: its padding, the gap between its lines, and the "If" and "Then" column. */
-    val summaryPadding: Dp = 12.dp
-    val summaryGap: Dp = 8.dp
-    val summaryWordWidth: Dp = 40.dp
+    /** A rule summary row: vertical padding, section gap, line gap, and chip/connector spacing. */
+    val summaryPadding: Dp = SettingTokens.rowPadding
+    val summarySectionGap: Dp = 14.dp
+    val summaryLineGap: Dp = 8.dp
+    val summaryJoinGap: Dp = 10.dp
 
-    /** Drops the "If" and "Then" words to the middle of the first chip line. */
-    val summaryWordTop: Dp = (Sizes.chipHeight - 16.dp) / 2
-
-    /** The outline around a group in a rule summary, rounder than the chips it holds. */
-    val summaryGroupInset: Dp = 4.dp
-    val summaryGroupRadius: Dp = Sizes.chipHeight / 2 + summaryGroupInset
+    /** The vertical guide beside a grouped set of conditions in a rule summary. */
+    val summaryGroupRail: Dp = 2.dp
+    val summaryGroupRailInset: Dp = 4.dp
+    val summaryGroupInset: Dp = 12.dp
+    const val SUMMARY_GROUP_RAIL_ALPHA: Float = 0.4f
 
     /** The small title over an "All of" group. */
     val groupTitleTop: Dp = 8.dp

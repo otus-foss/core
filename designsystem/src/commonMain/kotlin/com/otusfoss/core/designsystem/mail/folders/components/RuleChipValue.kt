@@ -33,36 +33,11 @@ public data class RuleChipValue(
  * One condition of a rule: its [label], such as "From" or "Subject", and its [value]. The slot
  * between them shows [avatar] for people and domains, or else [icon] in grey. A whole domain uses
  * the domain's letter on grey, and an own address uses that address's avatar; the caller builds
- * the [ChipAvatar]. A [negated] condition matches mail its value does not describe; the chip says
- * "not" before the value.
+ * the [ChipAvatar].
  */
 public data class RuleChipLine(
     val label: String,
     val value: RuleChipValue,
     val avatar: ChipAvatar? = null,
     val icon: DrawableResource? = null,
-    val negated: Boolean = false,
-) {
-    /** The line as plain text, such as "From not @github.com". */
-    val text: String get() =
-        listOf(
-            label,
-            NOT.takeIf {
-                negated
-            },
-            value.text,
-        ).filterNot { it.isNullOrEmpty() }.joinToString(" ")
-
-    /** [value] with "not " in front when [negated], for chips that spell it out. */
-    internal val spelledValue: RuleChipValue
-        get() =
-            if (negated) {
-                RuleChipValue(
-                    listOf(RuleSegment("$NOT ", RuleSegmentStyle.Dim)) + value.segments,
-                )
-            } else {
-                value
-            }
-}
-
-internal const val NOT = "not"
+)

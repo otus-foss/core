@@ -56,7 +56,7 @@ public fun ThreadList(
                 .fillMaxWidth()
                 .heightIn(min = ReadTokens.listHeaderHeight)
                 .clickable(onClickLabel = "Fold", role = Role.Button, onClick = onFold)
-                .padding(start = StripTokens.start + StripTokens.gap / 2, end = StripTokens.end),
+                .padding(start = StripTokens.start + StripTokens.gap / 2, end = StripTokens.chevronEnd),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

@@ -1,15 +1,20 @@
 package com.otusfoss.core.designsystem.mail.folders.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_contacts
-import com.otusfoss.core.designsystem.resources.symbol_folder
+import com.otusfoss.core.designsystem.resources.symbol_drive_file_move
 import com.otusfoss.core.designsystem.resources.symbol_newspaper
+import com.otusfoss.core.designsystem.resources.symbol_notifications
 import com.otusfoss.core.designsystem.resources.symbol_person
 import com.otusfoss.core.designsystem.resources.symbol_short_text
 import com.otusfoss.core.designsystem.shared.pages.components.pageScreenshot
+import com.otusfoss.core.designsystem.theme.colors.ThemeBase
+import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
+import org.jetbrains.compose.resources.DrawableResource
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -27,46 +32,66 @@ class RuleSummaryScreenshotTest {
     private fun line(
         label: String,
         value: String,
-        icon: org.jetbrains.compose.resources.DrawableResource,
-        negated: Boolean = false,
-    ) = RuleChipLine(label, RuleChipValue(listOf(RuleSegment(value))), icon = icon, negated = negated)
+        icon: DrawableResource,
+    ) = RuleChipLine(label, RuleChipValue(listOf(RuleSegment(value))), icon = icon)
 
     @Test
-    fun summaries() =
-        compose.pageScreenshot("rule_summary") {
-            Column {
-                RuleSummary(
-                    listOf(
-                        RuleTerm.Test(
-                            line("From", "someone in my contacts", Res.drawable.symbol_contacts, negated = true),
-                        ),
-                        RuleTerm.Test(line("Mailing list", "releases.ruu.by", Res.drawable.symbol_newspaper)),
+    fun summaries() = compose.pageScreenshot("rule_summary") { Summaries() }
+
+    @Test
+    fun summariesLight() =
+        compose.pageScreenshot("rule_summary_light", palette = ThemeChoice(ThemeBase.Light).palette) { Summaries() }
+
+    @Composable
+    private fun Summaries() {
+        Column {
+            RuleSummary(
+                listOf(
+                    RuleTerm.Test(
+                        line("From", "someone not in my contacts", Res.drawable.symbol_contacts),
                     ),
-                    any = false,
-                    actions = listOf(line("File into", "xjjd / tets", Res.drawable.symbol_folder)),
-                    note = "On server",
-                    onClick = {},
-                )
-                RuleSummary(
-                    listOf(
-                        RuleTerm.Group(
-                            listOf(
-                                line("From", "ada@example.org", Res.drawable.symbol_person),
-                                line("From", "grace@example.org", Res.drawable.symbol_person),
-                            ),
-                            any = true,
-                        ),
-                        RuleTerm.Test(line("Subject", "\"invoice\"", Res.drawable.symbol_short_text)),
-                    ),
-                    any = false,
-                    actions =
+                    RuleTerm.Test(line("Mailing list", "releases.ruu.by", Res.drawable.symbol_newspaper)),
+                ),
+                any = false,
+                actions = listOf(line("File into", "xjjd / tets", Res.drawable.symbol_drive_file_move)),
+                onClick = {},
+            )
+            RuleSummary(
+                listOf(
+                    RuleTerm.Group(
                         listOf(
-                            line("File into", "Receipts", Res.drawable.symbol_folder),
-                            RuleChipLine("Mark read", RuleChipValue(emptyList()), icon = Res.drawable.symbol_check),
+                            line("From", "ada@example.org", Res.drawable.symbol_person),
+                            line("From", "grace@example.org", Res.drawable.symbol_person),
                         ),
-                    note = "On server",
-                    onClick = {},
-                )
-            }
+                        any = true,
+                    ),
+                    RuleTerm.Test(line("Subject", "\"invoice\"", Res.drawable.symbol_short_text)),
+                ),
+                any = false,
+                actions =
+                    listOf(
+                        line("File into", "Receipts", Res.drawable.symbol_drive_file_move),
+                        RuleChipLine("Mark read", RuleChipValue(emptyList()), icon = Res.drawable.symbol_check),
+                    ),
+                onClick = {},
+            )
+            RuleSummary(
+                listOf(
+                    RuleTerm.Test(line("Subject", "\"urgent\"", Res.drawable.symbol_short_text)),
+                    RuleTerm.Test(line("Subject", "\"asap\"", Res.drawable.symbol_short_text)),
+                    RuleTerm.Test(
+                        line(
+                            "From",
+                            "quarterly-billing-notifications@subdomain.example.org",
+                            Res.drawable.symbol_person,
+                        ),
+                    ),
+                ),
+                any = true,
+                actions = listOf(line("Notify", "With priority", Res.drawable.symbol_notifications)),
+                note = "On this phone",
+                onClick = {},
+            )
         }
+    }
 }

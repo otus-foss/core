@@ -30,8 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
-import com.otusfoss.core.designsystem.resources.Res
-import com.otusfoss.core.designsystem.resources.symbol_block
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
@@ -48,8 +46,8 @@ import org.jetbrains.compose.resources.DrawableResource
  * the value, which ends in an ellipsis when it is too long. A [RowDensity.Compact] chip is 24 dp
  * tall for a folder row: its label takes only the width it needs, its avatar is 16 dp, and it
  * leaves out the icon. With [labelIcon], as in the rule editor, the line's icon stands in for
- * its label at the start and screen readers hear the label; a person's avatar follows it, a
- * negated line shows a block icon for "not", and a line with no value shows its label as the text. With [onClick], the whole chip is one button. It fits its content unless
+ * its label at the start and screen readers hear the label; a person's avatar follows it, and a
+ * line with no value shows its label as the text. With [onClick], the whole chip is one button. It fits its content unless
  * [modifier] gives it a width.
  */
 @Composable
@@ -87,9 +85,6 @@ private fun IconLineRow(
             contentAlignment = Alignment.Center,
         ) {
             line.icon?.let { SlotIcon(it) }
-        }
-        if (line.negated) {
-            Box(Modifier.semantics { contentDescription = NOT }) { SlotIcon(Res.drawable.symbol_block) }
         }
         line.avatar?.let { PersonAvatar(it, RuleChipTokens.slot) }
         RuleValue(
@@ -174,7 +169,7 @@ private fun RuleLineRow(
             RuleSlot(line)
         }
         RuleValue(
-            line.spelledValue,
+            line.value,
             Modifier.weight(1f, fill = false),
             if (compact) RuleChipTokens.compactValueSize else RuleChipTokens.valueSize,
             if (compact) RuleChipTokens.compactValueLineHeight else RuleChipTokens.valueLineHeight,
