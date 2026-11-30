@@ -11,6 +11,7 @@ import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.HtmlScan
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.css
+import com.otusfoss.core.designsystem.mail.read.html.cssRule
 import com.otusfoss.core.designsystem.mail.read.html.inertFramesAndForms
 import com.otusfoss.core.designsystem.mail.read.html.inertLinks
 import com.otusfoss.core.designsystem.mail.read.html.placeholderStyle
@@ -97,7 +98,9 @@ internal fun rememberSandboxedPage(
  * A document without colors of its own takes the text and link colors of [palette], the theme the
  * user picked, on the page behind the view. One that sets its own colors, in its body or its quote,
  * keeps the white page and black text its author designed against, so it stays readable on every
- * platform and theme.
+ * platform and theme. Under a dark theme, where the view darkens such a document, its outermost
+ * background becomes the theme's page color, so the darkened grey of a newsletter's backdrop never
+ * shows above, under, or beside the mail; the mail's own boxes keep their darkened colors.
  *
  * Frames, plugins, and forms in the body and the quote always become inert, as
  * [inertFramesAndForms] describes: a frame would open a document this function never prepares, and
@@ -126,7 +129,8 @@ internal fun sandboxedHtml(
     val margin = if (hasOwnLayout(html)) "0" else "0 ${spacers.right}px 0 ${spacers.left}px"
     val page =
         if (hasOwnColors(html) || quote?.html?.let(::hasOwnColors) == true) {
-            "body{color:#000;background:#fff}"
+            "body{color:#000;background:#fff}" +
+                if (palette.isLight) "" else cssRule("html,body", "background:${palette.bgRegular.css()}")
         } else {
             val scheme = if (palette.isLight) "light" else "dark"
             ":root{color-scheme:$scheme}body{color:${palette.text1.css()}}a{color:${palette.accentLight.css()}}"

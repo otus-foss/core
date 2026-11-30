@@ -16,7 +16,7 @@ class ThemeSettingsStateTest {
     fun aChoiceIsAppliedAndRestoredForTheNextSession() {
         val store = inMemoryChoice()
         val state = ThemeSettingsState(store)
-        val choice = ThemeChoice(ThemeBase.Black, Color(0xFFC75E38))
+        val choice = ThemeChoice(ThemeBase.Black).withAccent(Color(0xFFC75E38))
         state.select(choice)
         assertEquals(choice, state.choice)
         assertEquals(choice.palette, state.palette)
@@ -55,8 +55,8 @@ class ThemeSettingsStateTest {
     @Test
     fun anUnreadablePartFallsBackToItsDefault() {
         assertEquals(ThemeChoice(ThemeBase.Light), decodeThemeChoice("light purple"))
-        assertEquals(ThemeChoice(accent = AccentPreset.Green.color), decodeThemeChoice("sepia #3F8F6B"))
-        assertEquals(ThemeChoice(accent = AccentPreset.Green.color), decodeThemeChoice("graphite #3F8F6B"))
+        assertEquals(ThemeChoice(), decodeThemeChoice("sepia #3F8F6B"))
+        assertEquals(ThemeChoice(), decodeThemeChoice("graphite #3F8F6B"))
         assertEquals(ThemeChoice(), decodeThemeChoice(""))
         assertEquals(
             ThemeChoice(
@@ -65,6 +65,30 @@ class ThemeSettingsStateTest {
             decodeThemeChoice(
                 "otus #4D6F92 custom=2 1:ink 1:page=#101011 1:glow=#000000 1:text=blue 2:sepia 3:page=#000000",
             ),
+        )
+    }
+
+    @Test
+    fun eachCustomThemesAccentIsRestored() {
+        val store = inMemoryChoice()
+        val choice =
+            ThemeChoice()
+                .withAccent(Color(0xFF8B5A2B))
+                .withBase(ThemeBase.Light)
+                .withAccent(Color(0xFF3F8F6B))
+                .withBase(ThemeBase.Otus)
+        ThemeSettingsState(store).select(choice)
+        val restored = ThemeSettingsState(store).choice
+        assertEquals(choice, restored)
+        assertEquals(AccentPreset.OtusBlue.color, restored.accent)
+    }
+
+    @Test
+    fun anOlderSharedAccentStaysOnlyWithCustomThemes() {
+        val brown = Color(0xFF8B5A2B)
+        assertEquals(
+            ThemeChoice(customThemes = listOf(CustomTheme(1, ThemeBase.Otus, accent = brown))),
+            decodeThemeChoice("otus #8B5A2B 1:otus"),
         )
     }
 

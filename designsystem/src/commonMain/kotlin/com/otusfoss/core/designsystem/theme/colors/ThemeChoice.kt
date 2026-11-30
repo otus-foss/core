@@ -4,15 +4,14 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * The selected theme, the one accent color the user picked, and the user's [customThemes].
- * [customId] selects a custom theme; while it is null, the built-in [base] is selected, or with
- * [systemSelected] the device's [system] colors where the device has them. Changing a color never
- * changes a built-in theme: it creates a custom theme instead. [palette] derives every color from these.
+ * The selected theme and the user's [customThemes]. [customId] selects a custom theme; while it
+ * is null, the built-in [base] is selected, or with [systemSelected] the device's [system] colors
+ * where the device has them. Changing a color or the accent never changes a built-in theme: it
+ * creates a custom theme instead. [palette] derives every color from these.
  */
 @Immutable
 public data class ThemeChoice(
     public val base: ThemeBase = ThemeBase.Otus,
-    public val accent: Color = AccentPreset.OtusBlue.color,
     public val customThemes: List<CustomTheme> = emptyList(),
     public val customId: Int? = null,
     public val systemSelected: Boolean = false,
@@ -30,6 +29,10 @@ public data class ThemeChoice(
     public val origin: ThemeBase
         get() = customTheme?.base ?: base
 
+    /** The selected theme's accent: the device's, the custom theme's, or Otus blue on a built-in theme. */
+    public val accent: Color
+        get() = activeSystem?.accent ?: customTheme?.accent ?: AccentPreset.OtusBlue.color
+
     /** The colors the selected custom theme changes; empty for a built-in theme. */
     public val customColors: Map<ThemeColor, Color>
         get() = customTheme?.colors.orEmpty()
@@ -39,7 +42,7 @@ public data class ThemeChoice(
         get() {
             val derived =
                 accentShades(
-                    activeSystem?.accent ?: accent,
+                    accent,
                     color(ThemeColor.Page),
                     color(ThemeColor.Raised),
                     color(ThemeColor.Text),
@@ -78,10 +81,14 @@ public data class ThemeChoice(
     /** Selects the custom theme [id]. */
     public fun withCustomTheme(id: Int): ThemeChoice = copy(customId = id, systemSelected = false)
 
-    /** The accent for every theme; it replaces the accent shades set by hand in the selected theme. */
+    /**
+     * Sets the selected custom theme's [accent] and drops the accent shades set by hand in it. On a
+     * built-in theme, a new accent creates and selects a custom theme made from it, as [withColor] does.
+     */
     public fun withAccent(accent: Color): ThemeChoice {
-        val theme = customTheme ?: return copy(accent = accent)
-        return withTheme(theme.copy(colors = theme.colors.filterKeys { !it.isAccent })).copy(accent = accent)
+        if (customTheme == null && accent == this.accent) return this
+        val theme = customTheme ?: CustomTheme(nextId, base)
+        return withTheme(theme.copy(colors = theme.colors.filterKeys { !it.isAccent }, accent = accent))
     }
 
     /**
@@ -111,7 +118,7 @@ public data class ThemeChoice(
         copy(customThemes = customThemes.map { if (it.id == id) it.copy(name = name.trim().ifBlank { null }) else it })
 
     /** Copies the selected theme, built-in or custom, into a new custom theme called [name] and selects it. */
-    public fun withCopy(name: String): ThemeChoice = withTheme(CustomTheme(nextId, origin, customColors, name))
+    public fun withCopy(name: String): ThemeChoice = withTheme(CustomTheme(nextId, origin, customColors, name, accent))
 
     /** Deletes the custom theme [id]; if it was selected, the theme it was made from is selected. */
     public fun withoutCustomTheme(id: Int): ThemeChoice {

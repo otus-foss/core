@@ -11,9 +11,12 @@ import com.otusfoss.core.designsystem.theme.colors.toHex
 
 /**
  * Stores a choice as its built-in theme and accent, then the selected custom theme, each custom
- * theme as its number and the theme it was made from, its name with spaces escaped, and each
- * changed color, such as `light #2383E2 custom=1 1:ink 1:name=Night%20ink 1:page=#101011`. A
- * `system` part selects the device's colors, with the built-in theme as the fallback where it has none.
+ * theme as its number and the theme it was made from, its name with spaces escaped, its accent,
+ * and each changed color, such as
+ * `light #2383E2 custom=1 1:ink 1:name=Night%20ink 1:accent=#2383E2 1:page=#101011`. A `system`
+ * part selects the device's colors, with the built-in theme as the fallback where it has none.
+ * Older versions kept one accent for every theme in the second part; only a custom theme saved
+ * without its own accent still reads it.
  */
 internal fun ThemeChoice.encode(): String =
     buildList {
@@ -25,6 +28,7 @@ internal fun ThemeChoice.encode(): String =
             add("${theme.id}:${theme.base.name.lowercase()}")
             val name = theme.name
             if (name != null) add("${theme.id}:$NAME${name.escaped()}")
+            add("${theme.id}:$ACCENT${theme.accent.toHex()}")
             theme.colors.forEach { (color, value) -> add("${theme.id}:${color.name.lowercase()}=${value.toHex()}") }
         }
     }.joinToString(" ")
@@ -36,13 +40,14 @@ internal fun decodeThemeChoice(value: String): ThemeChoice {
     val rest = parts.drop(2)
     val colors = rest.mapNotNull(::decodeColor).groupBy({ it.first }, { it.second })
     val names = rest.mapNotNull(::decodeName).toMap()
+    val accents = rest.mapNotNull(::decodeAccent).toMap()
+    val sharedAccent = parts.getOrNull(1)?.let(::readAccent) ?: default.accent
     val themes =
         rest.mapNotNull(::decodeTheme).map { (id, base) ->
-            CustomTheme(id, base, colors[id].orEmpty().toMap(), names[id])
+            CustomTheme(id, base, colors[id].orEmpty().toMap(), names[id], accents[id] ?: sharedAccent)
         }
     return ThemeChoice(
         base = entryNamed<ThemeBase>(parts.first()) ?: default.base,
-        accent = parts.getOrNull(1)?.let(::parseHexColor)?.let(AccentPreset::current) ?: default.accent,
         customThemes = themes,
         customId = selectedThemeId(rest, themes),
         systemSelected = SYSTEM in rest,
@@ -87,6 +92,21 @@ private fun decodeName(part: String): Pair<Int, String>? {
     return if (id == null || name.isNullOrBlank()) null else id to name
 }
 
+/** Reads a `1:accent=#2383E2` part: a custom theme's accent. */
+private fun decodeAccent(part: String): Pair<Int, Color>? {
+    val id = part.substringBefore(':').toIntOrNull()
+    val accent =
+        part
+            .substringAfter(':', "")
+            .takeIf { it.startsWith(ACCENT) }
+            ?.removePrefix(ACCENT)
+            ?.let(::readAccent)
+    return if (id == null || accent == null) null else id to accent
+}
+
+/** A saved accent as today's color, so an earlier Otus blue stays the preset. */
+private fun readAccent(hex: String): Color? = parseHexColor(hex)?.let(AccentPreset::current)
+
 /** Escapes `%` and spaces, which separate the parts of [encode]'s format. */
 private fun String.escaped(): String = replace("%", "%25").replace(" ", "%20")
 
@@ -96,4 +116,5 @@ private val escapes = Regex("%2[05]")
 
 private const val SELECTED = "custom="
 private const val NAME = "name="
+private const val ACCENT = "accent="
 private const val SYSTEM = "system"

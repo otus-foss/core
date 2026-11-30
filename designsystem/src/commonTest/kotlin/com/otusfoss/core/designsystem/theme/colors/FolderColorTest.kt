@@ -12,7 +12,7 @@ class FolderColorTest {
         ThemeBase.entries
             .flatMap { base ->
                 AccentPreset.entries.map { accent ->
-                    "${base.name} with ${accent.name}" to ThemeChoice(base, accent.color).palette
+                    "${base.name} with ${accent.name}" to ThemeChoice(base).withAccent(accent.color).palette
                 }
             }.flatMap { (theme, palette) -> contrastCases(theme, palette) }
             .forEach { (case, ratio) -> assertTrue(ratio >= MIN_CONTRAST, "$case: $ratio") }

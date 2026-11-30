@@ -65,6 +65,14 @@ class HtmlViewTest {
     }
 
     @Test
+    fun aDarkThemeGivesADesignedMailThePagesBackground() {
+        val newsletter = "<body style=\"background:#f4f4f4\"><table bgcolor=\"#fff\"><td>Hi</td></table>"
+        assertContains(renderHtml(newsletter, loadRemote = false), "html,body{background:#161617!important}")
+        val light = OtusPalette.Otus.copy(isLight = true)
+        assertFalse("html,body{" in renderHtml(newsletter, loadRemote = false, palette = light))
+    }
+
+    @Test
     fun connectionHintsStayInertUntilRemoteContentIsAllowed() {
         val html = "<LINK rel=preconnect href=https://u1.tracker.example><link\trel=\"dns-prefetch\" href=x>"
         val blocked = renderHtml(html, loadRemote = false)

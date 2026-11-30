@@ -18,7 +18,6 @@ import com.otusfoss.core.designsystem.shared.settings.components.ThemePhonePrevi
 import com.otusfoss.core.designsystem.shared.settings.components.rememberPhoneExpansion
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
-import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import com.otusfoss.core.designsystem.theme.colors.ThemeColor
 import com.otusfoss.core.designsystem.theme.colors.get
 import com.otusfoss.core.settings.presentation.ThemeSettingsState
@@ -68,10 +67,9 @@ public fun ThemeSettingsScreen(
                 ThemeColorRows(choice, colorsShown, { colorsShown = !colorsShown }, { editing = it })
             }
         }
-        ActionButton(
-            "Reset to Otus",
-            { state.select(choice.withBase(ThemeBase.Otus).withAccent(ThemeChoice().accent)) },
-        )
+        // Custom themes keep their colors and accent; only the selection goes back to Otus.
+        val otus = choice.withBase(ThemeBase.Otus)
+        if (otus != choice) ActionButton("Reset to Otus", { state.select(otus) })
     }
     val currentDialog = dialog
     if (currentDialog != null) ThemeDialogs(currentDialog, choice, state::select) { dialog = it }
