@@ -1,6 +1,6 @@
 """Mail actions and mail folders."""
 
-from glyph import Icon, Shape, arc, circle, pill, poly, rbox, stroke, union
+from glyph import Icon, Shape, arc, circle, pill, poly, rbox, stroke
 
 
 def below(y0):
@@ -49,18 +49,11 @@ def all_inbox():
     return Icon().back(pill(6.5, 2.5, 11, 3)).back(pill(4.5, 7, 15, 3)).front(tray)
 
 
-def pen():
-    """A one-tone pen pointing down-left."""
-    body = union(
-        rbox(8.4, 1, 7.2, 10, 3.6),
-        rbox(8.4, 7, 7.2, 7.6),
-        poly([(8.4, 14.5), (15.6, 14.5), (12, 22.8)]),
-    ).round(1.3)
-    return body.rotate(45)
-
-
 def edit():
-    return Icon().front(pen())
+    """A two-tone pen pointing down-left, with the tip in the back tone."""
+    shaft = (rbox(8.4, 1, 7.2, 10, 3.6) | rbox(8.4, 7, 7.2, 7.6)).round(1.3).rotate(45)
+    tip = poly([(8.4, 14.5), (15.6, 14.5), (12, 22.8)]).round(1.3).rotate(45)
+    return Icon().back(tip).front(shaft)
 
 
 def draft():
