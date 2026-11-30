@@ -232,7 +232,11 @@ and then there is no report.
 To report on another open pull request without running `quality` again, run `coverage` by hand
 and enter the pull request's number as `pr`. The run checks out that pull request's merge commit,
 diffs it against its base, and posts or updates the comment on that pull request. Leave `pr`
-empty to report on the branch the run starts from, without a comment.
+empty to report on the branch the run starts from, without a comment. The run refuses a pull
+request from a fork: a run by hand runs on `main`, so the pull request's build scripts would run
+unreviewed with `main`'s Actions cache, which the nightly build restores before its release is
+signed. Such a run also saves no Gradle cache, but that alone would not stop the build's code
+writing cache entries itself. A fork's pull request gets its report from its own run.
 
 `tools/coverage_report.py` writes the summary for every repository. It counts only handwritten
 main Kotlin sources, so generated code such as SQLDelight queries and Compose resources is left
