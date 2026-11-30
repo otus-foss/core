@@ -63,7 +63,8 @@ import kotlin.math.roundToInt
  * A dismissing action leaves the row at its revealed width for the list to remove. A row that
  * stays returns to rest when [settledBy], such as the row's own data, changes, or after
  * [SwipeTokens.DISMISS_RESTORE_MILLIS] when nothing changes, such as an action that opens a sheet
- * the user cancels. Accessibility services offer both actions as custom actions.
+ * the user cancels. Rows given one [group] slide together; see [SwipeGroup]. Accessibility
+ * services offer both actions as custom actions.
  */
 @Composable
 public fun SwipeActions(
@@ -72,6 +73,7 @@ public fun SwipeActions(
     modifier: Modifier = Modifier,
     edgeInset: Dp = 0.dp,
     settledBy: Any? = null,
+    group: SwipeGroup? = null,
     content: @Composable () -> Unit,
 ) {
     val threshold = with(LocalDensity.current) { SwipeTokens.threshold.toPx() }
@@ -89,10 +91,22 @@ public fun SwipeActions(
         if (state.settledValue != SwipeAnchor.Settled) state.returnToRest(motionScale)
     }
     val revealWidths = remember { mutableStateMapOf<SwipeAnchor, Float>() }
+    val currentStartToEnd by rememberUpdatedState(startToEnd)
+    val currentEndToStart by rememberUpdatedState(endToStart)
+    val own =
+        remember(state, flash, threshold) {
+            {
+                val offset = state.requireOffset()
+                val dragSide = directionOf(offset)
+                val side = running?.side ?: dragSide
+                val action = running?.action ?: side.pick(currentStartToEnd, currentEndToStart)
+                val rowOffset = boundedRevealOffset(offset, revealWidths[dragSide] ?: threshold)
+                SwipeView(offset, rowOffset, action, side, flash.value)
+            }
+        }
     val offset = state.requireOffset()
-    val dragSide = directionOf(offset)
-    val direction = running?.side ?: dragSide
-    ThresholdHaptic(armed = abs(offset) >= threshold && dragSide.pick(startToEnd, endToStart) != null)
+    ThresholdHaptic(armed = abs(offset) >= threshold && directionOf(offset).pick(startToEnd, endToStart) != null)
+    val view = group.view(own)
     Box(
         modifier
             .onSizeChanged { width = it.width }
@@ -100,22 +114,20 @@ public fun SwipeActions(
             .anchoredDraggable(state, Orientation.Horizontal, flingBehavior = fling)
             .swipeAccessibility(startToEnd, endToStart),
     ) {
-        val revealed = revealWidths[dragSide] ?: threshold
-        val rowOffset = boundedRevealOffset(offset, revealed)
-        val action = running?.action ?: direction.pick(startToEnd, endToStart)
+        val action = view.action
         if (action != null) {
             SwipeBackdrop(
                 action,
-                abs(offset),
-                direction == SwipeAnchor.StartToEnd,
-                flash.value,
+                abs(view.offset),
+                view.side == SwipeAnchor.StartToEnd,
+                view.flash,
                 edgeInset,
                 Modifier.matchParentSize(),
             ) {
-                revealWidths[direction] = maxOf(threshold, it)
+                revealWidths[view.side] = maxOf(threshold, it)
             }
         }
-        SwipeForeground(rowOffset, edgeInset, content)
+        SwipeForeground(view.rowOffset, edgeInset, content)
     }
 }
 

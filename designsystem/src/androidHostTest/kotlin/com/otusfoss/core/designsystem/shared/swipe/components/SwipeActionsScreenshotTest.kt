@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -46,6 +47,20 @@ class SwipeActionsScreenshotTest {
     @Test
     fun pastThreshold() = compose.screenshot("swipe_actions_past_threshold", { drag(-400f) }) { Rows() }
 
+    /**
+     * The first two rows share a group, so dragging the second slides the first too; the last
+     * stays. The first follows a frame after the second takes the lead.
+     */
+    @Test
+    fun groupSlidesTogether() =
+        compose.screenshot(
+            "swipe_actions_group",
+            {
+                drag(-400f)
+                mainClock.advanceTimeByFrame()
+            },
+        ) { Rows(remember { SwipeGroup() }) }
+
     /** Holds the finger down after dragging the middle row by [distance] pixels, so the row never settles. */
     private fun ComposeContentTestRule.drag(distance: Float) {
         mainClock.autoAdvance = false
@@ -57,14 +72,14 @@ class SwipeActionsScreenshotTest {
     }
 
     @Composable
-    private fun Rows() =
+    private fun Rows(group: SwipeGroup? = null) =
         // The list's own surface and spacing, which show around the cards; rows inset themselves.
         Column(
             Modifier.background(OtusColors.bgRegular).padding(vertical = InboxTokens.pageInset),
             verticalArrangement = Arrangement.spacedBy(EntryTokens.gap),
         ) {
-            Row("Mira Chen", "Lunch on Friday?")
-            Row("Tomas Berg", "Invoice 2026-031", Modifier.testTag(SWIPED))
+            Row("Mira Chen", "Lunch on Friday?", group = group)
+            Row("Tomas Berg", "Invoice 2026-031", Modifier.testTag(SWIPED), group)
             Row("Lena Park", "Trip photos")
         }
 
@@ -73,11 +88,13 @@ class SwipeActionsScreenshotTest {
         sender: String,
         subject: String,
         modifier: Modifier = Modifier,
+        group: SwipeGroup? = null,
     ) = SwipeActions(
         SwipeAction(UiAction("Archive", Res.drawable.symbol_archive) {}),
         SwipeAction(UiAction("Delete", Res.drawable.symbol_delete) {}, dismisses = true),
         modifier,
         edgeInset = InboxTokens.pageInset,
+        group = group,
     ) {
         Column(
             Modifier
