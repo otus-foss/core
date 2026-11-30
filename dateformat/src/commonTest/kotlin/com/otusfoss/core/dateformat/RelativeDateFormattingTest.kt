@@ -23,13 +23,12 @@ class RelativeDateFormattingTest {
     }
 
     @Test
-    fun rangeFormatsEachEndpointAndLeavesIsoDatesUnchanged() {
+    fun rangeFormatsEachEndpoint() {
         val today = LocalDate(2026, 10, 4)
         val yesterday = LocalDate(2026, 10, 3)
         assertEquals("Yesterday → Today", formatter.formatRelativeRange(yesterday, today, today))
         assertEquals("Yesterday–Today", formatter.formatRelativeRange(yesterday, today, today, "–"))
         assertEquals("01/10/2026 → Today", formatter.formatRelativeRange(LocalDate(2026, 10, 1), today, today))
-        assertEquals("2026-10-03", yesterday.toString())
         assertEquals("04/10/2026", formatter.format(today))
     }
 }

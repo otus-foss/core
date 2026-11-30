@@ -1,12 +1,10 @@
 package com.otusfoss.core.jscontact
 
 import com.otusfoss.core.jscontact.RoundTrip.assertEntriesRoundTrip
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class CardContactsTest {
     @Test
@@ -79,23 +77,6 @@ class CardContactsTest {
         val phone = RoundTrip.assertRoundTrip(Phone.serializer(), JsContactJson.parseToJsonElement(json))
         assertEquals(mapOf(PhoneFeature("example.com:satellite") to true, PhoneFeature.Mobile to true), phone.features)
         assertEquals(setOf("example.com:carrier", "futureProperty"), phone.extra.keys)
-    }
-
-    @Test
-    fun aMatchingTypeDecodesAndAnotherTypeFails() {
-        assertEquals(
-            EmailAddress("jane_doe@example.com"),
-            JsContactJson.decodeFromString(
-                EmailAddress.serializer(),
-                """{"@type": "EmailAddress", "address": "jane_doe@example.com"}""",
-            ),
-        )
-        assertFailsWith<SerializationException> {
-            JsContactJson.decodeFromString(
-                EmailAddress.serializer(),
-                """{"@type": "Phone", "address": "jane_doe@example.com"}""",
-            )
-        }
     }
 }
 

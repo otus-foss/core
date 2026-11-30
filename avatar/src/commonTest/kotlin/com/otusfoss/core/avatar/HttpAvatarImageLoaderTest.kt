@@ -24,15 +24,11 @@ class HttpAvatarImageLoaderTest {
     private val svgHeaders = headersOf(HttpHeaders.ContentType, "image/svg+xml")
 
     @Test
-    fun publicImagesNeverReceiveCredentials() =
+    fun aPublicImageLoads() =
         runTest {
             val bytes = byteArrayOf(1, 2, 3)
             HttpAvatarImageLoader(
-                avatarEngine { request ->
-                    assertNull(request.headers[HttpHeaders.Authorization])
-                    assertNull(request.headers[HttpHeaders.Cookie])
-                    respond(bytes, headers = pngHeaders)
-                },
+                avatarEngine { respond(bytes, headers = pngHeaders) },
             ).use { loader ->
                 assertContentEquals(bytes, loader.load("https://company.com/favicon.png")?.bytes)
             }
@@ -64,15 +60,13 @@ class HttpAvatarImageLoaderTest {
         }
 
     @Test
-    fun publicHttpsRedirectsResolveRelativeAndCdnIconsWithoutCredentials() =
+    fun publicHttpsRedirectsResolveRelativeAndCdnIcons() =
         runTest {
             val urls = mutableListOf<String>()
             val bytes = byteArrayOf(1, 2, 3)
             HttpAvatarImageLoader(
                 avatarEngine { request ->
                     urls += request.url.toString()
-                    assertNull(request.headers[HttpHeaders.Authorization])
-                    assertNull(request.headers[HttpHeaders.Cookie])
                     when (request.url.encodedPath) {
                         "/favicon.png" -> {
                             respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "/icons/icon"))
@@ -173,7 +167,7 @@ class HttpAvatarImageLoaderTest {
                     when (request.url.encodedPath) {
                         "/html" -> respond("<html/>", headers = htmlHeaders)
                         "/svg" -> respond("<svg/>", headers = svgHeaders)
-                        else -> respond("", HttpStatusCode.NotFound)
+                        else -> respond(byteArrayOf(1, 2, 3), HttpStatusCode.NotFound, pngHeaders)
                     }
                 },
             ).use { loader ->

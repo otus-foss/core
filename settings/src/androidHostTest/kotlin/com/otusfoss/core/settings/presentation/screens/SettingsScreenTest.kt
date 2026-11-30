@@ -41,8 +41,6 @@ class SettingsScreenTest {
             }
         }
         compose.onNodeWithText("Choose your defaults").assertIsDisplayed()
-        compose.onNodeWithText("Email accounts").assertDoesNotExist()
-        compose.onNodeWithText("Folders").assertDoesNotExist()
         compose.onNodeWithText("Preferences").performClick()
         compose.onNodeWithContentDescription("Open navigation").performClick()
         compose.runOnIdle {

@@ -19,9 +19,9 @@ class ConnectedAccountDetailTest {
     }
 
     @Test
-    fun anAccountNamedByItsAddressShowsOnlyTheServer() {
-        val account = ConnectedAccount("otus", "otus@rubylabs.design", "Otus@RubyLabs.design", "mail.hilfikernet.ch")
-        assertEquals("mail.hilfikernet.ch", connectedAccountDetail(account))
+    fun anAccountNamedByItsUsernameShowsOnlyTheServer() {
+        val account = ConnectedAccount("otus", "otus", "Otus", "mail.example.org")
+        assertEquals("mail.example.org", connectedAccountDetail(account))
     }
 
     @Test

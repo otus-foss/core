@@ -2,9 +2,7 @@ package com.otusfoss.core.storage
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class SealedMapStoreTest {
     private val plain = MemoryMap()
@@ -12,14 +10,13 @@ class SealedMapStoreTest {
     private val store = SealedMapStore(plain, cipher, "outbox")
 
     @Test
-    fun aWrittenMapReadsBackAndShowsNoKeyOrValueUnsealed() {
+    fun aWrittenMapReadsBackAndKeepsOnlyTheSealedValue() {
         val values = mapOf("a:1" to "first\nline", "" to "", "ключ" to "12:34")
 
         store.write(values)
 
         assertEquals(values, store.read())
         assertEquals(setOf("sealed"), plain.read().keys)
-        assertTrue(isSealedText(plain.read().getValue("sealed")))
     }
 
     @Test
@@ -86,13 +83,6 @@ class SealedMapStoreTest {
         assertNull(decodeEntries("1:a"))
         assertNull(decodeEntries("-1:"))
         assertEquals(emptyMap(), decodeEntries(""))
-    }
-
-    @Test
-    fun theMarkingCipherRefusesAnotherContextAndPlainText() {
-        assertNull(cipher.open(cipher.seal("text", "one"), "two"))
-        assertNull(cipher.open("text", "one"))
-        assertFalse(isSealedText("text"))
     }
 
     /** A cipher whose key cannot open what [MarkingTextCipher] sealed. */

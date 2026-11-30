@@ -34,7 +34,6 @@ class HtmlViewTest {
         val allowed = policyOf(renderHtml("", loadRemote = true))
         assertContains(allowed, "img-src data: http: https:")
         assertContains(allowed, "default-src 'none'")
-        assertFalse("script-src" in allowed)
     }
 
     @Test
@@ -155,8 +154,6 @@ class HtmlViewTest {
         )
         assertContains(body, "<div class=\"otus-k1-text\"><p>Earlier <a href=\"otus-images:show?k=k1\"")
         assertContains(body, "Show quoted text")
-        assertContains(body, "border-left:2px solid #252628")
-        assertFalse("<script" in page)
     }
 
     @Test

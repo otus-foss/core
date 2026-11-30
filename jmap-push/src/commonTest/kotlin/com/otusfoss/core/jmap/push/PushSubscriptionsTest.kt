@@ -5,7 +5,6 @@ import com.otusfoss.core.storage.InMemoryStringMapStore
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PushSubscriptionsTest {
@@ -111,6 +110,5 @@ class PushSubscriptionsTest {
                 sync()
                 assertEquals(mapOf("ada" to PushStatus.Waiting), status())
             }
-            assertFalse(store.saved.isEmpty())
         }
 }

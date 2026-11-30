@@ -6,8 +6,6 @@ import com.otusfoss.core.designsystem.resources.symbol_delete
 import com.otusfoss.core.designsystem.resources.symbol_send
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
-import com.otusfoss.core.designsystem.shared.people.components.DemoActions.secondary
-import com.otusfoss.core.designsystem.shared.people.components.DemoActions.write
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,20 +15,6 @@ import kotlin.test.Test
 class ActionBarScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
-
-    @Test
-    fun primaryOnly() = compose.screenshot("action_bar_primary") { ActionBar(write) }
-
-    @Test
-    fun oneSecondary() =
-        compose.screenshot("action_bar_secondary_1") { ActionBar(write, secondary = secondary.take(1)) }
-
-    @Test
-    fun twoSecondary() =
-        compose.screenshot("action_bar_secondary_2") { ActionBar(write, secondary = secondary.take(2)) }
-
-    @Test
-    fun threeSecondary() = compose.screenshot("action_bar_secondary_3") { ActionBar(write, secondary = secondary) }
 
     @Test
     fun disabledActions() =

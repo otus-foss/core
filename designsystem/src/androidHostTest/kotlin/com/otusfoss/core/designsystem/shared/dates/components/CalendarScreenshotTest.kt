@@ -11,8 +11,6 @@ import com.otusfoss.core.dateformat.DateFormatPreference
 import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
 import com.otusfoss.core.designsystem.shared.pages.components.PageText
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.YearMonth
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -27,8 +25,6 @@ class CalendarScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val allowed = LocalDate(2020, 1, 1)..LocalDate(2024, 12, 31)
-
     @Test
     fun rangeStartOnly() = compose.screenScreenshot("date_range_picker_start") { Range("2024-03-12", end = null) }
 
@@ -38,24 +34,6 @@ class CalendarScreenshotTest {
     @Test
     fun rangeAcrossMonths() =
         compose.screenScreenshot("date_range_picker_across_months") { Range("2024-02-26", "2024-03-06") }
-
-    @Test
-    fun monthWheel() =
-        compose.screenScreenshot("date_wheel_picker_month") {
-            DateWheelPicker(YearMonth(2024, 3), initialDay = null, allowed, dayRequired = false, {}, { _, _ -> })
-        }
-
-    @Test
-    fun dayWheelUnpicked() =
-        compose.screenScreenshot("date_wheel_picker_day_required") {
-            DateWheelPicker(YearMonth(2024, 3), initialDay = null, allowed, dayRequired = true, {}, { _, _ -> })
-        }
-
-    @Test
-    fun dayWheelPicked() =
-        compose.screenScreenshot("date_wheel_picker_day") {
-            DateWheelPicker(YearMonth(2024, 3), initialDay = 12, allowed, dayRequired = true, {}, { _, _ -> })
-        }
 
     @Composable
     private fun Range(

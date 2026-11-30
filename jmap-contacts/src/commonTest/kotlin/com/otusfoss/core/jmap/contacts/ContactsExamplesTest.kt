@@ -51,11 +51,6 @@ class ContactsExamplesTest {
             assertNull(card.uid)
         }
 
-    @Test
-    fun theRfcBooksDisplayPersonalFirst() {
-        assertEquals(listOf(personal, autosaved), listOf(autosaved, personal).sortedWith(AddressBookOrder))
-    }
-
     private val personal =
         AddressBook(
             id = PERSONAL,

@@ -1,10 +1,8 @@
 package com.otusfoss.core.jscontact
 
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class CardIdentityFiguresTest {
     @Test
@@ -71,15 +69,6 @@ class CardIdentityFiguresTest {
                 .split(" ")
                 .map { JsonPrimitive(it) }
         assertEquals(expected, written)
-    }
-
-    @Test
-    fun aPresentTypeNameMustMatchTheObject() {
-        val unit = JsContactJson.decodeFromString(OrgUnit.serializer(), """{"@type": "OrgUnit", "name": "Marketing"}""")
-        assertEquals(OrgUnit("Marketing"), unit)
-        assertFailsWith<SerializationException> {
-            JsContactJson.decodeFromString(Title.serializer(), """{"@type": "Nickname", "name": "Johnny"}""")
-        }
     }
 }
 

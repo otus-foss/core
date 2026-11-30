@@ -32,16 +32,25 @@ class FileLengthTests(unittest.TestCase):
             ("unused exception", 300, HEADER, ".kt", True),
             ("missing reason", 301, "// otus-file-length: 420", ".kt", True),
             ("short reason", 301, "// otus-file-length: 420 -- too long", ".kt", True),
-            ("limit not above the default", 301, HEADER.replace("420", "300"), ".kt", True),
             ("exception not on the first line", 301, "// license\n" + HEADER, ".kt", True),
             ("duplicate directives", 301, HEADER + "\n" + HEADER, ".kt", True),
-        ] + [
-            (f"limit {limit}", 301, HEADER.replace("420", limit), ".kt", True)
-            for limit in ["ignore", "-1", "0", "9999999"]
+            ("limit 9999999", 301, HEADER.replace("420", "9999999"), ".kt", True),
         ]
         for case, lines, header, suffix, fails in cases:
             with self.subTest(case):
                 self.assertEqual(bool(self.check(lines, header or "// Source file", suffix)), fails)
+
+    def test_unusable_limits_are_rejected_even_in_a_short_file(self):
+        malformed = "use '// otus-file-length: <limit> -- <reason of at least 20 characters>'"
+        cases = {
+            "ignore": malformed,
+            "-1": malformed,
+            "0": malformed,
+            "300": "otus-file-length exception must exceed the default 300",
+        }
+        for limit, message in cases.items():
+            with self.subTest(limit):
+                self.assertEqual(self.check(10, HEADER.replace("420", limit)), [message])
 
     def test_newline_styles_count_equally(self):
         text = source(301).replace("\n", "\r\n")

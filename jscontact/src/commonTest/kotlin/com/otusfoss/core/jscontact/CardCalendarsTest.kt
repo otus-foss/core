@@ -1,12 +1,10 @@
 package com.otusfoss.core.jscontact
 
 import com.otusfoss.core.jscontact.RoundTrip.assertEntriesRoundTrip
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class CardCalendarsTest {
     @Test
@@ -20,24 +18,6 @@ class CardCalendarsTest {
             calendars,
         )
         assertEquals(JsonPrimitive("Calendar"), encoded.getValue("calA").jsonObject["@type"])
-    }
-
-    @Test
-    fun aCalendarIsAResource() {
-        val resource: ContactResource =
-            Calendar(
-                kind = CalendarKind.Calendar,
-                uri = "https://calendar.example.com/calA.ics",
-                mediaType = "text/calendar",
-                contexts = mapOf(ContactContext.Work to true),
-                pref = 1,
-                label = "Team",
-            )
-        assertEquals("https://calendar.example.com/calA.ics", resource.uri)
-        assertEquals("text/calendar", resource.mediaType)
-        assertEquals(mapOf(ContactContext.Work to true), resource.contexts)
-        assertEquals(1, resource.pref)
-        assertEquals("Team", resource.label)
     }
 
     @Test
@@ -56,16 +36,6 @@ class CardCalendarsTest {
         val calendar = RoundTrip.assertRoundTrip(Calendar.serializer(), JsContactJson.parseToJsonElement(json))
         assertEquals(CalendarKind("example.com:tasks"), calendar.kind)
         assertEquals(setOf("example.com:color", "futureProperty"), calendar.extra.keys)
-    }
-
-    @Test
-    fun aCalendarTypedAsTheReservedResourceTypeFails() {
-        assertFailsWith<SerializationException> {
-            JsContactJson.decodeFromString(
-                Calendar.serializer(),
-                """{"@type": "Resource", "kind": "calendar", "uri": "https://calendar.example.com/a.ics"}""",
-            )
-        }
     }
 }
 

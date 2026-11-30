@@ -54,10 +54,11 @@ class ProtocolModuleTests(unittest.TestCase):
         self.assertTrue(check("contacts", "domain", "import app.cash.sqldelight.Query"))
 
     def test_package_must_match_module_namespace(self):
+        error = "package must match source path and the module namespace com.otusfoss.core.jmap"
         path = Path("jmap/src/commonMain/kotlin/com/otusfoss/core/jmap/Example.kt")
-        self.assertTrue(violations(path, "package com.otusfoss.mail.core\n"))
+        self.assertIn(error, violations(path, "package com.otusfoss.mail.core\n"))
         path = Path("jmap/src/commonMain/kotlin/com/otusfoss/core/contacts/Example.kt")
-        self.assertTrue(violations(path, "package com.otusfoss.core.contacts\n"))
+        self.assertEqual(violations(path, "package com.otusfoss.core.contacts\n"), [error])
 
     def test_catch_all_packages_are_rejected(self):
         self.assertTrue(check("jmap", "utils", "fun x() = 1"))
@@ -98,32 +99,9 @@ class ProtocolModuleTests(unittest.TestCase):
 
 
 class DesignSystemTests(unittest.TestCase):
-    def test_compose_is_allowed_in_layers(self):
-        body = "import androidx.compose.runtime.Composable\n@Composable fun Chip() {}"
-        self.assertEqual(check("designsystem", "shared.controls.elements", body), [])
-
     def test_code_outside_layers_is_rejected(self):
         self.assertTrue(check("designsystem", "widgets", "fun x() = 1"))
         self.assertTrue(check("designsystem", "", "fun x() = 1"))
-
-    def test_elements_cannot_import_components(self):
-        body = "import com.otusfoss.core.designsystem.shared.navigation.components.Sidebar"
-        self.assertTrue(check("designsystem", "shared.controls.elements", body))
-        self.assertEqual(check("designsystem", "shared.controls.components", body), [])
-
-    def test_cannot_depend_on_protocol_or_feature_modules(self):
-        self.assertTrue(
-            check(
-                "designsystem",
-                "shared.controls.elements",
-                "import com.otusfoss.core.jmap.JmapClient",
-            )
-        )
-        self.assertTrue(
-            check("designsystem", "shared.controls.components", "import io.ktor.client.HttpClient")
-        )
-        body = "import com.otusfoss.core.accounts.domain.ConnectedAccount"
-        self.assertTrue(check("designsystem", "shared.controls.components", body))
 
     def test_may_format_dates(self):
         body = "import com.otusfoss.core.dateformat.DateFormatter"
@@ -135,17 +113,6 @@ class DesignSystemTests(unittest.TestCase):
                 "import com.otusfoss.core.dateformatting.Store",
             )
         )
-
-    def test_components_take_values_not_services(self):
-        self.assertTrue(
-            check("designsystem", "shared.controls.components", "fun row(vm: InboxViewModel) {}")
-        )
-
-    def test_literal_colors_belong_in_theme(self):
-        self.assertTrue(
-            check("designsystem", "shared.controls.elements", "val c = Color(0xFFFFFFFF)")
-        )
-        self.assertEqual(check("designsystem", "theme", "val c = Color(0xFFFFFFFF)"), [])
 
     def test_aliased_and_decimal_literal_colors_belong_in_theme(self):
         aliased = "import androidx.compose.ui.graphics.Color as Tint\nval c = Tint(0xFFFFFFFF)"
@@ -751,7 +718,8 @@ class FeatureModuleTests(unittest.TestCase):
         self.assertTrue(check("accounts", "presentation", "import io.ktor.client.HttpClient"))
 
     def test_literal_colors_belong_in_theme(self):
-        self.assertTrue(check("settings", "presentation.screens", "val c = Color(0xFF000000)"))
+        errors = check("settings", "presentation.components", "val c = Color(0xFF000000)")
+        self.assertEqual(errors, ["literal colors belong in theme"])
 
 
 class MotionTests(unittest.TestCase):

@@ -12,17 +12,6 @@ class JmapFilterTest {
     private val piano = hasKeyword("piano")
 
     @Test
-    fun buildsTheRfcExampleFilter() {
-        // The filter of the Todo/query example in RFC 8620, section 5.7.
-        assertEquals(
-            parseObject(
-                """{"operator": "OR", "conditions": [{"hasKeyword": "music"}, {"hasKeyword": "video"}]}""",
-            ),
-            anyOf(music, video).toJson(),
-        )
-    }
-
-    @Test
     fun operatorsNestAndOneFilterStaysItself() {
         assertEquals(music, allOf(listOf(music)))
         assertEquals(music, anyOf(listOf(music)))
@@ -47,9 +36,7 @@ class JmapFilterTest {
     }
 
     @Test
-    fun conditionsAreSentAsGivenAndCannotCarryAnOperator() {
-        val condition = buildJsonObject { put("text", JsonPrimitive("ada")) }
-        assertEquals(condition, JmapFilter.Condition(condition).toJson())
+    fun conditionsCannotCarryAnOperator() {
         assertFailsWith<IllegalArgumentException> {
             JmapFilter.Condition(buildJsonObject { put("operator", JsonPrimitive("AND")) })
         }

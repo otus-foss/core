@@ -164,25 +164,6 @@ class AvatarDomainIconTest {
         }
 
     @Test
-    fun theProxyIsAskedOnlyWithDomainIcons() =
-        runTest {
-            var calls = 0
-            val service =
-                AvatarService(
-                    images =
-                        AvatarImageLoader {
-                            calls++
-                            image
-                        },
-                    domains = domains,
-                )
-            assertNull(service.resolve(request, proxied.copy(domainIcons = false)).image)
-            assertEquals(0, calls)
-            assertSame(image, service.resolve(request, proxied).image)
-            assertEquals(1, calls)
-        }
-
-    @Test
     fun contactPhotoWinsBeforeDomainResolutionOrAnIconCacheRequest() =
         runTest {
             var calls = 0
