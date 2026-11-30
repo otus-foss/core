@@ -16,3 +16,5 @@
   content cross-fades with a blur and the height moves to fit, and Back closes the page first.
   `SheetFrame(fitsContent)` is gone, since a page always fits its content.
 - Design system: `RuleChipLine.negated`; icon chips show a block icon for "not", others the word.
+- Design system: a sheet header's done action is a check that screen readers hear by its label,
+  and `SheetHeaderAction(icon)` shows an icon in place of its label, such as the trash for Delete.

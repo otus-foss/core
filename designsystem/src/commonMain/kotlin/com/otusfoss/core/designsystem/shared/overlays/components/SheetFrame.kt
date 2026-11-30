@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_close
 import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
@@ -31,6 +32,7 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ChoiceSheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
+import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * A modal sheet that slides up from the bottom edge, titled [title]. Its [done] action, the scrim,
@@ -72,8 +74,8 @@ public fun SheetFrame(
 }
 
 /**
- * The grab handle, the centered [title], [leadingAction] at the start, and [doneLabel] at the end
- * unless [onDone] is null.
+ * The grab handle, the centered [title], [leadingAction] at the start, and at the end, unless
+ * [onDone] is null, a check that screen readers hear as [doneLabel], such as Save or Create.
  */
 @Composable
 internal fun SheetHeader(
@@ -100,6 +102,7 @@ internal fun SheetHeader(
                 Modifier.align(Alignment.CenterEnd),
                 color = OtusColors.text1,
                 enabled = doneEnabled,
+                icon = Res.drawable.symbol_check,
             )
         }
     }
@@ -118,8 +121,9 @@ internal fun SheetHandle(modifier: Modifier = Modifier) {
 }
 
 /**
- * A text button in the sheet header, with a full touch target and the shared press feedback, such
- * as a [SheetFrame] leading action.
+ * A button in the sheet header, with a full touch target and the shared press feedback, such as a
+ * [SheetFrame] leading action. With an [icon], such as the trash for Delete, it shows only the icon
+ * and screen readers hear [label]; without one, the label in [color].
  */
 @Composable
 public fun SheetHeaderAction(
@@ -128,8 +132,21 @@ public fun SheetHeaderAction(
     modifier: Modifier = Modifier,
     color: Color = OtusColors.text1,
     enabled: Boolean = true,
+    icon: DrawableResource? = null,
 ) {
-    TextAction(label, onClick, SheetTokens.inset, modifier, color, enabled)
+    if (icon == null) {
+        TextAction(label, onClick, SheetTokens.inset, modifier, color, enabled)
+    } else {
+        IconButton(
+            label,
+            onClick,
+            modifier.padding(horizontal = SheetTokens.headerIconInset),
+            enabled,
+            IconButtonLook.Bare,
+        ) {
+            Symbol(icon)
+        }
+    }
 }
 
 @Composable

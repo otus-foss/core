@@ -66,7 +66,7 @@ class ContextPanelTest {
         assertTrue(people.height >= Sizes.touchTarget.value * density)
         compose.onNodeWithContentDescription("Open filters").performClick()
         compose.onNodeWithText("Has attachments").performClick().assertIsOn()
-        compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithContentDescription("Done").performClick()
         compose.onNodeWithContentDescription("Back to inbox").performClick()
         compose.onNodeWithContentDescription("Search mailbox").assertIsDisplayed()
         compose.onNodeWithText("Metadata").performClick()

@@ -219,7 +219,7 @@ private fun RuleValue(
 }
 
 @Composable
-private fun RuleChipValue.annotated(): AnnotatedString {
+internal fun RuleChipValue.annotated(): AnnotatedString {
     val dim = OtusColors.text3
     val bright = OtusColors.text1
     val accent = OtusColors.accentLight
