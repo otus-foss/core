@@ -98,7 +98,11 @@ Missing or malformed inputs produce a skipped or blocked report, not an interact
 1. Read the PR from GitHub and verify its base repository matches the allowed repository. Require
    it to remain open, unmerged, and non-draft. If it is closed or back in draft, record a skip.
 2. Freeze current head, base, and merge-base SHAs. If the head moved since the event, review the
-   current head and record both SHAs. Resolve the Core revision or published version used by Mail.
+   current head and record both SHAs. A fork PR, whose head repository is missing or differs from
+   its base repository, is reviewed only at `EVENT_HEAD_SHA`: if the head moved, record a skip with
+   both SHAs that asks a member to add the `review` label again. Review a fork PR with
+   `VALIDATION: static` whatever the configured value, and record it as a fork in the brief.
+   Resolve the Core revision or published version used by Mail.
    Never assume the trigger's SHA or an earlier CI badge still describes current code.
 3. Register the PR with the thread's PR-linking tool when available. Infer scope from its base
    repository and read the other repository only as needed to verify affected contracts.
@@ -153,7 +157,8 @@ instead of trusting an earlier summary.
    the frozen SHAs, the map, the trusted instructions, and its lens. Each returns candidate
    findings with locations and evidence, plus the areas it traced without a finding.
 3. **Verify.** Send every candidate finding to a fresh Neon task that tries to disprove it:
-   it reads the guards, callers, tests, and base revision, and runs a focused test when it can.
+   it reads the guards, callers, tests, and base revision, and runs a focused test when it can,
+   never for a fork PR.
    It returns `confirmed`, `plausible`, or `refuted` with its reason. Drop refuted findings, move
    plausible ones to the review's questions, and merge findings that share one root cause.
 4. **Write.** Assign severity and confidence, write the suggested fix, regression test, and agent
@@ -194,7 +199,9 @@ review with speculative problems or unrelated refactors.
 Use isolated temporary work for validation. Preserve user changes. Run relevant focused checks
 and checkAll as required by the guide. Inspect changed build/test code before executing it. Keep
 GitHub write credentials and unrelated secrets out of the test environment. For untrusted code
-that cannot be tested safely here, provide a source review and mark validation incomplete.
+that cannot be tested safely here, provide a source review and mark validation incomplete. For a
+fork PR, run none of its code, neither Gradle, tests, Git hooks, nor scripts: give a source review
+and mark validation incomplete.
 
 Return a report with the PR URL, full head/base/merge-base SHAs, dependency versions/SHAs, findings,
 coverage, exact checks and outcomes, and unresolved questions. Include a concise GitHub review
@@ -211,8 +218,9 @@ replace Neon's conclusions. The restriction on posting applies to the delegated 
 1. Save Neon's report before any GitHub write. Re-read the PR state, head, base, and effective
    dependency identity immediately before submission. If the PR closed or became draft, preserve
    the report and skip publication. If the reviewed context changed, do not publish stale findings
-   as a review of the new context. Allow one fresh Neon round against a new frozen context. If it
-   keeps changing, record `superseded` and the need for a new trigger; do not loop indefinitely.
+   as a review of the new context. Allow one fresh Neon round against a new frozen context, except
+   for a fork PR, which is recorded `superseded` at once. If it keeps changing, record `superseded`
+   and the need for a new trigger; do not loop indefinitely.
 2. Submit one GitHub PR review using `event: COMMENT` and explicit `commit_id` equal to the reviewed
    head SHA. Include a hidden marker `<!-- otus-neon-review:v1:<review-key-digest> -->` to reconcile
    retries. Use structured request arguments or a JSON/body file. Never interpolate PR text into
