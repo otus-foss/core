@@ -41,7 +41,8 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
  * [done] becomes a full-width primary button under [content]. The sheet is as tall as its content,
  * up to most of the screen; content with a weighted child fills that height. The keyboard lifts the
  * content, and the sheet never gets shorter than it has been, so its top stays put when the keyboard
- * closes. A sheet opened from this one's content starts at least as tall.
+ * closes. A sheet opened from this one's content becomes a page of it: the content cross-fades with
+ * a blur and the height moves to fit, and Back or its own close returns to this content.
  */
 @Composable
 public fun SheetFrame(
@@ -50,10 +51,9 @@ public fun SheetFrame(
     done: UiAction? = UiAction("Done", onClick = onDismiss),
     closeButton: Boolean = false,
     leadingAction: (@Composable (done: () -> Unit) -> Unit)? = null,
-    fitsContent: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    SheetSurface(title, onDismiss, onDone = { done?.onClick?.invoke() }, fitsContent) { close, finish, closing ->
+    SheetSurface(title, onDismiss, onDone = { done?.onClick?.invoke() }) { close, finish, closing ->
         if (closeButton) {
             ClosableHeader(title, close)
             content()

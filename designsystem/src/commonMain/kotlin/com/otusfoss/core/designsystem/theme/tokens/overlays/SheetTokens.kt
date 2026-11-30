@@ -20,6 +20,9 @@ public object SheetTokens {
     public val rowPadding: Dp = 8.dp
     public val titleSize: TextUnit = 22.sp
     public val detailSize: TextUnit = TypeScale.detail
+
+    /** The most a page blurs halfway through changing to another page of the sheet. */
+    public val pageBlur: Dp = 6.dp
     public const val HEIGHT_FRACTION: Float = 0.88f
     public const val SCRIM_ALPHA: Float = 0.65f
 }

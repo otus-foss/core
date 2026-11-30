@@ -18,7 +18,6 @@ import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -58,17 +57,18 @@ internal fun SheetSurface(
     title: String,
     onDismiss: () -> Unit,
     onDone: () -> Unit,
-    fitsContent: Boolean = false,
-    content: @Composable ColumnScope.(close: () -> Unit, done: () -> Unit, closing: Boolean) -> Unit,
+    content: SheetContent,
 ) {
+    LocalSheetPages.current?.let { pages ->
+        SheetPageOf(pages, onDismiss, onDone, content)
+        return
+    }
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val motionScale = LocalMotionScale.current
     val position = remember { SheetPosition(motionScale) }
-    val parent = LocalSheetHeight.current
-    // A sheet opened from another starts as tall, so the screen does not jump; one that [fitsContent],
-    // such as a short explanation, takes only the height its content needs.
-    val held = remember { HeldHeight(if (fitsContent) 0 else parent?.px ?: 0) }
+    val held = remember { HeldHeight() }
+    val pages = remember { SheetPages() }
     // Read when the slide ends, so a draft changed during the animation is the one finished.
     val currentOnDismiss by rememberUpdatedState(onDismiss)
     val currentOnDone by rememberUpdatedState(onDone)
@@ -79,7 +79,8 @@ internal fun SheetSurface(
     LaunchedEffect(Unit) {
         if (pull == null) position.show(MotionCurve.Enter) else position.follow(pull, flingVelocity, close)
     }
-    Dialog(close, properties = sheetDialogProperties()) {
+    // Back closes the open page first, then the sheet.
+    Dialog({ pages.closeTop?.invoke() ?: close() }, properties = sheetDialogProperties()) {
         CompositionLocalProvider(LocalDensity provides density) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 Scrim("Dismiss $title", visible = 1f - position.hidden, onClick = close)
@@ -97,7 +98,9 @@ internal fun SheetSurface(
                     color = OtusColors.bgDark,
                     contentColor = OtusColors.text1,
                 ) {
-                    SheetBody(position, held, close) { content(close, done, position.closing) }
+                    SheetBody(position, close) {
+                        SheetPagesHost(pages, held) { content(close, done, position.closing) }
+                    }
                 }
             }
         }
@@ -107,7 +110,6 @@ internal fun SheetSurface(
 @Composable
 private fun SheetBody(
     position: SheetPosition,
-    held: HeldHeight,
     close: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -117,8 +119,7 @@ private fun SheetBody(
                 .swipeToDismiss(position, close)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(BottomAndSides)),
         ) {
-            // A sheet opened from this one slides up by itself.
-            CompositionLocalProvider(LocalSheetHeight provides held, LocalSheetPull provides null) { content() }
+            CompositionLocalProvider(LocalSheetPull provides null) { content() }
         }
     }
 }
@@ -132,22 +133,30 @@ private fun Modifier.holdHeight(held: HeldHeight): Modifier =
     layout { measurable, constraints ->
         val minHeight = held.px.coerceIn(constraints.minHeight, constraints.maxHeight)
         val placeable = measurable.measure(constraints.copy(minHeight = minHeight))
-        held.px = maxOf(held.px, placeable.height)
+        if (held.holding) held.px = maxOf(held.px, placeable.height)
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
 
 private val BottomAndSides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
 
 /**
- * The tallest a sheet has been, in px, starting from the sheet it was opened from. It grows during
- * layout, which must not write snapshot state.
+ * The tallest a sheet has been, in px, while [holding]. It grows during layout, which must not
+ * write snapshot state. A page change lets go of it, so the sheet can fit a shorter page.
  */
-private class HeldHeight(
-    var px: Int,
-)
+internal class HeldHeight {
+    var px: Int = 0
+    var holding: Boolean = true
+        private set
 
-/** The held height of the sheet whose content is composing, so a sheet opened from it starts as tall. */
-private val LocalSheetHeight = compositionLocalOf<HeldHeight?> { null }
+    fun release() {
+        px = 0
+        holding = false
+    }
+
+    fun hold() {
+        holding = true
+    }
+}
 
 /**
  * Rises with the finger behind [pull], then settles once it lets go: open after an upward fling of

@@ -12,3 +12,7 @@
 - Design system: `FolderColor` is a class with three steps per base color (`step`, `steps`,
   `root`, `next`, `MAX_STEP`), stored as names such as `Orange.2`; red is less pink.
 - Design system: `RuleChip(labelIcon)`, an icon in place of the label, and `symbol_palette_add`.
+- Design system: a sheet opened from inside another sheet's content becomes a page of it: the
+  content cross-fades with a blur and the height moves to fit, and Back closes the page first.
+  `SheetFrame(fitsContent)` is gone, since a page always fits its content.
+- Design system: `RuleChipLine.negated`; icon chips show a block icon for "not", others the word.
