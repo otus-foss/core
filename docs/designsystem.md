@@ -245,16 +245,28 @@ converts them into drawables. Change the SVG, or an `AccentPreset` color, and ru
   owl and envelope scaled into the 66 dp safe circle, and the full square icon before that. A
   launcher icon cannot follow the theme, so all but Chrome sit on `otus_brand_background`,
   the Otus theme's `bgDark`. A host test checks every preset and style has one.
-- The pride icons paint the owl and envelope in a flag's stripes. `otus_mail_icon_chrome` is the
-  owl as polished metal on a white tile, with its foreground as WebP at each density, because a
-  vector cannot shade metal. `tools/brand_drawables.py` does not make these five; they are
-  committed as they are.
+- The pride icons paint the owl and envelope in a flag's stripes from `PRIDE_FLAGS` in
+  `tools/brand_drawables.py`. `otus_mail_icon_chrome` is the owl as polished metal on a white tile,
+  with its foreground as WebP at each density, because a vector cannot shade metal; those chrome
+  assets are committed as they are.
 - `brand_mail_icon_<name>` are Compose copies of the launcher icons' foregrounds. `MailAppIcon`
   draws one in a rounded square, as the App icon setting's grid shows them.
+- `SidebarOwl` stacks the animated beak, glancing eyes, glints, and happy smile arcs over one body
+  drawable (`brand_owl_body`, `brand_owl_body_<flag>`, or `brand_owl_body_chrome`), so every
+  `AppIconStyle` shares the same idle and tap-to-smile animation. `brand_owl_body_chrome.png` is
+  committed as a shaded raster asset alongside `otus_mail_icon_chrome`'s WebPs, paired with vector
+  chrome eye glints (`brand_owl_glint_left_chrome.xml` and `brand_owl_glint_right_chrome.xml`).
+- `tools/brand_drawables.py` generates `brand_owl_body_<flag>.xml` for each flag in `PRIDE_FLAGS`
+  and converts any custom `designsystem/brand/otus-sidebar-owl-<name>.svg` color variation
+  (stripping facial features and clipping fills, shapes, or gradients to the owl silhouette) into
+  `brand_owl_body_<name>.xml`. Exposing a new style in the UI also requires adding an
+  `AppIconStyle` entry, mapping it in `SidebarOwl.kt`, `MailAppIcon.kt`, and `AppIconSetting.kt`,
+  and adding its launcher icon (checked by `AppIconResourcesTest`).
 
-`AppIconStyle` picks the icon. `Accent` colors the owl `accentRegular`, and the pride icons keep it
-for the launch animation. `Monochrome` and `Chrome` use `text1`. `AccentPreset.closest` picks the
-icon for a custom accent.
+`AppIconStyle` picks the icon and colors the sidebar owl. `Accent` colors the owl `accentRegular`,
+and `Monochrome` uses `text1` with `bgDark` features so it stays legible on light and dark themes.
+`Chrome` renders the shaded chrome body with metallic eye glints, and the pride styles paint the
+body in their flag's stripes. `AccentPreset.closest` picks the launcher icon for a custom accent.
 
 `MailLaunch` plays the launch animation in the current theme: the owl and envelope in the style's
 color, and the background and dark details in `bgDark`. It starts with the play-once version.

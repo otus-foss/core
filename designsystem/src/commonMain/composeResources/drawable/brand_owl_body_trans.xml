@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="132dp"
+    android:viewportWidth="120"
+    android:viewportHeight="132">
+  <!-- The art's view box starts at 4, 26, as in brand/otus-sidebar-owl-idle.svg. -->
+  <group android:translateX="-4" android:translateY="-26">
+    <group>
+      <clip-path android:pathData="M73.9795 136.173C42.2122 142.926 20.1466 127.406 14.8622 102.544C11.3392 85.9699 10.8722 70.1896 13.4612 55.2034C13.9905 53.1661 15.2739 52.4121 17.3112 52.9415C29.535 56.1176 40.6712 60.9685 50.4262 66.113C56.8317 69.0822 62.3565 67.9079 67.0005 62.59C73.8198 53.9226 82.0202 44.9616 91.8954 37.0882C93.5413 35.7759 95.0203 35.9428 96.3325 37.5886C104.793 50.2262 110.785 64.8321 114.308 81.4064C119.592 106.268 105.747 129.421 73.9795 136.173Z" />
+      <path
+          android:pathData="M10.82 36.220H116.41V138.76H10.82Z"
+          android:fillColor="#5BCEFA" />
+      <path
+          android:pathData="M10.82 56.528H116.41V138.76H10.82Z"
+          android:fillColor="#F5A9B8" />
+      <path
+          android:pathData="M10.82 76.836H116.41V138.76H10.82Z"
+          android:fillColor="#FFFFFF" />
+      <path
+          android:pathData="M10.82 97.144H116.41V138.76H10.82Z"
+          android:fillColor="#F5A9B8" />
+      <path
+          android:pathData="M10.82 117.452H116.41V138.76H10.82Z"
+          android:fillColor="#5BCEFA" />
+    </group>
+  </group>
+</vector>
