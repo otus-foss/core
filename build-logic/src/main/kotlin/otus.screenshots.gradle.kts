@@ -8,8 +8,12 @@ val screenshots =
         layout.projectDirectory.dir("src/$testFolder/screenshots")
     }
 val recordScreenshots = providers.gradleProperty("roborazzi.record").isPresent
+val testMaxParallelForks = providers.gradleProperty("otus.test.maxParallelForks").map(String::toInt).orNull
 
 tasks.withType<Test>().configureEach {
+    if (testMaxParallelForks != null) {
+        maxParallelForks = testMaxParallelForks
+    }
     inputs
         .dir(screenshots)
         .withPropertyName("screenshots")
