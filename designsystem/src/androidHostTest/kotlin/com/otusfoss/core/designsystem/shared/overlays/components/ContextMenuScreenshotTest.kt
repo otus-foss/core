@@ -8,7 +8,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_forward
+import com.otusfoss.core.designsystem.resources.symbol_reply
+import com.otusfoss.core.designsystem.resources.symbol_reply_all
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
+import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -30,6 +35,18 @@ class ContextMenuScreenshotTest {
     // The window is 720 by 1280 pixels; a press near its corner flips the menu up and to the left.
     @Test
     fun flipsNearCorner() = compose.screenScreenshot("context_menu_flipped") { Page(Offset(660f, 1220f)) }
+
+    @Test
+    fun rowsWithIcons() =
+        compose.screenshot("menu_rows_icons") {
+            val rows =
+                listOf(
+                    UiAction("Reply", Res.drawable.symbol_reply) {},
+                    UiAction("Reply all", Res.drawable.symbol_reply_all) {},
+                    UiAction("Forward", Res.drawable.symbol_forward) {},
+                )
+            MenuRows(rows, onDismiss = {}, surface = Modifier.menuSurface())
+        }
 
     @Test
     fun choosingDismissesThenRuns() {

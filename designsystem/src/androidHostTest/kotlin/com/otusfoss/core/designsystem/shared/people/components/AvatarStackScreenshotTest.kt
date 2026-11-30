@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.shared.people.components
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -18,6 +19,9 @@ class AvatarStackScreenshotTest {
 
     @Test
     fun overLimitWithCount() = compose.screenshot("avatar_stack_many") { AvatarStack(DemoPeople.all, label = "+1") }
+
+    @Test
+    fun silent() = compose.screenshot("avatar_stack_silent") { SilentAvatarStack(DemoPeople.all, 32.dp) }
 
     @Test
     fun chip() =

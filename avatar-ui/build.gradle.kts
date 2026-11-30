@@ -3,6 +3,7 @@
 // account code.
 plugins {
     id("otus.kmp-compose-library")
+    id("otus.screenshots")
 }
 
 kotlin {
@@ -21,6 +22,9 @@ kotlin {
             implementation(libs.robolectric)
             implementation(libs.androidx.compose.ui.test)
             implementation(libs.androidx.compose.ui.test.manifest)
+            implementation(libs.navigation.event.compose)
+            implementation(libs.roborazzi)
+            implementation(libs.roborazzi.compose)
         }
     }
 }

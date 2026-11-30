@@ -10,7 +10,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.theme.brand.AppIconStyle
-import com.otusfoss.core.designsystem.theme.colors.AccentPreset
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import org.junit.Rule
@@ -86,7 +85,7 @@ class SidebarFooterScreenshotTest {
     fun stylesOnLight() =
         compose.screenshot(
             "sidebar_footer_styles_light",
-            palette = ThemeChoice(ThemeBase.Light, AccentPreset.OtusBlue.color).palette,
+            palette = ThemeChoice(ThemeBase.Light).palette,
         ) {
             Column(WIDTH) {
                 SidebarFooter("Monochrome", "1.0", iconStyle = AppIconStyle.Monochrome)
