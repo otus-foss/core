@@ -13,15 +13,13 @@ kotlin {
             api(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
         }
+        // The default engine, set never to repeat a request by itself.
+        androidMain.dependencies { implementation(libs.ktor.client.okhttp) }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.ktor.client.mock)
             implementation(libs.kotlinx.coroutines.test)
         }
-        // Real network for the opt-in server integration test.
-        getByName("androidHostTest").dependencies {
-            implementation(libs.ktor.client.okhttp)
-            implementation(libs.robolectric)
-        }
+        getByName("androidHostTest").dependencies { implementation(libs.robolectric) }
     }
 }

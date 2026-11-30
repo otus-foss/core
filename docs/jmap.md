@@ -8,8 +8,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
 ## Module rules
 
 - Kotlin explicit API mode: every public declaration is deliberate. Depends only on Ktor client
-  core, kotlinx.serialization, coroutines, and `json-types`. Apps supply the HTTP engine (OkHttp on Android, Darwin
-  on iOS).
+  core, kotlinx.serialization, coroutines, and `json-types`, plus Ktor's OkHttp engine on Android. On iOS
+  the app supplies the Darwin engine.
 - The architecture check enforces: package root `com.otusfoss.core.jmap`; no Compose or lifecycle; no
   references to `com.otusfoss.mail` or `com.otusfoss.calendar`; no platform APIs in common code. File length,
   suppression, wildcard-import, detekt, and ktlint rules apply as everywhere else.
@@ -21,11 +21,18 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
 - `JmapClient(engine, policy)`: one per process. `session(url, auth, trustedOrigins)` discovers the
   session; `request { … }`, `send { … }`, and calls on a session run method calls. A sign-in passes
   `requireTrustedBlobOrigins = true` so that blob hosts on another origin also need approval.
+  Without an injected engine, Android uses OkHttp with `retryOnConnectionFailure` off, because
+  OkHttp would otherwise send a POST again after its connection fails, and JMAP has no idempotency
+  keys. An injected engine keeps its own retry settings.
+- A request whose connection fails is sent once more only when it reads: a session fetch, or a
+  request whose calls are all `/get`, `/changes`, `/query`, or `/queryChanges`. This covers a
+  pooled connection the server has already closed. A timeout is not repeated, and neither is any
+  request with another method, an upload, or a download.
 - `JmapConnection`: one signed-in server. Caches the session, refetches it when a response reports
   a different `sessionState` (RFC 8620, section 3.4), and drops it after a transport failure.
   Upload and download failures also invalidate the session for the next attempt, except
-  `BlobNotFound` and `RedirectedElsewhere`, which a new session would not change. Failed requests
-  are never automatically replayed, and a late failure cannot discard a newer cached session.
+  `BlobNotFound` and `RedirectedElsewhere`, which a new session would not change. It never replays
+  a failed request itself, and a late failure cannot discard a newer cached session.
   `call(method)` for one call, `request { …; call(x) }` returning the last call's typed result, and
   `send { … }` for several results.
 - `JmapConnections(client, logins)`: one connection per saved login; `forget(id)` after it changes.
@@ -186,6 +193,8 @@ network failures and cancellation, capability checks, changes, account replaceme
 and corrupt-list preservation. Mail's app tests also cover storage-error recovery and same-named accounts.
 `JmapBlobRecoveryTest` covers endpoint rediscovery, cancellation, late failures after session replacement,
 and the failures that keep the session. `JmapTimeoutTest` runs slow servers in virtual time.
+`JmapReplayTest` drops a POST on a kept-alive connection through the real OkHttp engine: a `/set`
+reaches the server once and fails, and a `/get` is sent once more.
 
 `./gradlew :jmap:iosSimulatorArm64Test` runs in the macOS CI job. The iOS store tests inject the native
 Keychain boundary to exercise failed updates/additions/deletions while checking preserved metadata
