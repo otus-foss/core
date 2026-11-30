@@ -1,22 +1,18 @@
 package com.otusfoss.core.designsystem.shared.people.elements
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.LinearGradient
-import android.graphics.Paint
-import android.graphics.Shader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_work
+import com.otusfoss.core.designsystem.screenshot.gradientPng
 import com.otusfoss.core.designsystem.screenshot.screenshot
+import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -43,6 +39,16 @@ class AvatarScreenshotTest {
         }
 
     @Test
+    fun symbols() =
+        compose.screenshot("avatar_symbol") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                listOf(20.dp, 32.dp, 64.dp).forEach {
+                    Avatar("", size = it, fill = OtusColors.accentDark, symbol = Res.drawable.symbol_work)
+                }
+            }
+        }
+
+    @Test
     fun decodedImage() {
         val image = assertNotNull(decodeAvatarImage(gradientPng()))
         compose.screenshot("avatar_image") { Avatar("AL", image = image) }
@@ -52,29 +58,5 @@ class AvatarScreenshotTest {
     fun anImageWiderThan4096PixelsIsDownsampledToo() {
         val image = assertNotNull(decodeImage(gradientPng(width = 6000, height = 120), maxSize = 160))
         assertTrue(image.width in 1..160, "Width ${image.width}")
-    }
-
-    private fun gradientPng(
-        width: Int = 96,
-        height: Int = width,
-    ): ByteArray {
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val paint =
-            Paint().apply {
-                shader =
-                    LinearGradient(
-                        0f,
-                        0f,
-                        width.toFloat(),
-                        height.toFloat(),
-                        Color.rgb(242, 153, 74),
-                        Color.rgb(86, 204, 242),
-                        Shader.TileMode.CLAMP,
-                    )
-            }
-        Canvas(bitmap).drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
-        return ByteArrayOutputStream()
-            .apply { bitmap.compress(Bitmap.CompressFormat.PNG, 100, this) }
-            .toByteArray()
     }
 }
