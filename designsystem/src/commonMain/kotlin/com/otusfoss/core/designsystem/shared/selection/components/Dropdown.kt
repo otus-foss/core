@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +34,7 @@ import com.otusfoss.core.designsystem.shared.overlays.elements.keptInside
 import com.otusfoss.core.designsystem.shared.overlays.elements.popupStart
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
+import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 
@@ -97,14 +99,17 @@ public fun DropdownPanel(
         header?.let {
             Box(Modifier.padding(start = MenuTokens.inset, top = MenuTokens.inset, end = MenuTokens.inset)) { it() }
         }
-        Column(
-            Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
-                .selectableGroup()
-                .padding(MenuTokens.inset),
-            content = content,
-        )
+        // Rows sit inside the panel's inset, so their fills round to match its corners.
+        CompositionLocalProvider(LocalPickRowShape provides SmoothCornerShape(MenuTokens.radius - MenuTokens.inset)) {
+            Column(
+                Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .selectableGroup()
+                    .padding(MenuTokens.inset),
+                content = content,
+            )
+        }
     }
 }
 

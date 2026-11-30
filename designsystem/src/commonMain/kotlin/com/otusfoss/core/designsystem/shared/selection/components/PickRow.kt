@@ -16,6 +16,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -136,7 +137,7 @@ internal fun PickRowFrame(
 ) {
     val interactions = remember { MutableInteractionSource() }
     val card = mark.style == PickStyle.Card
-    val shape: Shape = if (card) SmoothCornerShape(SheetTokens.rowRadius) else RectangleShape
+    val shape: Shape = if (card) SmoothCornerShape(SheetTokens.rowRadius) else LocalPickRowShape.current
     Row(
         modifier
             .fillMaxWidth()
@@ -170,6 +171,12 @@ private fun Modifier.pick(
             onClick?.invoke()
         }
     }
+
+/**
+ * The shape of a [PickStyle.Fill] or [PickStyle.CheckCircle] row's fill: square where a card
+ * clips the rows, as in a [ChoiceSheet], and rounded where rows stand alone, as in a [Dropdown].
+ */
+internal val LocalPickRowShape = staticCompositionLocalOf<Shape> { RectangleShape }
 
 /** The row's fill for [mark], easing to the new one when the choice moves. */
 @Composable

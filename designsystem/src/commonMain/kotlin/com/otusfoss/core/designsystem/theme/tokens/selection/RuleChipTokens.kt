@@ -36,6 +36,9 @@ internal object RuleChipTokens {
     val compactValueSize: TextUnit = SettingTokens.descriptionSize
     val compactValueLineHeight: TextUnit = 18.sp
 
+    /** The space inside a group of conditions, around and between its chips. */
+    val groupInset: Dp = 8.dp
+
     /** The small title over an "All of" group. */
     val groupTitleTop: Dp = 8.dp
     val groupTitleSize: TextUnit = 11.sp
