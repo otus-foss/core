@@ -29,13 +29,7 @@ public class JmapClient(
     internal val policy: JmapPolicy = JmapPolicy(),
 ) : AutoCloseable {
     internal val http =
-        if (engine ==
-            null
-        ) {
-            HttpClient { configure(policy) }
-        } else {
-            HttpClient(engine) { configure(policy) }
-        }
+        if (engine == null) platformHttpClient { configure(policy) } else HttpClient(engine) { configure(policy) }
     internal val urls = JmapUrls(policy)
 
     /**
@@ -112,7 +106,7 @@ public class JmapClient(
     ): Pair<Url, RawResponse> {
         var target = start
         repeat(policy.maxRedirects + 1) {
-            val response = exchange(HttpMethod.Get, target, auth(target), body = null)
+            val response = exchange(HttpMethod.Get, target, auth(target), body = null, readOnly = true)
             val location = response.location
             if (response.status !in REDIRECT_STATUSES || location == null) return target to response
             target = urls.resolve(target, location)
@@ -151,40 +145,55 @@ public class JmapClient(
                 put("methodCalls", buildJsonArray { calls.forEach { add(it.toJson()) } })
             }
         val api = urls.parse(session.apiUrl).requireTrusted(session.trustedOrigins)
-        val response = exchange(HttpMethod.Post, api, auth, body.toString())
+        val response = exchange(HttpMethod.Post, api, auth, body.toString(), calls.all { it.method.isReadOnly() })
         return jmapDecoding { parseResponse(decode(response)) }
     }
 
+    /**
+     * Sends one request. A [readOnly] request is sent once more when its connection fails, such as a
+     * pooled connection the server already closed; a request that may change state never is.
+     */
     private suspend fun exchange(
         method: HttpMethod,
         target: Url,
         auth: JmapAuth?,
         body: String?,
+        readOnly: Boolean,
     ): RawResponse =
-        jmapSending {
-            http
-                .prepareRequest {
-                    this.method = method
-                    url(target)
-                    if (auth != null) header(HttpHeaders.Authorization, auth.header())
-                    header(HttpHeaders.Accept, ContentType.Application.Json.toString())
-                    if (body != null) {
-                        contentType(ContentType.Application.Json)
-                        setBody(body)
-                    }
-                }.execute { response ->
-                    RawResponse(
-                        response.status.value,
-                        response.headers[HttpHeaders.Location],
-                        response.limitedText(policy.maxResponseBytes),
-                    )
-                }
+        try {
+            http.exchangeOnce(method, target, auth, body, policy.maxResponseBytes)
+        } catch (error: JmapException.Unreachable) {
+            if (!readOnly || error.isTimeout()) throw error
+            http.exchangeOnce(method, target, auth, body, policy.maxResponseBytes)
         }
 
     private companion object {
         val REDIRECT_STATUSES = setOf(301, 302, 303, 307, 308)
     }
 }
+
+/** Sends one request and reads at most [maxBytes] of its answer. */
+private suspend fun HttpClient.exchangeOnce(
+    method: HttpMethod,
+    target: Url,
+    auth: JmapAuth?,
+    body: String?,
+    maxBytes: Long,
+): RawResponse =
+    jmapSending {
+        prepareRequest {
+            this.method = method
+            url(target)
+            if (auth != null) header(HttpHeaders.Authorization, auth.header())
+            header(HttpHeaders.Accept, ContentType.Application.Json.toString())
+            if (body != null) {
+                contentType(ContentType.Application.Json)
+                setBody(body)
+            }
+        }.execute { response ->
+            RawResponse(response.status.value, response.headers[HttpHeaders.Location], response.limitedText(maxBytes))
+        }
+    }
 
 /** Redirects are followed by hand, so each hop's credentials can be chosen; [policy] sets the timeouts. */
 private fun HttpClientConfig<*>.configure(policy: JmapPolicy) {
