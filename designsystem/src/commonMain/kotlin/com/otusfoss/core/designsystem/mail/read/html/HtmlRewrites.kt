@@ -17,20 +17,50 @@ internal fun withImagePlaceholders(
         scanHtml(html)
             .tags
             .filter { it.name == "img" && !it.closing && isRemote(it) }
-            .map { HtmlEdit(it.start, it.end, placeholder(it.text, key)) }
+            .map { HtmlEdit(it.start, it.end, imagePlaceholder(it.text, key, ImagePlaceholder.Blocked, link = true)) }
     return html.withEdits(placeholders)
 }
 
 /** Whether the image [tag]'s `src` is a web address, which a placeholder stands in for. */
-private fun isRemote(tag: HtmlTag): Boolean = REMOTE.containsMatchIn(tag.attributes["src"].orEmpty())
+private fun isRemote(tag: HtmlTag): Boolean = isRemoteAddress(tag.attributes["src"].orEmpty())
 
-/** The show images link that stands in for the image [tag]. */
-private fun placeholder(
+/** Whether [address] is a web address, with or without its scheme. */
+internal fun isRemoteAddress(address: String): Boolean = REMOTE.containsMatchIn(address)
+
+/**
+ * What a placeholder stands for: an image [Blocked] until the user shows it, or one shown from the
+ * device that is still [Queued] for its download or whose download [Failed]. [label] names it for
+ * screen readers, and the [Queued] and [Failed] ones also write it out, since their mark alone
+ * would not tell them apart.
+ */
+internal enum class ImagePlaceholder(
+    val className: String,
+    val label: String,
+    val writesLabel: Boolean,
+) {
+    Blocked("blocked", "Show images", writesLabel = false),
+    Queued("queued", "Image downloading", writesLabel = true),
+    Failed("failed", "Image unavailable", writesLabel = true),
+}
+
+/**
+ * The placeholder of [kind] that stands in for the image [tag]: with [link], the [key]'s show
+ * images link, otherwise an image role with its label.
+ */
+internal fun imagePlaceholder(
     tag: String,
     key: RenderKey,
-): String =
-    "<a href=\"${key.showImagesUrl}\" class=\"${key.className(BLOCKED)}\" style=\"${placeholderSize(tag)}\" " +
-        "aria-label=\"Show images\"></a>"
+    kind: ImagePlaceholder,
+    link: Boolean,
+): String {
+    val shared = "class=\"${key.className(kind.className)}\" style=\"${placeholderSize(tag)}\""
+    val text = if (kind.writesLabel) kind.label else ""
+    return if (link) {
+        "<a href=\"${key.showImagesUrl}\" $shared aria-label=\"${kind.label}\">$text</a>"
+    } else {
+        "<span role=\"img\" $shared aria-label=\"${kind.label}\">$text</span>"
+    }
+}
 
 /**
  * The placeholder's size from the image's own. With both sides in pixels it keeps their ratio and
@@ -75,7 +105,7 @@ internal fun placeholderStyle(
         "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E" +
             "%3Cpath fill='${color.replace("#", "%23")}' d='$HIDE_IMAGE_PATH'/%3E%3C/svg%3E"
     return cssRule(
-        ".${key.className(BLOCKED)}",
+        ".${key.className(ImagePlaceholder.Blocked.className)}",
         "display:inline-block",
         "box-sizing:border-box",
         "max-width:100%",
@@ -85,8 +115,6 @@ internal fun placeholderStyle(
         "background:url(\"$mark\") center/${ReadTokens.placeholderIcon.css()} no-repeat",
     )
 }
-
-private const val BLOCKED = "blocked"
 
 private val REMOTE = Regex("""(?i)^\s*(?:https?:)?//""")
 

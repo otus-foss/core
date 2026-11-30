@@ -10,13 +10,18 @@ public fun offlineHtml(html: String): String = policyHead(loadRemote = false) + 
 
 /**
  * The Content Security Policy that blocks every outside resource except, with [loadRemote],
- * images, styles, and fonts, and without it the DNS-prefetch switch. It goes before the
- * document's own markup, so nothing loads before the policy applies.
+ * images, styles, and fonts, and without it the DNS-prefetch switch. With [localImages], images
+ * may also come from the device, under [LOCAL_IMAGE_SCHEME], and nothing else may. It goes before
+ * the document's own markup, so nothing loads before the policy applies.
  */
-internal fun policyHead(loadRemote: Boolean): String {
+internal fun policyHead(
+    loadRemote: Boolean,
+    localImages: Boolean = false,
+): String {
     val remote = if (loadRemote) " http: https:" else ""
+    val local = if (localImages && !loadRemote) " $LOCAL_IMAGE_SCHEME:" else ""
     val policy =
-        "default-src 'none'; img-src data:$remote; style-src 'unsafe-inline'$remote; " +
+        "default-src 'none'; img-src data:$remote$local; style-src 'unsafe-inline'$remote; " +
             "font-src data:$remote; form-action 'none'"
     val prefetch = if (loadRemote) "" else "<meta http-equiv=\"x-dns-prefetch-control\" content=\"off\">"
     return "<meta http-equiv=\"Content-Security-Policy\" content=\"$policy\">$prefetch"

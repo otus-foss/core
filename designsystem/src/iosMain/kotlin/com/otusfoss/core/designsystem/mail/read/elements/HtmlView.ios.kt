@@ -1,18 +1,14 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
-import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
+import com.otusfoss.core.designsystem.mail.read.html.LOCAL_IMAGE_SCHEME
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
-import com.otusfoss.core.designsystem.mail.read.html.newRenderKey
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
 import platform.CoreGraphics.CGRectZero
@@ -24,37 +20,29 @@ import platform.WebKit.WKNavigationActionPolicy.WKNavigationActionPolicyAllow
 import platform.WebKit.WKNavigationActionPolicy.WKNavigationActionPolicyCancel
 import platform.WebKit.WKNavigationDelegateProtocol
 import platform.WebKit.WKNavigationTypeLinkActivated
+import platform.WebKit.WKURLSchemeHandlerProtocol
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import platform.WebKit.WKWebsiteDataStore
 import platform.darwin.NSObject
 
-@OptIn(ExperimentalForeignApi::class)
 @Composable
-public actual fun HtmlView(
-    html: String,
-    loadRemote: Boolean,
-    onOpenLink: (String) -> Unit,
+internal actual fun SandboxedWebView(
+    page: SandboxedPage,
+    renderKey: RenderKey,
+    callbacks: HtmlViewCallbacks,
     modifier: Modifier,
-    onShowRemote: (() -> Unit)?,
-    quote: HtmlQuote?,
-    insets: PaddingValues,
 ) {
-    val openLink by rememberUpdatedState(onOpenLink)
-    val showRemote by rememberUpdatedState(onShowRemote)
-    val renderKey = remember { newRenderKey() }
-    val page = rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, insets, renderKey)
+    val scope = rememberCoroutineScope()
     // WebKit keeps only a weak reference to its delegate.
-    val delegate =
-        remember { LinkDelegate(renderKey, onOpenLink = { openLink(it) }, onShowRemote = { showRemote?.invoke() }) }
-    if (page == null) {
-        // The view keeps its place while the first page is built.
-        Box(modifier)
-        return
-    }
+    val delegate = remember(renderKey) { LinkDelegate(renderKey, callbacks) }
     key(page) {
         UIKitView(
-            factory = { htmlWebView(page.document, page.loadRemote, delegate) },
+            factory = {
+                // WebKit keeps the handler for as long as the view lives.
+                val images = LocalImageHandler(page, renderKey, scope, callbacks::readImage).takeIf { page.localImages }
+                htmlWebView(page.document, page.loadRemote, delegate, images)
+            },
             modifier = modifier,
         )
     }
@@ -65,6 +53,7 @@ private fun htmlWebView(
     document: String,
     loadRemote: Boolean,
     delegate: WKNavigationDelegateProtocol,
+    images: WKURLSchemeHandlerProtocol?,
 ): WKWebView {
     val configuration =
         WKWebViewConfiguration().apply {
@@ -72,6 +61,8 @@ private fun htmlWebView(
             // Each view gets a fresh store in memory, so cookies and cached responses a
             // message's images leave cannot follow the user to other messages.
             websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore()
+            // Images shown from the device come through their own scheme, never the network.
+            if (images != null) setURLSchemeHandler(images, forURLScheme = LOCAL_IMAGE_SCHEME)
         }
     return WKWebView(CGRectZero.readValue(), configuration).apply {
         navigationDelegate = delegate
@@ -88,13 +79,12 @@ private fun htmlWebView(
 }
 
 /**
- * Allows only the document's own load; a tapped openable link goes to [onOpenLink], and a tapped
- * image placeholder of this render, by its [key], to [onShowRemote].
+ * Allows only the document's own load; a tapped openable link goes to the [callbacks]' link
+ * opener, and a tapped image placeholder of this render, by its [key], to their show remote.
  */
 private class LinkDelegate(
     private val key: RenderKey,
-    private val onOpenLink: (String) -> Unit,
-    private val onShowRemote: () -> Unit,
+    private val callbacks: HtmlViewCallbacks,
 ) : NSObject(),
     WKNavigationDelegateProtocol {
     override fun webView(
@@ -108,8 +98,8 @@ private class LinkDelegate(
                 .orEmpty()
         val tapped = decidePolicyForNavigationAction.navigationType == WKNavigationTypeLinkActivated
         when {
-            tapped && isShowImagesLink(url, key) -> onShowRemote()
-            tapped && isOpenableLink(url) -> onOpenLink(url)
+            tapped && isShowImagesLink(url, key) -> callbacks.showRemote()
+            tapped && isOpenableLink(url) -> callbacks.openLink(url)
         }
         val ownLoad = url == "about:blank"
         decisionHandler(if (ownLoad) WKNavigationActionPolicyAllow else WKNavigationActionPolicyCancel)
@@ -118,8 +108,10 @@ private class LinkDelegate(
 
 /**
  * Passes [use] a content rule list that blocks every web request, compiled once, as Android's
- * `blockNetworkLoads` does beneath the Content Security Policy. WebKit calls back on the main
- * thread. Null when WebKit cannot compile it; the policy alone still blocks remote content then.
+ * `blockNetworkLoads` does beneath the Content Security Policy. Its rules match only web schemes,
+ * so the image scheme that `LocalImageHandler` serves from the device stays open. WebKit calls
+ * back on the main thread. Null when WebKit cannot compile it; the policy alone still blocks
+ * remote content then.
  */
 private fun withNetworkBlock(use: (WKContentRuleList?) -> Unit) {
     val cached = networkBlock
