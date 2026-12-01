@@ -11,6 +11,11 @@ import kotlin.io.encoding.Base64
  * AES-256-GCM with the device's storage key. The key is random, and it is kept in app-private
  * preferences wrapped by a key that never leaves the Android Keystore, so each seal and open runs
  * in the process without a Keystore call. Each sealed text gets a fresh nonce.
+ *
+ * Bytes are sealed without any text in between: the [isSealedBytes] header, a fresh nonce, then the
+ * ciphertext and its 16-byte tag. The associated data is `FF`, the header, and the context, so
+ * neither the format byte nor the context can be changed or swapped, and no sealed bytes ever
+ * equal sealed text, whose associated data is only its UTF-8 context.
  */
 public class KeystoreTextCipher internal constructor(
     loadKey: () -> StorageKey,
@@ -37,7 +42,8 @@ public class KeystoreTextCipher internal constructor(
         context: String,
     ): String {
         val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
-        val sealed = cipher(Cipher.ENCRYPT_MODE, nonce, context).doFinal(text.encodeToByteArray())
+        val cipher = cipher(Cipher.ENCRYPT_MODE, GCMParameterSpec(TAG_BITS, nonce), context.encodeToByteArray())
+        val sealed = cipher.doFinal(text.encodeToByteArray())
         return SEALED_PREFIX + Base64.encode(nonce + sealed)
     }
 
@@ -51,8 +57,11 @@ public class KeystoreTextCipher internal constructor(
                 ?.let { Base64.decode(it.substring(SEALED_PREFIX.length)) }
                 ?.takeIf { it.size >= NONCE_BYTES }
                 ?.let { bytes ->
-                    cipher(Cipher.DECRYPT_MODE, bytes.copyOf(NONCE_BYTES), context)
-                        .doFinal(bytes, NONCE_BYTES, bytes.size - NONCE_BYTES)
+                    cipher(
+                        Cipher.DECRYPT_MODE,
+                        GCMParameterSpec(TAG_BITS, bytes, 0, NONCE_BYTES),
+                        context.encodeToByteArray(),
+                    ).doFinal(bytes, NONCE_BYTES, bytes.size - NONCE_BYTES)
                         .decodeToString()
                 }
         } catch (_: GeneralSecurityException) {
@@ -61,19 +70,61 @@ public class KeystoreTextCipher internal constructor(
             null
         }
 
+    override fun sealBytes(
+        bytes: ByteArray,
+        context: String,
+    ): ByteArray {
+        val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
+        val cipher = cipher(Cipher.ENCRYPT_MODE, GCMParameterSpec(TAG_BITS, nonce), bytesAssociated(context))
+        val sealed = ByteArray(BYTES_PREFIX + cipher.getOutputSize(bytes.size))
+        sealedBytesHeader(BINARY_FORMAT).copyInto(sealed)
+        nonce.copyInto(sealed, SEALED_BYTES_HEADER)
+        val written = cipher.doFinal(bytes, 0, bytes.size, sealed, BYTES_PREFIX)
+        return if (BYTES_PREFIX + written == sealed.size) sealed else sealed.copyOf(BYTES_PREFIX + written)
+    }
+
+    override fun openBytes(
+        sealed: ByteArray,
+        context: String,
+    ): ByteArray? =
+        try {
+            if (hasSealedBytesHeader(sealed, BINARY_FORMAT) && sealed.size >= BYTES_PREFIX + TAG_BYTES) {
+                val nonce = GCMParameterSpec(TAG_BITS, sealed, SEALED_BYTES_HEADER, NONCE_BYTES)
+                cipher(Cipher.DECRYPT_MODE, nonce, bytesAssociated(context)).doFinal(
+                    sealed,
+                    BYTES_PREFIX,
+                    sealed.size - BYTES_PREFIX,
+                )
+            } else {
+                null
+            }
+        } catch (_: GeneralSecurityException) {
+            null
+        }
+
     private fun cipher(
         mode: Int,
-        nonce: ByteArray,
-        context: String,
+        nonce: GCMParameterSpec,
+        associated: ByteArray,
     ): Cipher =
         Cipher.getInstance(TRANSFORMATION).apply {
-            init(mode, key, GCMParameterSpec(TAG_BITS, nonce))
-            updateAAD(context.encodeToByteArray())
+            init(mode, key, nonce)
+            updateAAD(associated)
         }
+
+    /**
+     * The associated data of sealed bytes: `FF`, a byte no UTF-8 text holds, so it never equals a
+     * sealed text's context, then the header and the context.
+     */
+    private fun bytesAssociated(context: String): ByteArray =
+        byteArrayOf(BYTES_DOMAIN) + sealedBytesHeader(BINARY_FORMAT) + context.encodeToByteArray()
 
     private companion object {
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val TAG_BITS = 128
         const val NONCE_BYTES = 12
+        const val TAG_BYTES = TAG_BITS / 8
+        const val BYTES_PREFIX = SEALED_BYTES_HEADER + NONCE_BYTES
+        const val BYTES_DOMAIN: Byte = -1
     }
 }
