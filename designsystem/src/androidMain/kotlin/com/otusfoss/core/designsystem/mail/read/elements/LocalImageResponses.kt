@@ -50,18 +50,21 @@ internal class LocalImageResponses(
                 }.getOrNull()
             }?.takeIf { it.servable }
             ?.let { image ->
-                WebResourceResponse(image.mediaType, null, OK, "OK", NO_SNIFF, ByteArrayInputStream(image.bytes))
+                WebResourceResponse(image.mediaType, null, OK, "OK", HEADERS, ByteArrayInputStream(image.bytes))
             }
 
     private fun refusal(): WebResourceResponse =
-        WebResourceResponse("text/plain", null, REFUSED, "Forbidden", NO_SNIFF, ByteArrayInputStream(ByteArray(0)))
+        WebResourceResponse("text/plain", null, REFUSED, "Forbidden", HEADERS, ByteArrayInputStream(ByteArray(0)))
 }
 
 private const val OK = 200
 private const val REFUSED = 403
 
-/** Keeps WebView from reading an image's bytes as anything but its declared type. */
-private val NO_SNIFF = mapOf("X-Content-Type-Options" to "nosniff")
+/**
+ * Keeps WebView from reading an image's bytes as anything but its declared type, and from keeping
+ * its own copy of them, which would not be encrypted like the device's.
+ */
+private val HEADERS = mapOf("X-Content-Type-Options" to "nosniff", "Cache-Control" to "no-store")
 
 /** The schemes of the document's own content, which WebView handles without the network. */
 private val OWN_SCHEMES = setOf("data", "about", "blob")

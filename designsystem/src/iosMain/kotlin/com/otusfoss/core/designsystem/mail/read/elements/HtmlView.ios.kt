@@ -60,7 +60,8 @@ private fun htmlWebView(
         WKWebViewConfiguration().apply {
             defaultWebpagePreferences.allowsContentJavaScript = false
             // Each view gets a fresh store in memory, so cookies and cached responses a
-            // message's images leave cannot follow the user to other messages.
+            // message's images leave cannot follow the user to other messages, and images from
+            // the device never reach a disk cache of WebKit's own, which is not encrypted.
             websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore()
             // Images shown from the device come through their own scheme, never the network.
             if (images != null) setURLSchemeHandler(images, forURLScheme = LOCAL_IMAGE_SCHEME)

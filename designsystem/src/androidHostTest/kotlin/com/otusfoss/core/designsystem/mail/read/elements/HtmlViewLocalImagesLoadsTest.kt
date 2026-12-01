@@ -4,6 +4,7 @@ import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,11 +69,13 @@ class HtmlViewLocalImagesLoadsTest {
         show()
         val view = webView()
         assertTrue("Network loads stay blocked", view.settings.blockNetworkLoads)
+        assertEquals("WebView keeps no copy of its own", WebSettings.LOAD_NO_CACHE, view.settings.cacheMode)
         val url = Regex("otus-image://[0-9a-f]+/0").find(RecordingWebView.loads.single())!!.value
         val client = shadowOf(view).webViewClient
         val response = client.shouldInterceptRequest(view, request(url))!!
         assertEquals("image/png", response.mimeType)
         assertEquals("nosniff", response.responseHeaders["X-Content-Type-Options"])
+        assertEquals("no-store", response.responseHeaders["Cache-Control"])
         assertArrayEquals(png, response.data.readBytes())
         assertEquals(listOf(CACHED), reads)
 
@@ -88,7 +91,11 @@ class HtmlViewLocalImagesLoadsTest {
                 "content://contacts/1",
                 "intent://scan",
             )
-        refused.forEach { assertEquals(it, 403, client.shouldInterceptRequest(view, request(it))!!.statusCode) }
+        refused.forEach {
+            val refusal = client.shouldInterceptRequest(view, request(it))!!
+            assertEquals(it, 403, refusal.statusCode)
+            assertEquals(it, "no-store", refusal.responseHeaders["Cache-Control"])
+        }
         listOf(DATA, "about:blank", "blob:null/1").forEach {
             assertNull("$it loads as usual", client.shouldInterceptRequest(view, request(it)))
         }

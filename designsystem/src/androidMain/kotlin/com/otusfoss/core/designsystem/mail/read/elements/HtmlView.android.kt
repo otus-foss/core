@@ -7,6 +7,7 @@ import android.view.ContextThemeWrapper
 import android.view.View
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
@@ -36,7 +37,7 @@ internal actual fun SandboxedWebView(
             factory = { context ->
                 val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
                 val links = LinkClient(renderKey, callbacks, images, session)
-                sandboxedWebView(context, page.loadRemote, darken = !palette.isLight, links).apply {
+                sandboxedWebView(context, page, darken = !palette.isLight, links).apply {
                     setOnScrollChangeListener { _, _, y, _, _ -> if (session.ready) scroll.y = y }
                     loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
                 }
@@ -57,10 +58,12 @@ internal actual fun SandboxedWebView(
  * and remote images are fetched with a User-Agent that names neither the device model nor its
  * build. The view gets a light or dark platform theme by [darken], the theme the user
  * picked, because WebView darkens pages only under a dark platform theme, whatever the activity's.
+ * A [page] of images from the device keeps none of them in WebView's own cache, which is not
+ * encrypted like the device's copy.
  */
 private fun sandboxedWebView(
     context: Context,
-    loadRemote: Boolean,
+    page: SandboxedPage,
     darken: Boolean,
     links: LinkClient,
 ): WebView =
@@ -74,7 +77,8 @@ private fun sandboxedWebView(
             javaScriptEnabled = false
             allowFileAccess = false
             allowContentAccess = false
-            blockNetworkLoads = !loadRemote
+            blockNetworkLoads = !page.loadRemote
+            if (page.localImages) cacheMode = WebSettings.LOAD_NO_CACHE
             loadWithOverviewMode = true
             useWideViewPort = true
             builtInZoomControls = true

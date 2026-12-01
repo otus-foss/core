@@ -15,7 +15,9 @@ made for each render, so a link in the message cannot fake it. With `localImages
 remote images from the device and never loads remote content, whatever `loadRemote` says: a cached
 image loads from an `otus-image://<render key>/<index>` address, which the policy's `img-src`
 allows beside `data:`, and which `shouldInterceptRequest` on Android and a `WKURLSchemeHandler` on
-iOS serve from `LocalImages.read`, only as a JPEG, PNG, GIF, WebP, or AVIF image with bytes.
+iOS serve from `LocalImages.read`, only as a JPEG, PNG, GIF, WebP, or AVIF image with bytes. Every
+answer carries `Cache-Control: no-store`, and Android's view of such a page uses `LOAD_NO_CACHE`;
+iOS views keep their data in memory only, so neither engine writes an unencrypted copy of an image.
 `blockNetworkLoads` stays on: WebView asks `shouldInterceptRequest` before it limits a request to
 the cache. On Android every other request but the document's own `data:`, `about:`, and `blob:`
 gets an empty refusal. The iOS content rule list blocks only web schemes, and a page with local

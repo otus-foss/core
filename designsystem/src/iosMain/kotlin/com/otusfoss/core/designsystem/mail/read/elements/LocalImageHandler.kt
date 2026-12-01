@@ -17,9 +17,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import platform.Foundation.NSData
 import platform.Foundation.NSError
+import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSURLErrorDomain
 import platform.Foundation.NSURLErrorResourceUnavailable
-import platform.Foundation.NSURLResponse
 import platform.Foundation.dataWithBytes
 import platform.WebKit.WKURLSchemeHandlerProtocol
 import platform.WebKit.WKURLSchemeTaskProtocol
@@ -84,13 +84,16 @@ internal class LocalImageHandler(
     ) {
         val url = task.request.URL
         if (image == null || !image.servable || url == null) return fail(task)
-        val response =
-            NSURLResponse(
-                uRL = url,
-                MIMEType = image.mediaType,
-                expectedContentLength = image.bytes.size.toLong(),
-                textEncodingName = null,
+        // No store: WebKit keeps no copy of its own, which would not be encrypted like the device's.
+        val headers =
+            mapOf<Any?, Any?>(
+                "Content-Type" to image.mediaType,
+                "Content-Length" to image.bytes.size.toString(),
+                "Cache-Control" to "no-store",
+                "X-Content-Type-Options" to "nosniff",
             )
+        val response =
+            NSHTTPURLResponse(uRL = url, statusCode = OK, HTTPVersion = "HTTP/1.1", headerFields = headers)
         task.didReceiveResponse(response)
         task.didReceiveData(image.bytes.toData())
         task.didFinish()
@@ -103,3 +106,5 @@ internal class LocalImageHandler(
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 private fun ByteArray.toData(): NSData = usePinned { NSData.dataWithBytes(it.addressOf(0), size.toULong()) }
+
+private const val OK = 200L
