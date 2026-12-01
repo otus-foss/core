@@ -26,6 +26,10 @@ import kotlin.io.encoding.Base64
  * AES-256-CBC with an HMAC-SHA-256 over the context, nonce, and sealed bytes, checked before
  * anything is decrypted. The two keys are random and kept as one Keychain item, on this device
  * only and readable after the first unlock. Each sealed text gets a fresh nonce.
+ *
+ * Bytes are sealed without any text in between: the [isSealedBytes] header, a fresh nonce, the
+ * ciphertext, then an HMAC over a bytes label, the context, the header, the nonce, and the
+ * ciphertext, checked before anything is decrypted.
  */
 @OptIn(ExperimentalForeignApi::class)
 public class KeychainTextCipher internal constructor(
@@ -69,6 +73,39 @@ public class KeychainTextCipher internal constructor(
             null
         }
 
+    override fun sealBytes(
+        bytes: ByteArray,
+        context: String,
+    ): ByteArray {
+        val nonce = randomBytes(NONCE_BYTES)
+        val body = sealedBytesHeader(BINARY_FORMAT) + nonce + crypt(kCCEncrypt, nonce, bytes)
+        return body + bytesMac(context, body)
+    }
+
+    override fun openBytes(
+        sealed: ByteArray,
+        context: String,
+    ): ByteArray? =
+        try {
+            sealed
+                .takeIf {
+                    hasSealedBytesHeader(it, BINARY_FORMAT) &&
+                        it.size >= SEALED_BYTES_HEADER + NONCE_BYTES + MAC_BYTES
+                }?.let {
+                    it.copyOfRange(0, it.size - MAC_BYTES) to it.copyOfRange(it.size - MAC_BYTES, it.size)
+                }?.takeIf { (body, sealedMac) -> sameBytes(bytesMac(context, body), sealedMac) }
+                ?.let { (body, _) ->
+                    val encrypted = SEALED_BYTES_HEADER + NONCE_BYTES
+                    crypt(
+                        kCCDecrypt,
+                        body.copyOfRange(SEALED_BYTES_HEADER, encrypted),
+                        body.copyOfRange(encrypted, body.size),
+                    )
+                }
+        } catch (_: IllegalStateException) {
+            null
+        }
+
     /** [input] encrypted or decrypted as [operation] says, with PKCS#7 padding. */
     private fun crypt(
         operation: UInt,
@@ -103,7 +140,19 @@ public class KeychainTextCipher internal constructor(
         sealed: ByteArray,
     ): ByteArray {
         val named = context.encodeToByteArray()
-        val data = "${named.size}:".encodeToByteArray() + named + sealed
+        return hmac("${named.size}:".encodeToByteArray() + named + sealed)
+    }
+
+    /** Like [mac], after a label, so sealed bytes and sealed text never share a MAC input. */
+    private fun bytesMac(
+        context: String,
+        body: ByteArray,
+    ): ByteArray {
+        val named = context.encodeToByteArray()
+        return hmac("bytes:${named.size}:".encodeToByteArray() + named + body)
+    }
+
+    private fun hmac(data: ByteArray): ByteArray {
         val out = ByteArray(CC_SHA256_DIGEST_LENGTH)
         CCHmac(kCCHmacAlgSHA256, macKey.refTo(0), KEY_BYTES.toULong(), data.refTo(0), data.size.toULong(), out.refTo(0))
         return out
