@@ -58,6 +58,14 @@ public class ToastState {
     /** Whether a toast of [group] is on screen, so a merged message can keep counting from it. */
     public fun isShowing(group: Any): Boolean = shown(group) != null
 
+    /**
+     * Lets the toast of [group] leave, as when its time is up, such as when the screen its action
+     * belongs to closes; its close callback runs once it has left. Nothing happens without one.
+     */
+    public fun dismiss(group: Any) {
+        shown(group)?.let(::leave)
+    }
+
     private fun shown(group: Any): ToastEntry? = entries.firstOrNull { !it.leaving && it.message.group == group }
 
     /** Runs every timer that is not paused [deltaMillis] forward and lets expired toasts leave. */
