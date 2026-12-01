@@ -15,15 +15,18 @@ made for each render, so a link in the message cannot fake it. With `localImages
 remote images from the device and never loads remote content, whatever `loadRemote` says: a cached
 image loads from an `otus-image://<render key>/<index>` address, which the policy's `img-src`
 allows beside `data:`, and which `shouldInterceptRequest` on Android and a `WKURLSchemeHandler` on
-iOS serve from `LocalImages.read`. `blockNetworkLoads` stays on: WebView asks
-`shouldInterceptRequest` before it limits a request to the cache, and the iOS content rule list
-blocks only web schemes. Every other request of the page that reaches Android's handler, such as
-a web address, gets an empty refusal. Images lose their `srcset` and `sizes`, and `<source>`
-elements become inert, so no alternate loads. An image whose download is still queued or failed
-shows a placeholder that says "Image downloading" or "Image unavailable", with a dotted or solid
-border and its own mark; one never queued shows the blocked placeholder. Only a change of the
-images' states builds the page again; on Android the new view returns to the last scroll
-position. A `HtmlQuote` folds under the body
+iOS serve from `LocalImages.read`, only as a JPEG, PNG, GIF, WebP, or AVIF image with bytes.
+`blockNetworkLoads` stays on: WebView asks `shouldInterceptRequest` before it limits a request to
+the cache. On Android every other request but the document's own `data:`, `about:`, and `blob:`
+gets an empty refusal. The iOS content rule list blocks only web schemes, and a page with local
+images stays empty if the list fails to compile. Images lose their `srcset` and `sizes`, and
+`<source>` elements become inert, so no alternate loads. An image whose download is still queued
+or failed shows a placeholder that says "Image downloading" or "Image unavailable", with a dotted
+or solid border and its own mark; one never queued shows the blocked placeholder. Only a failed or
+blocked one links to `onShowRemote`. `shownImageAddresses` gives the addresses the states are
+keyed by, from the same scan the view uses, so an app asks about exactly the images the page
+shows. Only a change of the images' states builds the page again; on Android the new view returns
+to the last scroll position of the same document. A `HtmlQuote` folds under the body
 in a `<details>` element, so it unfolds without scripts; the body is sealed first, so an element
 it leaves open, such as `<style>` or `<a>`, cannot swallow or wrap the fold. `HtmlView` prepares
 the page on a background thread, and shows nothing in its place until the first page is ready.
