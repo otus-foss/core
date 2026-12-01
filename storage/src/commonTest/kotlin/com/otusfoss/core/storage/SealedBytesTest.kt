@@ -22,6 +22,12 @@ class SealedBytesTest {
     }
 
     @Test
+    fun theMarkingFormatStaysPut() {
+        val expected = byteArrayOf(0x4F, 0x53, 0x42, 3) + "3:ctxabc".encodeToByteArray()
+        assertContentEquals(expected, MarkingTextCipher().sealBytes("abc".encodeToByteArray(), "ctx"))
+    }
+
+    @Test
     fun aCipherWithoutABinaryFormSealsBytesThroughItsText() {
         val cipher = TextOnlyCipher()
         val sealed = cipher.sealBytes(bytes, "image:a")
@@ -31,6 +37,9 @@ class SealedBytesTest {
         assertNull(MarkingTextCipher().openBytes(sealed, "image:a"))
         assertNull(cipher.openBytes(MarkingTextCipher().sealBytes(bytes, "image:a"), "image:a"))
         assertContentEquals(ByteArray(0), cipher.openBytes(cipher.sealBytes(ByteArray(0))))
+        val body = sealed.copyOfRange(SEALED_BYTES_HEADER, sealed.size).decodeToString()
+        assertNull(cipher.open(body, "image:a"))
+        assertNull(cipher.openBytes(cipher.seal("text", "image:a").encodeToByteArray(), "image:a"))
     }
 
     @Test

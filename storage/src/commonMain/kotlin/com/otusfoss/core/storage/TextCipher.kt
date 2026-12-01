@@ -27,14 +27,16 @@ public interface TextCipher {
 
     /**
      * [bytes] sealed under [context], with the same key as text: a versioned header (see
-     * [isSealedBytes]) and the sealed bytes, which open only with that context. The platform ciphers
-     * seal the bytes themselves, with no text in between. This default, for a cipher without a binary
-     * form, seals them as Base64 text with [seal], so it takes about a third more space.
+     * [isSealedBytes]) and the sealed bytes, which open only with that context and never as text.
+     * The platform ciphers seal the bytes themselves, with no text in between. This default, for a
+     * cipher without a binary form, seals them as Base64 text with [seal] under a context derived
+     * from [context], so it takes at least a third more space.
      */
     public fun sealBytes(
         bytes: ByteArray,
         context: String = "",
-    ): ByteArray = sealedBytesHeader(TEXT_FORMAT) + seal(Base64.encode(bytes), context).encodeToByteArray()
+    ): ByteArray =
+        sealedBytesHeader(TEXT_FORMAT) + seal(Base64.encode(bytes), textContextOfBytes(context)).encodeToByteArray()
 
     /** The bytes sealed into [sealed]; null when this cipher did not seal them under [context], or they changed. */
     public fun openBytes(
@@ -42,9 +44,12 @@ public interface TextCipher {
         context: String = "",
     ): ByteArray? =
         sealedBytesBody(sealed, TEXT_FORMAT)
-            ?.let { open(it.decodeToString(), context) }
+            ?.let { open(it.decodeToString(), textContextOfBytes(context)) }
             ?.let { text -> Base64.decodeOrNull(text) }
 }
+
+/** The text context the default byte sealing uses, so sealed bytes never open as the text of [context]. */
+private fun textContextOfBytes(context: String): String = "bytes:${context.length}:$context"
 
 /** How long a [TextCipher]'s key lasts. */
 public enum class KeyLife {
@@ -72,7 +77,8 @@ public const val SEALED_PREFIX: String = "otus-sealed-1:"
 
 /**
  * Whether [bytes] has the header every [TextCipher.sealBytes] gives: the bytes `OSB`, then one byte
- * naming the format, so later formats can be told apart. Plain image or file bytes never start so.
+ * naming the format, so later formats can be told apart. It checks only the magic bytes: a JPEG,
+ * PNG, GIF, WebP, or AVIF never starts so, but other plain data could.
  */
 public fun isSealedBytes(bytes: ByteArray): Boolean =
     bytes.size >= SEALED_BYTES_HEADER && SEALED_BYTES_MAGIC.indices.all { bytes[it] == SEALED_BYTES_MAGIC[it] }
