@@ -1,9 +1,10 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
-import com.otusfoss.core.designsystem.mail.read.elements.LocalImageState.Cached
-import com.otusfoss.core.designsystem.mail.read.elements.LocalImageState.Failed
-import com.otusfoss.core.designsystem.mail.read.elements.LocalImageState.NotQueued
-import com.otusfoss.core.designsystem.mail.read.elements.LocalImageState.Queued
+import com.otusfoss.core.designsystem.mail.read.html.LocalImageState
+import com.otusfoss.core.designsystem.mail.read.html.LocalImageState.Cached
+import com.otusfoss.core.designsystem.mail.read.html.LocalImageState.Failed
+import com.otusfoss.core.designsystem.mail.read.html.LocalImageState.NotQueued
+import com.otusfoss.core.designsystem.mail.read.html.LocalImageState.Queued
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.newRenderKey
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
@@ -61,19 +62,36 @@ class HtmlViewLocalImagesTest {
         val document = render(html, states, placeholders = true).document
         assertContains(
             document,
-            "<a href=\"otus-images:show?k=k1\" class=\"otus-k1-queued\" " +
+            "<span role=\"img\" class=\"otus-k1-queued\" " +
                 "style=\"width:320px;max-width:100%;aspect-ratio:320/80;height:auto\" " +
-                "aria-label=\"Image downloading\">Image downloading</a>",
+                "aria-label=\"Image downloading\">Image downloading</span>",
         )
         assertContains(
             document,
-            "class=\"otus-k1-failed\" style=\"width:100%;height:120px\" aria-label=\"Image unavailable\">",
+            "<a href=\"otus-images:show?k=k1\" class=\"otus-k1-failed\" style=\"width:100%;height:120px\" " +
+                "aria-label=\"Image unavailable\">Image unavailable</a>",
         )
         assertEquals(2, Regex("class=\"otus-k1-blocked\"").findAll(document).count(), "Unqueued and http images")
         listOf(".otus-k1-queued{", ".otus-k1-failed{", ".otus-k1-blocked{").forEach { assertContains(document, it) }
         assertContains(document, ".otus-k1-queued{border:2px dotted ")
         assertContains(document, ".otus-k1-failed{border:2px solid ")
         assertFalse(".example" in document.substringAfter("</style>"))
+    }
+
+    @Test
+    fun aPlaceholderKeepsTheAltAndATinyOneWritesNothing() {
+        val html =
+            "<img alt='A \"chart\"' src=\"https://q.example/a.png\">" +
+                "<img src=\"https://q.example/p.gif\" width=\"1\" height=\"1\">"
+        val document =
+            render(
+                html,
+                mapOf("https://q.example/a.png" to Queued, "https://q.example/p.gif" to Failed),
+            ).document
+        assertContains(document, "aria-label=\"Image downloading: A &quot;chart&quot;\">Image downloading</span>")
+        assertContains(document, "class=\"otus-k1-failed otus-k1-tiny\"")
+        assertContains(document, "aria-label=\"Image unavailable\"></a>")
+        assertContains(document, ".otus-k1-tiny::before{display:none!important}")
     }
 
     @Test

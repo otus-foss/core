@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import com.otusfoss.core.designsystem.mail.read.html.LocalImage
+import com.otusfoss.core.designsystem.mail.read.html.LocalImageState
+import com.otusfoss.core.designsystem.mail.read.html.LocalImages
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -37,9 +40,15 @@ class HtmlViewLocalImagesLoadsTest {
     private val png = byteArrayOf(1, 2, 3)
     private val read: suspend (String) -> LocalImage? = { address ->
         reads += address
-        LocalImage(png, "image/png").takeIf { address == CACHED }
+        when (address) {
+            CACHED -> LocalImage(png, "image/png")
+            SVG -> LocalImage(png, "image/svg+xml")
+            EMPTY -> LocalImage(ByteArray(0), "image/png")
+            else -> null
+        }
     }
-    private val images = mutableStateOf(LocalImages(mapOf(CACHED to LocalImageState.Cached), read))
+    private val cached = listOf(CACHED, SVG, EMPTY).associateWith { LocalImageState.Cached }
+    private val images = mutableStateOf(LocalImages(cached, read))
 
     @Before
     fun reset() = RecordingWebView.loads.clear()
@@ -63,27 +72,40 @@ class HtmlViewLocalImagesLoadsTest {
         val client = shadowOf(view).webViewClient
         val response = client.shouldInterceptRequest(view, request(url))!!
         assertEquals("image/png", response.mimeType)
+        assertEquals("nosniff", response.responseHeaders["X-Content-Type-Options"])
         assertArrayEquals(png, response.data.readBytes())
         assertEquals(listOf(CACHED), reads)
 
-        listOf("otus-image://0123/0", url.dropLast(1) + "1", CACHED, "http://a.example/p.png").forEach {
-            assertEquals(it, 403, client.shouldInterceptRequest(view, request(it))!!.statusCode)
+        val refused =
+            listOf(
+                url.dropLast(1) + "1",
+                url.dropLast(1) + "2",
+                url.dropLast(1) + "9",
+                "otus-image://0123/0",
+                CACHED,
+                "http://a.example/p.png",
+                "file:///etc/hosts",
+                "content://contacts/1",
+                "intent://scan",
+            )
+        refused.forEach { assertEquals(it, 403, client.shouldInterceptRequest(view, request(it))!!.statusCode) }
+        listOf(DATA, "about:blank", "blob:null/1").forEach {
+            assertNull("$it loads as usual", client.shouldInterceptRequest(view, request(it)))
         }
-        assertNull("The page's own data images load as usual", client.shouldInterceptRequest(view, request(DATA)))
-        assertEquals("Only the cached image was read", listOf(CACHED), reads)
+        assertEquals("Only cached images were read", listOf(CACHED, SVG, EMPTY), reads)
     }
 
     @Test
     fun onlyAChangeOfStatesBuildsThePageAgain() {
         show()
-        images.value = LocalImages(mapOf(CACHED to LocalImageState.Cached)) { null }
+        images.value = LocalImages(cached) { null }
         settle()
         assertEquals("A new reader alone keeps the page", 1, RecordingWebView.loads.size)
 
-        images.value = LocalImages(mapOf(CACHED to LocalImageState.Cached, QUEUED to LocalImageState.Cached), read)
+        images.value = LocalImages(cached + (QUEUED to LocalImageState.Cached), read)
         settle()
         assertEquals("A new state builds the page again", 2, RecordingWebView.loads.size)
-        assertTrue("The image that arrived loads", "/1\"" in RecordingWebView.loads.last())
+        assertTrue("The image that arrived loads", "/3\"" in RecordingWebView.loads.last())
     }
 
     /** Lets the clock and real time pass, since a page is built off the main thread. */
@@ -124,7 +146,11 @@ class HtmlViewLocalImagesLoadsTest {
         const val CACHED = "https://a.example/p.png"
         const val QUEUED = "https://b.example/q.png"
         const val DATA = "data:image/png;base64,AA"
-        const val HTML = "<img src=\"$CACHED\"><img src=\"$QUEUED\"><img src=\"$DATA\">"
+        const val SVG = "https://c.example/s.svg"
+        const val EMPTY = "https://c.example/e.png"
+        const val HTML =
+            "<img src=\"$CACHED\"><img src=\"$QUEUED\"><img src=\"$DATA\">" +
+                "<img src=\"$SVG\"><img src=\"$EMPTY\">"
         const val WAIT_MILLIS = 5_000L
         const val SETTLE_ROUNDS = 12
         const val ROUND_MILLIS = 100L

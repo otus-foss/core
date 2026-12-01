@@ -8,7 +8,8 @@ import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
  * surface with its mark over the words that say why the image is missing, in the theme's colors
  * whatever the page's, so they read on a designed mail's white page too. A [ImagePlaceholder.Queued]
  * one has a dotted border and an hourglass, a [ImagePlaceholder.Failed] one a solid border and an
- * error mark. Words that do not fit a small image's box are cut off; screen readers still get them.
+ * error mark. Words that do not fit a small image's box are cut off, and a tiny one keeps only its
+ * border; screen readers still get the words.
  */
 internal fun localPlaceholderStyle(
     palette: OtusPalette,
@@ -50,7 +51,10 @@ internal fun localPlaceholderStyle(
         cssRule(
             "$failed::before",
             "background:url(\"${markUri(ERROR_SHADE, ERROR_LINE, mark)}\") center/$icon no-repeat",
-        )
+        ) +
+        // A tiny image's placeholder keeps only its border, as its mark and words would not fit.
+        cssRule(".${key.className(TINY)}", "padding:0") +
+        cssRule(".${key.className(TINY)}::before", "display:none")
 }
 
 /** A two-tone symbol of Otus's 24-unit grid as an SVG data address, its [shade] lighter than its [line]. */

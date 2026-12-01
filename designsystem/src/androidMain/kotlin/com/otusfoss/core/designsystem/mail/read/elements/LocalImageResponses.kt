@@ -2,17 +2,20 @@ package com.otusfoss.core.designsystem.mail.read.elements
 
 import android.webkit.WebResourceResponse
 import com.otusfoss.core.designsystem.mail.read.html.LOCAL_IMAGE_SCHEME
+import com.otusfoss.core.designsystem.mail.read.html.LocalImage
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayInputStream
 
 /**
  * Answers the requests of a [page] that shows its remote images from the device, from
  * `WebViewClient.shouldInterceptRequest`, which WebView calls on a background thread before any
- * network access. An image address of this render, by [key], gets the image [read] gives; any
- * other request of the image scheme, and every web request, gets an empty refusal, so not even
- * WebView's own cache answers one. Other requests, such as the document's `data:` images, go on as
- * usual, and `blockNetworkLoads` still holds beneath this.
+ * network access. An image address of this render, by [key], gets the image [read] gives, if it is
+ * one the view serves. Only the document's own `data:`, `about:`, and `blob:` requests go on as
+ * usual; every other request, the image scheme's unknown addresses, a failed or slow read, and web
+ * requests among them, gets an empty refusal, so not even WebView's own cache answers it, and
+ * `blockNetworkLoads` still holds beneath this.
  *
  * `blockNetworkLoads` does not stop a request this answers: WebView asks `shouldInterceptRequest`
  * first, and only a request it leaves unanswered is limited to the cache, or fails, for an unknown
@@ -26,30 +29,39 @@ internal class LocalImageResponses(
     fun respond(url: String): WebResourceResponse? =
         when (url.substringBefore(':').lowercase()) {
             LOCAL_IMAGE_SCHEME -> image(url) ?: refusal()
-            in WEB_SCHEMES -> refusal()
-            else -> null
+            in OWN_SCHEMES -> null
+            else -> refusal()
         }
 
     /**
      * The image [url] names, or null without one. This thread may block: WebView waits for the
-     * answer on a thread of its own. A failure to read leaves the image out instead of ending the app.
+     * answer on a thread of its own, at most [LOCAL_IMAGE_READ_TIMEOUT]. A failure to read leaves the
+     * image out instead of ending the app.
      */
     private fun image(url: String): WebResourceResponse? =
         localImageAddress(page, key, url)
-            ?.let { address -> runCatching { runBlocking { read(address) } }.getOrNull() }
-            ?.let { image -> WebResourceResponse(image.mediaType, null, ByteArrayInputStream(image.bytes)) }
+            ?.let { address ->
+                runCatching {
+                    runBlocking {
+                        withTimeoutOrNull(
+                            LOCAL_IMAGE_READ_TIMEOUT,
+                        ) { read(address) }
+                    }
+                }.getOrNull()
+            }?.takeIf { it.servable }
+            ?.let { image ->
+                WebResourceResponse(image.mediaType, null, OK, "OK", NO_SNIFF, ByteArrayInputStream(image.bytes))
+            }
 
     private fun refusal(): WebResourceResponse =
-        WebResourceResponse(
-            "text/plain",
-            null,
-            REFUSED,
-            "Forbidden",
-            emptyMap(),
-            ByteArrayInputStream(ByteArray(0)),
-        )
+        WebResourceResponse("text/plain", null, REFUSED, "Forbidden", NO_SNIFF, ByteArrayInputStream(ByteArray(0)))
 }
 
+private const val OK = 200
 private const val REFUSED = 403
 
-private val WEB_SCHEMES = setOf("http", "https", "ws", "wss", "ftp")
+/** Keeps WebView from reading an image's bytes as anything but its declared type. */
+private val NO_SNIFF = mapOf("X-Content-Type-Options" to "nosniff")
+
+/** The schemes of the document's own content, which WebView handles without the network. */
+private val OWN_SCHEMES = setOf("data", "about", "blob")

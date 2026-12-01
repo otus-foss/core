@@ -12,6 +12,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.HtmlScan
+import com.otusfoss.core.designsystem.mail.read.html.LocalImage
+import com.otusfoss.core.designsystem.mail.read.html.LocalImageState
+import com.otusfoss.core.designsystem.mail.read.html.LocalImages
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.newRenderKey
 import com.otusfoss.core.designsystem.mail.read.html.scanHtml
@@ -64,16 +67,18 @@ public fun HtmlView(
         Box(modifier)
         return
     }
-    SandboxedWebView(page, renderKey, callbacks, modifier)
+    SandboxedWebView(page, html, renderKey, callbacks, modifier)
 }
 
 /**
- * The platform's web view of [page], made by render [renderKey]. A new page gets a new view, so no
- * page or setting of the last one carries over. It hands taps and requests to the latest [callbacks].
+ * The platform's web view of [page], made by render [renderKey] from [html]. A new page gets a new
+ * view, so no page or setting of the last one carries over. It hands taps and requests to the latest
+ * [callbacks].
  */
 @Composable
 internal expect fun SandboxedWebView(
     page: SandboxedPage,
+    html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
     modifier: Modifier,

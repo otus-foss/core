@@ -17,7 +17,7 @@ internal fun withImagePlaceholders(
         scanHtml(html)
             .tags
             .filter { it.name == "img" && !it.closing && isRemote(it) }
-            .map { HtmlEdit(it.start, it.end, imagePlaceholder(it.text, key, ImagePlaceholder.Blocked, link = true)) }
+            .map { HtmlEdit(it.start, it.end, imagePlaceholder(it, key, ImagePlaceholder.Blocked, link = true)) }
     return html.withEdits(placeholders)
 }
 
@@ -45,22 +45,39 @@ internal enum class ImagePlaceholder(
 
 /**
  * The placeholder of [kind] that stands in for the image [tag]: with [link], the [key]'s show
- * images link, otherwise an image role with its label.
+ * images link, otherwise an image role. Screen readers hear its label with the image's own `alt`.
+ * A tiny image's placeholder, no more than [TINY_PX] on a side, writes nothing, since nothing fits.
  */
 internal fun imagePlaceholder(
-    tag: String,
+    tag: HtmlTag,
     key: RenderKey,
     kind: ImagePlaceholder,
     link: Boolean,
 ): String {
-    val shared = "class=\"${key.className(kind.className)}\" style=\"${placeholderSize(tag)}\""
-    val text = if (kind.writesLabel) kind.label else ""
-    return if (link) {
-        "<a href=\"${key.showImagesUrl}\" $shared aria-label=\"${kind.label}\">$text</a>"
-    } else {
-        "<span role=\"img\" $shared aria-label=\"${kind.label}\">$text</span>"
-    }
+    val tiny = isTiny(tag.text)
+    val classes = key.className(kind.className) + if (tiny) " " + key.className(TINY) else ""
+    val alt = tag.attributes["alt"]?.trim().orEmpty()
+    val label = kind.label + if (alt.isEmpty()) "" else ": " + alt.replace("\"", "&quot;")
+    val shared = "class=\"$classes\" style=\"${placeholderSize(tag.text)}\" aria-label=\"$label\""
+    val text = if (kind.writesLabel && !tiny) kind.label else ""
+    return if (link) "<a href=\"${key.showImagesUrl}\" $shared>$text</a>" else "<span role=\"img\" $shared>$text</span>"
 }
+
+/** Whether the image [tag] is at most [TINY_PX] pixels wide or high. */
+private fun isTiny(tag: String): Boolean =
+    listOf("width", "height").any { side ->
+        dimension(tag, side)
+            ?.takeIf { it.unit == PX }
+            ?.number
+            ?.toDoubleOrNull()
+            ?.let { it <= TINY_PX } == true
+    }
+
+/** The class of a placeholder too small for its mark and words. */
+internal const val TINY = "tiny"
+
+/** The largest side, in pixels, of an image too small for its placeholder's mark and words. */
+private const val TINY_PX = 16
 
 /**
  * The placeholder's size from the image's own. With both sides in pixels it keeps their ratio and

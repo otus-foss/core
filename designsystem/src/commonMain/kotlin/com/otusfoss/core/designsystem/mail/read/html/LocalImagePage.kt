@@ -1,7 +1,5 @@
 package com.otusfoss.core.designsystem.mail.read.html
 
-import com.otusfoss.core.designsystem.mail.read.elements.LocalImageState
-
 /**
  * A page whose remote images show from the device: its [html], and the remote address of each
  * image it loads under its render key's image addresses, by index.
@@ -18,7 +16,7 @@ internal class LocalImagePage(
  * - a [LocalImageState.Cached] image loads from one of the [key]'s image addresses, which only
  *   this render knows, so the message cannot name one itself;
  * - a [LocalImageState.Queued] or [LocalImageState.Failed] one becomes a placeholder that says
- *   so, which links to the [key]'s show images link with [placeholders];
+ *   so; with [placeholders], a failed one links to the [key]'s show images link;
  * - any other remote image becomes the blocked placeholder with [placeholders], and stays as it is,
  *   blocked, without them.
  *
@@ -47,9 +45,11 @@ internal fun withLocalImages(
             val address = imageAddress(tag)
             val state = address?.let(states::get) ?: LocalImageState.NotQueued
             val placeholder = placeholderFor(state, address != null, placeholders)
+            // A waiting image offers nothing to tap: its download is already on its way.
+            val link = placeholders && placeholder != ImagePlaceholder.Queued
             when {
                 state == LocalImageState.Cached -> imageTag(tag, key.imageUrl(addresses.indexOf(address)))
-                placeholder != null -> imagePlaceholder(tag.text, key, placeholder, link = placeholders)
+                placeholder != null -> imagePlaceholder(tag, key, placeholder, link)
                 tag.attributes.keys.any { it in ALTERNATES } -> imageTag(tag, src = null)
                 else -> null
             }?.let { HtmlEdit(tag.start, tag.end, it) }
@@ -70,32 +70,6 @@ private fun placeholderFor(
         state == LocalImageState.NotQueued && placeholders -> ImagePlaceholder.Blocked
         else -> null
     }
-
-/**
- * The image [tag]'s remote address: its `src`, or the first `srcset` candidate of an image without
- * one, read as `LocalImages` describes; null for an image of the message itself, such as `data:`.
- */
-private fun imageAddress(tag: HtmlTag): String? {
-    val src = tag.attributes["src"].orEmpty()
-    val candidate =
-        src.ifBlank {
-            tag.attributes["srcset"]
-                .orEmpty()
-                .trim()
-                .substringBefore(',')
-                .trim()
-                .substringBefore(' ')
-        }
-    return decodedReferences(candidate).trim().takeIf(::isRemoteAddress)
-}
-
-/** [value] with the character references a mail's image address commonly holds read as a browser would. */
-private fun decodedReferences(value: String): String =
-    value
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&#x27;", "'")
-        .replace("&amp;", "&")
 
 /**
  * The image [tag] written again without its alternates, and with [src] in place of its own when

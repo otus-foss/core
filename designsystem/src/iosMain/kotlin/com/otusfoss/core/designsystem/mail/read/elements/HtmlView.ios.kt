@@ -29,6 +29,7 @@ import platform.darwin.NSObject
 @Composable
 internal actual fun SandboxedWebView(
     page: SandboxedPage,
+    html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
     modifier: Modifier,
@@ -72,7 +73,8 @@ private fun htmlWebView(
         } else {
             withNetworkBlock { rules ->
                 if (rules != null) configuration.userContentController.addContentRuleList(rules)
-                loadHTMLString(document, baseURL = null)
+                // A page of images from the device never opens without the block beneath it.
+                if (rules != null || images == null) loadHTMLString(document, baseURL = null)
             }
         }
     }
@@ -111,7 +113,7 @@ private class LinkDelegate(
  * `blockNetworkLoads` does beneath the Content Security Policy. Its rules match only web schemes,
  * so the image scheme that `LocalImageHandler` serves from the device stays open. WebKit calls
  * back on the main thread. Null when WebKit cannot compile it; the policy alone still blocks
- * remote content then.
+ * remote content then, and a page that shows images from the device stays empty.
  */
 private fun withNetworkBlock(use: (WKContentRuleList?) -> Unit) {
     val cached = networkBlock

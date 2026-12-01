@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.mail.read.elements
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
+import com.otusfoss.core.designsystem.mail.read.html.LocalImageState
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.css
 import com.otusfoss.core.designsystem.mail.read.html.cssRule
@@ -17,6 +18,8 @@ import com.otusfoss.core.designsystem.mail.read.html.withImagePlaceholders
 import com.otusfoss.core.designsystem.mail.read.html.withLocalImages
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import kotlin.math.roundToInt
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * A [sandboxedHtml] [document] and whether it may load remote content, so its view can match it.
@@ -150,3 +153,17 @@ internal fun PaddingValues.spacers(): HtmlSpacers =
     )
 
 private fun spacer(height: Int): String = if (height > 0) "<div style=\"height:${height}px\"></div>" else ""
+
+/**
+ * The remote address of the image [page] loads from [url], when [url] is one of the image
+ * addresses of render [key] that the page uses, or null for any other, such as one the message
+ * wrote itself.
+ */
+internal fun localImageAddress(
+    page: SandboxedPage,
+    key: RenderKey,
+    url: String,
+): String? = key.imageIndex(url)?.let(page.imageAddresses::getOrNull)
+
+/** How long a web view waits for one image read from the device before it shows the image as missing. */
+internal val LOCAL_IMAGE_READ_TIMEOUT: Duration = 10.seconds

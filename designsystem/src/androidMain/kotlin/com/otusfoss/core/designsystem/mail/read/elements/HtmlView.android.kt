@@ -21,25 +21,32 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 @Composable
 internal actual fun SandboxedWebView(
     page: SandboxedPage,
+    html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
     modifier: Modifier,
 ) {
     val palette = OtusColors.palette
-    val scroll = remember { ScrollMemory() }
-    // A new page opens where the last one was scrolled to, such as when an image it waited for arrives.
+    // A new page of the same document opens where the last one was scrolled to, such as when an
+    // image it waited for arrives; another document starts at the top.
+    val scroll = remember(html) { ScrollMemory() }
     key(page) {
+        val session = remember { PageSession(restoreY = scroll.y) }
         AndroidView(
             factory = { context ->
                 val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
-                val links = LinkClient(renderKey, callbacks, images, restoreY = scroll.y)
+                val links = LinkClient(renderKey, callbacks, images, session)
                 sandboxedWebView(context, page.loadRemote, darken = !palette.isLight, links).apply {
-                    setOnScrollChangeListener { _, _, y, _, _ -> scroll.y = y }
+                    setOnScrollChangeListener { _, _, y, _, _ -> if (session.ready) scroll.y = y }
                     loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
                 }
             },
             modifier = modifier,
-            onRelease = WebView::destroy,
+            onRelease = { view ->
+                session.released = true
+                view.setOnScrollChangeListener(null)
+                view.destroy()
+            },
         )
     }
 }
@@ -93,21 +100,33 @@ internal fun genericUserAgent(default: String): String =
 private val DEVICE = Regex("""\(Linux; Android[^)]*\)""")
 private val CHROME_VERSION = Regex("""Chrome/(\d+)[\d.]*""")
 
-/** Where an [HtmlView]'s last page was scrolled to, so the next one opens there. */
+/** Where an [HtmlView]'s last page of a document was scrolled to, so the next one opens there. */
 private class ScrollMemory {
     var y: Int = 0
 }
 
 /**
+ * One web view's page: the scroll position it opens at, [restoreY], used once; whether it is
+ * [ready], laid out and scrolled there, so earlier scroll events do not overwrite the position;
+ * and whether its view was [released], after which nothing touches it.
+ */
+private class PageSession(
+    var restoreY: Int,
+) {
+    var ready: Boolean = false
+    var released: Boolean = false
+}
+
+/**
  * Keeps every navigation out of the view; a tapped openable link goes to the [callbacks]' link
  * opener, and a tapped image placeholder to their show remote. With [images], the page's requests
- * go to them. Once the page lays out, it scrolls to [restoreY].
+ * go to them. Once the page lays out, it scrolls as its [session] says.
  */
 private class LinkClient(
     private val key: RenderKey,
     private val callbacks: HtmlViewCallbacks,
     private val images: LocalImageResponses?,
-    private val restoreY: Int,
+    private val session: PageSession,
 ) : WebViewClient() {
     override fun shouldInterceptRequest(
         view: WebView,
@@ -133,10 +152,16 @@ private class LinkClient(
     ) {
         // The page lays out after the load ends, so its width is known one frame later.
         val fitting = view as? FittingWebView ?: return
-        fitting.post {
-            fitting.fitWidth()
-            if (restoreY > 0) fitting.scrollTo(0, restoreY)
-        }
+        fitting.post { settle(fitting) }
+    }
+
+    /** Fits [view]'s page to its width and scrolls it to where the last page was, once. */
+    private fun settle(view: FittingWebView) {
+        if (session.released) return
+        view.fitWidth()
+        if (session.restoreY > 0) view.scrollTo(0, session.restoreY)
+        session.restoreY = 0
+        session.ready = true
     }
 }
 
