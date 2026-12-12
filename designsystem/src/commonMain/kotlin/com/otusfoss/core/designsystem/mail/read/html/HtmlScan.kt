@@ -21,24 +21,21 @@ internal class HtmlScan(
     val styleSheets: List<String> get() = rawTexts.filter { it.name == "style" }.map { it.text }
 }
 
-/** A start or end tag that runs from [start] to [end], past its `>`, with its lowercase [name]. */
+/**
+ * A start or end tag that runs from [start] to [end], past its `>`, with its lowercase [name]. A
+ * start tag has [attributes] by lowercase name, and a repeated name keeps its first value, as in a
+ * browser. [selfClosing] marks a tag that ends in `/>`, which closes it only in SVG and MathML.
+ */
 internal class HtmlTag(
     private val html: String,
     val start: Int,
     val end: Int,
     val name: String,
     val closing: Boolean,
-    private val nameEnd: Int,
+    val selfClosing: Boolean,
+    val attributes: Map<String, String>,
 ) {
     val text: String get() = html.substring(start, end)
-
-    /** Whether the tag ends in `/>`, which closes it only in SVG and MathML. */
-    val selfClosing: Boolean get() = html[end - 2] == '/'
-
-    /** A start tag's attributes by lowercase name; a repeated name keeps its first value, as in a browser. */
-    val attributes: Map<String, String> by lazy {
-        if (closing) emptyMap() else AttributeReader(html, nameEnd, end - 1).read()
-    }
 }
 
 /** [text] in place of the markup from [start] to [end]. */
@@ -113,18 +110,48 @@ private class HtmlScanner(
         val kind = html.getOrNull(start + 1)
         return when {
             start < 0 -> null
+
             html.startsWith(COMMENT_START, start) -> comment(start)
+
             kind == '!' || kind == '?' -> bogusComment(start)
-            kind == '/' || kind?.isLetter() == true -> tag(start)
+
+            kind == '/' -> endTagOpen(start)
+
+            kind != null && isAsciiLetter(kind) -> tag(start, closing = false)
+
+            // As in a browser, `<` before anything else, such as a digit or `é`, is text.
             else -> start + 1
         }
     }
 
-    /** A comment ends at the first `-->`, which may share its dashes with the start, as in `<!-->`. */
+    /**
+     * A comment ends at `>` or `->` right after its start, as in `<!-->`, or else at the first two
+     * or more dashes followed by `>` or `!>`, as a browser ends it. Without an end, the [tail] closes it.
+     */
     private fun comment(start: Int): Int? {
-        val end = html.indexOf(COMMENT_END, start + 2)
-        if (end < 0) tail = COMMENT_END
-        return if (end < 0) null else end + COMMENT_END.length
+        val open = start + COMMENT_START.length
+        val end =
+            when {
+                html.startsWith(">", open) -> open + 1
+                html.startsWith("->", open) -> open + 2
+                else -> commentEnd(open)
+            }
+        if (end == null) tail = COMMENT_END
+        return end
+    }
+
+    /** Past the end of a comment whose text starts at [from], or null without one; one pass forward. */
+    private fun commentEnd(from: Int): Int? {
+        // A plain loop: each run of dashes is checked once, and the search goes on past it.
+        var dashes = html.indexOf("--", from)
+        while (dashes >= 0) {
+            var after = dashes
+            while (html.getOrNull(after) == '-') after++
+            val close = listOf(">", "!>").firstOrNull { html.startsWith(it, after) }
+            if (close != null) return after + close.length
+            dashes = html.indexOf("--", after)
+        }
+        return null
     }
 
     /** A doctype or other `<!` and `<?` markup ends at the first `>`. */
@@ -133,32 +160,39 @@ private class HtmlScanner(
         return if (end < 0) cut(start) else end + 1
     }
 
-    private fun tag(start: Int): Int? {
-        val end = tagEnd(start) ?: return cut(start)
-        val closing = html[start + 1] == '/'
+    /**
+     * After `</`, a letter starts an end tag, and `>` makes `</>` that a browser drops. Anything
+     * else, such as a space, makes a bogus comment, so `</ a="x>` ends at its first `>`.
+     */
+    private fun endTagOpen(start: Int): Int? {
+        val kind = html.getOrNull(start + 2)
+        return when {
+            // A browser shows a trailing `</` as text, which markup added after it would turn into a tag.
+            kind == null -> cut(start)
+
+            kind == '>' -> start + EMPTY_END_TAG.length
+
+            isAsciiLetter(kind) -> tag(start, closing = true)
+
+            else -> bogusComment(start)
+        }
+    }
+
+    private fun tag(
+        start: Int,
+        closing: Boolean,
+    ): Int? {
         val nameStart = start + if (closing) 2 else 1
         var nameEnd = nameStart
         // As in a browser, the name runs to whitespace, `/`, or `>`, so `<img-x>` is no image.
-        while (nameEnd < end && !endsTagName(html[nameEnd])) nameEnd++
-        val name = html.substring(nameStart, nameEnd).lowercase()
-        tags += HtmlTag(html, start, end, name, closing, nameEnd)
-        return if (!closing && name in RAW_TEXT) rawText(name, end) else end
-    }
-
-    /** Where a tag that starts at [start] ends, past its `>`; a `>` inside a quoted value does not end it. */
-    private fun tagEnd(start: Int): Int? {
-        var index = start + 1
-        var afterEquals = false
-        while (index < html.length) {
-            val char = html[index]
-            if (char == '>') return index + 1
-            if (afterEquals && (char == '"' || char == '\'')) {
-                index = html.indexOf(char, index + 1).takeIf { it >= 0 } ?: html.length
-            }
-            afterEquals = char == '=' || (afterEquals && isHtmlSpace(char))
-            index++
-        }
-        return null
+        while (nameEnd < html.length && !endsTagName(html[nameEnd])) nameEnd++
+        val reader = TagReader(html, nameEnd)
+        if (!reader.read()) return cut(start)
+        val name = asciiLowercase(html.substring(nameStart, nameEnd))
+        // A browser reads an end tag's attributes the same way, to find its end, and then drops them.
+        val attributes = if (closing) emptyMap() else reader.attributes
+        tags += HtmlTag(html, start, reader.index, name, closing, reader.selfClosing, attributes)
+        return if (!closing && name in RAW_TEXT) rawText(name, reader.index) else reader.index
     }
 
     /** Raw text such as a style sheet runs to its end tag; without one, the [tail] closes it. */
@@ -168,18 +202,24 @@ private class HtmlScanner(
     ): Int? {
         val end = endTagStart(name, from)
         rawTexts += HtmlRawText(html, name, from, end ?: html.length)
-        if (end == null) tail = "</$name>"
+        // An end tag cut off before its `>` is dropped, so the tail closes the element instead.
+        val closes = end != null && TagReader(html, end + 2 + name.length).read()
+        if (!closes) tail = "</$name>"
         return end
     }
 
-    /** Where the first end tag [name] at or after [from] starts, in any case, or null without one. */
+    /** Where the first end tag [name] at or after [from] starts, in any ASCII case, or null without one. */
     private fun endTagStart(
         name: String,
         from: Int,
     ): Int? {
         var index = html.indexOf("</", from)
         while (index >= 0) {
-            val named = html.regionMatches(index + 2, name, 0, name.length, ignoreCase = true)
+            val named =
+                name.indices.all {
+                    html.getOrNull(index + 2 + it)?.let { char -> asciiLowercase(char) } ==
+                        name[it]
+                }
             if (named && endsTagName(html.getOrNull(index + 2 + name.length))) return index
             index = html.indexOf("</", index + 2)
         }
@@ -193,61 +233,6 @@ private class HtmlScanner(
     }
 }
 
-/** Reads the attributes between a tag's name, at [index], and its `>`, at [end]. */
-private class AttributeReader(
-    private val html: String,
-    private var index: Int,
-    private val end: Int,
-) {
-    fun read(): Map<String, String> =
-        buildMap {
-            skip(::separatesAttributes)
-            while (index < end) {
-                val name = name()
-                val value = value()
-                if (name !in this) put(name, value)
-                skip(::separatesAttributes)
-            }
-        }
-
-    /** A name runs to whitespace, `/`, or `=`, though it may start with `=`. */
-    private fun name(): String {
-        val start = index++
-        skip { !separatesAttributes(it) && it != '=' }
-        return html.substring(start, index).lowercase()
-    }
-
-    /** The value after `=`, in quotes or up to whitespace; empty without `=`. */
-    private fun value(): String {
-        skip(::isHtmlSpace)
-        if (index >= end || html[index] != '=') return ""
-        index++
-        skip(::isHtmlSpace)
-        return if (index < end && (html[index] == '"' || html[index] == '\'')) quoted() else unquoted()
-    }
-
-    /** A value in quotes; one cut off by the tag's end runs to it. */
-    private fun quoted(): String {
-        val start = index + 1
-        val stop = html.indexOf(html[index], start).takeIf { it in start until end } ?: end
-        index = minOf(stop + 1, end)
-        return html.substring(start, stop)
-    }
-
-    private fun unquoted(): String {
-        val start = index
-        skip { !isHtmlSpace(it) }
-        return html.substring(start, index)
-    }
-
-    private fun skip(test: (Char) -> Boolean) {
-        while (index < end && test(html[index])) index++
-    }
-}
-
-/** Whether [char] separates attributes: whitespace, or a stray `/`. */
-private fun separatesAttributes(char: Char): Boolean = isHtmlSpace(char) || char == '/'
-
 /** Whether [char], after `</` and a raw text element's name, ends that name. */
 private fun endsTagName(char: Char?): Boolean = char != null && (isHtmlSpace(char) || char == '/' || char == '>')
 
@@ -256,12 +241,16 @@ private fun endsTagName(char: Char?): Boolean = char != null && (isHtmlSpace(cha
  * space. Kotlin's wider whitespace, such as U+000B or U+00A0, is part of a name or value to a
  * browser, and reading it otherwise would split a tag where the browser does not.
  */
-private fun isHtmlSpace(char: Char): Boolean = char in HTML_SPACE
+internal fun isHtmlSpace(char: Char): Boolean = char in HTML_SPACE
 
 private const val HTML_SPACE = " \t\n\u000C\r"
 
+/** Whether [char] is `A` to `Z` or `a` to `z`, the only letters that start a tag in a browser. */
+private fun isAsciiLetter(char: Char): Boolean = char in 'a'..'z' || char in 'A'..'Z'
+
 private const val COMMENT_START = "<!--"
 private const val COMMENT_END = "-->"
+private const val EMPTY_END_TAG = "</>"
 
 /** Elements whose content is text up to their own end tag, so they would swallow what follows. */
 private val RAW_TEXT = setOf("style", "script", "textarea", "title", "xmp", "iframe", "noembed", "noframes")

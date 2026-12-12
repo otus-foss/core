@@ -25,6 +25,8 @@ class HtmlScanTest {
             "<iframe ".repeat(70_000),
             "<iframe>".repeat(40_000),
             "<iframe src=x></iframe><input>".repeat(20_000),
+            "<!-- -->".repeat(50_000),
+            "<!-- --!>".repeat(50_000),
         ).forEach { html ->
             withinBudget {
                 hasOwnColors(html)
@@ -62,6 +64,73 @@ class HtmlScanTest {
             mapOf("src" to "https://a.example/x.png", "alt" to "a > b", "hidden" to "", "width" to "20"),
             tag.attributes,
         )
+    }
+
+    @Test
+    fun aQuoteOpensAValueOnlyRightAfterTheEqualsOfAName() {
+        listOf(
+            "<img width=2 height=1 a=b=\"c><b>seen</b>\">",
+            "<img width=2 height=1 =\"c><b>seen</b>\">",
+            "<img width=2 height=1 a=\"b\"=\"c><b>seen</b>\">",
+            "<img width=2 height=1 a=b=\"c><b>seen</b>",
+        ).forEach { html ->
+            val names = scanHtml(html).tags.map { (if (it.closing) "/" else "") + it.name }
+            assertEquals(listOf("img", "b", "/b"), names, html)
+        }
+    }
+
+    @Test
+    fun aQuotedValueHidesTheTagsInIt() {
+        val html = "<p a=b=\"c title=\"x><img width=2 height=1 alt='\"><b>seen</b>'>\">"
+        val tags = scanHtml(html).tags
+        assertEquals(listOf("p", "b", "b"), tags.map { it.name })
+        assertEquals("x><img width=2 height=1 alt='", tags.first().attributes["title"])
+    }
+
+    @Test
+    fun onlyAnAsciiLetterStartsATag() {
+        val html = "<\u00E9 a=\"><img src=https://evil.example/t.gif width=2 height=1>\">"
+        assertEquals(listOf("img"), scanHtml(html).tags.map { it.name })
+        assertFalse("evil.example" in withImagePlaceholders(html, key))
+        assertEquals(listOf("lin\u212A"), scanHtml("<LIN\u212A href=x>").tags.map { it.name })
+    }
+
+    @Test
+    fun anEndTagWithoutALetterIsABogusComment() {
+        val names = scanHtml("</ a=\"x><b>seen</b>\"></><i>").tags.map { (if (it.closing) "/" else "") + it.name }
+        assertEquals(listOf("b", "/b", "i"), names)
+    }
+
+    @Test
+    fun commentsEndWhereABrowserEndsThem() {
+        listOf("<!-- a --!>", "<!-- a ---->", "<!-->", "<!--->", "<!----!>").forEach { comment ->
+            assertEquals(listOf("img"), scanHtml("$comment<img src=x>").tags.map { it.name }, comment)
+        }
+        listOf("<!--!>", "<!---!>").forEach { open ->
+            val html = "$open<style>--><img src=x>"
+            assertEquals(listOf("img"), scanHtml(html).tags.map { it.name }, html)
+        }
+    }
+
+    @Test
+    fun rawTextEndsOnlyAtItsNameInAsciiCase() {
+        val html = "<style></\u017Ftyle><textarea></STYLE><img src=x>"
+        assertEquals(listOf("style", "style", "img"), scanHtml(html).tags.map { it.name })
+    }
+
+    @Test
+    fun markupCutOffAtAnEndTagStaysClosed() {
+        assertEquals("<a>click</a>", sealedHtml("<a>click</"))
+        listOf("<style>a</style ", "<style>a</style/", "<style>a</style x=\"1").forEach { html ->
+            assertEquals("<style>a</style>", sealedHtml(html), html)
+        }
+    }
+
+    @Test
+    fun aSlashMarksATagSelfClosingOnlyRightBeforeItsEnd() {
+        val tags = scanHtml("<svg/><path d=a/><g / >").tags
+        assertEquals(listOf(true, false, false), tags.map { it.selfClosing })
+        assertEquals("a/", tags[1].attributes["d"])
     }
 
     @Test

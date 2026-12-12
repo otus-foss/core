@@ -90,7 +90,11 @@ class DeclaredRatiosTest {
     fun aNameWithAQuoteOrAngleBracketCannotEndTheTagEarly() {
         val rewritten = withDeclaredRatios("<img src=\"a.png\" width=\"600\" height=\"20\" =\"a >b\"><p>After</p>")
         assertEquals(listOf("img", "p"), scanHtml(rewritten).tags.filter { !it.closing }.map { it.name }, rewritten)
-        assertFalse("b\"" in rewritten.substringBefore("<p>"), rewritten)
+        // A browser reads `="a` as a name and ends the tag at `a >`, so `b">` was text before too.
+        assertEquals(
+            "<img src=\"a.png\" width=\"600\" height=\"20\" style=\"aspect-ratio:600/20\">b\"><p>After</p>",
+            rewritten,
+        )
     }
 
     @Test
