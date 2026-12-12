@@ -65,6 +65,54 @@ class HtmlScanTest {
     }
 
     @Test
+    fun aQuoteOpensAValueOnlyRightAfterTheEqualsOfAName() {
+        listOf(
+            "<img width=2 height=1 a=b=\"c><b>seen</b>\">",
+            "<img width=2 height=1 =\"c><b>seen</b>\">",
+            "<img width=2 height=1 a=\"b\"=\"c><b>seen</b>\">",
+            "<img width=2 height=1 a=b=\"c><b>seen</b>",
+        ).forEach { html ->
+            val names = scanHtml(html).tags.map { (if (it.closing) "/" else "") + it.name }
+            assertEquals(listOf("img", "b", "/b"), names, html)
+        }
+    }
+
+    @Test
+    fun aQuotedValueHidesTheTagsInIt() {
+        val html = "<p a=b=\"c title=\"x><img width=2 height=1 alt='\"><b>seen</b>'>\">"
+        val tags = scanHtml(html).tags
+        assertEquals(listOf("p", "b", "b"), tags.map { it.name })
+        assertEquals("x><img width=2 height=1 alt='", tags.first().attributes["title"])
+    }
+
+    @Test
+    fun onlyAnAsciiLetterStartsATag() {
+        val html = "<\u00E9 a=\"><img src=https://evil.example/t.gif width=2 height=1>\">"
+        assertEquals(listOf("img"), scanHtml(html).tags.map { it.name })
+        assertFalse("evil.example" in withImagePlaceholders(html, key))
+        assertEquals(listOf("lin\u212A"), scanHtml("<LIN\u212A href=x>").tags.map { it.name })
+    }
+
+    @Test
+    fun anEndTagWithoutALetterIsABogusComment() {
+        val names = scanHtml("</ a=\"x><b>seen</b>\"></><i>").tags.map { (if (it.closing) "/" else "") + it.name }
+        assertEquals(listOf("b", "/b", "i"), names)
+    }
+
+    @Test
+    fun aCommentAlsoEndsAtDashesAndBang() {
+        val html = "<!-- a --!><img src=https://t.example/s.png> -->"
+        assertEquals(listOf("img"), scanHtml(html).tags.map { it.name })
+    }
+
+    @Test
+    fun aSlashMarksATagSelfClosingOnlyRightBeforeItsEnd() {
+        val tags = scanHtml("<svg/><path d=a/><g / >").tags
+        assertEquals(listOf(true, false, false), tags.map { it.selfClosing })
+        assertEquals("a/", tags[1].attributes["d"])
+    }
+
+    @Test
     fun onlyRealImageTagsBecomePlaceholders() {
         val kept =
             "<!-- <img src=https://t.example/c.png> --><p title=\"<img src=https://t.example/t.png>\">" +
