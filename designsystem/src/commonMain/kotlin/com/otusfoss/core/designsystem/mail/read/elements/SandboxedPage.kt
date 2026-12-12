@@ -14,6 +14,7 @@ import com.otusfoss.core.designsystem.mail.read.html.placeholderStyle
 import com.otusfoss.core.designsystem.mail.read.html.policyHead
 import com.otusfoss.core.designsystem.mail.read.html.quoteFold
 import com.otusfoss.core.designsystem.mail.read.html.sealedHtml
+import com.otusfoss.core.designsystem.mail.read.html.withDeclaredRatios
 import com.otusfoss.core.designsystem.mail.read.html.withImagePlaceholders
 import com.otusfoss.core.designsystem.mail.read.html.withLocalImages
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
@@ -98,7 +99,7 @@ internal fun sandboxedPage(
     val inert = if (remote) document else inertLinks(document)
     val shown = local?.let { withLocalImages(inert, it, key, parts.placeholders) }
     val blocked = !remote && parts.placeholders
-    val body = shown?.html ?: if (blocked) withImagePlaceholders(inert, key) else inert
+    val body = withDeclaredRatios(shown?.html ?: if (blocked) withImagePlaceholders(inert, key) else inert)
     val styles =
         pageColors(html, quote, palette) +
             (if (blocked) placeholderStyle(palette, key) else "") +
