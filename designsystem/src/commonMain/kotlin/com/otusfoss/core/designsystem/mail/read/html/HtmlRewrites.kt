@@ -54,17 +54,17 @@ internal fun imagePlaceholder(
     kind: ImagePlaceholder,
     link: Boolean,
 ): String {
-    val tiny = isTiny(tag.text)
+    val tiny = isTiny(tag)
     val classes = key.className(kind.className) + if (tiny) " " + key.className(TINY) else ""
     val alt = tag.attributes["alt"]?.trim().orEmpty()
     val label = kind.label + if (alt.isEmpty()) "" else ": " + alt.replace("\"", "&quot;")
-    val shared = "class=\"$classes\" style=\"${placeholderSize(tag.text)}\" aria-label=\"$label\""
+    val shared = "class=\"$classes\" style=\"${placeholderSize(tag)}\" aria-label=\"$label\""
     val text = if (kind.writesLabel && !tiny) kind.label else ""
     return if (link) "<a href=\"${key.showImagesUrl}\" $shared>$text</a>" else "<span role=\"img\" $shared>$text</span>"
 }
 
 /** Whether the image [tag] is at most [TINY_PX] pixels wide or high. */
-private fun isTiny(tag: String): Boolean =
+private fun isTiny(tag: HtmlTag): Boolean =
     listOf("width", "height").any { side ->
         dimension(tag, side)
             ?.takeIf { it.unit == PX }
@@ -80,64 +80,18 @@ internal const val TINY = "tiny"
 private const val TINY_PX = 16
 
 /**
- * [html] with each `<img>` that gives both sides in pixels held to their ratio. The page's
- * `img{height:auto}` lets an image shrink to a narrow screen, but alone it takes the ratio of the
- * file, so a stretched spacer or a resized banner would lose the shape the mail gave it. The mail's
- * own style comes after the ratio, so it still wins.
- */
-internal fun withDeclaredRatios(html: String): String {
-    val edits =
-        scanHtml(html)
-            .tags
-            .filter { it.name == "img" && !it.closing }
-            .mapNotNull { tag ->
-                declaredRatio(tag.text)?.let { ratio ->
-                    val style = listOfNotNull("aspect-ratio:$ratio", tag.attributes["style"]).joinToString(";")
-                    HtmlEdit(tag.start, tag.end, startTag("img", tag.attributes + ("style" to style)))
-                }
-            }
-    return html.withEdits(edits)
-}
-
-/** The image [tag]'s width over its height, as CSS writes a ratio, when it gives both in pixels and neither is zero. */
-private fun declaredRatio(tag: String): String? {
-    val width = dimension(tag, "width")?.takeIf { it.unit == PX && it.number.toDouble() > 0 }
-    val height = dimension(tag, "height")?.takeIf { it.unit == PX && it.number.toDouble() > 0 }
-    return if (width != null && height != null) "${width.number}/${height.number}" else null
-}
-
-/**
  * The placeholder's size from the image's own. With both sides in pixels it keeps their ratio and
  * still shrinks to the page width; a missing side falls back to the full width or the token height.
  */
-private fun placeholderSize(tag: String): String {
+private fun placeholderSize(tag: HtmlTag): String {
     val width = dimension(tag, "width")
-    val ratio = declaredRatio(tag)
+    val ratio = pixelRatio(tag)
     return if (width != null && ratio != null) {
         "width:${width.css};max-width:100%;aspect-ratio:$ratio;height:auto"
     } else {
         val height = dimension(tag, "height")
         "width:${width?.css ?: "100%"};height:${height?.css ?: ReadTokens.placeholderHeight.css()}"
     }
-}
-
-/** A size an image gives, as a number and `px` or `%`. */
-private class Dimension(
-    val number: String,
-    val unit: String,
-) {
-    val css: String get() = number + unit
-}
-
-/** The size [name] the tag gives in an attribute, where a bare number means pixels, or else in its inline style. */
-private fun dimension(
-    tag: String,
-    name: String,
-): Dimension? {
-    val match =
-        Regex("""(?i)\s$name\s*=\s*["']?(\d+(?:\.\d+)?)(%|px)?""").find(tag)
-            ?: Regex("""(?i)[\s;"']$name\s*:\s*(\d+(?:\.\d+)?)(px|%)""").find(tag)
-    return match?.let { Dimension(it.groupValues[1], it.groupValues[2].lowercase().ifEmpty { PX }) }
 }
 
 /** The style of the placeholders: a dashed `text3` border around a crossed-out image mark. */

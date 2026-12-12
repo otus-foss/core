@@ -48,13 +48,25 @@ internal class HtmlEdit(
     val text: String,
 )
 
-/** A start tag named [name] with [attributes], each value as written, in double quotes. */
+/**
+ * A start tag named [name] with [attributes], each value as written, in double quotes. A name that
+ * would not read back as one name, such as one holding `>` or `=`, is left out, so a mail's markup
+ * cannot end the tag early.
+ */
 internal fun startTag(
     name: String,
     attributes: Map<String, String>,
 ): String =
-    "<$name" + attributes.entries.joinToString("") { (key, value) -> " $key=\"${value.replace("\"", "&quot;")}\"" } +
+    "<$name" +
+        attributes
+            .filterKeys(::readsBackAsOneName)
+            .entries
+            .joinToString("") { (key, value) -> " $key=\"${value.replace("\"", "&quot;")}\"" } +
         ">"
+
+/** Whether [name] is one attribute name when written back: not empty, without whitespace or any of `/>="'<`. */
+private fun readsBackAsOneName(name: String): Boolean =
+    name.isNotEmpty() && name.none { isHtmlSpace(it) || it in "/>=\"'<" }
 
 /** This markup with [edits], which are in order and do not overlap. */
 internal fun String.withEdits(edits: List<HtmlEdit>): String {
@@ -143,7 +155,7 @@ private class HtmlScanner(
             if (afterEquals && (char == '"' || char == '\'')) {
                 index = html.indexOf(char, index + 1).takeIf { it >= 0 } ?: html.length
             }
-            afterEquals = char == '=' || (afterEquals && char.isWhitespace())
+            afterEquals = char == '=' || (afterEquals && isHtmlSpace(char))
             index++
         }
         return null
@@ -207,10 +219,10 @@ private class AttributeReader(
 
     /** The value after `=`, in quotes or up to whitespace; empty without `=`. */
     private fun value(): String {
-        skip(Char::isWhitespace)
+        skip(::isHtmlSpace)
         if (index >= end || html[index] != '=') return ""
         index++
-        skip(Char::isWhitespace)
+        skip(::isHtmlSpace)
         return if (index < end && (html[index] == '"' || html[index] == '\'')) quoted() else unquoted()
     }
 
@@ -224,7 +236,7 @@ private class AttributeReader(
 
     private fun unquoted(): String {
         val start = index
-        skip { !it.isWhitespace() }
+        skip { !isHtmlSpace(it) }
         return html.substring(start, index)
     }
 
@@ -234,10 +246,19 @@ private class AttributeReader(
 }
 
 /** Whether [char] separates attributes: whitespace, or a stray `/`. */
-private fun separatesAttributes(char: Char): Boolean = char.isWhitespace() || char == '/'
+private fun separatesAttributes(char: Char): Boolean = isHtmlSpace(char) || char == '/'
 
 /** Whether [char], after `</` and a raw text element's name, ends that name. */
-private fun endsTagName(char: Char?): Boolean = char != null && (char.isWhitespace() || char == '/' || char == '>')
+private fun endsTagName(char: Char?): Boolean = char != null && (isHtmlSpace(char) || char == '/' || char == '>')
+
+/**
+ * Whether [char] is whitespace to an HTML parser: tab, line feed, form feed, carriage return, or
+ * space. Kotlin's wider whitespace, such as U+000B or U+00A0, is part of a name or value to a
+ * browser, and reading it otherwise would split a tag where the browser does not.
+ */
+private fun isHtmlSpace(char: Char): Boolean = char in HTML_SPACE
+
+private const val HTML_SPACE = " \t\n\u000C\r"
 
 private const val COMMENT_START = "<!--"
 private const val COMMENT_END = "-->"

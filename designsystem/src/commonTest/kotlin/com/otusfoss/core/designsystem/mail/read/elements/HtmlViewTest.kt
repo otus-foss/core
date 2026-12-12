@@ -120,6 +120,22 @@ class HtmlViewTest {
     private fun policyOf(document: String): String = document.substringAfter("content=\"").substringBefore('"')
 
     @Test
+    fun aShownImageKeepsTheRatioItGives() {
+        val html =
+            "<img src=\"https://t.example/spacer.gif\" width=\"600\" height=\"20\">" +
+                "<img src=\"cid:logo\" width=\"200\" height=\"50\">"
+        val pages =
+            listOf(renderHtml(html, loadRemote = true), renderHtml(html, loadRemote = false, placeholders = true))
+        pages.forEach { page ->
+            assertContains(page, "<img src=\"cid:logo\" width=\"200\" height=\"50\" style=\"aspect-ratio:200/50\">")
+        }
+        assertContains(
+            renderHtml(html, loadRemote = true),
+            "<img src=\"https://t.example/spacer.gif\" width=\"600\" height=\"20\" style=\"aspect-ratio:600/20\">",
+        )
+    }
+
+    @Test
     fun remoteImagesBecomePlaceholdersOfTheirSize() {
         val html =
             "<img src=\"https://t.example/a.png\" width=\"320\" height=\"80\">" +
