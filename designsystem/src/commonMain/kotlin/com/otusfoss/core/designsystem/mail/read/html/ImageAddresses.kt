@@ -18,7 +18,7 @@ public fun shownImageAddresses(
     html: String,
     quote: HtmlQuote? = null,
 ): List<String> {
-    val document = inertFramesAndForms(if (quote == null) html else sealedHtml(html) + sealedHtml(quote.html))
+    val document = if (quote == null) inertFramesAndForms(html) else inertAndSealed(html) + inertAndSealed(quote.html)
     return scanHtml(document)
         .tags
         .filter { it.name == "img" && !it.closing }

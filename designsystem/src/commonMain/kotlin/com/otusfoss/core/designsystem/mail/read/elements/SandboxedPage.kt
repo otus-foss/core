@@ -7,13 +7,13 @@ import com.otusfoss.core.designsystem.mail.read.html.LocalImageState
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.css
 import com.otusfoss.core.designsystem.mail.read.html.cssRule
+import com.otusfoss.core.designsystem.mail.read.html.inertAndSealed
 import com.otusfoss.core.designsystem.mail.read.html.inertFramesAndForms
 import com.otusfoss.core.designsystem.mail.read.html.inertLinks
 import com.otusfoss.core.designsystem.mail.read.html.localPlaceholderStyle
 import com.otusfoss.core.designsystem.mail.read.html.placeholderStyle
 import com.otusfoss.core.designsystem.mail.read.html.policyHead
 import com.otusfoss.core.designsystem.mail.read.html.quoteFold
-import com.otusfoss.core.designsystem.mail.read.html.sealedHtml
 import com.otusfoss.core.designsystem.mail.read.html.withDeclaredRatios
 import com.otusfoss.core.designsystem.mail.read.html.withImagePlaceholders
 import com.otusfoss.core.designsystem.mail.read.html.withLocalImages
@@ -95,7 +95,11 @@ internal fun sandboxedPage(
     val remote = loadRemote && local == null
     val quote = parts.quote
     val document =
-        inertFramesAndForms(if (quote == null) html else sealedHtml(html) + quoteFold(quote, palette, key))
+        if (quote == null) {
+            inertFramesAndForms(html)
+        } else {
+            inertAndSealed(html) + quoteFold(quote, palette, key)
+        }
     val inert = if (remote) document else inertLinks(document)
     val shown = local?.let { withLocalImages(inert, it, key, parts.placeholders) }
     val blocked = !remote && parts.placeholders

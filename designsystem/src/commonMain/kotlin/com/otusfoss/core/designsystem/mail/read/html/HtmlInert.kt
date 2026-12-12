@@ -24,6 +24,13 @@ internal fun inertFramesAndForms(html: String): String =
         .replace(DOCUMENT_OR_FORM_TAG) { "<${it.groupValues[1]}$INERT_PREFIX${it.groupValues[2].lowercase()}" }
         .let { renamed -> renamed.withEdits(scanHtml(renamed).tags.mapNotNull(::disabledEdit)) }
 
+/**
+ * [html] made inert, then sealed so markup added after it stays outside. Renaming first matters: a
+ * frame read as raw text would seal nothing, and once renamed it is an ordinary element that holds
+ * whatever follows.
+ */
+internal fun inertAndSealed(html: String): String = sealedHtml(inertFramesAndForms(html))
+
 /** The edit that adds `disabled` to a form control's start [tag], or null for any other tag. */
 private fun disabledEdit(tag: HtmlTag): HtmlEdit? =
     (tag.start + 1 + tag.name.length)
