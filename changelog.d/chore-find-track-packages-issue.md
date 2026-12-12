@@ -1,1 +1,1 @@
-- Add `ShipmentStrip` to show delivery progress. Tapping anywhere except Open tracking copies the number.
+- Add `ShipmentStrip` to show delivery progress and the estimated arrival. Tapping anywhere except Open tracking copies the number.

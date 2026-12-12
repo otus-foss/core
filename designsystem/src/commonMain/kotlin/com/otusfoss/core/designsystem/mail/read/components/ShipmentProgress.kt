@@ -50,6 +50,7 @@ public fun ShipmentStrip(
     copy: UiAction,
     track: UiAction,
     modifier: Modifier = Modifier,
+    estimate: String? = null,
 ) {
     StripCard(modifier) {
         FlowRow(
@@ -77,6 +78,9 @@ public fun ShipmentStrip(
                         Milestones(progress)
                         Text(progress.label, style = panelTextStyle(), fontWeight = FontWeight.SemiBold)
                     }
+                }
+                if (estimate != null) {
+                    Text(estimate, style = panelTextStyle(), fontSize = TypeScale.detail)
                 }
                 TrackingNumber(number, copy.symbol)
             }
