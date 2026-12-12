@@ -84,15 +84,7 @@ internal class TagReader(
  * [name] with only `A` to `Z` lowercased, as a browser does. Kotlin's wider lowercasing turns the
  * Kelvin sign into `k`, so `<lin\u212A>` would read as a link that the browser does not see.
  */
-internal fun asciiLowercase(name: String): String =
-    CharArray(name.length) {
-        name[it].let { char ->
-            if (char in
-                'A'..'Z'
-            ) {
-                char + ('a' - 'A')
-            } else {
-                char
-            }
-        }
-    }.concatToString()
+internal fun asciiLowercase(name: String): String = CharArray(name.length) { asciiLowercase(name[it]) }.concatToString()
+
+/** [char] lowercased if it is `A` to `Z`, else as it is. */
+internal fun asciiLowercase(char: Char): Char = if (char in 'A'..'Z') char + ('a' - 'A') else char

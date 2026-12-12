@@ -25,6 +25,8 @@ class HtmlScanTest {
             "<iframe ".repeat(70_000),
             "<iframe>".repeat(40_000),
             "<iframe src=x></iframe><input>".repeat(20_000),
+            "<!-- -->".repeat(50_000),
+            "<!-- --!>".repeat(50_000),
         ).forEach { html ->
             withinBudget {
                 hasOwnColors(html)
@@ -100,9 +102,28 @@ class HtmlScanTest {
     }
 
     @Test
-    fun aCommentAlsoEndsAtDashesAndBang() {
-        val html = "<!-- a --!><img src=https://t.example/s.png> -->"
-        assertEquals(listOf("img"), scanHtml(html).tags.map { it.name })
+    fun commentsEndWhereABrowserEndsThem() {
+        listOf("<!-- a --!>", "<!-- a ---->", "<!-->", "<!--->", "<!----!>").forEach { comment ->
+            assertEquals(listOf("img"), scanHtml("$comment<img src=x>").tags.map { it.name }, comment)
+        }
+        listOf("<!--!>", "<!---!>").forEach { open ->
+            val html = "$open<style>--><img src=x>"
+            assertEquals(listOf("img"), scanHtml(html).tags.map { it.name }, html)
+        }
+    }
+
+    @Test
+    fun rawTextEndsOnlyAtItsNameInAsciiCase() {
+        val html = "<style></\u017Ftyle><textarea></STYLE><img src=x>"
+        assertEquals(listOf("style", "style", "img"), scanHtml(html).tags.map { it.name })
+    }
+
+    @Test
+    fun markupCutOffAtAnEndTagStaysClosed() {
+        assertEquals("<a>click</a>", sealedHtml("<a>click</"))
+        listOf("<style>a</style ", "<style>a</style/", "<style>a</style x=\"1").forEach { html ->
+            assertEquals("<style>a</style>", sealedHtml(html), html)
+        }
     }
 
     @Test

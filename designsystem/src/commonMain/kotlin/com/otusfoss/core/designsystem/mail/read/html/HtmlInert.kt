@@ -9,7 +9,8 @@ package com.otusfoss.core.designsystem.mail.read.html
  * Their start and end tags get an inert name by a plain text replace, as `<link>` does in
  * [inertLinks]. A browser sees one of these tags only where the markup spells its name after a
  * `<`, so the replace cannot miss one, whatever comes before it. [scanHtml] cannot promise that:
- * it reads some markup differently from a browser, such as a comment closed by `--!>`. The price
+ * it follows a browser's tokenizer but not its tree builder, which reads `<style>` inside `<svg>`
+ * as markup, for one. The price
  * is that the same letters inside a comment or an attribute value change too, where they do
  * nothing. A renamed frame shows its fallback markup, which passes through every other check as
  * the rest of the message does.

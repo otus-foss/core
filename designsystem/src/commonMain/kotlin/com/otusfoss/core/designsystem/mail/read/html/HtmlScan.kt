@@ -125,16 +125,33 @@ private class HtmlScanner(
     }
 
     /**
-     * A comment ends at the first `-->` or `--!>`, either of which may share its dashes with the
-     * start, as in `<!-->`.
+     * A comment ends at `>` or `->` right after its start, as in `<!-->`, or else at the first two
+     * or more dashes followed by `>` or `!>`, as a browser ends it. Without an end, the [tail] closes it.
      */
     private fun comment(start: Int): Int? {
+        val open = start + COMMENT_START.length
         val end =
-            COMMENT_ENDS
-                .mapNotNull { end -> html.indexOf(end, start + 2).takeIf { it >= 0 }?.let { it + end.length } }
-                .minOrNull()
-        if (end == null) tail = COMMENT_ENDS.first()
+            when {
+                html.startsWith(">", open) -> open + 1
+                html.startsWith("->", open) -> open + 2
+                else -> commentEnd(open)
+            }
+        if (end == null) tail = COMMENT_END
         return end
+    }
+
+    /** Past the end of a comment whose text starts at [from], or null without one; one pass forward. */
+    private fun commentEnd(from: Int): Int? {
+        // A plain loop: each run of dashes is checked once, and the search goes on past it.
+        var dashes = html.indexOf("--", from)
+        while (dashes >= 0) {
+            var after = dashes
+            while (html.getOrNull(after) == '-') after++
+            val close = listOf(">", "!>").firstOrNull { html.startsWith(it, after) }
+            if (close != null) return after + close.length
+            dashes = html.indexOf("--", after)
+        }
+        return null
     }
 
     /** A doctype or other `<!` and `<?` markup ends at the first `>`. */
@@ -150,9 +167,13 @@ private class HtmlScanner(
     private fun endTagOpen(start: Int): Int? {
         val kind = html.getOrNull(start + 2)
         return when {
-            kind == null -> null
+            // A browser shows a trailing `</` as text, which markup added after it would turn into a tag.
+            kind == null -> cut(start)
+
             kind == '>' -> start + EMPTY_END_TAG.length
+
             isAsciiLetter(kind) -> tag(start, closing = true)
+
             else -> bogusComment(start)
         }
     }
@@ -181,18 +202,24 @@ private class HtmlScanner(
     ): Int? {
         val end = endTagStart(name, from)
         rawTexts += HtmlRawText(html, name, from, end ?: html.length)
-        if (end == null) tail = "</$name>"
+        // An end tag cut off before its `>` is dropped, so the tail closes the element instead.
+        val closes = end != null && TagReader(html, end + 2 + name.length).read()
+        if (!closes) tail = "</$name>"
         return end
     }
 
-    /** Where the first end tag [name] at or after [from] starts, in any case, or null without one. */
+    /** Where the first end tag [name] at or after [from] starts, in any ASCII case, or null without one. */
     private fun endTagStart(
         name: String,
         from: Int,
     ): Int? {
         var index = html.indexOf("</", from)
         while (index >= 0) {
-            val named = html.regionMatches(index + 2, name, 0, name.length, ignoreCase = true)
+            val named =
+                name.indices.all {
+                    html.getOrNull(index + 2 + it)?.let { char -> asciiLowercase(char) } ==
+                        name[it]
+                }
             if (named && endsTagName(html.getOrNull(index + 2 + name.length))) return index
             index = html.indexOf("</", index + 2)
         }
@@ -222,10 +249,8 @@ private const val HTML_SPACE = " \t\n\u000C\r"
 private fun isAsciiLetter(char: Char): Boolean = char in 'a'..'z' || char in 'A'..'Z'
 
 private const val COMMENT_START = "<!--"
+private const val COMMENT_END = "-->"
 private const val EMPTY_END_TAG = "</>"
-
-/** What ends a comment, the usual end first, since it also closes one left open. */
-private val COMMENT_ENDS = listOf("-->", "--!>")
 
 /** Elements whose content is text up to their own end tag, so they would swallow what follows. */
 private val RAW_TEXT = setOf("style", "script", "textarea", "title", "xmp", "iframe", "noembed", "noframes")
