@@ -77,10 +77,11 @@ def schedule_send():
 
 
 def local_shipping():
-    cargo = rbox(2, 4.5, 11, 10.8, 2.8)
-    cab = poly([(14.5, 7.6), (18.9, 7.6), (22, 12), (22, 14.8), (14.5, 14.8)]).round(1.8)
-    wheels = circle(6.5, 18, 2.2) | circle(18.3, 18, 2.2)
-    return Icon().back(cargo).front(cab).front(wheels)
+    box = poly([(12, 1.5), (21.4, 6.5), (21.4, 17.5), (12, 22.5), (2.6, 17.5), (2.6, 6.5)]).round(
+        2.6
+    )
+    tape = stroke([(6.3, 3.4), (15.9, 8.5), (15.9, 11.9)], 2.7)
+    return Icon().front((box - tape).round(1.3))
 
 
 def archive():

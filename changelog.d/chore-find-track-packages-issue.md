@@ -1,3 +1,3 @@
 - Add `ShipmentStrip` to show delivery progress and the estimated arrival. Tapping anywhere except Open tracking copies the number.
-- Add the `local_shipping` truck symbol for tracking shortcuts.
+- Add the `local_shipping` parcel symbol for tracking shortcuts.
 - Let `CompactRowText.quickUseDescription` name shortcuts for screen readers. The shortcut resizes as its label changes.
