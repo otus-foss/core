@@ -17,8 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.shared.controls.elements.StripButton
@@ -31,6 +29,7 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
+import org.jetbrains.compose.resources.DrawableResource
 
 /** The stage this message reports, with [step] counting from one. */
 public class ShipmentProgress(
@@ -43,7 +42,7 @@ public class ShipmentProgress(
     }
 }
 
-/** The whole number copies on tap. At larger type sizes the tracking button moves below it. */
+/** Tapping anywhere on the card except the tracking button copies the number. */
 @Composable
 public fun ShipmentStrip(
     number: String,
@@ -54,12 +53,15 @@ public fun ShipmentStrip(
 ) {
     StripCard(modifier) {
         FlowRow(
-            Modifier.fillMaxWidth().padding(
-                start = StripTokens.start + StripTokens.glyphGap,
-                end = StripTokens.end,
-                top = StripTokens.glyphGap,
-                bottom = StripTokens.glyphGap,
-            ),
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClickLabel = copy.label, onClick = copy.onClick)
+                .padding(
+                    start = StripTokens.start + StripTokens.glyphGap,
+                    end = StripTokens.end,
+                    top = StripTokens.glyphGap,
+                    bottom = StripTokens.glyphGap,
+                ),
             horizontalArrangement = Arrangement.SpaceBetween,
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
@@ -76,7 +78,7 @@ public fun ShipmentStrip(
                         Text(progress.label, style = panelTextStyle(), fontWeight = FontWeight.SemiBold)
                     }
                 }
-                TrackingNumber(number, copy)
+                TrackingNumber(number, copy.symbol)
             }
             StripButton(track.label, track.symbol, StripTokens.buttonHeight, track.onClick)
         }
@@ -86,12 +88,9 @@ public fun ShipmentStrip(
 @Composable
 private fun TrackingNumber(
     number: String,
-    copy: UiAction,
+    icon: DrawableResource?,
 ) {
     Row(
-        Modifier
-            .clickable(role = Role.Button, onClick = copy.onClick)
-            .semantics { contentDescription = copy.label },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap),
     ) {
@@ -102,7 +101,7 @@ private fun TrackingNumber(
             fontSize = TypeScale.detail,
             color = OtusColors.text2,
         )
-        copy.symbol?.let { Symbol(it, size = ReadTokens.thumbIconSize) }
+        if (icon != null) Symbol(icon, size = ReadTokens.thumbIconSize)
     }
 }
 

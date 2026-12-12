@@ -1,1 +1,1 @@
-- Add `ShipmentStrip` to show the reported delivery stage above a tracking number people can copy.
+- Add `ShipmentStrip` to show delivery progress. Tapping anywhere except Open tracking copies the number.
