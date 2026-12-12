@@ -67,10 +67,16 @@ private fun styleDeclarations(tag: HtmlTag): Map<String, String> =
         .split(';')
         .mapNotNull { declaration ->
             declaration.split(':', limit = 2).takeIf { it.size == 2 }?.let { (property, value) ->
-                property.trim().lowercase() to value.replace(IMPORTANT, "").trim()
+                property.trim().lowercase() to withoutImportant(value.trim())
             }
         }.toMap()
 
 private val STYLE_SIZE = Regex("""(\d+(?:\.\d+)?)(px|%)""", RegexOption.IGNORE_CASE)
 private val ATTRIBUTE_SIZE = Regex("""(\d+(?:\.\d+)?)(px|%)?""", RegexOption.IGNORE_CASE)
-private val IMPORTANT = Regex("""\s*!\s*important\s*$""", RegexOption.IGNORE_CASE)
+
+/** A trimmed declaration [value] without its `!important`, in one pass, since a mail sets its length. */
+private fun withoutImportant(value: String): String {
+    val bang = value.lastIndexOf('!')
+    val important = bang >= 0 && value.substring(bang + 1).trim().equals("important", ignoreCase = true)
+    return if (important) value.substring(0, bang).trim() else value
+}

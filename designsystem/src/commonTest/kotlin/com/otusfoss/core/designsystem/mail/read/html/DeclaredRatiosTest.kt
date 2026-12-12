@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.mail.read.html
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class DeclaredRatiosTest {
     @Test
@@ -90,5 +91,16 @@ class DeclaredRatiosTest {
         val rewritten = withDeclaredRatios("<img src=\"a.png\" width=\"600\" height=\"20\" =\"a >b\"><p>After</p>")
         assertEquals(listOf("img", "p"), scanHtml(rewritten).tags.filter { !it.closing }.map { it.name }, rewritten)
         assertFalse("b\"" in rewritten.substringBefore("<p>"), rewritten)
+    }
+
+    @Test
+    fun importantIsReadAndALongStyleStaysQuick() {
+        assertEquals(
+            "<img width=\"200\" height=\"50\" style=\"aspect-ratio:200/50;width:200px !important\">",
+            withDeclaredRatios("<img width=200 height=50 style=\"width:200px !important\">"),
+        )
+        val long = "<img width=2 height=1 style=\"width:" + " ".repeat(200_000) + "1px\">"
+        // Quadratic parsing would take minutes on this; the style's width of 1px gives the ratio.
+        assertTrue("style=\"aspect-ratio:1/1;width:" in withDeclaredRatios(long))
     }
 }
