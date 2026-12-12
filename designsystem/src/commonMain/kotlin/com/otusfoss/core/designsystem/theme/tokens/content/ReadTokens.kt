@@ -28,6 +28,11 @@ public object ReadTokens {
     /** Between the dots and the position text under a strip's title. */
     public val dotsGap: Dp = 8.dp
 
+    /** Shipment progress in the Read view. */
+    internal val shipmentDot: Dp = 10.dp
+    internal val shipmentStep: Dp = 30.dp
+    internal val shipmentStroke: Dp = 2.dp
+
     /** The pill that shows the dots during a swipe while the strips are hidden. */
     public val turnPillHeight: Dp = 28.dp
     public val turnPillInset: Dp = 12.dp

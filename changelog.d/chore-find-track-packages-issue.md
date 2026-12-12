@@ -1,1 +1,1 @@
-- Add `ShipmentStrip` to show a carrier, a number to copy, and the delivery stage reported in a message.
+- Add `ShipmentStrip` to show the reported delivery stage above a tracking number people can copy.

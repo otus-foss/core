@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.mail.read.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +26,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.rows.components.StripCard
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
@@ -44,7 +46,6 @@ public class ShipmentProgress(
 /** The whole number copies on tap. At larger type sizes the tracking button moves below it. */
 @Composable
 public fun ShipmentStrip(
-    carrier: String,
     number: String,
     progress: ShipmentProgress?,
     copy: UiAction,
@@ -55,47 +56,27 @@ public fun ShipmentStrip(
         FlowRow(
             Modifier.fillMaxWidth().padding(
                 start = StripTokens.start + StripTokens.glyphGap,
-                end = StripTokens.start + StripTokens.glyphGap,
-                top = StripTokens.start,
-            ),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                carrier,
-                Modifier.padding(end = StripTokens.gap),
-                style = panelTextStyle(),
-                fontSize = StripTokens.titleSize,
-                fontWeight = FontWeight.SemiBold,
-            )
-            if (progress != null) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Milestones(progress)
-                    Text(progress.label, style = panelTextStyle(), color = OtusColors.text2, fontSize = TypeScale.label)
-                }
-            }
-        }
-        FlowRow(
-            Modifier.fillMaxWidth().padding(
-                start = StripTokens.start + StripTokens.glyphGap,
                 end = StripTokens.end,
+                top = StripTokens.glyphGap,
                 bottom = StripTokens.glyphGap,
             ),
             horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                Modifier
-                    .heightIn(min = Sizes.touchTarget)
-                    .clickable(role = Role.Button, onClick = copy.onClick)
-                    .semantics { contentDescription = copy.label }
-                    .padding(end = StripTokens.glyphGap),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap),
+            Column(
+                Modifier.heightIn(min = Sizes.touchTarget).padding(end = StripTokens.gap),
+                verticalArrangement = Arrangement.Center,
             ) {
-                Text(number, Modifier.weight(1f, fill = false), style = panelTextStyle(), fontSize = TypeScale.label)
-                copy.symbol?.let { Symbol(it, size = StripTokens.buttonIconSize) }
+                if (progress != null) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Milestones(progress)
+                        Text(progress.label, style = panelTextStyle(), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                TrackingNumber(number, copy)
             }
             StripButton(track.label, track.symbol, StripTokens.buttonHeight, track.onClick)
         }
@@ -103,13 +84,36 @@ public fun ShipmentStrip(
 }
 
 @Composable
+private fun TrackingNumber(
+    number: String,
+    copy: UiAction,
+) {
+    Row(
+        Modifier
+            .clickable(role = Role.Button, onClick = copy.onClick)
+            .semantics { contentDescription = copy.label },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap),
+    ) {
+        Text(
+            number,
+            Modifier.weight(1f, fill = false),
+            style = panelTextStyle(),
+            fontSize = TypeScale.detail,
+            color = OtusColors.text2,
+        )
+        copy.symbol?.let { Symbol(it, size = ReadTokens.thumbIconSize) }
+    }
+}
+
+@Composable
 private fun Milestones(progress: ShipmentProgress) {
     val filled = OtusColors.text1
     val empty = OtusColors.text3
-    val dot = StripTokens.glyphGap
-    Canvas(Modifier.size(StripTokens.iconSize * (progress.total - 1) + dot, dot)) {
+    val dot = ReadTokens.shipmentDot
+    Canvas(Modifier.size(ReadTokens.shipmentStep * (progress.total - 1) + dot, dot)) {
         val radius = size.height / 2
-        val stroke = Sizes.borderWidth.toPx()
+        val stroke = ReadTokens.shipmentStroke.toPx()
         val gap = (size.width - size.height) / (progress.total - 1)
         val direction = if (layoutDirection == LayoutDirection.Rtl) -1 else 1
         val start = if (direction == 1) radius else size.width - radius
