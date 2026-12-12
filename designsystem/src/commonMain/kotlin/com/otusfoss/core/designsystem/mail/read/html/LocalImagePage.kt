@@ -80,9 +80,7 @@ private fun imageTag(
     src: String?,
 ): String {
     val kept = tag.attributes.filterKeys { it !in ALTERNATES && (src == null || it != "src") }
-    val attributes =
-        kept.entries.joinToString("") { (name, value) -> " $name=\"${value.replace("\"", "&quot;")}\"" }
-    return "<img" + (src?.let { " src=\"$it\"" } ?: "") + attributes + ">"
+    return startTag("img", src?.let { mapOf("src" to it) }.orEmpty() + kept)
 }
 
 /** The attributes that offer an image other addresses than its `src`. */

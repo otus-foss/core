@@ -80,15 +80,43 @@ internal const val TINY = "tiny"
 private const val TINY_PX = 16
 
 /**
+ * [html] with each `<img>` that gives both sides in pixels held to their ratio. The page's
+ * `img{height:auto}` lets an image shrink to a narrow screen, but alone it takes the ratio of the
+ * file, so a stretched spacer or a resized banner would lose the shape the mail gave it. The mail's
+ * own style comes after the ratio, so it still wins.
+ */
+internal fun withDeclaredRatios(html: String): String {
+    val edits =
+        scanHtml(html)
+            .tags
+            .filter { it.name == "img" && !it.closing }
+            .mapNotNull { tag ->
+                declaredRatio(tag.text)?.let { ratio ->
+                    val style = listOfNotNull("aspect-ratio:$ratio", tag.attributes["style"]).joinToString(";")
+                    HtmlEdit(tag.start, tag.end, startTag("img", tag.attributes + ("style" to style)))
+                }
+            }
+    return html.withEdits(edits)
+}
+
+/** The image [tag]'s width over its height, as CSS writes a ratio, when it gives both in pixels and neither is zero. */
+private fun declaredRatio(tag: String): String? {
+    val width = dimension(tag, "width")?.takeIf { it.unit == PX && it.number.toDouble() > 0 }
+    val height = dimension(tag, "height")?.takeIf { it.unit == PX && it.number.toDouble() > 0 }
+    return if (width != null && height != null) "${width.number}/${height.number}" else null
+}
+
+/**
  * The placeholder's size from the image's own. With both sides in pixels it keeps their ratio and
  * still shrinks to the page width; a missing side falls back to the full width or the token height.
  */
 private fun placeholderSize(tag: String): String {
     val width = dimension(tag, "width")
-    val height = dimension(tag, "height")
-    return if (width?.unit == PX && height?.unit == PX) {
-        "width:${width.css};max-width:100%;aspect-ratio:${width.number}/${height.number};height:auto"
+    val ratio = declaredRatio(tag)
+    return if (width != null && ratio != null) {
+        "width:${width.css};max-width:100%;aspect-ratio:$ratio;height:auto"
     } else {
+        val height = dimension(tag, "height")
         "width:${width?.css ?: "100%"};height:${height?.css ?: ReadTokens.placeholderHeight.css()}"
     }
 }

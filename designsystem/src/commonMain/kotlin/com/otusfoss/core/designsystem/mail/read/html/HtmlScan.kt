@@ -48,6 +48,14 @@ internal class HtmlEdit(
     val text: String,
 )
 
+/** A start tag named [name] with [attributes], each value as written, in double quotes. */
+internal fun startTag(
+    name: String,
+    attributes: Map<String, String>,
+): String =
+    "<$name" + attributes.entries.joinToString("") { (key, value) -> " $key=\"${value.replace("\"", "&quot;")}\"" } +
+        ">"
+
 /** This markup with [edits], which are in order and do not overlap. */
 internal fun String.withEdits(edits: List<HtmlEdit>): String {
     if (edits.isEmpty()) return this

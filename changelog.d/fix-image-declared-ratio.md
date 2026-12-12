@@ -1,0 +1,1 @@
+- Design system: `HtmlView` keeps the ratio of an image that gives its width and height in pixels.
