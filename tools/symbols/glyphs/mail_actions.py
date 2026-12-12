@@ -76,6 +76,13 @@ def schedule_send():
     return Icon().back(face).front(plane().scale(0.8, origin=(3, 3))).mark(hands)
 
 
+def local_shipping():
+    cargo = rbox(2, 4.5, 11, 10.8, 2.8)
+    cab = poly([(14.5, 7.6), (18.9, 7.6), (22, 12), (22, 14.8), (14.5, 14.8)]).round(1.8)
+    wheels = circle(6.5, 18, 2.2) | circle(18.3, 18, 2.2)
+    return Icon().back(cargo).front(cab).front(wheels)
+
+
 def archive():
     box = rbox(4, 7, 16, 14, 4.5)
     slot = pill(9, 13.6, 6, 2.8).center_in(box, axis="x")
@@ -137,6 +144,7 @@ ICONS = {
     "draft": draft,
     "send": send,
     "schedule_send": schedule_send,
+    "local_shipping": local_shipping,
     "archive": archive,
     "error": error,
     "report": report,
