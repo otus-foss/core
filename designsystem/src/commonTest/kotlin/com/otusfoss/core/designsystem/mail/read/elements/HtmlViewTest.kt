@@ -120,6 +120,22 @@ class HtmlViewTest {
     private fun policyOf(document: String): String = document.substringAfter("content=\"").substringBefore('"')
 
     @Test
+    fun aShownImageKeepsTheRatioItGives() {
+        val html =
+            "<img src=\"https://t.example/spacer.gif\" width=\"600\" height=\"20\">" +
+                "<img src=\"cid:logo\" width=\"200\" height=\"50\">"
+        val pages =
+            listOf(renderHtml(html, loadRemote = true), renderHtml(html, loadRemote = false, placeholders = true))
+        pages.forEach { page ->
+            assertContains(page, "<img src=\"cid:logo\" width=\"200\" height=\"50\" style=\"aspect-ratio:200/50\">")
+        }
+        assertContains(
+            renderHtml(html, loadRemote = true),
+            "<img src=\"https://t.example/spacer.gif\" width=\"600\" height=\"20\" style=\"aspect-ratio:600/20\">",
+        )
+    }
+
+    @Test
     fun remoteImagesBecomePlaceholdersOfTheirSize() {
         val html =
             "<img src=\"https://t.example/a.png\" width=\"320\" height=\"80\">" +
@@ -180,12 +196,10 @@ class HtmlViewTest {
     }
 
     @Test
-    fun anOpenNoscriptOrObjectIsClosedBeforeTheFold() {
+    fun anOpenNoscriptIsClosedBeforeTheFold() {
         val quote = HtmlQuote("Ada", "AL", "10 Oct", "<p>Earlier</p>")
-        mapOf("noscript" to "noscript", "object" to "otus-inert-object").forEach { (name, rendered) ->
-            val sandboxed = renderHtml("<p>Hi<$name>", loadRemote = false, quote = quote)
-            assertTrue("<$rendered></$rendered>" in sandboxed, "The $name closes before the fold")
-        }
+        val sandboxed = renderHtml("<p>Hi<noscript>", loadRemote = false, quote = quote)
+        assertTrue("<noscript></noscript>" in sandboxed, "The noscript closes before the fold")
     }
 
     @Test
@@ -234,6 +248,8 @@ class HtmlViewTest {
             "<p>Hi<!-- note" to "<!-- note-->",
             "<textarea>Hi" to "<textarea disabled>Hi</textarea>",
             "<p>Hi</p><p title=\"a>b" to "<p>Hi</p>",
+            // Renamed before the seal, a frame is an ordinary element, and its link is closed.
+            "<iframe><a href=\"https://evil.example\">tap" to "tap</a>",
         ).forEach { (html, sealed) ->
             val page = renderHtml(html, loadRemote = false, quote = quote)
             val fold = page.indexOf("<style>.otus-k1-quote{")

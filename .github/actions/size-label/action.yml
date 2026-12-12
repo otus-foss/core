@@ -14,7 +14,9 @@ runs:
         gh api --paginate "repos/$GH_REPO/pulls/$PR/files" \
           --jq '.[] | "\(.additions + .deletions) \(.filename)"' > files.txt
         tests='(^|/)src/[A-Za-z]*Test/|(^|/)src/test/|\.png$'
-        lines=$(grep -vE "$tests" files.txt | awk '{ n += $1 } END { print n + 0 }')
+        # awk filters instead of grep -v, which exits 1 when every file is a test and stops the
+        # step under pipefail before the fallback below.
+        lines=$(tests="$tests" awk '$2 !~ ENVIRON["tests"] { n += $1 } END { print n + 0 }' files.txt)
         if ! grep -qvE "$tests" files.txt; then lines=$(awk '{ n += $1 } END { print n + 0 }' files.txt); fi
         if [ "$lines" -lt 20 ]; then size=XS
         elif [ "$lines" -lt 60 ]; then size=S

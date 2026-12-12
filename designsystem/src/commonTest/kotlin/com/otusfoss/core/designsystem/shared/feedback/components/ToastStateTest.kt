@@ -34,6 +34,17 @@ class ToastStateTest {
     }
 
     @Test
+    fun dismissingAGroupLetsOnlyItsToastLeave() {
+        val state = ToastState()
+        state.show(ToastMessage("Images blocked", group = "images"))
+        state.show(ToastMessage("Draft saved"))
+        state.dismiss("images")
+        state.dismiss("absent")
+        assertFalse(state.isShowing("images"))
+        assertEquals(listOf("Draft saved"), state.messages.map { it.text })
+    }
+
+    @Test
     fun aGroupIsShowingUntilItsToastLeaves() {
         val state = ToastState()
         state.show(ToastMessage("Email deleted", undo, group = "delete"))

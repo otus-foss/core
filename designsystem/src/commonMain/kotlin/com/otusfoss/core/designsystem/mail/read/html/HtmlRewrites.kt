@@ -17,52 +17,81 @@ internal fun withImagePlaceholders(
         scanHtml(html)
             .tags
             .filter { it.name == "img" && !it.closing && isRemote(it) }
-            .map { HtmlEdit(it.start, it.end, placeholder(it.text, key)) }
+            .map { HtmlEdit(it.start, it.end, imagePlaceholder(it, key, ImagePlaceholder.Blocked, link = true)) }
     return html.withEdits(placeholders)
 }
 
 /** Whether the image [tag]'s `src` is a web address, which a placeholder stands in for. */
-private fun isRemote(tag: HtmlTag): Boolean = REMOTE.containsMatchIn(tag.attributes["src"].orEmpty())
+private fun isRemote(tag: HtmlTag): Boolean = isRemoteAddress(tag.attributes["src"].orEmpty())
 
-/** The show images link that stands in for the image [tag]. */
-private fun placeholder(
-    tag: String,
+/** Whether [address] is a web address, with or without its scheme. */
+internal fun isRemoteAddress(address: String): Boolean = REMOTE.containsMatchIn(address)
+
+/**
+ * What a placeholder stands for: an image [Blocked] until the user shows it, or one shown from the
+ * device that is still [Queued] for its download or whose download [Failed]. [label] names it for
+ * screen readers, and the [Queued] and [Failed] ones also write it out, since their mark alone
+ * would not tell them apart.
+ */
+internal enum class ImagePlaceholder(
+    val className: String,
+    val label: String,
+    val writesLabel: Boolean,
+) {
+    Blocked("blocked", "Show images", writesLabel = false),
+    Queued("queued", "Image downloading", writesLabel = true),
+    Failed("failed", "Image unavailable", writesLabel = true),
+}
+
+/**
+ * The placeholder of [kind] that stands in for the image [tag]: with [link], the [key]'s show
+ * images link, otherwise an image role. Screen readers hear its label with the image's own `alt`.
+ * A tiny image's placeholder, no more than [TINY_PX] on a side, writes nothing, since nothing fits.
+ */
+internal fun imagePlaceholder(
+    tag: HtmlTag,
     key: RenderKey,
-): String =
-    "<a href=\"${key.showImagesUrl}\" class=\"${key.className(BLOCKED)}\" style=\"${placeholderSize(tag)}\" " +
-        "aria-label=\"Show images\"></a>"
+    kind: ImagePlaceholder,
+    link: Boolean,
+): String {
+    val tiny = isTiny(tag)
+    val classes = key.className(kind.className) + if (tiny) " " + key.className(TINY) else ""
+    val alt = tag.attributes["alt"]?.trim().orEmpty()
+    val label = kind.label + if (alt.isEmpty()) "" else ": " + alt.replace("\"", "&quot;")
+    val shared = "class=\"$classes\" style=\"${placeholderSize(tag)}\" aria-label=\"$label\""
+    val text = if (kind.writesLabel && !tiny) kind.label else ""
+    return if (link) "<a href=\"${key.showImagesUrl}\" $shared>$text</a>" else "<span role=\"img\" $shared>$text</span>"
+}
+
+/** Whether the image [tag] is at most [TINY_PX] pixels wide or high. */
+private fun isTiny(tag: HtmlTag): Boolean =
+    listOf("width", "height").any { side ->
+        dimension(tag, side)
+            ?.takeIf { it.unit == PX }
+            ?.number
+            ?.toDoubleOrNull()
+            ?.let { it <= TINY_PX } == true
+    }
+
+/** The class of a placeholder too small for its mark and words. */
+internal const val TINY = "tiny"
+
+/** The largest side, in pixels, of an image too small for its placeholder's mark and words. */
+private const val TINY_PX = 16
 
 /**
  * The placeholder's size from the image's own. With both sides in pixels it keeps their ratio and
  * still shrinks to the page width; a missing side falls back to the full width or the token height.
  */
-private fun placeholderSize(tag: String): String {
+private fun placeholderSize(tag: HtmlTag): String {
     val width = dimension(tag, "width")
-    val height = dimension(tag, "height")
-    return if (width?.unit == PX && height?.unit == PX) {
-        "width:${width.css};max-width:100%;aspect-ratio:${width.number}/${height.number};height:auto"
+    val ratio = pixelRatio(tag)
+    return if (width != null && ratio != null) {
+        "width:${width.css};max-width:100%;aspect-ratio:$ratio;height:auto"
     } else {
+        val height = dimension(tag, "height")
         "width:${width?.css ?: "100%"};height:${height?.css ?: ReadTokens.placeholderHeight.css()}"
     }
-}
-
-/** A size an image gives, as a number and `px` or `%`. */
-private class Dimension(
-    val number: String,
-    val unit: String,
-) {
-    val css: String get() = number + unit
-}
-
-/** The size [name] the tag gives in an attribute, where a bare number means pixels, or else in its inline style. */
-private fun dimension(
-    tag: String,
-    name: String,
-): Dimension? {
-    val match =
-        Regex("""(?i)\s$name\s*=\s*["']?(\d+(?:\.\d+)?)(%|px)?""").find(tag)
-            ?: Regex("""(?i)[\s;"']$name\s*:\s*(\d+(?:\.\d+)?)(px|%)""").find(tag)
-    return match?.let { Dimension(it.groupValues[1], it.groupValues[2].lowercase().ifEmpty { PX }) }
 }
 
 /** The style of the placeholders: a dashed `text3` border around a crossed-out image mark. */
@@ -75,7 +104,7 @@ internal fun placeholderStyle(
         "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E" +
             "%3Cpath fill='${color.replace("#", "%23")}' d='$HIDE_IMAGE_PATH'/%3E%3C/svg%3E"
     return cssRule(
-        ".${key.className(BLOCKED)}",
+        ".${key.className(ImagePlaceholder.Blocked.className)}",
         "display:inline-block",
         "box-sizing:border-box",
         "max-width:100%",
@@ -85,8 +114,6 @@ internal fun placeholderStyle(
         "background:url(\"$mark\") center/${ReadTokens.placeholderIcon.css()} no-repeat",
     )
 }
-
-private const val BLOCKED = "blocked"
 
 private val REMOTE = Regex("""(?i)^\s*(?:https?:)?//""")
 

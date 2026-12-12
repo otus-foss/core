@@ -32,7 +32,7 @@ internal fun quoteFold(
         "<span class=\"$more\">Show quoted text</span>" +
         "<span class=\"$less\">Hide quoted text</span></summary></details>" +
         "<div class=\"$body\">$header" +
-        "<div class=\"$text\">${sealedHtml(quote.html)}${deeperQuotes(quote.deeper, key)}</div></div></div>"
+        "<div class=\"$text\">${inertAndSealed(quote.html)}${deeperQuotes(quote.deeper, key)}</div></div></div>"
 }
 
 private fun foldStyle(

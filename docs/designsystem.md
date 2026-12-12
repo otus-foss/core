@@ -11,7 +11,24 @@ plugins, and forms become inert elements, and its form controls are disabled, so
 no document of its own and sends nothing the user types. Without `loadRemote`, and with
 `onShowRemote`, each remote image shows as a dashed placeholder of its size, and a tap on one runs
 `onShowRemote`. The placeholder link carries a key
-made for each render, so a link in the message cannot fake it. A `HtmlQuote` folds under the body
+made for each render, so a link in the message cannot fake it. With `localImages`, the view shows
+remote images from the device and never loads remote content, whatever `loadRemote` says: a cached
+image loads from an `otus-image://<render key>/<index>` address, which the policy's `img-src`
+allows beside `data:`, and which `shouldInterceptRequest` on Android and a `WKURLSchemeHandler` on
+iOS serve from `LocalImages.read`, only as a JPEG, PNG, GIF, WebP, or AVIF image with bytes. Every
+answer carries `Cache-Control: no-store`, and Android's view of such a page uses `LOAD_NO_CACHE`;
+iOS views keep their data in memory only, so neither engine writes an unencrypted copy of an image.
+`blockNetworkLoads` stays on: WebView asks `shouldInterceptRequest` before it limits a request to
+the cache. On Android every other request but the document's own `data:`, `about:`, and `blob:`
+gets an empty refusal. The iOS content rule list blocks only web schemes, and a page with local
+images stays empty if the list fails to compile. Images lose their `srcset` and `sizes`, and
+`<source>` elements become inert, so no alternate loads. An image whose download is still queued
+or failed shows a placeholder that says "Image downloading" or "Image unavailable", with a dotted
+or solid border and its own mark; one never queued shows the blocked placeholder. Only a failed or
+blocked one links to `onShowRemote`. `shownImageAddresses` gives the addresses the states are
+keyed by, from the same scan the view uses, so an app asks about exactly the images the page
+shows. Only a change of the images' states builds the page again; on Android the new view returns
+to the last scroll position of the same document. A `HtmlQuote` folds under the body
 in a `<details>` element, so it unfolds without scripts; the body is sealed first, so an element
 it leaves open, such as `<style>` or `<a>`, cannot swallow or wrap the fold. `HtmlView` prepares
 the page on a background thread, and shows nothing in its place until the first page is ready.
