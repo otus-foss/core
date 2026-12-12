@@ -1,0 +1,1 @@
+- Add `ShipmentStrip` to show a carrier, a number to copy, and the delivery stage reported in a message.
