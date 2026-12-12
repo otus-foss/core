@@ -118,7 +118,8 @@ private class HtmlScanner(
         val closing = html[start + 1] == '/'
         val nameStart = start + if (closing) 2 else 1
         var nameEnd = nameStart
-        while (nameEnd < end && html[nameEnd].isLetterOrDigit()) nameEnd++
+        // As in a browser, the name runs to whitespace, `/`, or `>`, so `<img-x>` is no image.
+        while (nameEnd < end && !endsTagName(html[nameEnd])) nameEnd++
         val name = html.substring(nameStart, nameEnd).lowercase()
         tags += HtmlTag(html, start, end, name, closing, nameEnd)
         return if (!closing && name in RAW_TEXT) rawText(name, end) else end

@@ -98,4 +98,11 @@ public object ReadTokens {
     public val placeholderBorder: Dp = 2.dp
     public val placeholderRadius: Dp = CornerTokens.chip
     public val placeholderIcon: Dp = 24.dp
+
+    /**
+     * An image shown from the device while its download waits or after it failed: the gap around
+     * and between its mark and the words that say which, and their size.
+     */
+    public val placeholderGap: Dp = Spacing.xs
+    public val placeholderTextSize: TextUnit = TypeScale.detail
 }
