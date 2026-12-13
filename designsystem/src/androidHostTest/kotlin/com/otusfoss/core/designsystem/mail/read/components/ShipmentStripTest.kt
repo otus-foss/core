@@ -34,7 +34,6 @@ class ShipmentStripTest {
     @get:Rule val compose = createComposeRule()
 
     private val status = "Out for delivery"
-    private val progress = ShipmentProgress(status, step = 3, total = 4)
     private val window = "10 Dec · 14:00–16:00"
     private val number = "12345.0012345678"
     private val copy = UiAction("Copy tracking number", Res.drawable.symbol_content_copy) {}
@@ -64,7 +63,7 @@ class ShipmentStripTest {
     @Config(qualifiers = "w320dp-h800dp-mdpi")
     fun arrivalKeepsItsWeekdayWhenThereIsNoStage() {
         compose.screenshot("shipment_estimate_only") {
-            ShipmentStrip(number, progress = null, copy, track, estimate = window, weekday = "Thu")
+            ShipmentStrip(number, status = null, copy, track, estimate = window, weekday = "Thu")
         }
         val arrival = bounds("Thu $window")
         val id = bounds(number)
@@ -96,7 +95,7 @@ class ShipmentStripTest {
 
     @Composable
     private fun Notice(id: String) {
-        ShipmentStrip(id, progress, copy, track, estimate = window, weekday = "Thu")
+        ShipmentStrip(id, status, copy, track, estimate = window, weekday = "Thu")
     }
 
     private fun assertTwoRows(estimate: String) {
