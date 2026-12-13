@@ -28,6 +28,17 @@ public object ReadTokens {
     /** Between the dots and the position text under a strip's title. */
     public val dotsGap: Dp = 8.dp
 
+    /** The shipment card shortens the progress line before it drops the weekday. */
+    internal val shipmentRegularWidth: Dp = 368.dp
+    internal val shipmentWeekdayWidth: Dp = 336.dp
+    internal val shipmentDot: Dp = 7.dp
+    internal val shipmentSmallDot: Dp = 6.dp
+    internal val shipmentStep: Dp = 19.dp
+    internal val shipmentCompactStep: Dp = 15.dp
+    internal val shipmentNarrowStep: Dp = 11.dp
+    internal val shipmentStroke: Dp = 1.5.dp
+    internal val shipmentCopySize: Dp = 14.dp
+
     /** The pill that shows the dots during a swipe while the strips are hidden. */
     public val turnPillHeight: Dp = 28.dp
     public val turnPillInset: Dp = 12.dp

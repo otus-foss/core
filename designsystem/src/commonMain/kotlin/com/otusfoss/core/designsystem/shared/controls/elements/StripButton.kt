@@ -6,7 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
@@ -31,7 +31,8 @@ import org.jetbrains.compose.resources.DrawableResource
 /**
  * The outlined button at the end of a strip or banner, such as Unsubscribe or Show: a `bgRegular`
  * pill [height] tall with a `bgLight` border, an optional [icon], and a semibold label. It keeps a
- * 48 dp touch target. A long label ends in an ellipsis, so the strip's own text keeps room.
+ * 48 dp touch target. [maxLabelWidth] reserves space for the strip's text unless the button
+ * can move to a line of its own.
  * [minWidth] keeps the pill one size while its label changes, with the label centered.
  */
 @Composable
@@ -42,6 +43,7 @@ internal fun StripButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     minWidth: Dp = 0.dp,
+    maxLabelWidth: Dp = StripTokens.buttonLabelMaxWidth,
 ) {
     val interactions = remember { MutableInteractionSource() }
     Box(
@@ -59,7 +61,7 @@ internal fun StripButton(
         ) {
             Row(
                 Modifier
-                    .height(height)
+                    .heightIn(min = height)
                     .widthIn(min = minWidth)
                     .padding(horizontal = StripTokens.buttonPadding),
                 horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap, Alignment.CenterHorizontally),
@@ -68,7 +70,7 @@ internal fun StripButton(
                 if (icon != null) Symbol(icon, size = StripTokens.buttonIconSize)
                 Text(
                     label,
-                    Modifier.widthIn(max = StripTokens.buttonLabelMaxWidth),
+                    Modifier.widthIn(max = maxLabelWidth),
                     style = panelTextStyle(),
                     fontSize = StripTokens.buttonTextSize,
                     fontWeight = FontWeight.SemiBold,

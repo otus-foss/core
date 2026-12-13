@@ -38,6 +38,8 @@ public data class CompactRowText(
     public val stateLabel: String = "",
     /** A [MailboxQuickUse] that ends line 2 in place of the marks and folders, such as a code to copy. */
     public val quickUse: UiAction? = null,
+    /** A spoken name when the shortcut's visible label alone does not describe the action. */
+    public val quickUseDescription: String? = null,
 )
 
 /** Where a [CompactRowText.count] pill sits. */
