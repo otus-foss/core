@@ -8,12 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -25,8 +20,8 @@ import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrameStyle
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLayout
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeRight
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.SenderTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
@@ -73,24 +68,3 @@ public fun AddressPill(
         Symbol(if (expanded) Res.drawable.symbol_expand_less else Res.drawable.symbol_expand_more)
     }
 }
-
-/**
- * Fades the right edge of a label that does not fit, in place of an ellipsis, when [clipped]. A
- * line that does not wrap is laid out from the left and cut on the right, whatever its direction.
- */
-private fun Modifier.fadeRight(clipped: Boolean): Modifier =
-    if (!clipped) {
-        this
-    } else {
-        graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
-            drawContent()
-            drawRect(
-                Brush.horizontalGradient(
-                    listOf(Color.Black, Color.Transparent),
-                    startX = size.width - ControlTokens.labelFade.toPx().coerceAtMost(size.width),
-                    endX = size.width,
-                ),
-                blendMode = BlendMode.DstIn,
-            )
-        }
-    }

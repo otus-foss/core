@@ -35,7 +35,8 @@ import org.jetbrains.compose.resources.DrawableResource
 /**
  * The [status] and [estimate] sit above the number and button, all in one text size so weight and
  * color alone carry the hierarchy. The optional [weekday] prefixes the estimate where it fits.
- * Tapping anywhere except the tracking button copies the number.
+ * The parcel's earlier [updates], newest first, list between them; tapping one turns to its mail.
+ * Tapping anywhere else except the tracking button copies the number.
  */
 @Composable
 public fun ShipmentStrip(
@@ -46,6 +47,7 @@ public fun ShipmentStrip(
     modifier: Modifier = Modifier,
     estimate: String? = null,
     weekday: String? = null,
+    updates: List<ShipmentUpdate> = emptyList(),
 ) {
     StripCard(modifier) {
         BoxWithConstraints(
@@ -63,6 +65,7 @@ public fun ShipmentStrip(
                 ),
             ) {
                 if (hasSummary) ShipmentSummary(status, estimate, weekday, width, textSize)
+                if (updates.isNotEmpty()) ShipmentUpdates(updates, textSize, summaryEnd(width))
                 ShipmentActions(number, copy.symbol, track, textSize)
             }
         }
@@ -79,7 +82,7 @@ private fun ShipmentSummary(
 ) {
     val narrow = width < ReadTokens.shipmentWeekdayWidth
     FlowRow(
-        Modifier.fillMaxWidth().padding(end = if (narrow) Spacing.xs else ReadTokens.dotsGap),
+        Modifier.fillMaxWidth().padding(end = summaryEnd(width)),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         itemVerticalAlignment = Alignment.CenterVertically,
@@ -100,6 +103,9 @@ private fun ShipmentSummary(
         }
     }
 }
+
+/** Where the summary's text ends, so the update dates line up under the estimate. */
+private fun summaryEnd(width: Dp): Dp = if (width < ReadTokens.shipmentWeekdayWidth) Spacing.xs else ReadTokens.dotsGap
 
 @Composable
 private fun ShipmentActions(
