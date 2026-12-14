@@ -33,6 +33,11 @@ public object ReadTokens {
     internal val shipmentWeekdayWidth: Dp = 336.dp
     internal val shipmentCopySize: Dp = 14.dp
 
+    /** The earlier updates of a parcel the card lists before it folds the rest into one row. */
+    internal const val SHIPMENT_UPDATE_ROWS: Int = 3
+    internal val shipmentUpdateHeight: Dp = 32.dp
+    internal val shipmentUpdateGap: Dp = 4.dp
+
     /** The pill that shows the dots during a swipe while the strips are hidden. */
     public val turnPillHeight: Dp = 28.dp
     public val turnPillInset: Dp = 12.dp
