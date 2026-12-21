@@ -184,11 +184,13 @@ The contact photo lookup and own-address avatars are the only contact features. 
 
 ## Calendars
 
-Mail answers invitations. The `jmap-calendars` library holds the `Calendar`, `CalendarEvent`, and
-`ParticipantIdentity` types and `CalendarEvent/parse`, written against
-draft-ietf-jmap-calendars-32. Mail uses them when the account that holds the mail also has calendars
-and can parse files; see [Mail's JMAP guide](https://github.com/otus-foss/mail/blob/main/docs/jmap.md#invitations).
-It has been tested against a fake server only.
+Mail answers invitations. The [`jmap-calendars` library](../calendars.md) reads and writes calendars
+and events, finds other people, asks when they are busy, and has `CalendarEvent/parse`, written
+against draft-ietf-jmap-calendars-32. Mail uses it when the account that holds the mail also has
+calendars and can parse files; see
+[Mail's JMAP guide](https://github.com/otus-foss/mail/blob/main/docs/jmap.md#invitations). It is
+checked against Stalwart 1.2.2, except `CalendarEvent/parse`, which is tested against a fake server
+only.
 
 Calendar shows its welcome screen and has no JMAP code. The plan, in the
 [Calendar roadmap](https://github.com/otus-foss/calendar/issues/1):

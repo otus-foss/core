@@ -1,0 +1,101 @@
+# Calendars
+
+The `jmap-calendars` module (`com.otusfoss.core.jmap.calendars`) reads and writes calendars and
+events over [`jmap`](jmap.md). It has no UI and no app code, so Mail and Calendar both use it. It
+follows draft-ietf-jmap-calendars-32 and JSCalendar (draft-ietf-calext-jscalendarbis-15), and is
+checked against Stalwart 1.2.2. [Decision 0022](decisions/0022-calendar-client.md) says why the
+client looks like this.
+
+## Types
+
+- `Calendar` with `CalendarRights`, `CalendarType`, and `CalendarOrder`. `isShown` is subscribed and
+  visible. `defaultAlerts(allDay)` gives the alerts that events using the defaults get.
+- `calendarPatch { name(…); color(…); shown(…) }` is both a new calendar and a patch.
+  `onSuccessSetIsDefault(id)`, passed as `extra`, makes it the default.
+- `CalendarEvent` wraps the event's JSON and reads it by name, so what the module has no name for
+  stays. `period(zone)` gives the days or instants it takes.
+- `EventParticipant`, `ParticipationStatus`, and `ParticipantIdentity`.
+  `event.participation(identities)` finds the user. Addresses compare without `mailto:` and case.
+- `EventAlert`. `before` is how long before the start, or the end (`fromEnd`), it rings. It is null
+  for other triggers, which are kept and not shown. `event.effectiveAlerts(calendars)` gives what
+  rings.
+- `Principal` with `PrincipalType` and `principalEmailFilter`, and `GetAvailabilityMethod` with
+  `BusyPeriod`.
+
+Reading and writing use the methods of `jmap`: `GetMethod`, `SetMethod`, `QueryMethod`, and
+`ChangesMethod`, with `CalendarType`, `CalendarEventType`, `ParticipantIdentityType`, or
+`PrincipalType`. `ParseEventsMethod` reads a calendar file. `JmapConnections.accounts` lists every
+account that holds calendars.
+
+## What Stalwart 1.2.2 does
+
+### Accounts, calendars, and rights
+
+- A calendar that someone shares arrives as a further account of the session, with `isPersonal`
+  false. Ids are unique within one account only: every account has a calendar `b`. Key stored data by
+  account and id. Copies of one event in two accounts share the `uid`.
+- A calendar shared for reading starts unsubscribed, with `mayReadItems` and `mayReadFreeBusy`. The
+  other person may change its name, color, `isVisible`, and `isSubscribed` for themselves. Creating
+  events in it is `forbidden`.
+- A created calendar answers with its id and server-set values only. Default alerts are replaced as
+  a whole map; a patch inside them is `invalidPatch`.
+- `onSuccessSetIsDefault` reports both the new and the old default in `updated`. It also takes
+  `#creationId`. An unknown id is ignored without an error.
+- Destroying a calendar with events fails with `calendarHasEvent` unless the request says
+  `onDestroyRemoveEvents`.
+
+### Events
+
+- The server adds `uid`, `created`, `updated`, `isDraft`, `isOrigin`, and `useDefaultAlerts`. An
+  event with participants also gets `organizerCalendarAddress`, and the organizer as a participant
+  when the list lacks them. `participants: null` keeps that one participant.
+- A rule comes back without `@type`. Unknown and vendor properties stay.
+- A patch cannot create a path: `participants/<key>`, `alerts/<id>`, `locations/<id>`, or
+  `recurrenceOverrides/<time>/<property>` under a map or override that does not exist is
+  `invalidPatch`, also when the value is null. Send the whole property then.
+- An answer for one occurrence is an override with `participants/<key>/participationStatus`. A later
+  answer for the series does not remove it, which is why `answer` does.
+- An empty override on a date the rule gives is dropped. On another date it stays, and it adds that
+  occurrence.
+
+### Invitations
+
+- Nothing reaches others without `sendSchedulingMessages`, and nothing is sent for events in the
+  past.
+- An invitation lands in the invited person's default calendar with `isOrigin` false and
+  `needs-action`. The case of the address does not matter.
+- An answer reaches the organizer. The organizer's `updated` does not change, so use `/changes`.
+- Moving an event keeps the answers. Call `askAgain` when the time changes.
+- Removing a person or destroying the event leaves their copy with `status: cancelled` until they
+  delete it. When an invited person destroys their copy, the organizer sees `declined`.
+- The server lets an invited person change the title of their copy. The app must offer no edits
+  when `isOrigin` is false.
+
+### Default alerts
+
+While `useDefaultAlerts` is true, `/get` shows the calendar's current defaults as `alerts` and hides
+the event's own, which return when the switch goes off. A change of the defaults shows in no event's
+`/changes`. So read the calendar's defaults, as `effectiveAlerts` does, and say `alerts` again when
+switching off, as `eventPatch` does.
+
+### Queries and changes
+
+- An expanded `CalendarEvent/query` gives ids of its own per occurrence, with `baseEventId` and
+  `recurrenceId`.
+- A `sinceState` the server does not know gives no `cannotCalculateChanges`: everything comes back as
+  created.
+- An account allows expanded queries over at most `P52W1D`, the same span for availability, and 20
+  participants per event.
+
+### Other people
+
+- `Principal/query` is `forbidden` unless the administrator allows directory queries, which is off by
+  default. When it is on, `email` matches the whole address. That is from Stalwart's source; it was
+  not run.
+- `Principal/get` without ids lists the user and those who share something with them.
+- `Principal/getAvailability` works for any principal id, shared or not. It merges periods that
+  overlap or touch and leaves out free and cancelled events. The answer has no `accountId`. An
+  unknown id is `notFound`.
+
+So without directory queries, the app knows the free time of those who share with the user, and
+nobody else's.
