@@ -37,14 +37,15 @@ import org.jetbrains.compose.resources.DrawableResource
 /**
  * A modal sheet that slides up from the bottom edge, titled [title]. Its [done] action, the scrim,
  * Back, and swiping down anywhere on it all slide it away; then [done] runs its action and the
- * others run [onDismiss]. Without a [closeButton], the title is centered and [done] is [doneIcon] at
- * the header's end, or its label without an icon, as for an Undo that a check would misname, with [leadingAction] opposite it on the same slide-away-then-done path. With
- * a [closeButton], the title starts the header and a ✕ ends it, for choices that act at once, and
- * [done] becomes a full-width primary button under [content]. The sheet is as tall as its content,
- * up to most of the screen; content with a weighted child fills that height. The keyboard lifts the
- * content, and the sheet never gets shorter than it has been, so its top stays put when the keyboard
- * closes. A sheet opened from this one's content becomes a page of it: the content cross-fades with
- * a blur and the height moves to fit, and Back or its own close returns to this content.
+ * others run [onDismiss]. Without a [closeButton], the title is centered and [done] is [doneIcon]
+ * at the header's end, or its label without an icon, as for an Undo that a check would misname,
+ * with [leadingAction] opposite it on the same slide-away-then-done path. With a [closeButton], the
+ * title starts the header and a ✕ ends it, for choices that act at once, and [done] becomes a full-
+ * width primary button under [content]. The sheet is as tall as its content, up to most of the
+ * screen; content with a weighted child fills that height. The keyboard lifts the content, and the
+ * sheet never gets shorter than it has been, so its top stays put when the keyboard closes. A sheet
+ * opened from this one's content becomes a page of it: the content cross-fades with a blur and the
+ * height moves to fit, and Back or its own close returns to this content.
  */
 @Composable
 public fun SheetFrame(
