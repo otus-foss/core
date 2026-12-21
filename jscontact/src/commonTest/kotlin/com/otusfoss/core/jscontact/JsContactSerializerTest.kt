@@ -2,6 +2,7 @@ package com.otusfoss.core.jscontact
 
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KeepGeneratedSerializer
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Transient
@@ -148,6 +149,7 @@ class JsContactSerializerTest {
 @OptIn(ExperimentalSerializationApi::class)
 @KeepGeneratedSerializer
 @Serializable(with = DemoFoo.Serializer::class)
+@SerialName("Foo")
 private data class DemoFoo(
     val baz: Long,
     val contexts: Map<ContactContext, Boolean>? = null,
@@ -157,7 +159,6 @@ private data class DemoFoo(
 ) {
     object Serializer : JsContactSerializer<DemoFoo>(
         generatedSerializer(),
-        "Foo",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -166,13 +167,13 @@ private data class DemoFoo(
 @OptIn(ExperimentalSerializationApi::class)
 @KeepGeneratedSerializer
 @Serializable(with = DemoBar.Serializer::class)
+@SerialName("Bar")
 private data class DemoBar(
     val name: String,
     @Transient val extra: Map<String, JsonElement> = emptyMap(),
 ) {
     object Serializer : JsContactSerializer<DemoBar>(
         generatedSerializer(),
-        "Bar",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )

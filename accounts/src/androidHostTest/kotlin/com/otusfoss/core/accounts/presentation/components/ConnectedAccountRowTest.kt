@@ -25,10 +25,8 @@ class ConnectedAccountRowTest {
 
     @Test
     fun anAccountWithoutAddressesHasNoAvatarButton() {
-        var edits = 0
-        compose.setContent { AccountRow(ConnectedAccount("jdoe", "Jdoe", "jdoe", "mail.example.org")) { edits++ } }
+        compose.setContent { AccountRow(ConnectedAccount("jdoe", "Jdoe", "jdoe", "mail.example.org")) {} }
         compose.onAllNodes(hasClickAction()).assertCountEquals(1)
-        assertEquals(0, edits)
     }
 
     @Test

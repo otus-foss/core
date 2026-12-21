@@ -25,7 +25,7 @@ More modules follow as code moves out of the apps. See
 - [Hosting and CI](hosting.md): GitHub repositories, the workflows and shared actions of all three
   repositories, runners, and packages.
 - [Landing pull requests](landing.md): the `ready to land` label, partner pull requests, and setup.
-- [Review prompts](reviews/README.md): PR/repository reviews, Opus reviews when PRs become ready, and daily fixes for Core and Mail.
+- [Review prompts](reviews/README.md): PR/repository reviews, Neon reviews when PRs become ready or get the `review` label, and daily fixes for Core and Mail.
 
 - [Product goals](suite/product-goals.md): purpose, protocol scope, and current state of both apps.
 - [Mail design foundations](suite/mail-design.md): the palette and Figma reference used by both apps.

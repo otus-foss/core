@@ -9,18 +9,21 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import com.otusfoss.core.designsystem.shared.reorder.components.TreeDropTarget.Before
 import com.otusfoss.core.designsystem.shared.reorder.components.TreeDropTarget.Into
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(qualifiers = ROBOLECTRIC_DEFAULT_DEVICE)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
 class ReorderableTreeTest {
     @get:Rule
     val compose = createComposeRule()

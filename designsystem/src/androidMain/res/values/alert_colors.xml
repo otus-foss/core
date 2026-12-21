@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- An alert follows the device's light or dark setting, not the Otus theme, and so do its chips. -->
+<resources>
+  <color name="otus_alert_chip_icon">#1F1F1F</color>
+</resources>

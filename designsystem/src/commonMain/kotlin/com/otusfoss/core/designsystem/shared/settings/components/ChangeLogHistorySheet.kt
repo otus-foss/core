@@ -28,7 +28,7 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.ChangeLogTokens
 /**
  * A [SheetFrame] that lists [releases] one after another, newest first as given: each release's
  * title as a heading, then its changes the way a [ChangeLogSheet] shows them. The installed
- * releases share one lighter `bgRegular` panel under an [installedLabel] divider, so what the app
+ * releases share one lighter `bgRegular` panel under an "Installed" divider, so what the app
  * already has stands apart.
  */
 @Composable
@@ -36,7 +36,6 @@ public fun ChangeLogHistorySheet(
     title: String,
     releases: List<ChangeLogRelease>,
     onDismiss: () -> Unit,
-    installedLabel: String = "Installed",
 ) {
     SheetFrame(title, onDismiss) {
         Column(
@@ -47,7 +46,7 @@ public fun ChangeLogHistorySheet(
             val (installed, newer) = releases.partition { it.installed }
             newer.forEach { Release(it) }
             if (installed.isNotEmpty()) {
-                LabeledDivider(installedLabel)
+                LabeledDivider("Installed")
                 Column(
                     Modifier
                         .clip(SmoothCornerShape(SheetTokens.rowRadius))

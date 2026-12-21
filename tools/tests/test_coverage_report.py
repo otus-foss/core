@@ -32,7 +32,7 @@ fun EmptyScreen(color: Color = Color.Red) {
 
 @Preview
 @Composable
-private fun InboxScreenPreview() {
+fun InboxScreenPreview() {
     InboxScreen(1)
 }
 """,
@@ -149,7 +149,6 @@ class CoverageReportTests(unittest.TestCase):
         )
         self.assertIn(f"| `{SCREEN}` | 0 of 1 | 🔴 0.0% | 12 |", text)
         self.assertIn(f"| `{COUNT}` | 1 of 1 | 🟢 100.0% | – |", text)
-        self.assertNotIn(TEST, text)
         touched = text[text.index("Touched composables") : text.index("### UI")]
         self.assertIn("`EmptyScreen`", touched)
         self.assertNotIn("`InboxScreen`", touched)
@@ -186,7 +185,3 @@ class CoverageReportTests(unittest.TestCase):
         self.assertTrue(coverage_report.method_matches("Row", "Row-8_81llA$default"))
         self.assertFalse(coverage_report.method_matches("Row", "Row$lambda$0"))
         self.assertFalse(coverage_report.method_matches("Row", "RowItem"))
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -27,6 +27,16 @@ public object ReadTokens {
     /** Between the dots and the position text under a strip's title. */
     public val dotsGap: Dp = 8.dp
 
+    /** The shipment card steps its text down a size before it drops the weekday. */
+    internal val shipmentRegularWidth: Dp = 368.dp
+    internal val shipmentWeekdayWidth: Dp = 336.dp
+    internal val shipmentCopySize: Dp = 14.dp
+
+    /** The earlier updates of a parcel the card lists before it folds the rest into one row. */
+    internal const val SHIPMENT_UPDATE_ROWS: Int = 3
+    internal val shipmentUpdateHeight: Dp = 32.dp
+    internal val shipmentUpdateGap: Dp = 4.dp
+
     /** The pill that shows the dots during a swipe while the strips are hidden. */
     public val turnPillHeight: Dp = 28.dp
     public val turnPillInset: Dp = 12.dp
@@ -97,4 +107,11 @@ public object ReadTokens {
     public val placeholderBorder: Dp = 2.dp
     public val placeholderRadius: Dp = CornerTokens.chip
     public val placeholderIcon: Dp = 24.dp
+
+    /**
+     * An image shown from the device while its download waits or after it failed: the gap around
+     * and between its mark and the words that say which, and their size.
+     */
+    public val placeholderGap: Dp = Spacing.xs
+    public val placeholderTextSize: TextUnit = TypeScale.detail
 }

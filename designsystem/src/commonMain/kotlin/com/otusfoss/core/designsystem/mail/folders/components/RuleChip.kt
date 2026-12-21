@@ -24,12 +24,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
@@ -47,8 +43,8 @@ import org.jetbrains.compose.resources.DrawableResource
  * the value, which ends in an ellipsis when it is too long. A [RowDensity.Compact] chip is 24 dp
  * tall for a folder row: its label takes only the width it needs, its avatar is 16 dp, and it
  * leaves out the icon. As a [sentence], as in the rule editor, it reads like a [RuleSummary]'s line:
- * the icon, the label, and the value in a tag, on more lines when they do not fit one. With [onClick], the whole chip is one button. It
- * fits its content unless [modifier] gives it a width.
+ * the icon, the label, and the value in a tag, on more lines when they do not fit one. With [onClick],
+ * the whole chip is one button. It fits its content unless [modifier] gives it a width.
  */
 @Composable
 public fun RuleChip(
@@ -209,24 +205,6 @@ private fun RuleValue(
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
-}
-
-@Composable
-internal fun RuleChipValue.annotated(): AnnotatedString {
-    val dim = OtusColors.text3
-    val bright = OtusColors.text1
-    val accent = OtusColors.accentLight
-    return buildAnnotatedString {
-        segments.forEach { segment ->
-            val color =
-                when (segment.style) {
-                    RuleSegmentStyle.Dim -> dim
-                    RuleSegmentStyle.Bright -> bright
-                    RuleSegmentStyle.Accent -> accent
-                }
-            withStyle(SpanStyle(color = color)) { append(segment.text) }
-        }
-    }
 }
 
 /** Makes a rule one button with [onClick], or without it, one element screen readers read whole. */

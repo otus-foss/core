@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.shared.sidebar.elements
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Row
@@ -14,17 +13,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderToggle
 import com.otusfoss.core.designsystem.shared.rows.elements.nestIndent
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -48,7 +44,6 @@ public fun SidebarFolderEntry(
     onLongClick: (() -> Unit)? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
-    val shape = SmoothCornerShape(SidebarTokens.entryRadius)
     Row(
         modifier
             .fillMaxWidth()
@@ -60,9 +55,7 @@ public fun SidebarFolderEntry(
                 role = Role.Tab,
                 onLongClick = onLongClick,
                 onClick = onClick,
-            ).clip(shape)
-            .background(if (selected) OtusColors.selectedFill else Color.Transparent)
-            .controlPressFeedback(interactions, shape)
+            ).sidebarRow(if (selected) OtusColors.selectedFill else Color.Transparent, interactions)
             .nestIndent(SidebarTokens.nestIndent, folder.depth)
             .padding(end = SidebarTokens.entryPadding),
         verticalAlignment = Alignment.CenterVertically,
@@ -78,6 +71,6 @@ public fun SidebarFolderEntry(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        if (folder.count != null) SidebarCount(folder.count)
+        if (folder.count != null) SidebarDetail(folder.count)
     }
 }

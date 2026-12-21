@@ -28,7 +28,6 @@ public data class Phone(
 ) {
     internal object Serializer : JsContactSerializer<Phone>(
         generatedSerializer(),
-        "Phone",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )

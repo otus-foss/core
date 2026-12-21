@@ -24,10 +24,6 @@ public object ControlTokens {
     /** The primary pill's share of a button pair's width; the secondary label gets the rest. */
     public const val PAIR_PRIMARY_SHARE: Float = 0.62f
 
-    /** A progress ring beside a label, such as while a count is still loading. */
-    public val progressSize: Dp = 16.dp
-    public val progressStroke: Dp = 2.dp
-
     /** A segmented toggle: its height and the inset of the selected segment, and a compact segment's height. */
     public val toggleHeight: Dp = 48.dp
     public val toggleInset: Dp = 4.dp

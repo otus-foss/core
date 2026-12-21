@@ -19,7 +19,8 @@ import kotlinx.io.readByteArray
 /** Credential-free client. Checks every redirect, and bounds time, hops, and raster response size. */
 public class HttpAvatarImageLoader(
     engine: HttpClientEngine? = null,
-) : AvatarImageLoader {
+) : AvatarImageLoader,
+    AutoCloseable {
     private val http = if (engine == null) HttpClient { configure() } else HttpClient(engine) { configure() }
 
     override suspend fun websiteIcon(domain: String): AvatarImage? = HttpWebsiteIconSource(this).icon(domain)
@@ -101,7 +102,7 @@ public class HttpAvatarImageLoader(
         val page: AvatarWebsitePage? = null,
     )
 
-    public fun close(): Unit = http.close()
+    override fun close(): Unit = http.close()
 
     private fun HttpClientConfig<*>.configure() {
         followRedirects = false

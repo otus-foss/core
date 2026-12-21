@@ -25,6 +25,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.zIndex
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -160,14 +161,7 @@ private fun PagePanel(
 private fun Modifier.underPanelCorners(): Modifier =
     layout { measurable, constraints ->
         val overlap = PanelTokens.bottomRadius.roundToPx()
-        val placeable =
-            measurable.measure(
-                constraints.copy(
-                    minHeight = constraints.minHeight + overlap,
-                    maxHeight =
-                        constraints.maxHeight + overlap,
-                ),
-            )
+        val placeable = measurable.measure(constraints.offset(vertical = overlap))
         layout(placeable.width, placeable.height - overlap) { placeable.place(0, -overlap) }
     }
 

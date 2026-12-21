@@ -55,13 +55,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
 /** The bottom action bar's states, geometry, motion, and semantics, as its spec describes them. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w412dp-h892dp-xxhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h892dp-xxhdpi")
 class ActionBarTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private var context by mutableStateOf<BarContext?>(null)

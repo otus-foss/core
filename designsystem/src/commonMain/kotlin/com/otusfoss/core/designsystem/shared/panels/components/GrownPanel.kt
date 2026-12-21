@@ -48,15 +48,7 @@ public fun rememberLastStopShows(expansion: PanelExpansion): Boolean {
 internal fun rememberShownWhileMoving(
     expansion: PanelExpansion,
     open: Boolean,
-): Boolean {
-    var shown by remember { mutableStateOf(open) }
-    if (open) {
-        shown = true
-    } else if (!expansion.moving) {
-        shown = false
-    }
-    return shown
-}
+): Boolean = rememberLatched(open) { expansion.moving }
 
 /** Whether a layer shows: while [open], and on until [expansion] has closed after. */
 @Composable
@@ -65,12 +57,17 @@ public fun rememberShownUntilClosed(
     open: Boolean,
 ): Boolean {
     val expanded by remember(expansion) { derivedStateOf { expansion.expanded } }
+    return rememberLatched(open) { expanded }
+}
+
+/** Turns on while [open], and stays on after until [keep] turns false. */
+@Composable
+private fun rememberLatched(
+    open: Boolean,
+    keep: () -> Boolean,
+): Boolean {
     var shown by remember { mutableStateOf(open) }
-    if (open) {
-        shown = true
-    } else if (!expanded) {
-        shown = false
-    }
+    shown = open || (shown && keep())
     return shown
 }
 

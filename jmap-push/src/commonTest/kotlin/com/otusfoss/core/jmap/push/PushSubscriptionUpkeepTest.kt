@@ -1,6 +1,7 @@
 package com.otusfoss.core.jmap.push
 
 import com.otusfoss.core.jmap.PushMessage
+import com.otusfoss.core.storage.InMemoryStringMapStore
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +15,7 @@ class PushSubscriptionUpkeepTest {
     @Test
     fun anExpiringSubscriptionIsRenewedAndAnUnchangedOneIsLeftAlone() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             subscribed(store)
             val quiet = Server { error("unexpected call: $it") }
             subscriptions(quiet, store, at = Instant.parse("2026-10-16T08:00:00Z")).sync()
@@ -30,7 +31,7 @@ class PushSubscriptionUpkeepTest {
     fun aPlainHttpEndpointIsRefusedWithoutAskingTheServer() =
         runTest {
             val server = Server { error("unexpected call: $it") }
-            subscriptions(server, Store()).run {
+            subscriptions(server, InMemoryStringMapStore()).run {
                 setEndpoint("ada", endpoint.copy(url = "http://ntfy.lan/upA"))
                 sync()
                 assertEquals(mapOf("ada" to PushStatus.Refused), status())
@@ -41,7 +42,7 @@ class PushSubscriptionUpkeepTest {
     @Test
     fun aRefusedVerificationCodeStartsANewSubscription() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             createdSubscription(store).receive("ada", PushMessage.Verification("ps1", "wrong"))
             val server =
                 Server {
@@ -61,7 +62,7 @@ class PushSubscriptionUpkeepTest {
     @Test
     fun aSubscriptionThatIsNeverVerifiedIsCreatedAgain() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             val firstServer = subscribingServer()
             createdSubscription(store, firstServer)
             val soon = Server { error("unexpected call: $it") }
@@ -78,7 +79,7 @@ class PushSubscriptionUpkeepTest {
     @Test
     fun anUnverifiedSubscriptionWithAShortLifetimeIsCreatedAgainRatherThanRenewed() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             createdSubscription(store, subscribingServer("2026-10-14T09:00:00Z"))
             val quiet = Server { error("unexpected call: $it") }
             subscriptions(quiet, store, at = now + 40.minutes).sync()
@@ -94,7 +95,7 @@ class PushSubscriptionUpkeepTest {
     @Test
     fun aShortenedLifetimeIsRenewedHalfwayInsteadOfOnEverySync() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             subscribed(store, "2026-10-15T08:00:00Z")
             val quiet = Server { error("unexpected call: $it") }
             subscriptions(quiet, store, at = now + 11.hours).sync()
@@ -106,7 +107,7 @@ class PushSubscriptionUpkeepTest {
     @Test
     fun switchingToAPlainHttpEndpointDeletesTheOldSubscription() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             createdSubscription(store)
             val server = Server { DESTROYED }
             subscriptions(server, store).run {
@@ -120,12 +121,12 @@ class PushSubscriptionUpkeepTest {
     @Test
     fun forgettingALoginDeletesItsSubscriptionAndRecord() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             createdSubscription(store)
             val server = Server { DESTROYED }
             subscriptions(server, store).forget("ada")
             assertTrue("\"destroy\":[\"ps1\"]" in server.sent.single(), server.sent.single())
-            assertTrue(store.records.isEmpty())
+            assertTrue(store.saved.isEmpty())
         }
 }
 

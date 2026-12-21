@@ -3,6 +3,7 @@ package com.otusfoss.core.jmap.push
 import com.otusfoss.core.jmap.JmapClient
 import com.otusfoss.core.jmap.JmapConnections
 import com.otusfoss.core.jmap.login.InMemoryLoginStore
+import com.otusfoss.core.storage.InMemoryStringMapStore
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,7 +28,7 @@ class PushVerificationDeliveryTest {
             val subscriptions =
                 PushSubscriptions(
                     JmapConnections(JmapClient(server.engine), logins),
-                    Store(),
+                    InMemoryStringMapStore(),
                     "device",
                     listOf("EmailDelivery"),
                     beforeCreate = { events += "pause:$it" },
@@ -41,7 +42,7 @@ class PushVerificationDeliveryTest {
     @Test
     fun pausesAgainWhenTheServerDeletedAnExpiredSubscription() =
         runTest {
-            val store = Store()
+            val store = InMemoryStringMapStore()
             subscribed(store, expires = "2026-10-15T00:00:00Z")
             val events = mutableListOf<String>()
             val server = Server(events::subscriptionReply)
@@ -64,7 +65,7 @@ class PushVerificationDeliveryTest {
                     save(login, "secret")
                     save(grace, "secret")
                 }
-            val store = Store()
+            val store = InMemoryStringMapStore()
             val subscriptions =
                 subscriptions(server, store, logins = logins) { if (it == login.id) error("Bridge unavailable") }
             subscriptions.setEndpoint(login.id, endpoint)
@@ -72,8 +73,8 @@ class PushVerificationDeliveryTest {
             subscriptions.sync()
             assertEquals(1, server.sent.count { "\"create\"" in it })
             // Grace's subscription is saved; Ada keeps her endpoint without one, to retry later.
-            assertTrue("ps1" in store.records.getValue(grace.id))
-            assertTrue("ps1" !in store.records.getValue(login.id))
+            assertTrue("ps1" in store.saved.getValue(grace.id))
+            assertTrue("ps1" !in store.saved.getValue(login.id))
         }
 }
 

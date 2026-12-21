@@ -10,8 +10,35 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 val ADA = JmapAuth.Basic("ada@example.org", "secret")
+
+/** Ada's session on mail.example.org, built directly, with only the parts a test varies. */
+fun testSession(
+    accounts: Map<String, JmapAccount> = emptyMap(),
+    capabilities: Set<String> = setOf(JmapCapability.CORE),
+    downloadUrl: String? = null,
+    uploadUrl: String? = null,
+    capabilityObjects: Map<String, JsonObject> = emptyMap(),
+): JmapSession =
+    JmapSession(
+        sessionUrl = "https://mail.example.org/jmap/session",
+        apiUrl = "https://mail.example.org/jmap/",
+        username = "ada@example.org",
+        capabilities = capabilities,
+        accounts = accounts,
+        primaryAccounts = emptyMap(),
+        state = "s1",
+        trustedOrigins = setOf("https://mail.example.org:443"),
+        downloadUrl = downloadUrl,
+        uploadUrl = uploadUrl,
+        capabilityObjects = capabilityObjects,
+    )
+
+/** Ada's personal, writable account with [capabilities]. */
+fun adaAccount(capabilities: Set<String> = emptySet()): JmapAccount =
+    JmapAccount("Ada", isPersonal = true, isReadOnly = false, capabilities)
 
 /** Shaped like Stalwart's session: relative apiUrl, primary accounts per capability. */
 fun session(

@@ -21,8 +21,7 @@ internal object SettingTokens {
     val sectionGap: Dp = 24.dp
     val sectionTitleGap: Dp = 8.dp
 
-    /** An avatar before a section title, and the space between them. */
-    val sectionAvatar: Dp = 28.dp
+    /** The space between a section title and its info button. */
     val sectionLeadingGap: Dp = 12.dp
     val rowPadding: Dp = Spacing.gutter
 

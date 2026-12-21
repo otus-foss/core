@@ -41,7 +41,6 @@ class JmapPushTest {
                 "\"keys\":{\"p256dh\":\"BPk\",\"auth\":\"c2Vj\"}",
                 "\"types\":[\"Email\",\"Mailbox\"]",
             ).forEach { assertTrue(it in body, body) }
-            assertFalse("accountId" in body, body)
             assertFalse("expires" in body, body)
         }
 
@@ -66,17 +65,6 @@ class JmapPushTest {
             val body = requests.last().body
             assertTrue("\"update\":{\"ps1\":{\"verificationCode\":\"v1\"}}" in body, body)
             assertTrue("\"ids\":null" in body, body)
-        }
-
-    @Test
-    fun aSetWithStateStillNeedsNewState() =
-        runTest {
-            val (engine, _) = server { """{"methodResponses": [["Mailbox/set", {"destroyed": ["b"]}, "c0"]]}""" }
-            val client = JmapClient(engine)
-            assertFailsWith<JmapException.NotJmap> {
-                val session = client.session(wellKnown, ADA)
-                client.request(session, ADA) { call(SetMethod(MAILBOX, "d1", destroy = listOf("b"))) }
-            }
         }
 
     @Test

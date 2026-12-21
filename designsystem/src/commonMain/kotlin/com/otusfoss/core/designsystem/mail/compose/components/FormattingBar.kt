@@ -2,7 +2,6 @@ package com.otusfoss.core.designsystem.mail.compose.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -24,9 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -45,7 +41,7 @@ import com.otusfoss.core.designsystem.resources.symbol_send
 import com.otusfoss.core.designsystem.shared.actionbar.components.LocalBarParts
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
-import com.otusfoss.core.designsystem.shared.panels.components.drawEdgeFade
+import com.otusfoss.core.designsystem.shared.panels.components.scrollFade
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -250,14 +246,6 @@ public fun CompactSendButton(
         }
     }
 }
-
-private fun Modifier.scrollFade(scroll: ScrollState): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
-        drawContent()
-        val fade = Sizes.edgeFade.toPx().coerceAtMost(size.width / 2)
-        drawEdgeFade((scroll.value / fade).coerceIn(0f, 1f), fade, atEnd = false)
-        drawEdgeFade(((scroll.maxValue - scroll.value) / fade).coerceIn(0f, 1f), fade, atEnd = true)
-    }
 
 private val TextFormat.label: String
     get() =

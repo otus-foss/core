@@ -94,6 +94,8 @@ class LaunchColorTests(unittest.TestCase):
             root = Path(folder)
             self.assertTrue(launch_color_violations(root))
             (root / LAUNCH_COLORS).parent.mkdir(parents=True)
+            (root / LAUNCH_COLORS).write_text(launch_colors_xml().replace("#161617", "#000000"))
+            self.assertTrue(launch_color_violations(root))
             (root / LAUNCH_COLORS).write_text(launch_colors_xml())
             self.assertEqual([], launch_color_violations(root))
 
@@ -103,7 +105,3 @@ class ConfigTests(unittest.TestCase):
         modules = library_modules(META)
         self.assertIn("jmap-push", modules)
         self.assertNotIn("build-logic", modules)
-
-
-if __name__ == "__main__":
-    unittest.main()

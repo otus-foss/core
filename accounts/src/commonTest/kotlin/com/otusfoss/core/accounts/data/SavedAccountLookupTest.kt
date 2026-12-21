@@ -1,9 +1,8 @@
 package com.otusfoss.core.accounts.data
 
-import com.otusfoss.core.accounts.testing.MailService
 import com.otusfoss.core.accounts.testing.STALWART_SESSION
+import com.otusfoss.core.accounts.testing.accountRepository
 import com.otusfoss.core.jmap.JmapClient
-import com.otusfoss.core.jmap.JmapConnections
 import com.otusfoss.core.jmap.login.InMemoryLoginStore
 import com.otusfoss.core.jmap.login.JmapLogin
 import io.ktor.client.engine.mock.MockEngine
@@ -37,8 +36,7 @@ class SavedAccountLookupTest {
 
     private fun repository(engine: MockEngine): JmapAccountRepository {
         hosts.forEach { store.save(JmapLogin(it, "https://$it/jmap/session", "ada@example.org", it), "secret") }
-        val client = JmapClient(engine)
-        return JmapAccountRepository(client, JmapConnections(client, store), store, MailService)
+        return JmapClient(engine).accountRepository(store)
     }
 
     @Test

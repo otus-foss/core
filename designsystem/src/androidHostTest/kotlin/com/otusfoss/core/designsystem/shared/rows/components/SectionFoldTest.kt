@@ -13,17 +13,20 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** A folding section takes a list's scroll to fold, gives it back to unfold, and toggles from its chevron. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(qualifiers = ROBOLECTRIC_DEFAULT_DEVICE)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
 class SectionFoldTest {
     @get:Rule
     val compose = createComposeRule()

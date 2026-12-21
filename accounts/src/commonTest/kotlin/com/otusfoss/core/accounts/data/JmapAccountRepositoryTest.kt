@@ -4,9 +4,9 @@ import com.otusfoss.core.accounts.domain.AccountService
 import com.otusfoss.core.accounts.domain.ConnectFailure
 import com.otusfoss.core.accounts.domain.ConnectOutcome
 import com.otusfoss.core.accounts.domain.JmapAccountDraft
-import com.otusfoss.core.accounts.testing.MailService
 import com.otusfoss.core.accounts.testing.STALWART_SESSION
 import com.otusfoss.core.accounts.testing.TestLifecycle
+import com.otusfoss.core.accounts.testing.accountRepository
 import com.otusfoss.core.accounts.testing.stalwartLike
 import com.otusfoss.core.jmap.JmapClient
 import com.otusfoss.core.jmap.JmapConnections
@@ -34,10 +34,7 @@ class JmapAccountRepositoryTest {
     private val mailboxes = """{"methodResponses": [["Mailbox/get", {"state": "m", "list": [{"id": "a"}]}, "c0"]]}"""
     private val store = InMemoryLoginStore()
 
-    private fun repository(engine: MockEngine): JmapAccountRepository {
-        val client = JmapClient(engine)
-        return JmapAccountRepository(client, JmapConnections(client, store), store, MailService)
-    }
+    private fun repository(engine: MockEngine): JmapAccountRepository = JmapClient(engine).accountRepository(store)
 
     @Test
     fun connectingChecksTheServiceChosenByTheApp() =
@@ -64,14 +61,8 @@ class JmapAccountRepositoryTest {
                     )
                     """{"methodResponses": [["TaskList/get", {"state": "t", "list": [{"id": "a"}]}, "c0"]]}"""
                 }
-            val client = JmapClient(engine)
-            val repository =
-                JmapAccountRepository(
-                    client,
-                    JmapConnections(client, store),
-                    store,
-                    AccountService("tasks", capability, "TaskList"),
-                )
+            val tasks = AccountService("tasks", capability, "TaskList")
+            val repository = JmapClient(engine).accountRepository(store, tasks)
             assertIs<ConnectOutcome.Connected>(repository.connect(draft))
             assertEquals(1, store.logins().size)
         }
@@ -99,15 +90,9 @@ class JmapAccountRepositoryTest {
     fun removingRunsTheHookWhileTheCredentialsStillExist() =
         runTest {
             store.save(JmapLogin("ada", draft.sessionUrl, draft.username, "Ada"), "secret")
-            val client = JmapClient(stalwartLike { mailboxes })
             var secretAtHook: LoginSecret? = null
-            JmapAccountRepository(
-                client,
-                JmapConnections(client, store),
-                store,
-                MailService,
-                listOf(TestLifecycle(onRemoving = { secretAtHook = store.secret(it) })),
-            ).remove("ada")
+            val hook = TestLifecycle(onRemoving = { secretAtHook = store.secret(it) })
+            JmapClient(stalwartLike { mailboxes }).accountRepository(store, lifecycles = listOf(hook)).remove("ada")
             assertIs<LoginSecret.Found>(secretAtHook)
             assertTrue(store.logins().isEmpty())
         }

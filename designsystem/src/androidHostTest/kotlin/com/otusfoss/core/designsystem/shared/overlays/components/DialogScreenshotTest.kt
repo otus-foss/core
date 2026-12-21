@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
-import androidx.compose.material.Text
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -9,14 +8,10 @@ import com.otusfoss.core.designsystem.screenshot.screenScreenshot
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DialogScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
@@ -31,14 +26,6 @@ class DialogScreenshotTest {
                 {},
                 {},
             )
-        }
-
-    @Test
-    fun dialogFrameWithCloseButton() =
-        compose.screenScreenshot("dialog_frame") {
-            DialogFrame("About this message", {}) {
-                Text("Sent through a mailing list.")
-            }
         }
 
     @Test

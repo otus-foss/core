@@ -47,9 +47,9 @@ def small_lens(cx, cy):
     return ring | stroke([(cx + 2.7, cy + 2.7), (cx + 4.6, cy + 4.6)], 2.8)
 
 
-def slash(half=8.8, width=3.0):
-    """A slash through the icon's center, reaching past the corners like `visibility_off`."""
-    return stroke([(12 - half, 12 - half), (12 + half, 12 + half)], width)
+def slash(end=20.8):
+    """The muted bell's slash stops near the center to leave the clapper visible."""
+    return stroke([(3.2, 3.2), (end, end)], 3)
 
 
 def calendar(marks, badge=None, size=(2.5, 4.5, 19, 17)):

@@ -17,25 +17,13 @@ public sealed interface OptionsItem {
         public val current: Boolean = false,
     ) : OptionsItem
 
-    /**
-     * Turns an option on or off with a switch, and leaves the menu open. A [detail] shows as a
-     * smaller second line.
-     */
+    /** Turns an option on or off with a switch, and leaves the menu open. */
     public class Toggle(
         public val label: String,
         public val icon: DrawableResource,
         public val checked: Boolean,
-        public val detail: String?,
         public val onCheckedChange: (Boolean) -> Unit,
-    ) : OptionsItem {
-        /** A toggle without a second line, so the change can still be the trailing lambda. */
-        public constructor(
-            label: String,
-            icon: DrawableResource,
-            checked: Boolean,
-            onCheckedChange: (Boolean) -> Unit,
-        ) : this(label, icon, checked, detail = null, onCheckedChange)
-    }
+    ) : OptionsItem
 
     /** A small `text3` heading over the items after it, such as the sender's name. */
     public class Caption(

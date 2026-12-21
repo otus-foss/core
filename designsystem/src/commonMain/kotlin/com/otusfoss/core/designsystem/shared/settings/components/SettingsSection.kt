@@ -15,27 +15,23 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoText
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoTip
-import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
-import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 
 /**
- * A group of [SettingRow]s under a large [title]; rows follow each other without gaps. An
- * [avatar], such as the account the rows belong to, sits before the title, and an [info] button
- * after it explains the section on request. Without a [title] the rows stand alone, such as the
- * only account's rows where naming it would tell the user nothing.
+ * A group of [SettingRow]s under a large [title]; rows follow each other without gaps. An [info]
+ * button after the title explains the section on request. Without a [title] the rows stand alone,
+ * such as the only account's rows where naming it would tell the user nothing.
  */
 @Composable
 public fun SettingsSection(
     title: String?,
-    avatar: ChipAvatar? = null,
     info: InfoText? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(Modifier.padding(top = SettingTokens.sectionGap)) {
-        if (title != null) SectionHeader(title, avatar, info)
+        if (title != null) SectionHeader(title, info)
         content()
     }
 }
@@ -43,7 +39,6 @@ public fun SettingsSection(
 @Composable
 private fun SectionHeader(
     title: String,
-    avatar: ChipAvatar?,
     info: InfoText?,
 ) {
     Row(
@@ -54,7 +49,6 @@ private fun SectionHeader(
         horizontalArrangement = Arrangement.spacedBy(SettingTokens.sectionLeadingGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (avatar != null) PersonAvatar(avatar, SettingTokens.sectionAvatar)
         Text(
             title,
             fontSize = SettingTokens.sectionTitleSize,

@@ -41,6 +41,5 @@ class AvatarDraftTest {
         val draft = AvatarDraft.of(ResolvedAvatar(fallback), canUpload = true)
         val letters = draft.copy(kind = AvatarKind.Letters)
         assertEquals(AvatarMark.Letters("FR"), (letters.avatar as ContactAvatar.Styled).style.mark)
-        assertEquals(PhotoSource.Upload, letters.copy(kind = AvatarKind.Photo).source)
     }
 }

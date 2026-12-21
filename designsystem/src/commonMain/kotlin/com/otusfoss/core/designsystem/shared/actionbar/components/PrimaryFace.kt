@@ -41,10 +41,11 @@ internal class FrontBar(
 )
 
 /**
- * The frontmost bar's primary face, which is [primary]'s while this bar is in front. A new bar starts from what is in front, so it changes from the bar it covers or
- * replaces. That happens when a page opens over another, closes back to the one beneath, a
- * selection's bar replaces a list's, or a primary changes in place. Only bars in an
- * [ActionBarHost] take part; any other bar, such as a settings preview, shows its own.
+ * The frontmost bar's primary face, which is [primary]'s while this bar is in front. A new bar
+ * starts from what is in front, so it changes from the bar it covers or replaces. That happens
+ * when a page opens over another, closes back to the one beneath, a selection's bar replaces a
+ * list's, or a primary changes in place. Only bars in an [ActionBarHost] take part; any other
+ * bar, such as a settings preview, shows its own.
  */
 @Composable
 internal fun rememberFrontBar(primary: BarAction): FrontBar {

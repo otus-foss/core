@@ -26,8 +26,17 @@ internal suspend fun settleBack(
     from: Float,
     motionScale: Float,
     onFrame: (Float) -> Unit,
+) = slide(from, 0f, MotionCurve.Standard, motionScale, onFrame)
+
+/** Moves a surface from [from] to [to] on [curve] at the speed of a panel, reporting each frame. */
+internal suspend fun slide(
+    from: Float,
+    to: Float,
+    curve: MotionCurve,
+    motionScale: Float,
+    onFrame: (Float) -> Unit,
 ) {
-    animate(from, 0f, animationSpec = Motion.tween(MotionSpeed.Normal, MotionCurve.Standard, motionScale)) { value, _ ->
+    animate(from, to, animationSpec = Motion.tween(MotionSpeed.Normal, curve, motionScale)) { value, _ ->
         onFrame(value)
     }
 }

@@ -91,3 +91,13 @@ hue**, a slider that makes a whole theme, accent included, from one hue. The the
 has an Accent color section or a custom accent sheet. The accent still exists: a generated theme
 sets it, the accent shades under Colors change it one by one, and **Reset to Otus** puts back Otus
 blue. `AccentPreset` stays, since the app icon matches its owl to the closest preset.
+
+## Update: an accent per custom theme
+
+A UX test found that the one shared accent leaked into the built-in themes: a generated brown
+theme left brown on Otus, Ink, Light, and Black, and "Reset to Otus" turned the custom theme blue.
+Each custom theme now has its own accent (`CustomTheme.accent`), and every built-in theme uses
+Otus blue. A new accent on a built-in theme creates a custom theme, as a new color does. "Reset
+to Otus" only selects Otus. The saved preference adds `1:accent=#RRGGBB` for each custom theme;
+an older value's shared accent goes to the custom themes saved without one, and a built-in
+theme saved with another accent opens with Otus blue.

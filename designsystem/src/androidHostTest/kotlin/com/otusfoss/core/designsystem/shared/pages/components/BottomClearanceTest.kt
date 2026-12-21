@@ -32,6 +32,7 @@ import com.otusfoss.core.designsystem.shared.feedback.components.ToastHost
 import com.otusfoss.core.designsystem.shared.feedback.components.ToastMessage
 import com.otusfoss.core.designsystem.shared.feedback.components.ToastState
 import com.otusfoss.core.designsystem.shared.feedback.components.captureWindow
+import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
@@ -39,15 +40,13 @@ import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** Toasts sit at the bottom of a page without a bar, and above the bar of a page with one. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h780dp-xxhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h780dp-xxhdpi")
 class BottomClearanceTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -118,9 +117,7 @@ class BottomClearanceTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             OtusTheme {
-                CompositionLocalProvider(
-                    LocalNavigationEventDispatcherOwner provides rememberNavigationEventDispatcherOwner(parent = null),
-                ) {
+                WithBackDispatcher {
                     Box(Modifier.fillMaxSize().background(OtusColors.bgRegular)) {
                         ToastHost(state, Modifier.align(Alignment.Center))
                     }

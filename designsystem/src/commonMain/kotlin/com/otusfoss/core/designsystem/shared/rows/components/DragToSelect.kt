@@ -7,11 +7,10 @@ import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.shared.reorder.components.awaitHold
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -93,20 +92,6 @@ private class RowDrag(
         onSelect(active.through(id))
     }
 }
-
-/** Waits out a long press; false if the finger lifts or moves first. */
-private suspend fun AwaitPointerEventScope.awaitHold(down: PointerInputChange): Boolean =
-    withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-        var change: PointerInputChange?
-        do {
-            change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
-        } while (
-            change != null &&
-            change.pressed &&
-            (change.position - down.position).getDistance() <= viewConfiguration.touchSlop
-        )
-        false
-    } ?: true
 
 /** The id of the row at [y], measured from the list's top; see [keyAt]. */
 private fun LazyListState.rowAt(

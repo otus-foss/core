@@ -6,55 +6,48 @@ import android.os.Build
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
-import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
-import com.otusfoss.core.designsystem.mail.read.html.newRenderKey
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 
 @Composable
-public actual fun HtmlView(
+internal actual fun SandboxedWebView(
+    page: SandboxedPage,
     html: String,
-    loadRemote: Boolean,
-    onOpenLink: (String) -> Unit,
+    renderKey: RenderKey,
+    callbacks: HtmlViewCallbacks,
     modifier: Modifier,
-    onShowRemote: (() -> Unit)?,
-    quote: HtmlQuote?,
-    insets: PaddingValues,
 ) {
-    val openLink by rememberUpdatedState(onOpenLink)
-    val showRemote by rememberUpdatedState(onShowRemote)
     val palette = OtusColors.palette
-    val renderKey = remember { newRenderKey() }
-    val page = rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, insets, renderKey)
-    if (page == null) {
-        // The view keeps its place while the first page is built.
-        Box(modifier)
-        return
-    }
-    // A new page gets a new view, so no page or setting of the last one carries over.
+    // A new page of the same document opens where the last one was scrolled to, such as when an
+    // image it waited for arrives; another document starts at the top.
+    val scroll = remember(html) { ScrollMemory() }
     key(page) {
+        val session = remember { PageSession(restoreY = scroll.y) }
         AndroidView(
             factory = { context ->
-                val links =
-                    LinkClient(renderKey, onOpenLink = { openLink(it) }, onShowRemote = { showRemote?.invoke() })
-                sandboxedWebView(context, page.loadRemote, darken = !palette.isLight, links).apply {
+                val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
+                val links = LinkClient(renderKey, callbacks, images, session)
+                sandboxedWebView(context, page, darken = !palette.isLight, links).apply {
+                    setOnScrollChangeListener { _, _, y, _, _ -> if (session.ready) scroll.y = y }
                     loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
                 }
             },
             modifier = modifier,
-            onRelease = WebView::destroy,
+            onRelease = { view ->
+                session.released = true
+                view.setOnScrollChangeListener(null)
+                view.destroy()
+            },
         )
     }
 }
@@ -65,10 +58,12 @@ public actual fun HtmlView(
  * and remote images are fetched with a User-Agent that names neither the device model nor its
  * build. The view gets a light or dark platform theme by [darken], the theme the user
  * picked, because WebView darkens pages only under a dark platform theme, whatever the activity's.
+ * A [page] of images from the device keeps none of them in WebView's own cache, which is not
+ * encrypted like the device's copy.
  */
 private fun sandboxedWebView(
     context: Context,
-    loadRemote: Boolean,
+    page: SandboxedPage,
     darken: Boolean,
     links: LinkClient,
 ): WebView =
@@ -82,7 +77,8 @@ private fun sandboxedWebView(
             javaScriptEnabled = false
             allowFileAccess = false
             allowContentAccess = false
-            blockNetworkLoads = !loadRemote
+            blockNetworkLoads = !page.loadRemote
+            if (page.localImages) cacheMode = WebSettings.LOAD_NO_CACHE
             loadWithOverviewMode = true
             useWideViewPort = true
             builtInZoomControls = true
@@ -108,15 +104,39 @@ internal fun genericUserAgent(default: String): String =
 private val DEVICE = Regex("""\(Linux; Android[^)]*\)""")
 private val CHROME_VERSION = Regex("""Chrome/(\d+)[\d.]*""")
 
+/** Where an [HtmlView]'s last page of a document was scrolled to, so the next one opens there. */
+private class ScrollMemory {
+    var y: Int = 0
+}
+
 /**
- * Keeps every navigation out of the view; a tapped openable link goes to [onOpenLink], and a
- * tapped image placeholder to [onShowRemote].
+ * One web view's page: the scroll position it opens at, [restoreY], used once; whether it is
+ * [ready], laid out and scrolled there, so earlier scroll events do not overwrite the position;
+ * and whether its view was [released], after which nothing touches it.
+ */
+private class PageSession(
+    var restoreY: Int,
+) {
+    var ready: Boolean = false
+    var released: Boolean = false
+}
+
+/**
+ * Keeps every navigation out of the view; a tapped openable link goes to the [callbacks]' link
+ * opener, and a tapped image placeholder to their show remote. With [images], the page's requests
+ * go to them. Once the page lays out, it scrolls as its [session] says.
  */
 private class LinkClient(
     private val key: RenderKey,
-    private val onOpenLink: (String) -> Unit,
-    private val onShowRemote: () -> Unit,
+    private val callbacks: HtmlViewCallbacks,
+    private val images: LocalImageResponses?,
+    private val session: PageSession,
 ) : WebViewClient() {
+    override fun shouldInterceptRequest(
+        view: WebView,
+        request: WebResourceRequest,
+    ): WebResourceResponse? = images?.respond(request.url.toString())
+
     override fun shouldOverrideUrlLoading(
         view: WebView,
         request: WebResourceRequest,
@@ -124,8 +144,8 @@ private class LinkClient(
         val url = request.url.toString()
         val tapped = request.isForMainFrame && request.hasGesture()
         when {
-            tapped && isShowImagesLink(url, key) -> onShowRemote()
-            tapped && isOpenableLink(url) -> onOpenLink(url)
+            tapped && isShowImagesLink(url, key) -> callbacks.showRemote()
+            tapped && isOpenableLink(url) -> callbacks.openLink(url)
         }
         return true
     }
@@ -136,7 +156,16 @@ private class LinkClient(
     ) {
         // The page lays out after the load ends, so its width is known one frame later.
         val fitting = view as? FittingWebView ?: return
-        fitting.post { fitting.fitWidth() }
+        fitting.post { settle(fitting) }
+    }
+
+    /** Fits [view]'s page to its width and scrolls it to where the last page was, once. */
+    private fun settle(view: FittingWebView) {
+        if (session.released) return
+        view.fitWidth()
+        if (session.restoreY > 0) view.scrollTo(0, session.restoreY)
+        session.restoreY = 0
+        session.ready = true
     }
 }
 

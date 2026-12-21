@@ -35,7 +35,7 @@ import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.designsystem.shared.rows.components.TrailingIcons
 import com.otusfoss.core.designsystem.shared.rows.elements.MAX_INDENT_STEPS
 import com.otusfoss.core.designsystem.shared.rows.elements.nestIndent
-import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarCount
+import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarDetail
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarFolder
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -52,25 +52,10 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
  * pressed point, such as to open a [QuickActionBar][com.otusfoss.core.designsystem.shared.actionbar.components.QuickActionBar]
  * there. With subfolders, [expanded] is non-null and the icon is a toggle, an open folder while
  * expanded. [SidebarFolder.icon] replaces the closed folder icon, such as for a shared folder. The
- * icon takes [com.otusfoss.core.designsystem.shared.controls.elements.LocalIconTint].
- */
-@Composable
-public fun FolderSettingRow(
-    folder: SidebarFolder,
-    expanded: Boolean?,
-    onExpandedChange: (Boolean) -> Unit,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    onLongClick: ((Offset) -> Unit)? = null,
-    detail: (@Composable () -> Unit)? = null,
-) {
-    FolderRowLayout(folder, expanded, onExpandedChange, modifier, FolderRowSlots(onClick, onLongClick, detail))
-}
-
-/**
- * A [FolderSettingRow] in a [ReorderableTree][com.otusfoss.core.designsystem.shared.reorder.components.ReorderableTree]
- * or [ReorderableColumn][com.otusfoss.core.designsystem.shared.reorder.components.ReorderableColumn], with
- * the row's drag handle after its settings icon.
+ * icon takes [com.otusfoss.core.designsystem.shared.controls.elements.LocalIconTint]. The row sits
+ * in a [ReorderableTree][com.otusfoss.core.designsystem.shared.reorder.components.ReorderableTree]
+ * or [ReorderableColumn][com.otusfoss.core.designsystem.shared.reorder.components.ReorderableColumn],
+ * with its drag handle after the settings icon.
  */
 @Composable
 public fun ReorderableScope.FolderSettingRow(
@@ -81,31 +66,6 @@ public fun ReorderableScope.FolderSettingRow(
     modifier: Modifier = Modifier,
     onLongClick: ((Offset) -> Unit)? = null,
     detail: (@Composable () -> Unit)? = null,
-) {
-    FolderRowLayout(
-        folder,
-        expanded,
-        onExpandedChange,
-        modifier,
-        FolderRowSlots(onClick, onLongClick, detail) { DragHandle(folder.label) },
-    )
-}
-
-/** What a folder row does when pressed, and the parts a caller adds to it. */
-private class FolderRowSlots(
-    val onClick: () -> Unit,
-    val onLongClick: ((Offset) -> Unit)?,
-    val detail: (@Composable () -> Unit)?,
-    val handle: (@Composable () -> Unit)? = null,
-)
-
-@Composable
-private fun FolderRowLayout(
-    folder: SidebarFolder,
-    expanded: Boolean?,
-    onExpandedChange: (Boolean) -> Unit,
-    modifier: Modifier,
-    slots: FolderRowSlots,
 ) {
     val interactions = remember { MutableInteractionSource() }
     var pressedAt by remember { mutableStateOf(Offset.Zero) }
@@ -118,8 +78,8 @@ private fun FolderRowLayout(
                 interactions,
                 indication = null,
                 role = Role.Button,
-                onLongClick = slots.onLongClick?.let { { it(pressedAt) } },
-                onClick = slots.onClick,
+                onLongClick = onLongClick?.let { { it(pressedAt) } },
+                onClick = onClick,
             ).controlPressFeedback(interactions, SmoothCornerShape(SheetTokens.rowRadius))
             .treeGuides(
                 levels = folder.depth.coerceAtMost(MAX_INDENT_STEPS),
@@ -143,17 +103,17 @@ private fun FolderRowLayout(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            slots.detail?.invoke()
+            detail?.invoke()
         }
         val count = folder.count
-        if (count != null) SidebarCount(count)
+        if (count != null) SidebarDetail(count)
         TrailingIcons(
             first = {
                 CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
                     Symbol(Res.drawable.symbol_settings)
                 }
             },
-            last = slots.handle,
+            last = { DragHandle(folder.label) },
         )
     }
 }

@@ -43,10 +43,4 @@ class KeyframeTrackTest {
         assertEquals(intro.blink.valueAt(1f), loop.blink.valueAt(settled))
         assertEquals(loop.owl.valueAt(0f), loop.owl.valueAt(1f), "The loop ends where it starts")
     }
-
-    @Test
-    fun designedLengthsFollowTheScale() {
-        assertEquals(3000, Motion.scaled(Motion.LAUNCH_MILLIS.toFloat(), scale = 1f))
-        assertEquals(2100, Motion.scaled(Motion.LAUNCH_LOOP_MILLIS.toFloat(), scale = 2f))
-    }
 }

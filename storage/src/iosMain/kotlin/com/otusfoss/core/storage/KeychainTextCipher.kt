@@ -26,6 +26,8 @@ import kotlin.io.encoding.Base64
  * AES-256-CBC with an HMAC-SHA-256 over the context, nonce, and sealed bytes, checked before
  * anything is decrypted. The two keys are random and kept as one Keychain item, on this device
  * only and readable after the first unlock. Each sealed text gets a fresh nonce.
+ *
+ * Bytes are sealed without any text in between, by [sealBytesWith] with the same keys.
  */
 @OptIn(ExperimentalForeignApi::class)
 public class KeychainTextCipher internal constructor(
@@ -69,6 +71,16 @@ public class KeychainTextCipher internal constructor(
             null
         }
 
+    override fun sealBytes(
+        bytes: ByteArray,
+        context: String,
+    ): ByteArray = sealBytesWith(cipherKey, macKey, bytes, context)
+
+    override fun openBytes(
+        sealed: ByteArray,
+        context: String,
+    ): ByteArray? = openBytesWith(cipherKey, macKey, sealed, context)
+
     /** [input] encrypted or decrypted as [operation] says, with PKCS#7 padding. */
     private fun crypt(
         operation: UInt,
@@ -110,7 +122,6 @@ public class KeychainTextCipher internal constructor(
     }
 
     private companion object {
-        const val KEY_BYTES = 32
         val NONCE_BYTES = kCCBlockSizeAES128.toInt()
         const val MAC_BYTES = CC_SHA256_DIGEST_LENGTH
     }
@@ -131,6 +142,9 @@ internal fun randomBytes(count: Int): ByteArray =
             "The device gave no random bytes."
         }
     }
+
+/** The length of each storage key: the AES key and the HMAC key. */
+internal const val KEY_BYTES = 32
 
 /** The storage keys and how long they last. */
 internal class StorageKeys(

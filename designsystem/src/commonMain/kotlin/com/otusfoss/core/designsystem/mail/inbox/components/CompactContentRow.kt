@@ -101,8 +101,10 @@ private fun SecondLine(
     tone: RowTone,
 ) {
     CountedLine(text.second, tone.second, tone, text.countIn(CountPlacement.AfterSecond)) {
-        val quickUse = text.quickUse
-        if (quickUse != null) MailboxQuickUse(quickUse) else RowEndIcons(text, tone.detail)
+        val quickUse = text.quickUse ?: return@CountedLine RowEndIcons(text, tone.detail)
+        val description = text.quickUseDescription
+        val modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description }
+        MailboxQuickUse(quickUse, modifier)
     }
 }
 

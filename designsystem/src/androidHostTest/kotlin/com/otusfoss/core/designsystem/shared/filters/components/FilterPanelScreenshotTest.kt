@@ -26,13 +26,9 @@ import com.otusfoss.core.designsystem.theme.tokens.selection.FilterTokens
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class FilterPanelScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
@@ -82,12 +78,6 @@ class FilterPanelScreenshotTest {
                     footer = { FilterPanelFooter("Show 12 conversations", {}) },
                 ) { repeat(BODY_REPEATS) { Sections() } }
             }
-        }
-
-    @Test
-    fun footerCounting() =
-        compose.screenshot("filter_panel_footer_counting") {
-            FilterPanelFooter("Show conversations", {}, counting = true)
         }
 
     @Test

@@ -41,7 +41,6 @@ public data class Media(
 ) : ContactResource {
     internal object Serializer : JsContactSerializer<Media>(
         generatedSerializer(),
-        "Media",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )

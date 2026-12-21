@@ -1,9 +1,9 @@
 package com.otusfoss.core.designsystem.shared.feedback.components
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import com.otusfoss.core.designsystem.screenshot.drawnWindow
+import com.otusfoss.core.designsystem.screenshot.pngBytes
 import java.io.File
 
 /**
@@ -13,13 +13,5 @@ import java.io.File
  */
 internal fun AndroidComposeTestRule<*, out ComponentActivity>.captureWindow(name: String) {
     val directory = File("build/reports/toasts").apply { mkdirs() }
-    runOnUiThread {
-        val view = activity.window.decorView
-        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
-        File(directory, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, LOSSLESS, it) }
-    }
+    File(directory, "$name.png").writeBytes(runOnUiThread { drawnWindow() }.pngBytes())
 }
-
-/** PNG ignores the quality value; 100 states that nothing is lost. */
-private const val LOSSLESS = 100

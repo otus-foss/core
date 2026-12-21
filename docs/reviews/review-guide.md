@@ -14,7 +14,7 @@ Core and Mail as independent repositories. Never inspect or build Calendar for t
   The daily prompt explicitly authorizes issues and fix PRs. For that workflow, follow its
   implementation, validation, and PR steps in isolated worktrees. Its authorization
   does not extend to merges, releases, deployments, or direct pushes to target branches.
-  The ready-for-review prompt authorizes posting Opus's findings as a GitHub comment review;
+  The ready-for-review prompt authorizes posting Neon's findings as a GitHub comment review;
   it does not authorize fixes or changes to the PR's approval/merge state.
 - Preserve other sessions' branches, worktrees, index, and uncommitted files. Never stash, reset,
   clean, or switch their checkout. Read immutable Git objects or use a separate detached worktree.

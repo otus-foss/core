@@ -1,6 +1,12 @@
 package com.otusfoss.core.designsystem.mail.folders.components
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
+import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import org.jetbrains.compose.resources.DrawableResource
 
 /** How a [RuleSegment] reads. */
@@ -41,3 +47,22 @@ public data class RuleChipLine(
     val avatar: ChipAvatar? = null,
     val icon: DrawableResource? = null,
 )
+
+/** The segments as one text, each in its style's color. */
+@Composable
+internal fun RuleChipValue.annotated(): AnnotatedString {
+    val dim = OtusColors.text3
+    val bright = OtusColors.text1
+    val accent = OtusColors.accentLight
+    return buildAnnotatedString {
+        segments.forEach { segment ->
+            val color =
+                when (segment.style) {
+                    RuleSegmentStyle.Dim -> dim
+                    RuleSegmentStyle.Bright -> bright
+                    RuleSegmentStyle.Accent -> accent
+                }
+            withStyle(SpanStyle(color = color)) { append(segment.text) }
+        }
+    }
+}

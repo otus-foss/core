@@ -20,27 +20,24 @@ import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
 
 /**
  * A few [avatars] as large faces with their labels, in one centered row. When the row is too
- * narrow, the faces share its width evenly. A label takes up to [labelLines] lines, such as two
- * for an email address.
+ * narrow, the faces share its width evenly. Each label takes one line.
  */
 @Composable
 public fun FeaturedAvatars(
     avatars: List<FeaturedAvatar>,
     modifier: Modifier = Modifier,
-    labelLines: Int = 1,
 ) {
     Row(
         modifier.fillMaxWidth().padding(vertical = PageTokens.rowGap),
         horizontalArrangement = Arrangement.spacedBy(SheetTokens.gap, Alignment.CenterHorizontally),
     ) {
-        avatars.forEach { Face(it, labelLines, Modifier.weight(1f, fill = false)) }
+        avatars.forEach { Face(it, Modifier.weight(1f, fill = false)) }
     }
 }
 
 @Composable
 private fun Face(
     face: FeaturedAvatar,
-    labelLines: Int,
     modifier: Modifier,
 ) {
     Column(
@@ -55,7 +52,7 @@ private fun Face(
             face.label,
             color = OtusColors.text2,
             textAlign = TextAlign.Center,
-            maxLines = labelLines,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     }

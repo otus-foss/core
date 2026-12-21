@@ -25,7 +25,6 @@ public data class Note(
 ) {
     internal object Serializer : JsContactSerializer<Note>(
         generatedSerializer(),
-        "Note",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -44,7 +43,6 @@ public data class Author(
 ) {
     internal object Serializer : JsContactSerializer<Author>(
         generatedSerializer(),
-        "Author",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -75,7 +73,6 @@ public data class PersonalInfo(
 ) {
     internal object Serializer : JsContactSerializer<PersonalInfo>(
         generatedSerializer(),
-        "PersonalInfo",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )

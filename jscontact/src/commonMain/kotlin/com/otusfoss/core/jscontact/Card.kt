@@ -81,10 +81,7 @@ public data class Card(
     val links: Map<String, Link>? = null,
     /** Photos, logos, and sounds, keyed by Id (RFC 9553, section 2.6.4). */
     val media: Map<String, Media>? = null,
-    /**
-     * PatchObjects that localize this Card, keyed by RFC 5646 language tag (RFC 9553, section 2.7.1).
-     * [localized] applies one.
-     */
+    /** PatchObjects that localize this Card, keyed by RFC 5646 language tag (RFC 9553, section 2.7.1). */
     val localizations: Map<String, JsonObject>? = null,
     /** Birthdays and other memorable dates, keyed by Id (RFC 9553, section 2.8.1). */
     val anniversaries: Map<String, Anniversary>? = null,
@@ -107,26 +104,8 @@ public data class Card(
     /** Unknown and vendor-specific properties, kept as received (RFC 9553, section 1.7.4). */
     @Transient val extra: Map<String, JsonElement> = emptyMap(),
 ) {
-    /**
-     * This Card in [language], as RFC 9553, section 2.7.1, describes: a copy without [localizations], with
-     * the PatchObject for [language] applied and [language] set as its language. Tags match ignoring case
-     * (RFC 5646, section 2.1.1). Returns this Card unchanged when it has no localization for [language].
-     *
-     * Throws [IllegalArgumentException] and applies nothing when the PatchObject:
-     * - breaks a pointer rule of RFC 9553, section 1.4.3, that [JsContactPatch.apply] enforces,
-     * - patches `localizations` (section 2.7.1),
-     * - removes the mandatory `@type` or `version` with a null (section 1.4.3, rule 4), which decoding would
-     *   fill in again unnoticed, or
-     * - sets a value of the wrong JSON type, so the result does not decode.
-     *
-     * Rule 4 also forbids values that decode but break their property, such as a `pref` of 0, an invalid Id,
-     * or a null that removes `uid`. This function applies those.
-     */
-    public fun localized(language: String): Card = localizedTo(language)
-
     internal object Serializer : JsContactSerializer<Card>(
         generatedSerializer(),
-        "Card",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )

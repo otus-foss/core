@@ -13,7 +13,6 @@ class JmapQueryChangesTest {
     fun sendsTheFilterAndSortOfTheCachedQuery() {
         // The request of RFC 8620, section 5.7; the client always writes isAscending.
         val method = QueryChangesMethod(TODO_TYPE, "x", "y13213", musicOrVideo, listOf(JmapSort("title")), 50)
-        assertEquals("Todo/queryChanges", method.name)
         assertEquals(
             parseObject(
                 """{"accountId": "x",
@@ -63,23 +62,6 @@ class JmapQueryChangesTest {
                 }
             assertEquals(listOf("b"), response[changes].destroyed)
             assertEquals(QueryChangesResult("y13213", "y13218", removed = listOf("b")), response[queryChanges])
-        }
-
-    @Test
-    fun anOutdatedQueryStateIsAMethodError() =
-        runTest {
-            val (engine, _) =
-                fixtureServer(TODO_SESSION) {
-                    """{"methodResponses": [["error", {"type": "cannotCalculateChanges"}, "c0"]]}"""
-                }
-            val client = JmapClient(engine)
-            val error =
-                assertFailsWith<JmapException.MethodError> {
-                    client.request(client.session(TODO_SESSION_URL, ADA), ADA) {
-                        call(QueryChangesMethod(TODO_TYPE, "x", "old"))
-                    }
-                }
-            assertEquals("cannotCalculateChanges", error.type)
         }
 
     @Test

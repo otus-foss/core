@@ -1,0 +1,110 @@
+name: reviewer
+
+# Asks the T3 review agent to review a pull request once. Every repository's review workflow
+# calls this one; docs/reviews/ready-for-review.md explains the review itself.
+#
+# A pull request gets one review when:
+# - a member marks their own draft ready for review, or
+# - a member adds the "review" label, which is how a non-member's pull request gets reviewed.
+# A member has write, maintain, or admin access to the repository. Later pushes never start a
+# review, so the label does not have to be removed. To ask for another review, remove the label
+# and add it again, or turn the pull request back into a draft and mark it ready.
+#
+# Callers run it on pull_request_target, which runs the workflow from main with secrets. The job
+# never checks out or runs pull request code, so that is safe for fork pull requests.
+on:
+  workflow_call:
+    secrets:
+      webhook-url:
+        required: true
+      webhook-secret:
+        required: true
+
+permissions: {}
+
+env:
+  LABEL: review
+  MEMBER_ROLES: admin,maintain,write
+
+jobs:
+  request:
+    # The env context is not available here, so the label name is spelled out.
+    if: >-
+      github.event_name == 'pull_request_target' && (
+        github.event.action == 'ready_for_review' ||
+        github.event.action == 'labeled' && github.event.label.name == 'review')
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          WEBHOOK_URL: ${{ secrets.webhook-url }}
+          WEBHOOK_SECRET: ${{ secrets.webhook-secret }}
+        with:
+          script: |
+            const crypto = require('node:crypto');
+            const { LABEL, WEBHOOK_URL, WEBHOOK_SECRET } = process.env;
+            const memberRoles = process.env.MEMBER_ROLES.split(',');
+            const { owner, repo } = context.repo;
+            const { action, pull_request: pr, sender } = context.payload;
+            const issue = { owner, repo, issue_number: pr.number };
+            // Bots and deleted accounts have no permission level; they count as non-members.
+            const isMember = async (username) => {
+              const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+                owner, repo, username,
+              }).catch((error) => { if (error.status === 404) return { data: {} }; throw error; });
+              return memberRoles.includes(data.role_name);
+            };
+
+            if (pr.state !== 'open') {
+              core.notice('The pull request is closed, so it gets no review.');
+              return;
+            }
+
+            let trigger;
+            if (action === 'ready_for_review') {
+              if (!(await isMember(pr.user.login))) {
+                core.notice(`${pr.user.login} is not a member; a member can add the "${LABEL}" label.`);
+                return;
+              }
+              trigger = 'ready_for_review';
+            } else {
+              if (!(await isMember(sender.login))) {
+                await github.rest.issues.removeLabel({ ...issue, name: LABEL })
+                  .catch((error) => { if (error.status !== 404) throw error; });
+                await github.rest.issues.createComment({
+                  ...issue, body: `Only members can add "${LABEL}", so the label was removed.`,
+                });
+                return;
+              }
+              if (pr.draft) {
+                core.notice('Drafts get no review. Mark it ready, then add the label again.');
+                return;
+              }
+              trigger = 'review_label';
+            }
+
+            // One run is one delivery; a re-run of this job reuses the ID, so T3 drops it.
+            const body = JSON.stringify({
+              event: 'otus-review',
+              trigger,
+              delivery_id: `${context.runId}`,
+              repository: `${owner}/${repo}`,
+              pr_number: pr.number,
+              head_sha: pr.head.sha,
+              author: pr.user.login,
+              requested_by: sender.login,
+            });
+            const signature = crypto.createHmac('sha256', WEBHOOK_SECRET).update(body).digest('hex');
+            const response = await fetch(WEBHOOK_URL, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', 'x-otus-signature': `sha256=${signature}` },
+              body,
+            });
+            if (!response.ok) {
+              core.setFailed(`The review agent answered ${response.status}: ${await response.text()}`);
+              return;
+            }
+            core.notice(`Asked for a review of ${pr.head.sha} (${trigger}).`);

@@ -108,14 +108,7 @@ public fun PanelSheet(
                 },
                 content = content,
             )
-            Box(
-                Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(vertical = PanelTokens.handlePadding)
-                    .size(PanelTokens.handleWidth, PanelTokens.handleHeight)
-                    .clip(CircleShape)
-                    .background(OtusColors.bgLight),
-            )
+            PanelHandle()
         }
     }
 }
@@ -262,3 +255,16 @@ private fun Modifier.grownTo(
         val height = lerp(start.toFloat(), placeable.height.toFloat(), progress).roundToInt()
         layout(placeable.width, height) { placeable.place(0, 0) }
     }
+
+/** The grab handle at the bottom of a panel's room or sheet, which says the panel can be dragged. */
+@Composable
+internal fun ColumnScope.PanelHandle() {
+    Box(
+        Modifier
+            .align(Alignment.CenterHorizontally)
+            .padding(vertical = PanelTokens.handlePadding)
+            .size(PanelTokens.handleWidth, PanelTokens.handleHeight)
+            .clip(CircleShape)
+            .background(OtusColors.bgLight),
+    )
+}

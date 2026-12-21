@@ -87,10 +87,40 @@ class ThemeChoiceTest {
 
     @Test
     fun theAccentShadesFollowChangedSurfaces() {
-        val choice = ThemeChoice(ThemeBase.Otus, AccentPreset.Violet.color)
+        val choice = ThemeChoice(ThemeBase.Otus).withAccent(AccentPreset.Violet.color)
         val brighter = choice.withColor(ThemeColor.Page, Color(0xFF6A6A6A))
         assertNotEquals(choice.shades.text, brighter.shades.text)
         assertTrue(contrast(brighter.shades.text, brighter.palette.bgRegular) >= READABLE)
+    }
+
+    @Test
+    fun aNewAccentOnABuiltInThemeMakesACustomTheme() {
+        val brown = Color(0xFF8B5A2B)
+        val custom = ThemeChoice(ThemeBase.Light).withAccent(brown)
+        assertEquals(listOf(CustomTheme(1, ThemeBase.Light, accent = brown)), custom.customThemes)
+        assertEquals(1, custom.customId)
+        assertEquals(ThemeChoice(), ThemeChoice().withAccent(AccentPreset.OtusBlue.color))
+    }
+
+    @Test
+    fun builtInThemesKeepTheirOwnAccentBesideACustomOne() {
+        val custom = ThemeChoice().withAccent(Color(0xFF8B5A2B))
+        ThemeBase.entries.forEach { base ->
+            assertEquals(ThemeChoice(base).palette, custom.withBase(base).palette, base.name)
+        }
+        assertEquals(Color(0xFF8B5A2B), custom.withBase(ThemeBase.Ink).withCustomTheme(1).accent)
+    }
+
+    @Test
+    fun eachCustomThemeKeepsItsOwnAccent() {
+        val two =
+            ThemeChoice()
+                .withAccent(Color(0xFF8B5A2B))
+                .withBase(ThemeBase.Light)
+                .withAccent(Color(0xFF3F8F6B))
+        assertEquals(Color(0xFF8B5A2B), two.withCustomTheme(1).accent)
+        assertEquals(Color(0xFF3F8F6B), two.withCustomTheme(2).accent)
+        assertEquals(Color(0xFF3F8F6B), two.withCopy("Green copy").accent)
     }
 
     @Test

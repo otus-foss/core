@@ -137,7 +137,10 @@ private fun ChoiceSlot(
     }
 }
 
-/** A start corner's radius: full at a group's end, and where the next row sits further in, as much as the step allows. */
+/**
+ * A start corner's radius: full at a group's end, and where the next row sits further in, as much as
+ * the step allows.
+ */
 private fun outerCorner(
     indent: Dp,
     next: Dp?,
@@ -170,7 +173,7 @@ private fun DrawScope.invertedCorners(
                 moveTo(x - top, 0f)
                 lineTo(x, 0f)
                 lineTo(x, top)
-                arcTo(Rect(Offset(x - top, top), top), 0f, -90f, false)
+                arcTo(Rect(Offset(x - top, top), top), 0f, -QUARTER_TURN, false)
                 close()
             }
         drawPath(corner, color)
@@ -181,12 +184,15 @@ private fun DrawScope.invertedCorners(
                 moveTo(x, size.height - bottom)
                 lineTo(x, size.height)
                 lineTo(x - bottom, size.height)
-                arcTo(Rect(Offset(x - bottom, size.height - bottom), bottom), 90f, -90f, false)
+                arcTo(Rect(Offset(x - bottom, size.height - bottom), bottom), QUARTER_TURN, -QUARTER_TURN, false)
                 close()
             }
         drawPath(corner, color)
     }
 }
+
+/** Degrees of the arc that rounds one corner. */
+private const val QUARTER_TURN = 90f
 
 /** A row on screen and whether it is arriving, staying, or leaving. */
 private class ShownChoice<T>(

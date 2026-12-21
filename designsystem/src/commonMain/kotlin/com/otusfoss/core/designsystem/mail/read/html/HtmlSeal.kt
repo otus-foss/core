@@ -45,7 +45,7 @@ private class OpenContainers {
 
 /** Elements that would turn what follows into a link, hide it, or read it as something else. */
 private val CONTAINERS =
-    setOf("a", "button", "select", "template", "table", "svg", "math", "noscript", "object")
+    setOf("a", "button", "select", "template", "table", "svg", "math", "noscript")
 
 /** The only containers a `/>` closes. */
 private val FOREIGN = setOf("svg", "math")

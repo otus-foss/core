@@ -17,8 +17,7 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.selection.FilterTokens
 
 /**
- * A [FilterPanel]'s fixed bottom row: the accent [applyLabel] button across the panel. While
- * [counting], a small progress ring follows the label.
+ * A [FilterPanel]'s fixed bottom row: the accent [applyLabel] button across the panel.
  */
 @Composable
 public fun FilterPanelFooter(
@@ -26,7 +25,6 @@ public fun FilterPanelFooter(
     onApply: () -> Unit,
     modifier: Modifier = Modifier,
     applyEnabled: Boolean = true,
-    counting: Boolean = false,
 ) {
     ActionButton(
         applyLabel,
@@ -34,7 +32,7 @@ public fun FilterPanelFooter(
         modifier.fillMaxWidth().padding(FilterTokens.footerPadding),
         primary = true,
         enabled = applyEnabled,
-        labelContent = { PrimaryLabel(applyLabel, applyEnabled, counting) },
+        labelContent = { PrimaryLabel(applyLabel, applyEnabled) },
     )
 }
 

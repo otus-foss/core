@@ -16,13 +16,6 @@ public abstract class JmapMethod<out T>(
     public val capability: String,
     public val accountId: String?,
 ) {
-    /**
-     * Every account the call reads or writes. The client checks [capability] in each before
-     * sending, so a `/copy` cannot reach an account that lacks the type.
-     */
-    internal open val accountIds: List<String>
-        get() = listOfNotNull(accountId)
-
     public abstract fun arguments(): JsonObject
 
     /**
@@ -31,6 +24,14 @@ public abstract class JmapMethod<out T>(
      */
     public abstract fun decode(arguments: JsonObject): T
 }
+
+/**
+ * Whether this method only reads (RFC 8620, section 5): `/get`, `/changes`, `/query`, or
+ * `/queryChanges`. Only such a request may be sent again after its connection fails.
+ */
+internal fun JmapMethod<*>.isReadOnly(): Boolean = name.substringAfterLast('/') in READ_ONLY_METHODS
+
+private val READ_ONLY_METHODS = setOf("get", "changes", "query", "queryChanges")
 
 /** A data type such as `Mailbox`, `Email`, or `CalendarEvent`, with the serializer for its objects. */
 public class JmapType<T>(

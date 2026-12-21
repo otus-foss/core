@@ -21,7 +21,7 @@ public fun ConfirmDialog(
     onDismiss: () -> Unit,
     dismissLabel: String = "Cancel",
 ) {
-    DialogFrame(title, onDismiss, closeButton = false) {
+    DialogFrame(title, onDismiss) {
         if (message != null) Text(message, color = OtusColors.text2)
         val confirm = {
             onDismiss()

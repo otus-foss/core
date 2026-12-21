@@ -12,7 +12,7 @@ synchronization remain outside these libraries.
 
 | Module | Package | Depends on | Holds |
 | --- | --- | --- | --- |
-| `jscontact` | `com.otusfoss.core.jscontact` | `json-types` | JSContact cards, vCard conversion, and localization |
+| `jscontact` | `com.otusfoss.core.jscontact` | `json-types` | JSContact cards and vCard conversion |
 | `jmap-contacts` | `com.otusfoss.core.jmap.contacts` | `jmap`, `jscontact` | The AddressBook and ContactCard data types, the card filter, and card patches |
 
 Both modules use Kotlin explicit API mode and target Android and iOS. The parts of JMAP that other
@@ -40,10 +40,8 @@ and `isEmailAddress` from the root package.
   `ContactResource` (section 1.4.4).
 - `Anniversary.date` is an `AnniversaryDate`, either a `PartialDate` or a `Timestamp`
   (section 2.8.1).
-- `Card.localized(language)` returns the card with the localization for that language tag
-  applied (section 2.7.1). [Localizations](#localizations) lists the patches it refuses.
-- `JsContactPatch.apply(target, patch)` applies a JSContact PatchObject to a JSON object
-  (section 1.4.3).
+- `Card.localizations` keeps each localization PatchObject as JSON (section 2.7.1). The library
+  does not apply them.
 
 #### vCard
 
@@ -93,8 +91,9 @@ Limits:
 - `cardPatch(before, after)` builds the patch of one `ContactCard/set` update: it sets each
   top-level property that differs and removes the ones `after` dropped. Whole properties keep the
   patch valid on any server, since a path into a property needs its parent there.
-- `ContactCardFilter` holds the FilterCondition of RFC 9610, section 3.3.1. `toFilter()` turns it
-  into a `JmapFilter`, which combines with other filters through `allOf`, `anyOf`, and `noneOf`.
+- `ContactCardFilter` holds the `inAddressBook`, `uid`, and `email` conditions of RFC 9610,
+  section 3.3.1, the ones the apps send. `toFilter()` turns it into a `JmapFilter`, which
+  combines with other filters through `allOf`, `anyOf`, and `noneOf`.
 - `AddressBook` holds a book's properties, with `AddressBookRights` for `myRights` and for each
   `shareWith` entry. `AddressBookOrder` sorts books for display, and `AddressBookType` is the data
   type for `GetMethod` and `ChangesMethod`.
@@ -167,31 +166,10 @@ properties inside entries, and `isEmailAddress` still checks an RFC 5322 addr-sp
 ### Open enumerations
 
 Each enumerated property is a value class, such as `CardKind`, `ContactContext`, `PhoneFeature`,
-or `MediaKind`, with the registered values as companion constants (RFC 9553, section 3.7). Any
-string decodes and encodes unchanged, so a value registered later or a vendor value such as
+or `MediaKind`, with common registered values as companion constants (RFC 9553, section 3.7).
+Any string decodes and encodes unchanged, so another registered value or a vendor value such as
 `example.com:pager` survives a round trip. A `when` over these values needs an `else` branch.
 Values are case-sensitive (section 1.7.1).
-
-### Localizations
-
-`Card.localized(language)` copies the card without `localizations`, applies the PatchObject for
-that tag, and sets the copy's `language`. Tags match ignoring case, and an exact match wins. A card
-without a localization for the tag comes back unchanged, and `de-AT` does not fall back to `de`.
-
-`localized()` throws `IllegalArgumentException` and applies nothing when the patch:
-
-- breaks a rule of section 1.4.3 that `JsContactPatch.apply` enforces, such as a missing parent
-- patches `localizations` (section 2.7.1)
-- removes `@type` or `version` with null, which decoding would fill in again unnoticed
-- sets a value of the wrong JSON type, such as a number for `name`, so the result does not decode
-
-Rule 4 of section 1.4.3 also forbids values that decode but break their property, such as a
-`pref` of 0, a key that is not an Id, or a null that removes `uid`. `localized()` applies those.
-
-`JsContactPatch.apply` follows section 1.4.3. Keys are JSON Pointers without the leading `/`, null
-removes a member, and an existing array item can be replaced. When any key is invalid or two keys
-overlap, it throws and applies nothing. It reads keys with the same `json-types` rules that
-`jmapPatch` writes them with.
 
 ### JMAP patches
 
@@ -231,7 +209,6 @@ sends, so the tests use figures 1 and 2.
 | --- | --- | --- |
 | 1.3 | Each object writes its `@type` first; a present `@type` that names another type fails decoding | `JsContactSerializerTest`, `CardIdentityFiguresTest` |
 | 1.4.1 | `Id[X]` maps keep their keys | `CardTest`, each figure test |
-| 1.4.3 | `JsContactPatch.apply`: escapes, array replacement, existing parents, no overlapping keys, all or nothing | `JsContactPatchTest` |
 | 1.4.4 | Resources are `Calendar`, `CryptoKey`, `Directory`, `Link`, or `Media`; `@type` `Resource` fails | `CardResourcesTest`, `CardCalendarsTest`, `CardMediaTest` |
 | 1.4.5 | UTCDateTime written in canonical form; numeric offsets, zero fractions, leap seconds, and fractions longer than nine digits read; years outside 0000 to 9999 rejected | `UtcDateSerializerTest` (json-types), `CardNotesTest` |
 | 1.5.1 | Open contexts | `CardAddressTest` |
@@ -244,10 +221,10 @@ sends, so the tests use figures 1 and 2.
 | 2.4 | `calendars`, `schedulingAddresses` | `CardCalendarsTest` |
 | 2.5 | `addresses`, from figures 31 to 33 | `CardAddressTest` |
 | 2.6 | `cryptoKeys`, `directories`, `links`, `media` | `CardResourcesTest`, `CardMediaTest` |
-| 2.7.1 | `Card.localized`, which refuses a patch that removes `@type` or `version` | `CardLocalizationTest` |
+| 2.7.1 | `localizations` kept as PatchObjects and not applied | `CardTest` |
 | 2.8 | `anniversaries` with PartialDate as the default type, `keywords`, `notes`, `personalInfo` | `CardAnniversariesTest`, `CardNotesTest` |
 | 2 | One card with every property, from the section 2 figures, round-trips | `CardTest` |
-| 3.7 | Companion constants match the IANA registry for six enumerations: Card kinds, relation types, name component kinds, phonetic systems, grammatical genders, title kinds | `CardNamesRegistryTest` |
+| 3.7 | The kept companion constants match the IANA registry for six enumerations: Card kinds, relation types, name component kinds, phonetic systems, grammatical genders, title kinds | `CardNamesRegistryTest` |
 
 vCard conversion (RFC 9555) covers the properties listed under [vCard](#vcard), and its tests are
 `VCardTest` and `VCardWriteTest`.
@@ -261,7 +238,7 @@ vCard conversion (RFC 9555) covers the properties listed under [vCard](#vcard), 
 | 2.2, 3.2 | `/changes` through the generic `ChangesMethod`; only the capability check is tested here | `ContactsSupportTest` |
 | 3, 7.5 | A ContactCard is a `Card` with `id` and `addressBookIds`; `Media.blobId` stands in for `uri` | `CardTest`, `CardMediaTest` |
 | 3.1 | `ContactCard/get` with `properties` returns partial cards | `ContactCardSyncTest` |
-| 3.3, 3.3.1 | `ContactCard/query` with every filter condition | `ContactCardFilterTest`, `ContactCardSyncTest` |
+| 3.3, 3.3.1 | `ContactCard/query` with the `inAddressBook`, `uid`, and `email` conditions | `ContactCardFilterTest`, `ContactCardSyncTest` |
 | 3.4 | `ContactCard/queryChanges` | `ContactCardSyncTest` |
 | 3.5 | `ContactCard/set` creates from `toCreation` and updates through `cardPatch` | `ContactCardSyncTest` |
 | 4 | Figures 1 and 2 | `ContactsExamplesTest` |

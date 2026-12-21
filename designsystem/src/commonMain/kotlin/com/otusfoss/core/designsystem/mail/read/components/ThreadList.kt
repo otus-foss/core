@@ -34,8 +34,8 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * The messages of a conversation as a [PositionStrip] grown into a list, newest first like its
- * dots: a header with the [title], such as "6 messages", that runs [onFold], then one row per
+ * The messages of a conversation as a [TurningPositionStrip] grown into a list, newest first like
+ * its dots: a header with the [title], such as "6 messages", that runs [onFold], then one row per
  * entry with its sender, one line of its text, and its date. The [current] row is tinted and its
  * name semibold; tapping a row runs [onSelect] with its index. The rows scroll once the list
  * reaches [maxHeight]. Put it inside a [StripCard][com.otusfoss.core.designsystem.shared.rows.components.StripCard].

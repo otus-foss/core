@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.shared.pages.elements.hiddenWhen
 import com.otusfoss.core.designsystem.shared.reorder.components.HALF
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
@@ -130,7 +131,7 @@ public fun UnfoldingStripCard(
                     Modifier
                         .unfolding(unfold, folded)
                         .unfoldedForm(unfold)
-                        .hiddenWhenFolded(unfold.fraction == 0f),
+                        .hiddenWhen(unfold.fraction == 0f),
                 ) { content() }
                 if (unfold.fraction < 1f) {
                     // The strip underneath is the one screen readers and taps reach.
@@ -197,5 +198,3 @@ internal fun Modifier.unfolding(
         val height = (start + unfold.range * unfold.fraction).roundToInt().coerceAtMost(constraints.maxHeight)
         layout(full.width, height) { full.place(0, height - full.height) }
     }
-
-internal fun Modifier.hiddenWhenFolded(folded: Boolean): Modifier = if (folded) clearAndSetSemantics {} else this

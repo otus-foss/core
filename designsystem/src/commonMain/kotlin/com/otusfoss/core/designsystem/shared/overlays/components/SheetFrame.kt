@@ -78,15 +78,14 @@ public fun SheetFrame(
  * [onDone] is null, a check that screen readers hear as [doneLabel], such as Save or Create.
  */
 @Composable
-internal fun SheetHeader(
+private fun SheetHeader(
     title: String,
     onDone: (() -> Unit)?,
-    modifier: Modifier = Modifier,
     doneEnabled: Boolean = true,
     doneLabel: String = "Done",
     leadingAction: (@Composable () -> Unit)? = null,
 ) {
-    Box(modifier.fillMaxWidth().height(ChoiceSheetTokens.headerHeight)) {
+    Box(Modifier.fillMaxWidth().height(ChoiceSheetTokens.headerHeight)) {
         SheetHandle(Modifier.align(Alignment.TopCenter))
         if (leadingAction != null) Box(Modifier.align(Alignment.CenterStart)) { leadingAction() }
         Text(

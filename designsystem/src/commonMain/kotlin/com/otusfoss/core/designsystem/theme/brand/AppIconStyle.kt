@@ -5,7 +5,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 
-/** How the app icon and the launch animation color the owl. */
+/** How the app icon, the launch animation, and the sidebar owl color the owl. */
 public enum class AppIconStyle {
     /** The owl in the accent color. */
     Accent,

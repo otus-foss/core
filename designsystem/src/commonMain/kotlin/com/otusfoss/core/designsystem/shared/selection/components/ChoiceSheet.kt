@@ -69,13 +69,7 @@ public fun <T> ChoiceSheet(
     // The index survives process death for any option type; the option itself might not be saveable.
     var pickedIndex by rememberSaveable { mutableIntStateOf(choices.options.indexOf(choices.selected)) }
     val picked =
-        if (saveOnDone ==
-            null
-        ) {
-            choices.selected
-        } else {
-            choices.options.getOrElse(pickedIndex) { choices.selected }
-        }
+        if (saveOnDone == null) choices.selected else choices.options.getOrElse(pickedIndex) { choices.selected }
     val done =
         if (saveOnDone == null) {
             UiAction("Done", onClick = onDismiss)
@@ -83,7 +77,10 @@ public fun <T> ChoiceSheet(
             UiAction(
                 "Done",
                 enabled = saveOnDone.enabled(picked),
-                onClick = { saveAndClose(picked, onSelect, onDismiss) },
+                onClick = {
+                    onSelect(picked)
+                    onDismiss()
+                },
             )
         }
     SheetFrame(title, onDismiss, done = done) {
@@ -119,15 +116,6 @@ public class SaveOnDone<T>(
     public val enabled: (T) -> Boolean = { true },
     public val below: @Composable ColumnScope.(T) -> Unit = {},
 )
-
-private fun <T> saveAndClose(
-    picked: T,
-    onSelect: (T) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    onSelect(picked)
-    onDismiss()
-}
 
 /**
  * How one [ChoiceSheet] option reads: [label] over an optional `text2` [detail], after [icon]. A

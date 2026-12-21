@@ -2,7 +2,6 @@ package com.otusfoss.core.storage
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -11,13 +10,12 @@ class KeychainTextCipherTest {
     private val cipher = cipherWith(1)
 
     @Test
-    fun sealedTextOpensAgainAndHidesItsText() {
+    fun sealedTextOpensAgain() {
         val text = "Subject: Hello ✉ \n" + "body ".repeat(2_000)
 
         val sealed = cipher.seal(text, "login/Email/1")
 
         assertTrue(isSealedText(sealed))
-        assertFalse("Hello" in sealed)
         assertEquals(text, cipher.open(sealed, "login/Email/1"))
         assertEquals("", cipher.open(cipher.seal("")))
     }

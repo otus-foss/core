@@ -19,21 +19,20 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * A read-only pill that names something an item belongs to, such as a folder. [highlighted] gives
- * the one label that matters most `text1` and a `text3` outline; others stay quiet.
+ * A read-only pill that names something an item belongs to, such as a folder, quietly in `text2`
+ * with a `bgLight` outline.
  */
 @Composable
 internal fun LabelPill(
     text: String,
     modifier: Modifier = Modifier,
     icon: DrawableResource? = null,
-    highlighted: Boolean = false,
 ) {
-    val color = if (highlighted) OtusColors.text1 else OtusColors.text2
+    val color = OtusColors.text2
     Row(
         modifier
             .height(LabelTokens.height)
-            .border(Sizes.borderWidth, if (highlighted) OtusColors.text3 else OtusColors.bgLight, CircleShape)
+            .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape)
             .padding(horizontal = LabelTokens.horizontalPadding),
         horizontalArrangement = Arrangement.spacedBy(LabelTokens.iconGap),
         verticalAlignment = Alignment.CenterVertically,

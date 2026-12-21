@@ -25,8 +25,7 @@ internal suspend fun PointerInputScope.detectLongPressDrag(
 ) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        val endedEarly = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { awaitReleaseOrSlop(down) }
-        if (endedEarly != null) return@awaitEachGesture
+        if (!awaitHold(down)) return@awaitEachGesture
         onStart()
         try {
             followDrag(down.id, onDrag)
@@ -37,6 +36,10 @@ internal suspend fun PointerInputScope.detectLongPressDrag(
         }
     }
 }
+
+/** Waits out a long press on the initial pass; false if the finger lifts or moves beyond the touch slop first. */
+internal suspend fun AwaitPointerEventScope.awaitHold(down: PointerInputChange): Boolean =
+    withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { awaitReleaseOrSlop(down) } == null
 
 /** Returns once the pointer lifts or moves beyond the touch slop. */
 private suspend fun AwaitPointerEventScope.awaitReleaseOrSlop(down: PointerInputChange) {

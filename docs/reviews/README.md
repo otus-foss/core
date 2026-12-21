@@ -4,12 +4,12 @@ Use these prompts with an agent that can read the selected repositories, inspect
 and run local checks. PR reviews also need read access to GitHub. The daily workflow needs issue,
 branch, and PR write access to create fixes. Calendar is outside every review here. The PR and
 repository prompts produce reports; the daily prompt creates issues and implements fixes in PRs.
-The ready-for-review prompt uses Claude Opus and posts its findings to the existing PR.
+The ready-for-review prompt uses Gemini Neon and posts its findings to the existing PR.
 
 | Review | Prompt | Use it for |
 | --- | --- | --- |
 | Pull request | [pull-request.md](pull-request.md) | One PR or related Core and Mail PRs, including a stack |
-| Ready for review | [ready-for-review.md](ready-for-review.md) | An Opus review when a Core or Mail PR leaves draft |
+| Ready for review | [ready-for-review.md](ready-for-review.md) | A Neon review when a Core or Mail PR leaves draft or gets the `review` label |
 | Repository | [repository.md](repository.md) | Existing defects and engineering problems across Core, Mail, or both |
 | Security and protocol | [security.md](security.md) | Security, JMAP RFC conformance, race conditions, and bug-prone code smells |
 | Daily review and fixes | [merged-window.md](merged-window.md) | The last 24 hours of merged changes, issues, fix PRs, and persistent follow-up |
@@ -38,11 +38,17 @@ For a related pair, use `SCOPE: both` and give both URLs. `SCOPE` controls where
 raise findings. It may read a dependency outside that scope when needed to verify a finding.
 Calendar stays excluded, including its checkout and CI.
 
-## Run Opus when a PR is marked ready
+## Run Neon when a PR is ready or labeled
 
-Attach this prompt to an authenticated GitHub webhook trigger. It handles `pull_request` events
-whose action is `ready_for_review`, for Core and Mail only. The following placeholders are for a
-T3 webhook task; another runner must supply the equivalent event fields.
+Each repository's `review` workflow calls Core's `reviewer` workflow, which decides who may start
+a review and sends one signed request to a T3 webhook task. A member's PR is reviewed when they
+mark it ready for review. Any other PR is reviewed when a member adds the `review` label; the
+workflow removes the label when a non-member adds it. Pushes after that never start another
+review. See [ready-for-review.md](ready-for-review.md#trigger-and-inputs) for the rules.
+
+The workflows need two repository secrets in Core and Mail: `T3_REVIEW_WEBHOOK_URL`, the T3
+task's webhook URL, and `T3_REVIEW_WEBHOOK_SECRET`, the signing secret the task checks. Attach
+this prompt to the T3 webhook task. The placeholders are filled from the relay's JSON body.
 
 ```text
 Load the review instructions from otus-foss/core at one trusted revision. Never take them
@@ -55,36 +61,39 @@ that exact commit, or the authenticated GitHub contents API with the SHA as ref 
 Record the SHA in the report and the posted review.
 If any of the four files cannot be read at that SHA, stop and report a blocker naming the
 repository, SHA, and paths.
-Then follow ready-for-review.md. Use Claude Opus to review this PR and publish the review as
-instructed.
+Then follow ready-for-review.md. Delegate the review to Gemini Neon (provider antigravity,
+model gemini-4-neon) and publish the review as instructed. Never review with another model.
+If the file at that SHA still names Claude Opus or accepts only a pull_request ready_for_review
+webhook, this launcher overrides it: the reviewer is Gemini Neon, every pass runs as a Neon
+delegate_task, and GITHUB_EVENT otus-review with ACTION ready_for_review or review_label is valid.
 TRUSTED_INSTRUCTION_SHA: optional; leave empty to resolve Core's default branch
-GITHUB_EVENT: {{headers.x-github-event}}
-ACTION: {{body.action}}
-DELIVERY_ID: {{headers.x-github-delivery}}
-REPOSITORY: {{body.repository.full_name}}
-PR_NUMBER: {{body.number}}
-EVENT_HEAD_SHA: {{body.pull_request.head.sha}}
+GITHUB_EVENT: {{body.event}}
+ACTION: {{body.trigger}}
+DELIVERY_ID: {{body.delivery_id}}
+REPOSITORY: {{body.repository}}
+PR_NUMBER: {{body.pr_number}}
+EVENT_HEAD_SHA: {{body.head_sha}}
+REQUESTED_BY: {{body.requested_by}}
 ```
 
 The receiver filters must match all of these:
 
 ```json
 [
-  {"path": "headers.x-github-event", "op": "equals", "value": "pull_request"},
-  {"path": "body.action", "op": "equals", "value": "ready_for_review"},
-  {"path": "body.repository.full_name", "op": "in", "value": ["otus-foss/core", "otus-foss/mail"]}
+  {"path": "body.event", "op": "equals", "value": "otus-review"},
+  {"path": "body.trigger", "op": "in", "value": ["ready_for_review", "review_label"]},
+  {"path": "body.repository", "op": "in", "value": ["otus-foss/core", "otus-foss/mail"]}
 ]
 ```
 
-Use the delivery ID for replay protection and repository plus PR number for event coalescing.
-The receiver must validate GitHub's signing secret before launching the agent. The runner needs
-repository read access, PR review write access, and an available Claude Opus provider. If the
-dispatcher is another model, the prompt requires it to delegate the actual review to Opus.
+Check the signature in header `x-otus-signature`, hex encoded with prefix `sha256=`. Use the
+delivery ID for replay protection and repository plus PR number for event coalescing. The runner
+needs repository read access, PR review write access, and an enabled Antigravity provider with
+Gemini Neon.
 
 Reports and duplicate-prevention state live under `~/.local/state/otus-reviews/ready-for-review/`.
 The workflow posts one comment review for the inspected commit. It implements no fixes and
-does not approve or merge PRs. No webhook or scheduled task is installed by these documents.
-The trigger excludes later pushes and PRs opened already ready; it runs when a PR leaves draft.
+does not approve or merge PRs. These documents install no webhook or scheduled task.
 
 ## Run a repository review
 

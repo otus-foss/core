@@ -55,11 +55,10 @@ public data class NewPushSubscription(
     }
 }
 
-/** `PushSubscription/get` (RFC 8620, section 7.2.1). Null [ids] returns all of the user's subscriptions. */
-public class PushSubscriptionGetMethod(
-    private val ids: List<String>? = null,
-) : JmapMethod<GetResult<PushSubscription>>("PushSubscription/get", JmapCapability.CORE, accountId = null) {
-    override fun arguments(): JsonObject = buildJsonObject { put("ids", ids?.let(::strings) ?: JsonNull) }
+/** `PushSubscription/get` (RFC 8620, section 7.2.1) for all of the user's subscriptions. */
+public class PushSubscriptionGetMethod :
+    JmapMethod<GetResult<PushSubscription>>("PushSubscription/get", JmapCapability.CORE, accountId = null) {
+    override fun arguments(): JsonObject = buildJsonObject { put("ids", JsonNull) }
 
     override fun decode(arguments: JsonObject): GetResult<PushSubscription> {
         val dto = JmapJson.decodeFromJsonElement(GetDto.serializer(), arguments)
