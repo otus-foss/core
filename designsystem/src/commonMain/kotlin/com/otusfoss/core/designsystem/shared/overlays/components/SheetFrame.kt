@@ -95,7 +95,7 @@ private fun SheetHeader(
         Text(
             title,
             Modifier.align(Alignment.Center).semantics { heading() },
-            fontSize = ChoiceSheetTokens.titleSize,
+            fontSize = SheetTokens.titleSize,
             fontWeight = FontWeight.SemiBold,
         )
         if (onDone != null) {
