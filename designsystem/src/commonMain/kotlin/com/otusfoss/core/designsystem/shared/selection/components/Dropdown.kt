@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.shared.selection.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -18,7 +19,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
@@ -35,6 +43,7 @@ import com.otusfoss.core.designsystem.shared.overlays.elements.popupStart
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 
@@ -81,8 +90,9 @@ public fun Dropdown(
 
 /**
  * The box a [Dropdown] shows its rows in: the menu surface, an optional [header] that stays put,
- * and rows that scroll, its height animating as they change. A screen that places the list itself,
- * such as suggestions pinned above a field in a sheet, draws this without the popup.
+ * and rows that scroll, fading at the bottom while there are more, its height animating as they
+ * change. A screen that places the list itself, such as suggestions pinned above a field in a
+ * sheet, draws this without the popup.
  */
 @Composable
 public fun DropdownPanel(
@@ -101,10 +111,12 @@ public fun DropdownPanel(
         }
         // Rows sit inside the panel's inset, so their fills round to match its corners.
         CompositionLocalProvider(LocalPickRowShape provides SmoothCornerShape(MenuTokens.radius - MenuTokens.inset)) {
+            val scroll = rememberScrollState()
             Column(
                 Modifier
                     .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
+                    .fadeMoreBelow(scroll)
+                    .verticalScroll(scroll)
                     .selectableGroup()
                     .padding(MenuTokens.inset),
                 content = content,
@@ -112,6 +124,22 @@ public fun DropdownPanel(
         }
     }
 }
+
+/** Fades the last row in view while [scroll] has more below, since rows can end right at the edge. */
+private fun Modifier.fadeMoreBelow(scroll: ScrollState): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val fade = Sizes.touchTarget.toPx().coerceIn(1f, size.height.coerceAtLeast(1f))
+            val shown = ((scroll.maxValue - scroll.value) / fade).coerceIn(0f, 1f)
+            val colors = listOf(Color.Black, Color.Black.copy(alpha = 1f - shown))
+            val start = size.height - fade
+            drawRect(
+                Brush.verticalGradient(colors, startY = start, endY = size.height),
+                topLeft = Offset(0f, start),
+                blendMode = BlendMode.DstIn,
+            )
+        }
 
 /**
  * Puts the popup under the anchor, or above it when only that fits, [edge] pixels inside the window's
