@@ -46,7 +46,7 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
    and other mail apps see the change.
 7. **Do not assume Stalwart.** Otus is developed against Stalwart, but common flows must not depend
    on its quirks. Record a server quirk in the feature's guide, as the folders guide does for the
-   `vacation` script.
+   reserved `managed` and `vacation` scripts.
 
 ## Capabilities
 
@@ -59,7 +59,7 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
 | `urn:ietf:params:jmap:contacts` | RFC 9610 | Used | Contact photos for inbox senders, and a self card per own address for its avatar. Contact management is planned. The `jmap-contacts` library implements every RFC 9610 method; Mail uses it only for self cards. See [contacts](../contacts.md). |
 | `urn:ietf:params:jmap:calendars` | IETF draft | Partial | Mail reads and answers invitations with it. The Calendar app is planned. |
 | `urn:ietf:params:jmap:calendars:parse` | IETF draft | Used | Mail reads an invitation's iCalendar file with `CalendarEvent/parse`. |
-| `urn:ietf:params:jmap:vacationresponse` | RFC 8621 | No plan | Rules only detect Stalwart's `vacation` Sieve script. |
+| `urn:ietf:params:jmap:vacationresponse` | RFC 8621 | Used | The out-of-office reply in Mail. |
 | `urn:ietf:params:jmap:quota` | RFC 9425 | No plan | |
 | `urn:ietf:params:jmap:mdn` | RFC 9007 | No plan | |
 | `urn:ietf:params:jmap:websocket` | RFC 8887 | No plan | Push uses Web Push and EventSource. See [push](#push-and-sync). |
@@ -154,10 +154,16 @@ app sees Read later as an ordinary folder.
 
 ### VacationResponse
 
-No plan. Otus does not read or write `VacationResponse`. Stalwart stores the vacation reply as a
-Sieve script named `vacation`, so turning on Otus rules turns that reply off, and the rules page
-warns first. An out-of-office setting needs its own issue and a decision on how it coexists with
-the rules script.
+| Method | Status | Notes |
+| --- | --- | --- |
+| `VacationResponse/get` | Used | `isEnabled`, the dates, and both bodies, for each account that offers the capability. |
+| `VacationResponse/set` | Used | Only the properties that changed. Mail writes a text body and never a subject. |
+
+Stalwart runs one Sieve script at a time and builds the reply into its own, named `managed` since
+1.2 and `vacation` before. So that rules keep running, Mail makes the rules script include `managed`
+before it turns the reply on, and checks afterwards. A server that cannot run both keeps the reply
+off while rules run. See Mail's
+[out-of-office guide](https://github.com/otus-foss/mail/blob/main/docs/out-of-office.md).
 
 ## Contacts
 

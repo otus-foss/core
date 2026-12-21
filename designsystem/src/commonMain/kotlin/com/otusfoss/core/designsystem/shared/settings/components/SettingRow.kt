@@ -233,6 +233,8 @@ private fun SettingTitle(
         Text(
             title.text,
             Modifier.weight(1f, fill = false),
+            // Named, because a page's text style brings its own color, which would keep a disabled title bright.
+            color = LocalContentColor.current,
             fontSize = SettingTokens.titleSize,
             lineHeight = SettingTokens.titleLineHeight,
             maxLines = if (compact) 1 else Int.MAX_VALUE,

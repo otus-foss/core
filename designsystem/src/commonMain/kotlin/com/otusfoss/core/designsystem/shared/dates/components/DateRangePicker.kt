@@ -97,13 +97,22 @@ private fun rememberRangeCalendar(
     today: LocalDate,
     days: RangeDays,
 ): RangeCalendar {
-    val initialMonth = LocalDate.parse((start ?: today.toString()).take(YEAR_MONTH_LENGTH) + "-01")
     val weeks = remember(today, days) { CalendarWeeks(today, days) }
-    val listState = rememberLazyListState(weeks.indexOf(initialMonth))
+    val listState = rememberLazyListState(weeks.indexOf(opensOn(start?.let(LocalDate::parse) ?: today, days)))
     val scope = rememberCoroutineScope()
     val scroll = motionTween<Float>(MotionSpeed.Relaxed)
     return remember(weeks, listState, scope, scroll) { RangeCalendar(weeks, listState, scope, scroll) }
 }
+
+/** Past days show the month [date] is in; for later ones the days before it are of no use, so its week comes first. */
+private fun opensOn(
+    date: LocalDate,
+    days: RangeDays,
+): LocalDate =
+    when (days) {
+        RangeDays.UntilToday -> date.yearMonth.firstDay
+        RangeDays.FromToday -> date
+    }
 
 @Composable
 private fun RangeCalendarBody(
@@ -136,7 +145,6 @@ private fun RangeCalendarBody(
     }
 }
 
-private const val YEAR_MONTH_LENGTH = 7
 private const val WEEK_LENGTH = 7
 private const val THIRTY_DAYS = 30
 
