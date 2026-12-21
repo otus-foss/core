@@ -37,14 +37,13 @@ class SheetPagesTest {
                 Text("Open", Modifier.clickable { open = true })
                 if (open) {
                     var text by remember { mutableStateOf("") }
+                    // Read while composing, as a sheet does that builds its value from the fields.
+                    val typed = text
                     SheetFrame(
                         "Add condition",
                         { open = false },
                         done =
-                            UiAction("Add", enabled = text.isNotEmpty()) {
-                                saved =
-                                    text
-                            },
+                            UiAction("Add", enabled = typed.isNotEmpty()) { saved = typed },
                     ) {
                         InputField("Text", text, { text = it })
                     }
@@ -57,5 +56,32 @@ class SheetPagesTest {
         compose.onNodeWithContentDescription("Add").performClick()
         compose.waitForIdle()
         assertEquals("test", saved)
+    }
+
+    @Test
+    fun aSheetThatIsSlidingAwayTakesNoSecondAction() {
+        var deleting = false
+        var saved = false
+        compose.setContent {
+            SheetFrame(
+                "Rule",
+                {},
+                done = UiAction("Save") { saved = true },
+                leadingAction = { SheetHeaderAction("Delete", { deleting = true }) },
+            ) { Text("Body") }
+        }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithContentDescription("Save").performClick()
+        compose.mainClock.advanceTimeBy(CLOSING_MILLIS)
+        compose.onNodeWithText("Delete").performClick()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(true to false, saved to deleting)
+    }
+
+    private companion object {
+        /** Into the sheet's slide away, which has not ended yet. */
+        const val CLOSING_MILLIS = 64L
     }
 }

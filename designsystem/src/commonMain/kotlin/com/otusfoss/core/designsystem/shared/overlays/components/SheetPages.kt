@@ -58,7 +58,10 @@ internal class SheetPages {
     val closeTop: (() -> Unit)? get() = top?.let { page -> { page.close() } }
 }
 
-/** One page: its [content] and what its own close and done run. They follow the sheet that opened it. */
+/**
+ * One page: its [content] and what its own close and done run. They follow the sheet that opened it,
+ * so read them when they run: a new one alone does not recompose the page.
+ */
 internal class SheetPage {
     var content: SheetContent by mutableStateOf({ _, _, _ -> })
     var close: () -> Unit = {}
@@ -144,7 +147,7 @@ internal fun SheetPagesHost(
                     Page(shown = page == top, page = page) {
                         CompositionLocalProvider(
                             LocalSheetPages provides pages,
-                        ) { page.content(this, page.close, page.done, false) }
+                        ) { page.content(this, { page.close() }, { page.done() }, false) }
                     }
                 }
             }
