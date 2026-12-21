@@ -10,6 +10,7 @@ import org.jetbrains.compose.resources.DrawableResource
 /**
  * A [SettingRow] that opens a page with [onOpen] and ends in a chevron. Its [description] holds
  * the page's current value or what the page holds, since a chevron row shows no value button.
+ * [fadesDescription] works as on [SettingRow].
  */
 @Composable
 public fun SettingPageRow(
@@ -18,8 +19,9 @@ public fun SettingPageRow(
     modifier: Modifier = Modifier,
     description: String? = null,
     icon: DrawableResource? = null,
+    fadesDescription: Boolean = false,
 ) {
-    SettingRow(title, onOpen, modifier, description, icon) {
+    SettingRow(title, onOpen, modifier, description, icon, fadesDescription = fadesDescription) {
         Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true)
     }
 }
