@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.LeadingSymbol
 import com.otusfoss.core.designsystem.shared.controls.elements.ToggleSwitch
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
@@ -54,7 +55,8 @@ import kotlin.math.min
  * [RowDensity.Compact] row drops the hairline and fits one line in
  * [Sizes.compactRowHeight]; a taller trailing control reaches into its padding instead of
  * making it taller. Inside [DependentSettings] that is not enabled, the row is dimmed and ignores
- * taps.
+ * taps. With [fadesDescription], the description is the start of something longer, such as a saved
+ * text: it stays on one line that fades out where it does not fit.
  */
 @Composable
 public fun SettingRow(
@@ -64,11 +66,12 @@ public fun SettingRow(
     description: String? = null,
     icon: DrawableResource? = null,
     density: RowDensity = RowDensity.Regular,
+    fadesDescription: Boolean = false,
     trailing: @Composable () -> Unit = {},
 ) {
     val enabled = LocalSettingsEnabled.current
     val leading: (@Composable () -> Unit)? = icon?.let { { LeadingSymbol(it, enabled = enabled) } }
-    SettingRow(title, onClick, leading, modifier, description, density, trailing)
+    SettingRow(title, onClick, leading, modifier, description, density, fadesDescription, trailing)
 }
 
 /** A [SettingRow] with [leading] before its text in place of an icon, such as an avatar. */
@@ -80,6 +83,7 @@ public fun SettingRow(
     modifier: Modifier = Modifier,
     description: String? = null,
     density: RowDensity = RowDensity.Regular,
+    fadesDescription: Boolean = false,
     trailing: @Composable () -> Unit = {},
 ) {
     SettingRowLayout(
@@ -89,6 +93,7 @@ public fun SettingRow(
         trailing,
         density,
         onClick?.let { modifier.rowButton(it) } ?: modifier,
+        fadesDescription,
     )
 }
 
@@ -152,6 +157,7 @@ private fun SettingRowLayout(
     trailing: @Composable () -> Unit,
     density: RowDensity,
     modifier: Modifier,
+    fadesDescription: Boolean = false,
 ) {
     val compact = density == RowDensity.Compact
     var first by remember { mutableStateOf(false) }
@@ -179,14 +185,7 @@ private fun SettingRowLayout(
             leading?.invoke()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap)) {
                 SettingTitle(title, compact)
-                if (description != null) {
-                    Text(
-                        description,
-                        color = OtusColors.text2,
-                        fontSize = SettingTokens.descriptionSize,
-                        lineHeight = SettingTokens.descriptionLineHeight,
-                    )
-                }
+                if (description != null) SettingDescription(description, fadesDescription)
             }
             // The row pads its content, so the control may only claim the height inside that padding.
             val inner = Sizes.compactRowHeight - SettingTokens.compactRowPadding * 2
@@ -212,6 +211,21 @@ private class RowTitle(
     val text: String,
     val info: InfoText? = null,
 )
+
+@Composable
+private fun SettingDescription(
+    text: String,
+    fades: Boolean,
+) {
+    val color = OtusColors.text2
+    val size = SettingTokens.descriptionSize
+    val lineHeight = SettingTokens.descriptionLineHeight
+    if (fades) {
+        FadingText(text, Modifier.fillMaxWidth(), color, size, lineHeight = lineHeight)
+    } else {
+        Text(text, color = color, fontSize = size, lineHeight = lineHeight)
+    }
+}
 
 @Composable
 private fun SettingTitle(
