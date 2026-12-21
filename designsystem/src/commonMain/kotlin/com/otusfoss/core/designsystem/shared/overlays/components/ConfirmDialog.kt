@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import com.otusfoss.core.designsystem.shared.controls.components.ButtonPair
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
  * Asks before a destructive change, such as removing an account or deleting a folder. [message]
@@ -22,7 +23,7 @@ public fun ConfirmDialog(
     dismissLabel: String = "Cancel",
 ) {
     DialogFrame(title, onDismiss) {
-        if (message != null) Text(message, color = OtusColors.text2)
+        if (message != null) Text(message, color = OtusColors.text2, fontSize = TypeScale.label)
         val confirm = {
             onDismiss()
             onConfirm()
