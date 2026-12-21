@@ -1,0 +1,95 @@
+package com.otusfoss.core.designsystem.mail.read.html
+
+/**
+ * A link tapped or held in an `HtmlView`: the [url] it opens, as the browser engine resolved it,
+ * and the visible [text] it shows, empty for one without text, such as an image. A null [text]
+ * means the page has a link that its markup hides from `HtmlView`, as a crafted message can do, so
+ * nothing is known about what it shows.
+ */
+public data class HtmlLink(
+    public val url: String,
+    public val text: String?,
+) {
+    /** Whether the link opens a web address, not a mail or phone link. */
+    public val isWeb: Boolean get() = url.substringBefore(':').lowercase() in WEB_SCHEMES
+}
+
+/** [html] whose links carry a mark in their address, and the visible [texts] of the marked links, by index. */
+internal class MarkedLinks(
+    val html: String,
+    val texts: List<String>,
+)
+
+/**
+ * [html] with a mark of render [key] at the end of each link's address, which names the link when
+ * it is tapped. The web view reports only an address, which several links can share and which it
+ * rewrites, so the address alone does not tell which text was tapped. A mark goes after a `#`,
+ * where a browser keeps it as written and changes nothing before it. [linkOf] takes it off again.
+ *
+ * Links to a place in the page, and mail and phone links, stay as they are.
+ */
+internal fun withLinkMarks(
+    html: String,
+    key: RenderKey,
+): MarkedLinks {
+    val scan = scanHtml(html)
+    val texts = linkTexts(html, scan)
+    val hasBase = scan.tags.any { it.name == "base" }
+    val links = scan.tags.filter { tag -> tag.name in LINKS && addresses(tag).any { isMarkable(it.value, hasBase) } }
+    val edits = links.mapIndexed { index, tag -> HtmlEdit(tag.start, tag.end, markedTag(tag, key.linkMark(index))) }
+    return MarkedLinks(html.withEdits(edits), links.map { texts[it].orEmpty() })
+}
+
+/** The link behind [url], reported by a page of render [key] whose marked links show [texts]. */
+internal fun linkOf(
+    url: String,
+    texts: List<String>,
+    key: RenderKey,
+): HtmlLink {
+    val (address, index) = key.withoutLinkMark(url) ?: return HtmlLink(url, text = null)
+    return HtmlLink(address, texts.getOrNull(index))
+}
+
+private fun addresses(tag: HtmlTag) = tag.attributes.filterKeys { it in ADDRESSES }
+
+/** A page without a `<base>` resolves an address that starts with `#` to a place in itself. */
+private fun isMarkable(
+    address: String,
+    hasBase: Boolean,
+): Boolean {
+    val start = decodedReferences(address).trimStart { it <= ' ' }
+    return when {
+        start.isEmpty() -> false
+        start.startsWith('#') -> hasBase
+        else -> start.substringBefore(':').lowercase() !in UNMARKED_SCHEMES
+    }
+}
+
+private fun markedTag(
+    tag: HtmlTag,
+    mark: String,
+): String {
+    val attributes = tag.attributes.mapValues { (name, value) -> if (name in ADDRESSES) marked(value, mark) else value }
+    val written = startTag(tag.name, attributes)
+    return if (tag.selfClosing) written.dropLast(1) + "/>" else written
+}
+
+/** A browser drops the spaces that end an address, so they go before [mark] would keep them in it. */
+private fun marked(
+    address: String,
+    mark: String,
+): String {
+    var trimmed = address.trimEnd { it <= ' ' }
+    while (true) {
+        val space = TRAILING_SPACE.find(trimmed.takeLast(LONGEST_SPACE)) ?: return trimmed + mark
+        trimmed = trimmed.dropLast(space.value.length).trimEnd { it <= ' ' }
+    }
+}
+
+private val TRAILING_SPACE = Regex("""(?:&#0{0,3}(?:9|10|13|32);?|&#[xX]0{0,3}(?:9|[aAdD]|20);?|&Tab;|&NewLine;)$""")
+private const val LONGEST_SPACE = 9
+
+private val LINKS = setOf("a", "area")
+private val ADDRESSES = setOf("href", "xlink:href")
+private val WEB_SCHEMES = setOf("http", "https")
+private val UNMARKED_SCHEMES = setOf("mailto", "tel")

@@ -36,6 +36,14 @@ The preparation reads the sender's markup in one linear scan, as a browser token
 than with regular expressions that could backtrack, so no message can stall or crash it. Only real
 tags count: an `<img>` or a `color` attribute inside a comment, a style sheet, or an attribute
 value is left alone.
+
+Each link that leaves the page carries a mark of its render at the end of its address, after a `#`,
+since the web view reports a tapped or held link only by its address. `HtmlView` takes the mark off
+and hands over an `HtmlLink`: the address as the browser engine resolved it, and the text the link
+shows. A null text means the scan did not see the link, as in a `<style>` inside an `<svg>`, so the
+caller should treat it with care. A hold goes to `onHoldLink` for web links only. Android gives the
+platform's long-press haptic; on iOS the hold replaces WebKit's own menu, whose preview would open
+the link. `LinkSheet` and `LinkWarningSheet` show a link's address with its site in bold.
 The user picks one of four themes; the app can generate one from a hue. Changing any single color saves a custom
 theme. The Otus theme with Otus blue is the palette recorded in [mail design foundations](suite/mail-design.md). See
 [decision 0014](decisions/0014-user-themes.md).

@@ -16,6 +16,7 @@ import com.otusfoss.core.designsystem.mail.read.html.policyHead
 import com.otusfoss.core.designsystem.mail.read.html.quoteFold
 import com.otusfoss.core.designsystem.mail.read.html.withDeclaredRatios
 import com.otusfoss.core.designsystem.mail.read.html.withImagePlaceholders
+import com.otusfoss.core.designsystem.mail.read.html.withLinkMarks
 import com.otusfoss.core.designsystem.mail.read.html.withLocalImages
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import kotlin.math.roundToInt
@@ -25,13 +26,15 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * A [sandboxedHtml] [document] and whether it may load remote content, so its view can match it.
  * With [localImages], it shows remote images from the device, and [imageAddresses] holds the remote
- * address of each image it loads under its render key's image addresses, by index.
+ * address of each image it loads under its render key's image addresses, by index. [linkTexts]
+ * holds what each of its marked links shows, by index; see [withLinkMarks].
  */
 internal data class SandboxedPage(
     val document: String,
     val loadRemote: Boolean,
     val localImages: Boolean = false,
     val imageAddresses: List<String> = emptyList(),
+    val linkTexts: List<String> = emptyList(),
 )
 
 /**
@@ -100,7 +103,8 @@ internal fun sandboxedPage(
         } else {
             inertAndSealed(html) + quoteFold(quote, palette, key)
         }
-    val inert = if (remote) document else inertLinks(document)
+    val links = withLinkMarks(document, key)
+    val inert = if (remote) links.html else inertLinks(links.html)
     val shown = local?.let { withLocalImages(inert, it, key, parts.placeholders) }
     val blocked = !remote && parts.placeholders
     val body = withDeclaredRatios(shown?.html ?: if (blocked) withImagePlaceholders(inert, key) else inert)
@@ -117,7 +121,7 @@ internal fun sandboxedPage(
             spacer(parts.spacers.top) +
             body +
             spacer(parts.spacers.bottom)
-    return SandboxedPage(page, remote, shown != null, shown?.addresses.orEmpty())
+    return SandboxedPage(page, remote, shown != null, shown?.addresses.orEmpty(), links.texts)
 }
 
 /**
