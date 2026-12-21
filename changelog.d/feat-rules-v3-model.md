@@ -18,6 +18,7 @@
   `SheetFrame(fitsContent)` is gone, since a page always fits its content.
 - Design system: a sheet header's done action is a check that screen readers hear by its label,
   and `SheetHeaderAction(icon)` shows an icon in place of its label, such as the trash for Delete.
+  `SheetFrame(doneIcon = null)` keeps the label, for an action a check would misname, such as Undo.
 - Design system: smaller chevron symbols (`chevron_left`, `chevron_right`, `expand_more`,
   `expand_less`), a 26 dp panel back chevron, and `StripTokens.chevronEnd`, which lines up every
   strip's chevron; `ReadTokens.slimEnd` is gone.

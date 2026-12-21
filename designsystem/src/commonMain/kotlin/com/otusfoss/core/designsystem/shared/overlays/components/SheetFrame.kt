@@ -37,8 +37,8 @@ import org.jetbrains.compose.resources.DrawableResource
 /**
  * A modal sheet that slides up from the bottom edge, titled [title]. Its [done] action, the scrim,
  * Back, and swiping down anywhere on it all slide it away; then [done] runs its action and the
- * others run [onDismiss]. Without a [closeButton], the title is centered and [done] is a text button
- * at the header's end, with [leadingAction] opposite it on the same slide-away-then-done path. With
+ * others run [onDismiss]. Without a [closeButton], the title is centered and [done] is [doneIcon] at
+ * the header's end, or its label without an icon, as for an Undo that a check would misname, with [leadingAction] opposite it on the same slide-away-then-done path. With
  * a [closeButton], the title starts the header and a ✕ ends it, for choices that act at once, and
  * [done] becomes a full-width primary button under [content]. The sheet is as tall as its content,
  * up to most of the screen; content with a weighted child fills that height. The keyboard lifts the
@@ -53,6 +53,7 @@ public fun SheetFrame(
     done: UiAction? = UiAction("Done", onClick = onDismiss),
     closeButton: Boolean = false,
     leadingAction: (@Composable (done: () -> Unit) -> Unit)? = null,
+    doneIcon: DrawableResource? = Res.drawable.symbol_check,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     SheetSurface(title, onDismiss, onDone = { done?.onClick?.invoke() }) { close, finish, closing ->
@@ -66,6 +67,7 @@ public fun SheetFrame(
                 onDone = done?.let { finish },
                 doneLabel = done?.label.orEmpty(),
                 doneEnabled = done?.enabled != false && !closing,
+                doneIcon = doneIcon,
                 leadingAction = leadingAction?.let { action -> { action(finish) } },
             )
             content()
@@ -75,7 +77,7 @@ public fun SheetFrame(
 
 /**
  * The grab handle, the centered [title], [leadingAction] at the start, and at the end, unless
- * [onDone] is null, a check that screen readers hear as [doneLabel], such as Save or Create.
+ * [onDone] is null, [doneIcon], which screen readers hear as [doneLabel], such as Save or Create.
  */
 @Composable
 private fun SheetHeader(
@@ -83,6 +85,7 @@ private fun SheetHeader(
     onDone: (() -> Unit)?,
     doneEnabled: Boolean = true,
     doneLabel: String = "Done",
+    doneIcon: DrawableResource? = null,
     leadingAction: (@Composable () -> Unit)? = null,
 ) {
     Box(Modifier.fillMaxWidth().height(ChoiceSheetTokens.headerHeight)) {
@@ -101,7 +104,7 @@ private fun SheetHeader(
                 Modifier.align(Alignment.CenterEnd),
                 color = OtusColors.text1,
                 enabled = doneEnabled,
-                icon = Res.drawable.symbol_check,
+                icon = doneIcon,
             )
         }
     }

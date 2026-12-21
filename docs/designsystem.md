@@ -131,7 +131,8 @@ parameter only when a caller needs it.
 
 - **Sheet or popup.** Tasks and choices open a sheet. A popup is only for a warning or an
   irreversible confirmation (`ConfirmDialog`, `Confirmation`).
-- **Sheets.** `SheetFrame` is the one sheet chrome: a title with Done, or with `closeButton` a ✕
+- **Sheets.** `SheetFrame` is the one sheet chrome: a title with a check for Done (or its label
+  with `doneIcon = null`, such as Undo), or with `closeButton` a ✕
   and the confirm button at the bottom. `ListSheet` adds a search slot and Clear for sheets that
   list things, whose list may end with a `SheetFootnote`. `ChoiceSheet` picks one option, at once or on Done with `saveOnDone`.
 - **Rows that pick.** `PickRow` with a `PickMark` (radio, checkbox, check, check circle, or card) is
