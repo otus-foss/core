@@ -15,6 +15,9 @@ public enum class InputKind(
     Url(KeyboardType.Uri),
     Email(KeyboardType.Email),
     Phone(KeyboardType.Phone),
+
+    /** A number that may have a decimal point, such as a size. */
+    Decimal(KeyboardType.Decimal),
     Password(KeyboardType.Password, ContentType.Password),
 
     /** The name an account signs in with, often an email address, on the email keyboard. */

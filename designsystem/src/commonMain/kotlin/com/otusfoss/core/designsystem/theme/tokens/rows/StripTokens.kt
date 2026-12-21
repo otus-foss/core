@@ -24,6 +24,9 @@ public object StripTokens {
     public val titleSize: TextUnit = 15.sp
     public val chevronSize: Dp = 20.dp
 
+    /** From a strip's end to its chevron, the same in every strip, so stacked strips' chevrons line up. */
+    public val chevronEnd: Dp = 20.dp
+
     /** A newsletter strip's leading symbol. */
     public val iconSize: Dp = 24.dp
 

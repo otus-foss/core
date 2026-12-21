@@ -17,8 +17,8 @@ class PickMarkViewScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    // One row per look: radio, checkbox, check circle, check, card checkbox; unchosen then chosen.
-    // A single-choice card draws nothing, so it is left out.
+    // One row per look: checkbox, check circle, card checkbox; unchosen then chosen.
+    // A single-choice fill or card draws nothing, so both are left out.
     @Test
     fun marks() =
         compose.screenshot("pick_mark_view") {
@@ -37,10 +37,8 @@ class PickMarkViewScreenshotTest {
 
     private val looks =
         listOf(
-            false to PickStyle.Mark,
-            true to PickStyle.Mark,
+            true to PickStyle.Fill,
             false to PickStyle.CheckCircle,
-            false to PickStyle.Check,
             true to PickStyle.Card,
         )
 }

@@ -17,7 +17,7 @@ public enum class PanelNavigationIcon(
     internal val size: Dp,
     private val inkStart: Float,
 ) {
-    Back(Res.drawable.symbol_chevron_left, PanelTokens.navigationIconSize, inkStart = 6.769f / 24f),
+    Back(Res.drawable.symbol_chevron_left, PanelTokens.navigationIconSize, inkStart = 7.762f / 24f),
     Close(Res.drawable.symbol_close, PanelTokens.closeIconSize, inkStart = 2.383f / 24f),
     ;
 

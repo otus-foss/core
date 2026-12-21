@@ -22,6 +22,9 @@ internal object ChoiceSheetTokens {
     /** Space between the default option's group and the rest. */
     val groupGap = 20.dp
 
+    /** How far a nested option steps in: room for a full corner on each side of the step. */
+    val nestStep = CornerTokens.row * 2
+
     /** A downward fling faster than this closes the sheet, wherever it is released. */
     val dismissVelocity = 600.dp
 
