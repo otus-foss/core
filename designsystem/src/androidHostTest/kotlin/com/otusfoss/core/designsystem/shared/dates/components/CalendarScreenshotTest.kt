@@ -11,14 +11,14 @@ import com.otusfoss.core.dateformat.DateFormatPreference
 import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
 import com.otusfoss.core.designsystem.shared.pages.components.PageText
+import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 
 /**
- * DateRangePicker reads today from the system clock and opens on today's month without a start,
- * so every shot passes a start date in a past month and none shows the unselected state.
+ * Today is pinned, and every shot passes a start date, since the picker opens on its month.
  */
 @RunWith(RobolectricTestRunner::class)
 class CalendarScreenshotTest {
@@ -35,14 +35,22 @@ class CalendarScreenshotTest {
     fun rangeAcrossMonths() =
         compose.screenScreenshot("date_range_picker_across_months") { Range("2024-02-26", "2024-03-06") }
 
+    @Test
+    fun rangeFromToday() =
+        compose.screenScreenshot("date_range_picker_from_today") {
+            Range("2026-10-30", "2026-11-13", RangeDays.FromToday)
+        }
+
     @Composable
     private fun Range(
         start: String,
         end: String?,
+        days: RangeDays = RangeDays.UntilToday,
     ) {
         Box(Modifier.fillMaxSize().padding(16.dp)) {
             PageText {
-                DateRangePicker(start, end, DateFormatter(DateFormatPreference.YearMonthDayDashes)) { _, _ -> }
+                val dates = DateFormatter(DateFormatPreference.YearMonthDayDashes)
+                DateRangePicker(start, end, dates, days, LocalDate(2026, 10, 30)) { _, _ -> }
             }
         }
     }

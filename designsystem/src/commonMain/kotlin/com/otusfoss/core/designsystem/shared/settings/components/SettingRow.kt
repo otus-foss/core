@@ -15,6 +15,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +35,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.ToggleSwitch
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoText
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoTip
+import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.designsystem.shared.rows.components.topHairline
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -177,21 +179,30 @@ private fun SettingRowLayout(
         val content = if (LocalSettingsEnabled.current) LocalContentColor.current else OtusColors.text3
         CompositionLocalProvider(LocalContentColor provides content) {
             leading?.invoke()
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap)) {
+            Column(Modifier.weight(1f)) {
                 SettingTitle(title, compact)
-                if (description != null) {
-                    Text(
-                        description,
-                        color = OtusColors.text2,
-                        fontSize = SettingTokens.descriptionSize,
-                        lineHeight = SettingTokens.descriptionLineHeight,
-                    )
-                }
+                SettingDescription(description)
             }
             // The row pads its content, so the control may only claim the height inside that padding.
             val inner = Sizes.compactRowHeight - SettingTokens.compactRowPadding * 2
             if (compact) Box(Modifier.overlapHeight(inner)) { trailing() } else trailing()
         }
+    }
+}
+
+/** The row's [text], whose space opens and closes when it appears or goes, still showing the last one. */
+@Composable
+private fun SettingDescription(text: String?) {
+    var last by remember { mutableStateOf(text) }
+    SideEffect { if (text != null) last = text }
+    Collapsible(text != null) {
+        Text(
+            text ?: last.orEmpty(),
+            Modifier.padding(top = SettingTokens.textGap),
+            color = OtusColors.text2,
+            fontSize = SettingTokens.descriptionSize,
+            lineHeight = SettingTokens.descriptionLineHeight,
+        )
     }
 }
 
