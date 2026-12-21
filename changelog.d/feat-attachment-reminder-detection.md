@@ -1,0 +1,1 @@
+- Design system: `ConfirmDialog` takes an `alternative`, an action in Cancel's place.
