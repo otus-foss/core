@@ -14,6 +14,9 @@ public object JmapCapability {
     public const val MAIL: String = "urn:ietf:params:jmap:mail"
     public const val SUBMISSION: String = "urn:ietf:params:jmap:submission"
     public const val CALENDARS: String = "urn:ietf:params:jmap:calendars"
+
+    /** The server reads iCalendar files with `CalendarEvent/parse`. */
+    public const val CALENDARS_PARSE: String = "urn:ietf:params:jmap:calendars:parse"
     public const val CONTACTS: String = "urn:ietf:params:jmap:contacts"
 
     /** Sieve script management (RFC 9661). */
