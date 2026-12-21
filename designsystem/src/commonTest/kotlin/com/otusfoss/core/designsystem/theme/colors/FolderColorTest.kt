@@ -39,6 +39,21 @@ class FolderColorTest {
         )
     }
 
+    @Test
+    fun aServersColorBecomesTheClosestOne() {
+        val nearest =
+            mapOf(
+                "#3d6fe3" to FolderColor.Blue,
+                "#FF9500" to FolderColor.Orange,
+                "#e6194b" to FolderColor.Red,
+                "teal" to FolderColor.Teal,
+                "#808080" to FolderColor.Default,
+                "papayawhip" to FolderColor.Default,
+                null to FolderColor.Default,
+            )
+        assertEquals(nearest, nearest.mapValues { (css, _) -> FolderColor.nearest(css) })
+    }
+
     private companion object {
         const val MIN_CONTRAST = 3f
     }

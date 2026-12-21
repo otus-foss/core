@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.theme.colors
 
 import androidx.compose.ui.graphics.Color
+import kotlin.math.abs
 
 /**
  * A color the user gives one of their folders. It tints only the folder's icon. Apps store its
@@ -39,5 +40,36 @@ public enum class FolderColor(
     public companion object {
         /** The color stored as [name], or [Default] for null and names it does not know. */
         public fun named(name: String?): FolderColor = entries.firstOrNull { it.name == name } ?: Default
+
+        /**
+         * The color closest in hue to [css], a hex value such as `#3d6fe3` or one of these colors'
+         * names, as a calendar on a server has it; [Default] for grays and what it cannot read.
+         */
+        public fun nearest(css: String?): FolderColor {
+            val exact = css?.let(::parseHexColor)?.toHsl()
+            return when {
+                exact == null -> entries.firstOrNull { it.name.equals(css, ignoreCase = true) } ?: Default
+                exact.saturation < LEAST_SATURATION -> Default
+                else -> closestTo(exact.hue)
+            }
+        }
+
+        /** Compares the dark themes' shades, since darkening orange and yellow for light ones shifts their hue. */
+        private fun closestTo(hue: Float): FolderColor =
+            entries
+                .mapNotNull { color -> color.onDark?.let { color to hueDistance(it.toHsl().hue, hue) } }
+                .minBy { (_, distance) -> distance }
+                .first
     }
 }
+
+/** How far apart two hues are around the color wheel, up to half a turn. */
+private fun hueDistance(
+    first: Float,
+    second: Float,
+): Float = abs(first - second).let { minOf(it, FULL_TURN - it) }
+
+private const val FULL_TURN = 360f
+
+/** Below this a color reads as gray, whatever its hue. */
+private const val LEAST_SATURATION = 0.15f
