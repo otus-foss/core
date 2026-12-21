@@ -115,9 +115,9 @@ down for that, and code that draws its own rounded rectangles caps the radius it
 
 | Step | Radius | For |
 | --- | --- | --- |
-| `tiny` | 4 dp | The ends of a date range, and where grouped entry cards meet |
+| `tiny` | 4 dp | Where grouped entry cards meet |
 | `small` | 8 dp | Compact chips and sketch bars |
-| `chip` | 10 dp | Chips, value buttons, and tokens |
+| `chip` | 10 dp | Chips, value buttons, tokens, and the ends of a date range |
 | `button` | 15 dp | Search fields and cards inside cards |
 | `panel` | 16 dp | The control panel and the panels that grow out of it |
 | `row` | 18 dp | Rows and cards inside pages, menus, and sheets |

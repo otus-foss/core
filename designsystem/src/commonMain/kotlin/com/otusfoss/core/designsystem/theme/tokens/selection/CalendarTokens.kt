@@ -25,7 +25,7 @@ internal object CalendarTokens {
     public val alternateMonthBackground: Color get() = OtusColors.bgRegular
     public val monthCornerRadius: Dp = CornerTokens.chip
     public val markerEdgeInset: Dp = 2.dp
-    public val endpointRadius: Dp = CornerTokens.tiny
+    public val endpointRadius: Dp = CornerTokens.chip
     public val rangeInset: Dp = 4.dp
     public const val DAYS_PER_WEEK: Int = 7
 
