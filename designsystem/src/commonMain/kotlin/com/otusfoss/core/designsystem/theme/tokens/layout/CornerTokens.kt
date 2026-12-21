@@ -18,13 +18,16 @@ internal object CornerTokens {
     /** How far each corner eases into its edges, as in Figma's corner smoothing; 0.6 matches iOS. */
     const val SMOOTHING: Float = 0.6f
 
-    /** The ends of a date range in the calendar, and where grouped entry cards meet. */
+    /** Where grouped entry cards meet. */
     val tiny: Dp = 4.dp
 
     /** Compact rule chips and the bars of a theme sketch. */
     val small: Dp = 8.dp
 
-    /** Chips, value buttons, and tokens, such as recipients, quotes, and dates. */
+    /**
+     * Chips, value buttons, and tokens, such as recipients, quotes, and dates, and the ends of a
+     * date range in the calendar.
+     */
     val chip: Dp = 10.dp
 
     /** Search fields and theme cards. */

@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.theme.colors
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import kotlin.math.abs
 import kotlin.math.pow
 
 /**
@@ -119,6 +120,26 @@ public class FolderColor private constructor(
             return if (step != null && step <= MAX_STEP) FolderColor(base, step) else Default
         }
 
+        /**
+         * The color closest in hue to [css], a hex value such as `#3d6fe3` or one of these colors'
+         * names, as a calendar on a server has it; [Default] for grays and what it cannot read.
+         */
+        public fun nearest(css: String?): FolderColor {
+            val exact = css?.let(::parseHexColor)?.toHsl()
+            return when {
+                exact == null -> entries.firstOrNull { it.name.equals(css, ignoreCase = true) } ?: Default
+                exact.saturation < LEAST_SATURATION -> Default
+                else -> closestTo(exact.hue)
+            }
+        }
+
+        /** Compares the dark themes' shades, since darkening orange and yellow for light ones shifts their hue. */
+        private fun closestTo(hue: Float): FolderColor =
+            entries
+                .mapNotNull { color -> color.base?.onDark?.let { color to hueDistance(it.toHsl().hue, hue) } }
+                .minBy { (_, distance) -> distance }
+                .first
+
         private const val DEFAULT_NAME = "Default"
         private const val CHROMA_PER_STEP = 0.8f
         private const val LIGHTNESS_NUDGE = 0.01f
@@ -131,3 +152,14 @@ private fun OtusPalette.reads(color: Color): Boolean =
     listOf(bgDark, bgRegular, accentDark, selectedFill).all { contrast(color, it) >= FOLDER_CONTRAST }
 
 private const val FOLDER_CONTRAST = 3f
+
+/** How far apart two hues are around the color wheel, up to half a turn. */
+private fun hueDistance(
+    first: Float,
+    second: Float,
+): Float = abs(first - second).let { minOf(it, FULL_TURN - it) }
+
+private const val FULL_TURN = 360f
+
+/** Below this a color reads as gray, whatever its hue. */
+private const val LEAST_SATURATION = 0.15f

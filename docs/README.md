@@ -9,6 +9,7 @@
 | [`jmap`](jmap.md) | `com.otusfoss.core:jmap` | JMAP client (RFC 8620), account lookup, login lifecycle, and protected login storage |
 | [`jscontact`](contacts.md) | `com.otusfoss.core:jscontact` | JSContact cards (RFC 9553) |
 | [`jmap-contacts`](contacts.md) | `com.otusfoss.core:jmap-contacts` | JMAP for Contacts (RFC 9610) |
+| [`jmap-calendars`](suite/jmap-features.md#calendars) | `com.otusfoss.core:jmap-calendars` | JMAP Calendars (IETF draft) |
 | [`jmap-push`](push.md) | `com.otusfoss.core:jmap-push` | JMAP push subscriptions |
 | [`dateformat`](dateformat.md) | `com.otusfoss.core:dateformat` | Date display, with day, month, and time names |
 | [`avatar`](avatar.md) | `com.otusfoss.core:avatar` | Contact photos, website icons, and generated initials |
