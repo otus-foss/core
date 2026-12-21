@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.theme.tokens.overlays
 
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 
@@ -10,7 +9,6 @@ internal object ChoiceSheetTokens {
     val handleHeight = 4.dp
     val handleTop = 8.dp
     val headerHeight = 64.dp
-    val titleSize = 18.sp
     val optionPadding = Spacing.gutter
     val optionGap = 12.dp
 

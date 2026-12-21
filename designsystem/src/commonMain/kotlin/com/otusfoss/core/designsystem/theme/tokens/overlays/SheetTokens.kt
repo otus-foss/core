@@ -18,7 +18,7 @@ public object SheetTokens {
 
     /** Above and below a two-line selection row's text. */
     public val rowPadding: Dp = 8.dp
-    public val titleSize: TextUnit = 22.sp
+    public val titleSize: TextUnit = 18.sp
     public val detailSize: TextUnit = TypeScale.detail
 
     /** A form field of several lines: its height while its text is short, and the inset above and below the text. */
