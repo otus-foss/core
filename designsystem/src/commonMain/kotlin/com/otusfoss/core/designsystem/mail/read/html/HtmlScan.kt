@@ -9,7 +9,8 @@ internal fun scanHtml(html: String): HtmlScan = HtmlScanner(html).scan()
 
 /**
  * What [scanHtml] found: the [tags] in order, the [rawTexts] they enclose, and where the
- * [comments] are, along with the other markup that a browser reads as one. Markup cut off at the end starts at [keep], and [tail] closes a comment or raw text element left open there.
+ * [comments] are, along with the other markup that a browser reads as one. Markup cut off at the
+ * end starts at [keep], and [tail] closes a comment or raw text element left open there.
  */
 internal class HtmlScan(
     val tags: List<HtmlTag>,

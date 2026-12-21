@@ -5,9 +5,9 @@ import kotlin.uuid.Uuid
 
 /**
  * Names that one rendered document uses and its own markup cannot guess: the link its image
- * placeholders open, which `HtmlView` accepts only exactly, the marks on its links, the addresses of the images it shows
- * from the device, and the prefix of its added classes, so the message's style sheets cannot
- * select them.
+ * placeholders open, which `HtmlView` accepts only exactly, the marks on its links, the addresses
+ * of the images it shows from the device, and the prefix of its added classes, so the message's
+ * style sheets cannot select them.
  */
 internal class RenderKey(
     nonce: String,

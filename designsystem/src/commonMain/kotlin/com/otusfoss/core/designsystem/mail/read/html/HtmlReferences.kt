@@ -14,9 +14,9 @@ private fun referenced(
 ): String? {
     val (decimal, hex, name) = match.destructured
     return when {
-        decimal.isNotEmpty() -> codePointText(decimal, radix = 10)
+        decimal.isNotEmpty() -> codePointText(decimal, DECIMAL)
 
-        hex.isNotEmpty() -> codePointText(hex, radix = 16)
+        hex.isNotEmpty() -> codePointText(hex, HEX)
 
         match.value.endsWith(';') -> NAMED[name] ?: UNCLOSED[name]
 
@@ -48,7 +48,10 @@ private fun pairedText(offset: Int): String =
 
 private val REFERENCE = Regex("""&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|([a-zA-Z]+));?""")
 
-private val SURROGATES = 0xD800..0xDFFF
+private const val DECIMAL = 10
+private const val HEX = 16
+
+private val SURROGATES = '\uD800'.code..'\uDFFF'.code
 private const val LOW_SURROGATE = 0xDC00
 private const val FIRST_PAIRED = 0x10000
 private const val LAST_CODE_POINT = 0x10FFFF

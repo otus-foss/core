@@ -127,8 +127,9 @@ private class PageSession(
 
 /**
  * Keeps every navigation out of the view; a tapped openable link goes to the [callbacks]' link
- * opener with its text from [linkTexts], a held web link to their hold, and a tapped image placeholder to their show remote. With [images], the page's requests
- * go to them. Once the page lays out, it scrolls as its [session] says.
+ * opener with its text from [linkTexts], a held web link to their hold, and a tapped image
+ * placeholder to their show remote. With [images], the page's requests go to them. Once the page
+ * lays out, it scrolls as its [session] says.
  */
 private class LinkClient(
     private val key: RenderKey,

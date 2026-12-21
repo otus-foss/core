@@ -27,12 +27,6 @@ import com.otusfoss.core.designsystem.theme.tokens.content.LinkTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
-/** A web address as [text], whose [site], the part someone had to register, stands out in bold. */
-public data class LinkAddress(
-    public val text: String,
-    public val site: IntRange?,
-)
-
 /**
  * Shows where a held link goes: its whole [address], with [onCopy] and [onOpen]. A long address
  * wraps, and scrolls once the sheet is full. The ✕, the scrim, Back, and swiping down close it.

@@ -33,9 +33,10 @@ internal fun withLinkMarks(
     key: RenderKey,
 ): MarkedLinks {
     val scan = scanHtml(html)
-    val texts = linkTexts(html, scan)
     val hasBase = scan.tags.any { it.name == "base" }
     val links = scan.tags.filter { tag -> tag.name in LINKS && addresses(tag).any { isMarkable(it.value, hasBase) } }
+    if (links.isEmpty()) return MarkedLinks(html, emptyList())
+    val texts = linkTexts(html, scan)
     val edits = links.mapIndexed { index, tag -> HtmlEdit(tag.start, tag.end, markedTag(tag, key.linkMark(index))) }
     return MarkedLinks(html.withEdits(edits), links.map { texts[it].orEmpty() })
 }
