@@ -43,7 +43,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * The borderless editor for [text], below the header lines of a message. It grows with the text
  * and takes taps across the area the caller gives it. [placeholder] shows in `text3` while it is
- * empty and names it to accessibility services. Links draw in the accent. Each image shows what
+ * empty. [label] names it to accessibility services, the placeholder unless a label on screen
+ * names it otherwise. Links draw in the accent. Each image shows what
  * [images] gives for its `src` between the text around it, a box until it gives one. A tap
  * selects it for an [ImageBar], see [selectedImageSizing]; Backspace at the start of the text
  * after an image removes it.
@@ -54,20 +55,21 @@ public fun RichTextBody(
     placeholder: String,
     modifier: Modifier = Modifier,
     images: @Composable (source: String) -> EditableImage? = { null },
+    label: String = placeholder,
 ) {
     val linkColor = OtusColors.accentLight
     val blocks = text.blocks.toList()
     SideEffect { blocks.filterIsInstance<RichBlock.Text>().forEach { it.state.config.linkColor = linkColor } }
     val only = blocks.singleOrNull() as? RichBlock.Text
     if (only != null) {
-        TextBlock(text, only, index = 0, placeholder, modifier)
+        TextBlock(text, only, index = 0, TextNames(placeholder, label), modifier)
         return
     }
     Column(modifier.fillMaxWidth()) {
         blocks.forEachIndexed { index, block ->
             key(block) {
                 when (block) {
-                    is RichBlock.Text -> TextBlock(text, block, index, placeholder, Modifier)
+                    is RichBlock.Text -> TextBlock(text, block, index, TextNames(placeholder, label), Modifier)
                     is RichBlock.Image -> ImageBlock(text, block, images(block.source))
                 }
             }
@@ -75,13 +77,19 @@ public fun RichTextBody(
     }
 }
 
-/** One run of text; the first names the editor and shows [placeholder] while all the text is empty. */
+/** What the editor shows while empty, and what screen readers call it. */
+private class TextNames(
+    val placeholder: String,
+    val label: String,
+)
+
+/** One run of text; the first names the editor and shows the placeholder while all the text is empty. */
 @Composable
 private fun TextBlock(
     text: RichText,
     block: RichBlock.Text,
     index: Int,
-    placeholder: String,
+    names: TextNames,
     modifier: Modifier,
 ) {
     val style = panelTextStyle()
@@ -109,14 +117,14 @@ private fun TextBlock(
                     val removesImage = backspace && atStart && index > 0
                     if (removesImage) text.images.removeBefore(index)
                     removesImage
-                }.semantics { contentDescription = if (index == 0) placeholder else "$placeholder, continued" },
+                }.semantics { contentDescription = if (index == 0) names.label else "${names.label}, continued" },
         textStyle = style,
         cursorBrush = SolidColor(OtusColors.accentLight),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         decorationBox = { field ->
             Box(Modifier.padding(horizontal = PageTokens.textInset, vertical = PageTokens.contentInset)) {
                 if (index == 0 && text.text.isEmpty() && text.images.sources.isEmpty()) {
-                    Text(placeholder, style = style, color = OtusColors.text3)
+                    Text(names.placeholder, style = style, color = OtusColors.text3)
                 }
                 field()
             }
