@@ -9,3 +9,4 @@
 - Design system: a settings row's description opens and closes its space when it appears or goes,
   instead of jumping.
 - Design system: the title of a disabled settings row is dimmed on a page too, not only its icon.
+- Design system: a `ValueButton` value that does not fit fades out instead of ending in an ellipsis.
