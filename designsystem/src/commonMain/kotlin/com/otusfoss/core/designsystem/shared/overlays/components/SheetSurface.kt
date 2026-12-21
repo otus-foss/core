@@ -19,9 +19,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -160,10 +162,11 @@ private val BottomAndSides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizo
 /**
  * The tallest a sheet has been, in px, while [holding]. It grows during layout, which must not
  * write snapshot state. A page change lets go of it, so the sheet can fit a shorter page.
+ * [holding] is snapshot state, so letting go measures the sheet again.
  */
 internal class HeldHeight {
     var px: Int = 0
-    var holding: Boolean = true
+    var holding: Boolean by mutableStateOf(true)
         private set
 
     fun release() {

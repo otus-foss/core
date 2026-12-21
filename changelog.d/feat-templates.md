@@ -10,3 +10,5 @@
 - Design system: `Subpage` takes a header `action` and `scrolls = false` for content that fills the
   page. `RichTextField` is the form field for formatted text, and `RichTextBody` takes a `label`.
 - Design system: `RichText.htmlWithoutImages` is the text without its images.
+- Design system: a sheet page shorter than the one before it now shrinks the sheet, which used to
+  keep the taller height.
