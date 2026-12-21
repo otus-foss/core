@@ -166,26 +166,35 @@ private fun SummaryLine(
             if (index > 0) Word(if (any) "or" else "and", dim = true)
             val label = line.label.takeUnless { index > 0 && lines[index - 1].label == it }
             val lower = join != null || index > 0
-            label?.let { Word(if (lower) it.replaceFirstChar(Char::lowercaseChar) else it, dim = false) }
-            line.value.segments
-                .fold(emptyList<List<RuleSegment>>()) { runs, segment ->
-                    val last = runs.lastOrNull()
-                    if (last != null &&
-                        (last.first().style == RuleSegmentStyle.Dim) == (segment.style == RuleSegmentStyle.Dim)
-                    ) {
-                        runs.dropLast(1) + listOf(last + segment)
-                    } else {
-                        runs + listOf(listOf(segment))
-                    }
-                }.forEach { run ->
-                    if (run.first().style == RuleSegmentStyle.Dim) {
-                        Word(run.joinToString("") { it.text }.trim(), dim = true)
-                    } else {
-                        ValueTag(RuleChipValue(run))
-                    }
-                }
+            LineWords(if (lower) label?.replaceFirstChar(Char::lowercaseChar) else label, line.value)
         }
     }
+}
+
+/** One line's [label], unless it is null, then [value] with its dim words as text and the rest in tags. */
+@Composable
+internal fun LineWords(
+    label: String?,
+    value: RuleChipValue,
+) {
+    label?.let { Word(it, dim = false) }
+    value.segments
+        .fold(emptyList<List<RuleSegment>>()) { runs, segment ->
+            val last = runs.lastOrNull()
+            if (last != null &&
+                (last.first().style == RuleSegmentStyle.Dim) == (segment.style == RuleSegmentStyle.Dim)
+            ) {
+                runs.dropLast(1) + listOf(last + segment)
+            } else {
+                runs + listOf(listOf(segment))
+            }
+        }.forEach { run ->
+            if (run.first().style == RuleSegmentStyle.Dim) {
+                Word(run.joinToString("") { it.text }.trim(), dim = true)
+            } else {
+                ValueTag(RuleChipValue(run))
+            }
+        }
 }
 
 @Composable

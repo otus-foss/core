@@ -5,9 +5,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -45,54 +46,51 @@ import org.jetbrains.compose.resources.DrawableResource
  * One rule condition in an outline: a fixed label column, a slot with an avatar or grey icon, and
  * the value, which ends in an ellipsis when it is too long. A [RowDensity.Compact] chip is 24 dp
  * tall for a folder row: its label takes only the width it needs, its avatar is 16 dp, and it
- * leaves out the icon. With [labelIcon], as in the rule editor, the line's icon stands in for
- * its label at the start and screen readers hear the label; a person's avatar follows it, and a
- * line with no value shows its label as the text. With [onClick], the whole chip is one button. It fits its content unless
- * [modifier] gives it a width.
+ * leaves out the icon. As a [sentence], as in the rule editor, it reads like a [RuleSummary]'s line:
+ * the icon, the label, and the value in a tag, on more lines when they do not fit one. With [onClick], the whole chip is one button. It
+ * fits its content unless [modifier] gives it a width.
  */
 @Composable
 public fun RuleChip(
     line: RuleChipLine,
     modifier: Modifier = Modifier,
     density: RowDensity = RowDensity.Regular,
-    labelIcon: Boolean = false,
+    sentence: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val compact = density == RowDensity.Compact
     val shape = SmoothCornerShape(if (compact) RuleChipTokens.compactRadius else RuleChipTokens.radius)
+    val target = modifier.valueOutline(shape).ruleTarget(onClick, shape)
+    if (sentence) {
+        SentenceRow(line, target.padding(horizontal = RuleChipTokens.padding))
+        return
+    }
     val row =
-        modifier
-            .valueOutline(shape)
-            .ruleTarget(onClick, shape)
+        target
             .height(if (compact) RuleChipTokens.compactHeight else RuleChipTokens.height)
             .padding(horizontal = if (compact) RuleChipTokens.compactPadding else RuleChipTokens.padding)
-    if (labelIcon) IconLineRow(line, row) else RuleLineRow(line, compact, row)
+    RuleLineRow(line, compact, row)
 }
 
-/** [line] as its icon, read out as its label, then its value, or its label when it has none. */
+/** [line] as its icon, then the words and tags a [RuleSummary] shows for it. */
 @Composable
-private fun IconLineRow(
+private fun SentenceRow(
     line: RuleChipLine,
     modifier: Modifier,
 ) {
     Row(
-        modifier,
+        modifier.heightIn(min = RuleChipTokens.height).padding(vertical = RuleChipTokens.sentencePadding),
         horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(RuleChipTokens.slot).semantics { contentDescription = line.label },
-            contentAlignment = Alignment.Center,
-        ) {
+        Box(Modifier.size(RuleChipTokens.slot), contentAlignment = Alignment.Center) {
             line.icon?.let { SlotIcon(it) }
         }
-        line.avatar?.let { PersonAvatar(it, RuleChipTokens.slot) }
-        RuleValue(
-            line.value.takeIf { it.segments.isNotEmpty() } ?: RuleChipValue(listOf(RuleSegment(line.label))),
-            Modifier.weight(1f, fill = false),
-            RuleChipTokens.valueSize,
-            RuleChipTokens.valueLineHeight,
-        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.summaryWordGap),
+            verticalArrangement = Arrangement.spacedBy(RuleChipTokens.summaryWordGap),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) { LineWords(line.label, line.value) }
     }
 }
 

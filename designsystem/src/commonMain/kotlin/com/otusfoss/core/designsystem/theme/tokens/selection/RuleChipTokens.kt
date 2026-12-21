@@ -27,6 +27,9 @@ internal object RuleChipTokens {
     val valueSize: TextUnit = 15.sp
     val valueLineHeight: TextUnit = 20.sp
 
+    /** Above and below a chip that reads as a sentence, so its lines keep clear of the outline. */
+    val sentencePadding: Dp = 5.dp
+
     /** The one-line chip under a folder's name, sized to its content without a label column. */
     val compactHeight: Dp = 24.dp
     val compactRadius: Dp = CornerTokens.small
