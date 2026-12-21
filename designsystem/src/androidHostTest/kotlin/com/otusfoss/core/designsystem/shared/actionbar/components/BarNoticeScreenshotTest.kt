@@ -19,7 +19,7 @@ class BarNoticeScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    /** A short notice, and one whose text ends in an ellipsis before the button. */
+    /** A short notice, and one whose text fades out before the button. */
     @Test
     fun shortAndLong() =
         compose.screenshot("bar_notice") {

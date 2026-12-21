@@ -15,7 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -31,7 +31,7 @@ import org.jetbrains.compose.resources.DrawableResource
 /**
  * A strip just above a page's action bar that says what the bar's main action will do differently,
  * such as "Scheduled for Mon 19 Oct, 8:00": an [icon], the [text], and an [actionLabel] button
- * that runs [onAction], such as Change.
+ * that runs [onAction], such as Change. Text that does not fit fades out before the button.
  */
 @Composable
 public fun BarNotice(
@@ -50,14 +50,7 @@ public fun BarNotice(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Symbol(icon)
-        Text(
-            text,
-            Modifier.weight(1f),
-            style = panelTextStyle(),
-            fontSize = ActionBarTokens.subtitleSize,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        FadingText(text, Modifier.weight(1f), OtusColors.text1, ActionBarTokens.subtitleSize)
         NoticeButton(actionLabel, onAction)
     }
 }
