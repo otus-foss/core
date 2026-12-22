@@ -8,8 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_content_copy
 import com.otusfoss.core.designsystem.resources.symbol_event
@@ -77,6 +79,24 @@ class CompactContentRowDatesScreenshotTest {
 
     @Test
     fun rowsBlack() = compose.pageScreenshot("compact_row_dates_black", ThemeChoice(ThemeBase.Black).palette) { Rows() }
+
+    /** A date that starts with its day still reads day first. */
+    @Test
+    fun rowsRightToLeft() =
+        compose.pageScreenshot("compact_row_dates_rtl") {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { DayFirst() }
+        }
+
+    @Composable
+    private fun DayFirst() {
+        Column(
+            Modifier.background(OtusColors.bgRegular).padding(InboxTokens.pageInset),
+            verticalArrangement = Arrangement.spacedBy(EntryTokens.gap),
+        ) {
+            Row(0, bill.copy(trailing = "29 Jan"), "WB")
+            Row(1, ticket.copy(trailing = "12 Mar", trailingLeads = true), "HZ", read = true)
+        }
+    }
 
     @Test
     @Config(qualifiers = "w320dp-h800dp-mdpi")

@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.shared.controls.elements.CountPill
 import com.otusfoss.core.designsystem.shared.rows.components.EntryCard
@@ -104,6 +105,8 @@ private fun TrailingEnd(
 ) {
     val count = text.countIn(CountPlacement.BeforeTrailing)
     if (count != null) CountPill(count, color = tone.detail)
+    // A date that starts with its day, such as "29 Jan", would turn around in a right-to-left layout.
+    val dateStyle = LocalTextStyle.current.copy(textDirection = TextDirection.ContentOrLtr)
     Text(
         text.trailing,
         color = if (text.trailingLeads) OtusColors.text1 else tone.detail,
@@ -111,7 +114,7 @@ private fun TrailingEnd(
         lineHeight = InboxTokens.compactLineHeight,
         // A leading date on its own line may still be wider than it, and then wraps.
         maxLines = if (text.trailingLeads) Int.MAX_VALUE else 1,
-        style = LocalTextStyle.current.copy(lineBreak = LineBreak.Heading),
+        style = dateStyle.copy(lineBreak = LineBreak.Heading),
     )
 }
 
