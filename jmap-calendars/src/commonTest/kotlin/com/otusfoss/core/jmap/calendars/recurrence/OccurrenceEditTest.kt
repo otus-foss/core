@@ -30,14 +30,7 @@ class OccurrenceEditTest {
     fun aLaterChangeJoinsTheOverrideOfThatOccurrence() {
         val event = standup("""{"recurrenceOverrides": {"2026-10-21T09:00:00": {"title": "Retro"}}}""")
         val patch = event.patchedOccurrence(second, json("""{"start": "2026-10-22T11:00:00"}"""))
-        assertEquals(
-            json(
-                """
-                {"recurrenceOverrides/2026-10-21T09:00:00": {"title": "Retro", "start": "2026-10-22T11:00:00"}}
-                """,
-            ),
-            patch,
-        )
+        assertEquals(json("""{"recurrenceOverrides/2026-10-21T09:00:00/start": "2026-10-22T11:00:00"}"""), patch)
         assertEquals("2026-10-22T11:00 Retro", event.applying(patch).shown()[1])
     }
 
@@ -47,7 +40,8 @@ class OccurrenceEditTest {
         val event = standup("""{"recurrenceOverrides": {"2026-10-21T09:00:00": $override}}""")
         val back = json("""{"title": "Standup", "start": "2026-10-21T09:00:00"}""")
         val patch = event.patchedOccurrence(second, back)
-        assertEquals(json("""{"recurrenceOverrides/2026-10-21T09:00:00": {}}"""), patch)
+        val own = "recurrenceOverrides/2026-10-21T09:00:00"
+        assertEquals(json("""{"$own/title": null, "$own/start": null}"""), patch)
         assertEquals(standup().shown(), event.applying(patch).shown())
     }
 

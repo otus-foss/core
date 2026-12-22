@@ -2,10 +2,8 @@ package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
 import com.otusfoss.core.jmap.calendars.text
-import com.otusfoss.core.json.types.patchPath
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -69,14 +67,15 @@ internal class Series(
     /** When the occurrence at [id] starts, after its override. */
     fun startOf(id: LocalDateTime): LocalDateTime = occurrence(id).text(START)?.toLocalDateTimeOrNull() ?: id
 
-    /** The patch of the event that makes [override] the override of [id], or removes it when null. */
-    fun overrideEntry(
+    /** The entries of a patch that make [override] the override of [id], or remove it when null. */
+    fun entriesFor(
         id: LocalDateTime,
         override: JsonObject?,
-    ): Pair<String, JsonElement> {
+    ): List<Pair<String, JsonElement>> {
+        val stored = event.json[OVERRIDES] as? JsonObject
         val key = keyOf(id)
-        if (event.json[OVERRIDES] is JsonObject) return patchPath(OVERRIDES, key) to (override ?: JsonNull)
-        return OVERRIDES to (override?.let { JsonObject(mapOf(key to it)) } ?: JsonNull)
+        val others = stored.orEmpty() - key
+        return overrideEntries(stored, JsonObject(if (override == null) others else others + (key to override)))
     }
 
     fun keyOf(id: LocalDateTime): String = overrides[id]?.key ?: id.toJsonText()

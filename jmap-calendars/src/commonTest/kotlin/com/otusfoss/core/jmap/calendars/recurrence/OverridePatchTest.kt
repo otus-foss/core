@@ -25,7 +25,7 @@ class OverridePatchTest {
     @Test
     fun renamingAllEventsKeepsWhatOthersChanged() {
         val patch = synced.patchedSeries(third, json("""{"title": "Sync"}"""))
-        assertEquals(json("""{"title": "Sync", "recurrenceOverrides/2026-10-21T09:00:00": {}}"""), patch)
+        assertEquals(json("""{"title": "Sync", "recurrenceOverrides/2026-10-21T09:00:00/title": null}"""), patch)
         assertEquals(synced.overrideKeys() + server.overrideKeys(), server.applying(patch).overrideKeys())
     }
 
@@ -71,7 +71,8 @@ class OverridePatchTest {
         assertEquals(
             json(
                 """
-                {"participants/p/participationStatus": "accepted", "recurrenceOverrides/2026-10-21T09:00:00": {}}
+                {"participants/p/participationStatus": "accepted",
+                 "recurrenceOverrides/2026-10-21T09:00:00/participants~1p~1participationStatus": null}
                 """,
             ),
             eventPatch(event, answered),

@@ -1,0 +1,117 @@
+package com.otusfoss.core.jmap.calendars.recurrence
+
+import com.otusfoss.core.jmap.calendars.CalendarEvent
+import com.otusfoss.core.jmap.calendars.edited
+import com.otusfoss.core.jmap.calendars.eventPatch
+import kotlinx.serialization.json.JsonObject
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** A patch goes inside the changes of one date where the server can follow, and names the date whole elsewhere. */
+class DatePatchTest {
+    private val eli = "e" to participant("eli")
+    private val path = "recurrenceOverrides/$WEEK2"
+
+    /** Mara is a guest of the second week only, and Eli of every week. */
+    private fun weekly(own: String) =
+        series(
+            WEEK1,
+            RecurrenceRule(Frequency.Weekly),
+            """
+            {"participants": {"${ORGANIZER.first}": ${ORGANIZER.second}, "${eli.first}": ${eli.second}},
+             "locations": {"l": {"name": "Studio"}}, "recurrenceOverrides": {"$WEEK2": $own}}
+            """,
+        )
+
+    private fun mara(status: String = "needs-action") = """"participants/m": ${participant("mara", status)}"""
+
+    private fun CalendarEvent.onWeek2(changes: String) = patchedOccurrence(at(WEEK2), json(changes))
+
+    private fun CalendarEvent.answers() = shown(WEEK2).participants.mapValues { it.value.participationStatus }
+
+    @Test
+    fun answersGivenMeanwhileOutliveAChangeOfTheirDate() {
+        val known = weekly("""{"title": "Retro", ${mara()}}""")
+        val server =
+            weekly("""{"title": "Retro", ${mara("accepted")}, "participants/e/participationStatus": "declined"}""")
+        val alone = known.onWeek2("""{"title": "Sync", "start": "2026-10-21T11:00:00"}""")
+        val all = known.patchedSeries(at(WEEK2), json("""{"title": "Sync"}"""))
+        listOf(alone, all).forEach { patch ->
+            val after = server.applying(patch)
+            assertEquals("Sync", after.shown(WEEK2).title)
+            assertEquals(mapOf("o" to "accepted", "e" to "declined", "m" to "accepted"), after.answers())
+        }
+    }
+
+    @Test
+    fun aGuestJoinsAndLeavesADateByTheirOwnPath() {
+        val nina = participant("nina")
+        val joined = weekly("""{${mara()}}""").onWeek2("""{"participants/n": $nina}""")
+        assertEquals(json("""{"$path/participants~1n": $nina}"""), joined)
+        val left = weekly("""{"title": "Retro", ${mara()}}""").onWeek2("""{"participants/m": null}""")
+        assertEquals(json("""{"$path/participants~1m": null}"""), left)
+    }
+
+    // A null at a path takes the key away, and then Eli would be a guest of that date again.
+    @Test
+    fun someoneTakenOffOneDateIsWrittenWithTheWholeDate() {
+        val alone = weekly("""{"title": "Retro"}""").onWeek2("""{"participants/e": null}""")
+        assertEquals(json("""{"$path": {"title": "Retro", "participants/e": null}}"""), alone)
+        val again = weekly("""{"participants/e": null}""").onWeek2("""{"title": "Retro"}""")
+        assertEquals(json("""{"$path/title": "Retro"}"""), again)
+    }
+
+    // Stalwart keeps no empty changes for a date of the rule, so a path below them has no parent there.
+    @Test
+    fun aDateThatLostItsChangesIsWrittenWhole() {
+        val emptied = weekly("""{"title": "Retro"}""").let { it.applying(it.onWeek2("""{"title": "Standup"}""")) }
+        assertEquals(json("{}"), (emptied.json["recurrenceOverrides"] as JsonObject)[WEEK2])
+        assertEquals(json("""{"$path": {"title": "Again"}}"""), emptied.onWeek2("""{"title": "Again"}"""))
+    }
+
+    // Stalwart stores such a map by its entries, so a path to it would leave those behind.
+    @Test
+    fun aMapThatADateHoldsWholeIsWrittenWithTheDate() {
+        val event = weekly("""{"title": "Retro", "locations": {"x": {"name": "Roof"}}}""")
+        assertEquals(
+            json("""{"$path": {"title": "Retro"}}"""),
+            event.onWeek2("""{"locations": {"l": {"name": "Studio"}}}"""),
+        )
+        assertEquals(json("""{"$path/title": "Sync"}"""), event.onWeek2("""{"title": "Sync"}"""))
+    }
+
+    @Test
+    fun aDeletedDateKeepsNothing() {
+        val deleted = weekly("""{"title": "Retro", ${mara()}}""").excludedOccurrence(at(WEEK2))
+        assertEquals(json("""{"$path": {"excluded": true}}"""), deleted)
+    }
+
+    @Test
+    fun aPatchLeadsToTheEventItWasMadeFor() {
+        val states =
+            listOf(
+                """{}""",
+                """{"title": "Retro"}""",
+                """{"title": "Sync", "start": "2026-10-22T11:00:00", ${mara()}}""",
+                """{${mara("accepted")}, "participants/e": null}""",
+                """{"participants/e/participationStatus": "declined", "locations/l/name": "Roof"}""",
+                """{"locations": {"x": {"name": "Roof"}}, "participants": {"m": ${participant("mara")}}}""",
+                """{"locations": null}""",
+                """{"excluded": true}""",
+            ).map(::weekly) + weekly("{}").let { CalendarEvent(JsonObject(it.json - "recurrenceOverrides")) }
+        states.forEach { before ->
+            states.forEach { after -> assertEquals(after.json, before.applying(eventPatch(before, after)).json) }
+        }
+    }
+
+    @Test
+    fun invitingForAllEventsLeavesTheAnswerOfADatesGuest() {
+        val known = weekly("""{${mara()}}""")
+        val server = weekly("""{${mara("accepted")}}""")
+        val shown = known.shown(WEEK1)
+        val changes = eventPatch(shown, shown.edited { invite(shown, "nina") })
+        val after = server.applying(known.patchedSeries(at(WEEK1), changes))
+        assertEquals("accepted", after.answers()["m"])
+        assertEquals(4, after.answers().size)
+    }
+}

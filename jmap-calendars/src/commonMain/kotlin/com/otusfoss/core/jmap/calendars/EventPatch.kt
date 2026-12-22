@@ -1,6 +1,8 @@
 package com.otusfoss.core.jmap.calendars
 
 import com.otusfoss.core.jmap.calendars.recurrence.OVERRIDES
+import com.otusfoss.core.jmap.calendars.recurrence.PARTICIPANTS
+import com.otusfoss.core.jmap.calendars.recurrence.overrideEntries
 import com.otusfoss.core.json.types.patchPath
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -10,7 +12,7 @@ import kotlinx.serialization.json.JsonObject
  * The `update` PatchObject of `CalendarEvent/set` that turns [before] into [after], with only what
  * differs; empty when nothing does.
  *
- * A changed participant goes property by property, and a changed override by its own key, so what
+ * A changed participant goes property by property, and so does an override the event has, so what
  * others wrote beside them meanwhile stays. Every other property goes whole, because Stalwart refuses
  * a path below a map, or below an entry of `recurrenceOverrides`, that the event does not have yet.
  */
@@ -26,11 +28,10 @@ public fun eventPatch(
         (old.keys + new.keys + restated - "id")
             .filter { it in restated || old[it] != new[it] }
             .flatMap { key ->
-                val depth = DEPTHS[key]
-                if (depth != null) {
-                    patchEntries(patchPath(key), old[key], new[key], depth)
-                } else {
-                    listOf(patchPath(key) to (new[key] ?: JsonNull))
+                when (key) {
+                    PARTICIPANTS -> patchEntries(PARTICIPANTS, old[key], new[key], PARTICIPANT_DEPTH)
+                    OVERRIDES -> overrideEntries(old[key], new[key])
+                    else -> listOf(patchPath(key) to (new[key] ?: JsonNull))
                 }
             }.toMap(),
     )
@@ -42,25 +43,11 @@ internal fun patchEntries(
     old: JsonElement?,
     new: JsonElement?,
     depth: Int,
-): List<Pair<String, JsonElement>> =
-    when {
-        old == new -> {
-            emptyList()
-        }
-
-        depth > 0 && old is JsonObject && new is JsonObject -> {
-            (old.keys + new.keys).flatMap { patchEntries("$path/${patchPath(it)}", old[it], new[it], depth - 1) }
-        }
-
-        else -> {
-            listOf(path to (new ?: JsonNull))
-        }
-    }
-
-/** `recurrenceOverrides` and one override, which goes whole. */
-internal const val OVERRIDE_DEPTH = 1
+): List<Pair<String, JsonElement>> {
+    if (old == new) return emptyList()
+    if (depth == 0 || old !is JsonObject || new !is JsonObject) return listOf(path to (new ?: JsonNull))
+    return (old.keys + new.keys).flatMap { patchEntries("$path/${patchPath(it)}", old[it], new[it], depth - 1) }
+}
 
 /** `participants`, the participant, and its property. */
 internal const val PARTICIPANT_DEPTH = 2
-
-private val DEPTHS = mapOf("participants" to PARTICIPANT_DEPTH, OVERRIDES to OVERRIDE_DEPTH)

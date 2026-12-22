@@ -41,7 +41,7 @@ class SeriesPeopleTest {
         assertEquals(json("""{"start": "2026-10-22T15:00:00", "title": "Moved"}"""), alone.override())
         assertEquals("2026-10-22T15:00 Moved", alone.titled("2026-10-22", "2026-10-22").single())
         assertEquals(
-            json("""{"recurrenceOverrides/2026-10-21T09:00:00": {"start": "2026-10-22T15:00:00", "title": "Again"}}"""),
+            json("""{"recurrenceOverrides/2026-10-21T09:00:00/title": "Again"}"""),
             alone.patchedOccurrence(second, json("""{"title": "Again"}""")),
         )
     }

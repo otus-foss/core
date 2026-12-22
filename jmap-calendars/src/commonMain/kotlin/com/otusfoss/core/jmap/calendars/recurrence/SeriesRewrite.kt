@@ -1,7 +1,6 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
-import com.otusfoss.core.jmap.calendars.OVERRIDE_DEPTH
 import com.otusfoss.core.jmap.calendars.PARTICIPANT_DEPTH
 import com.otusfoss.core.jmap.calendars.patchEntries
 import com.otusfoss.core.jmap.calendars.text
@@ -43,7 +42,7 @@ internal fun Series.rewritten(
     // Only a start the user set takes moved occurrences back to the series' time.
     val moved = move.overrides(if (asked == null) others else others + newStart)
     val kept = moved?.takeIf { it.isNotEmpty() || stored is JsonObject }
-    patch += patchEntries(OVERRIDES, stored, kept, OVERRIDE_DEPTH)
+    patch += overrideEntries(stored, kept)
     return JsonObject(patch)
 }
 

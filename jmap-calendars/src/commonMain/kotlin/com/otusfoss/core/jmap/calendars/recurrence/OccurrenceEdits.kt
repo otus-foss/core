@@ -42,7 +42,7 @@ public fun CalendarEvent.patchedOccurrence(
         }
     require(instance.patched(override) != null) { "a path of the changes does not fit the occurrence" }
     if (override == written) return JsonObject(emptyMap())
-    return JsonObject(mapOf(series.overrideEntry(recurrenceId, JsonObject(override))))
+    return JsonObject(series.entriesFor(recurrenceId, JsonObject(override)).toMap())
 }
 
 /**
@@ -57,7 +57,7 @@ public fun CalendarEvent.excludedOccurrence(recurrenceId: LocalDateTime): JsonOb
     require(series.has(recurrenceId)) { "no occurrence at $recurrenceId" }
     val excluded = JsonObject(mapOf(EXCLUDED to JsonPrimitive(true)))
     val override = excluded.takeUnless { series.isAdded(recurrenceId) }
-    return JsonObject(mapOf(series.overrideEntry(recurrenceId, override)))
+    return JsonObject(series.entriesFor(recurrenceId, override).toMap())
 }
 
 /**
@@ -95,8 +95,8 @@ private fun Series.endPatch(
     val patch = linkedMapOf<String, JsonElement>()
     endedRule(split, last)?.let { patch[RULE] = it }
     // By their keys, so that what others wrote for earlier dates meanwhile stays.
-    patch += (overrides.keys - kept.keys).map { overrideEntry(it, null) }
-    if (last == null) patch += overrideEntry(start, JsonObject(mapOf(EXCLUDED to JsonPrimitive(true))))
+    patch += (overrides.keys - kept.keys).flatMap { entriesFor(it, null) }
+    if (last == null) patch += entriesFor(start, JsonObject(mapOf(EXCLUDED to JsonPrimitive(true))))
     return JsonObject(patch)
 }
 

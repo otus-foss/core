@@ -121,7 +121,7 @@ class EventPeopleTest {
         assertEquals(
             parse(
                 """{"participants/p/participationStatus": "accepted",
-                    "recurrenceOverrides/2026-10-21T09:00:00": {}}""",
+                    "recurrenceOverrides/2026-10-21T09:00:00/participants~1p~1participationStatus": null}""",
             ),
             series.patchFor { answer(listOf(alex), ParticipationStatus.Accepted) },
         )
@@ -158,8 +158,8 @@ class EventPeopleTest {
                 """{"recurrenceOverrides/2026-10-21T09:00:00": {"participants": {
                       "p1": {"calendarAddress": "mailto:eli7@cal.test"},
                       "p2": {"calendarAddress": "mailto:eli6@cal.test", "participationStatus": "accepted"}}},
-                    "recurrenceOverrides/2026-10-28T09:00:00": {"participants/p1": {
-                      "calendarAddress": "mailto:eli6@cal.test", "participationStatus": "accepted"}}}""",
+                    "recurrenceOverrides/2026-10-28T09:00:00/participants~1p1": {
+                      "calendarAddress": "mailto:eli6@cal.test", "participationStatus": "accepted"}}""",
             ),
             series.patchFor { answer(listOf(alex), ParticipationStatus.Accepted) },
         )

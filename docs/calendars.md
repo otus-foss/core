@@ -70,8 +70,9 @@ cannot double it.
   has. Both also change the answers those people gave for single occurrences. Removing a participant or
   an alert removes the paths that single occurrences have into it.
 
-A patch replaces whole properties. Only `participants` is written per person and per field, so that
-an answer does not overwrite what others sent meanwhile. Whole properties are also what servers
+A patch replaces whole properties. Two of them are written by their parts, so that a change does not
+overwrite what others sent meanwhile: `participants` per person and per field, and an override that
+the event has per property (see [recurrence](recurrence.md)). Whole properties are also what servers
 accept (see below).
 
 Edits of one occurrence, of this and following ones, and the expansion of rules are not part of
@@ -109,6 +110,11 @@ these builders. Changing the start of a series leaves `recurrenceOverrides` keye
   occurrence.
 - `recurrenceOverrides/<time>` adds, replaces, or removes one override, and null for a missing one
   is accepted. Without a `recurrenceOverrides` property, any such path is `invalidPatch`.
+- `recurrenceOverrides/<time>/<property>` changes one property of an override that exists. A property
+  that is a path itself is escaped, such as `participants~1<key>`. Null takes the property out, so an
+  override that has to hold a null, such as for a person who is off for one date, is sent whole.
+- A map that an override holds whole, such as `locations`, comes back as paths into the map of the
+  series, when the series has one. A later null for the whole map leaves those paths.
 - `useDefaultAlerts` inside an override is refused, and an override that holds only `alerts` is
   dropped without an error. So one occurrence cannot have reminders of its own.
 
