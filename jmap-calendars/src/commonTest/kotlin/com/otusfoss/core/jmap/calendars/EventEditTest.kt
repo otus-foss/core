@@ -122,10 +122,27 @@ class EventEditTest {
                 """,
             )
         val changed = event.edited { reminders(listOf(15.minutes, 1.days, Duration.ZERO, 1.days)) }
-        assertEquals(setOf("keep", "mail", "fixed", "r1", "r2"), changed.alerts.keys)
+        assertEquals(setOf("keep", "end", "mail", "fixed", "r1", "r2"), changed.alerts.keys)
         assertEquals(event.alerts.getValue("keep"), changed.alerts.getValue("keep"))
         assertEquals("-P1D", changed.alerts.getValue("r1").offset())
         assertEquals("PT0S", changed.alerts.getValue("r2").offset())
+    }
+
+    @Test
+    fun alertsAfterTheStartOrFromTheEndStay() {
+        val event =
+            event(
+                """
+                {"alerts": {
+                  "early": {"trigger": {"offset": "-PT5M"}},
+                  "late": {"trigger": {"offset": "PT10M"}},
+                  "end": {"trigger": {"offset": "-PT2M", "relativeTo": "end"}}}}
+                """,
+            )
+        val changed = event.edited { reminders(listOf(15.minutes)) }
+        assertEquals(setOf("late", "end", "r1"), changed.alerts.keys)
+        assertEquals(event.alerts.getValue("late"), changed.alerts.getValue("late"))
+        assertEquals(setOf("late", "end"), event.edited { reminders(emptyList()) }.alerts.keys)
     }
 
     @Test

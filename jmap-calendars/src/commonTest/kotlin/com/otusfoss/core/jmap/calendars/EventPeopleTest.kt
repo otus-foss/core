@@ -128,6 +128,44 @@ class EventPeopleTest {
     }
 
     @Test
+    fun theUserIsFoundByTheEmailBesideAnotherKindOfAddress() {
+        val event =
+            event(
+                """{"participants": {
+                      "p": {"calendarAddress": "urn:uuid:7f6c", "email": "eli6@cal.test"}}}""",
+            )
+        assertEquals("p", event.participation(listOf(alex))?.key)
+        assertEquals(
+            parse("""{"participants/p/participationStatus": "accepted"}"""),
+            event.patchFor { answer(listOf(alex), ParticipationStatus.Accepted) },
+        )
+    }
+
+    @Test
+    fun anAnswerReachesTheTimesThatAddTheUser() {
+        // The key the override gives the user is someone else's in the series.
+        val series =
+            event(
+                """{"participants": {"p1": {"calendarAddress": "mailto:eli7@cal.test"}},
+                    "recurrenceOverrides": {
+                      "2026-10-21T09:00:00": {"participants": {
+                        "p1": {"calendarAddress": "mailto:eli7@cal.test"},
+                        "p2": {"calendarAddress": "mailto:eli6@cal.test"}}},
+                      "2026-10-28T09:00:00": {"participants/p1": {"calendarAddress": "mailto:eli6@cal.test"}}}}""",
+            )
+        assertEquals(
+            parse(
+                """{"recurrenceOverrides/2026-10-21T09:00:00": {"participants": {
+                      "p1": {"calendarAddress": "mailto:eli7@cal.test"},
+                      "p2": {"calendarAddress": "mailto:eli6@cal.test", "participationStatus": "accepted"}}},
+                    "recurrenceOverrides/2026-10-28T09:00:00": {"participants/p1": {
+                      "calendarAddress": "mailto:eli6@cal.test", "participationStatus": "accepted"}}}""",
+            ),
+            series.patchFor { answer(listOf(alex), ParticipationStatus.Accepted) },
+        )
+    }
+
+    @Test
     fun aNewTimeAsksEveryoneButTheOrganizerAgain() {
         val patch = organized.patchFor { askAgain() }
         assertEquals(

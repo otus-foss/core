@@ -15,9 +15,11 @@ client looks like this.
 - `CalendarEvent` wraps the event's JSON and reads it by name, so what the module has no name for
   stays. `period(zone)` gives the days or instants it takes.
 - `EventParticipant`, `ParticipationStatus`, and `ParticipantIdentity`.
-  `event.participation(identities)` finds the user. Addresses compare without `mailto:` and case.
+  `event.participation(identities)` finds the user, by calendar address or email. Addresses compare
+  without `mailto:` and case.
 - `EventAlert`. `before` is how long before the start, or the end (`fromEnd`), it rings. It is null
-  for other triggers, which are kept and not shown. `event.effectiveAlerts(calendars)` gives what
+  for other triggers, which are kept and not shown. `isReminder` marks the alerts an app shows and
+  replaces: display alerts at or before the start. `event.effectiveAlerts(calendars)` gives what
   rings.
 - `Principal` with `PrincipalType` and `principalEmailFilter`, and `GetAvailabilityMethod` with
   `BusyPeriod`.
@@ -52,14 +54,15 @@ cannot double it.
   The same period sends nothing.
 - `place` names the first named location, or removes it for a blank name. The others stay.
 - `repeat` sets or drops the rule. Dropping it drops the exceptions too.
-- `reminders` replaces the display alerts that have an offset with ones before the start. Email
-  alerts and other triggers stay. It switches the calendar's default alerts off, and then each alert
-  gets a new id.
+- `reminders` replaces the alerts that are reminders with ones before the start. Email alerts, other
+  triggers, and alerts after the start or from the end stay. It switches the calendar's default alerts
+  off, and then each alert gets a new id.
 - `people` sets who is invited, by address, and adds the organizer when nobody leads. Participants
   without an address, such as rooms, stay. The event's `organizerCalendarAddress`, when it has one,
   says who leads.
-- `answer` sets the user's status. `askAgain` sets everyone but the organizer back to unanswered.
-  Both also change the answers those people gave for single occurrences. Removing a participant or
+- `answer` sets the user's status, also in the occurrences that only an override invites them to.
+  `askAgain` sets everyone but the organizer back to unanswered. Both also change the answers those
+  people gave for single occurrences. Removing a participant or
   an alert removes the paths that single occurrences have into it.
 
 A patch replaces whole properties. Only `participants` is written per person and per field, so that

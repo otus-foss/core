@@ -99,6 +99,9 @@ changes set `recurrenceRule` as a whole, not a path into it.
 - `count` does not change, and `until` moves with the last occurrence, so the series keeps its
   length. Only a rule that keeps its days and gets an earlier start counts one more, for the date the
   start stands in for.
+- Where the moved rule also gives dates in months the old one skipped, the count would run out before
+  the last moved date. The rule then takes `until` as that date in place of `count`, and keeps the
+  extra dates: a series on the 31st moved a day later also falls on 1 March.
 - A whole-day series moves by days. Making a series whole-day puts its overrides at midnight.
 - With a new rule, the series starts on the rule's first date from the moved start on, and takes from
   the chosen day what the rule leaves out. Overrides on dates it no longer gives are dropped. Added
@@ -110,11 +113,12 @@ changes set `recurrenceRule` as a whole, not a path into it.
 `endedBefore` ends the old series. `splitAt` does the same and creates a second series from the
 occurrence on. Send both of `SeriesSplit` in one `CalendarEvent/set`.
 
-`endedBefore` returns null when nothing would be left, so destroy the event then.
+`endedBefore` returns null when nothing would be left, so destroy the event then. A rule that does
+not expand may give more than the module lists, so for one it returns null only at the series' start.
 
 - The rule's `until` becomes the last occurrence before the split, and `count` goes away. A rule
-  that does not read keeps its parts and ends one second before the split. One with a `count` cannot
-  be split, and both functions throw `IllegalArgumentException`.
+  that does not read, or repeats within a day, keeps its parts and ends one second before the split.
+  One with a `count` cannot be split, and both functions throw `IllegalArgumentException`.
 - Overrides from the split on are removed one key at a time, by their `recurrenceId`. An earlier occurrence that was
   moved past the split stays.
 - If only added dates come before the split, the rule goes and the start is excluded.

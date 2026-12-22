@@ -41,9 +41,15 @@ public enum class ParticipationStatus(
     Declined("declined"),
 }
 
-/** The user among the participants, by the key that names them in a patch; null when they take no part. */
+/**
+ * The user among the participants, by the key that names them in a patch; null when they take no part.
+ * Their calendar address or their email can name them.
+ */
 public fun CalendarEvent.participation(identities: List<ParticipantIdentity>): Map.Entry<String, EventParticipant>? =
-    participants.entries.firstOrNull { (_, participant) -> identities.any(participant::isSameAs) }
+    participants.entries.firstOrNull { (_, participant) -> participant.isOneOf(identities) }
+
+internal fun EventParticipant.isOneOf(identities: List<ParticipantIdentity>): Boolean =
+    identities.any { hasAddress(it.calendarAddress) }
 
 /** Whether [participant] organizes this event, so nobody waits for their answer. */
 public fun CalendarEvent.isOrganizer(participant: EventParticipant): Boolean =

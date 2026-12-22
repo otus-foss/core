@@ -47,61 +47,69 @@ internal fun MutableMap<String, JsonElement>.answer(
     identities: List<ParticipantIdentity>,
     status: ParticipationStatus,
 ) {
-    val mine = CalendarEvent(JsonObject(this)).participation(identities) ?: return
-    setAnswers(setOf(mine.key), status, emptyMap())
+    val mine = CalendarEvent(JsonObject(this)).participants.filterValues { it.isOneOf(identities) }.keys
+    // An override can add the user to its date under a key that is someone else's in the series.
+    setAnswers(status, emptyMap()) { key, participant -> participant?.isOneOf(identities) ?: (key in mine) }
 }
 
 internal fun MutableMap<String, JsonElement>.askAgain() {
     val event = CalendarEvent(JsonObject(this))
     val asked = event.participants.filterValues { !event.isOrganizer(it) }.keys
-    setAnswers(asked, ParticipationStatus.NeedsAction, mapOf("expectReply" to JsonPrimitive(true)))
+    val reply = mapOf("expectReply" to JsonPrimitive(true))
+    setAnswers(ParticipationStatus.NeedsAction, reply) { key, _ -> key in asked }
 }
 
+/** Picks participants by their [key], or by [participant] where their whole entry is at hand. */
+private typealias Chosen = (key: String, participant: EventParticipant?) -> Boolean
+
 /**
- * Gives the participants [keys] the answer [status], with [extra] for those whose answer changes,
+ * Gives the [chosen] participants the answer [status], with [extra] for those whose answer changes,
  * and does the same to what they answered for single occurrences, which would still count over it.
  * An override this empties stays: on a date the rule does not give, it is what makes the occurrence.
  */
 private fun MutableMap<String, JsonElement>.setAnswers(
-    keys: Set<String>,
     status: ParticipationStatus,
     extra: Map<String, JsonElement>,
+    chosen: Chosen,
 ) {
     val answer = JsonObject(extra + (STATUS to JsonPrimitive(status.value)))
-    val participants = child("participants").answered(keys, answer)
+    val participants = child("participants").answered(chosen, answer)
     if (participants.isNotEmpty()) put("participants", JsonObject(participants))
-    editOverrides { it.answering(keys, answer) }
+    editOverrides { it.answering(chosen, answer) }
 }
 
 // An override says an answer by its path, or holds the participant, or all of them.
 private fun JsonObject.answering(
-    keys: Set<String>,
+    chosen: Chosen,
     answer: JsonObject,
 ): JsonObject =
     JsonObject(
         mapNotNull { (path, value) ->
             val tokens = tokensOf(path)
-            val whose = tokens.getOrNull(1)
+            val key = tokens.getOrNull(1)
             when {
                 tokens.firstOrNull() != "participants" -> path to value
-                whose == null -> path to value.allAnswered(keys, answer)
-                whose !in keys -> path to value
-                tokens.size == 2 -> path to value.answered(answer)
-                tokens[2] == STATUS -> null
+                key == null -> path to value.allAnswered(chosen, answer)
+                tokens.size == 2 -> path to if (chosen(key, value.participant)) value.answered(answer) else value
+                tokens[2] == STATUS && chosen(key, null) -> null
                 else -> path to value
             }
         }.toMap(),
     )
 
 private fun JsonElement.allAnswered(
-    keys: Set<String>,
+    chosen: Chosen,
     answer: JsonObject,
-): JsonElement = (this as? JsonObject)?.let { JsonObject(it.answered(keys, answer)) } ?: this
+): JsonElement = (this as? JsonObject)?.let { JsonObject(it.answered(chosen, answer)) } ?: this
 
 private fun Map<String, JsonElement>.answered(
-    keys: Set<String>,
+    chosen: Chosen,
     answer: JsonObject,
-): Map<String, JsonElement> = mapValues { (key, value) -> if (key in keys) value.answered(answer) else value }
+): Map<String, JsonElement> =
+    mapValues { (key, value) -> if (chosen(key, value.participant)) value.answered(answer) else value }
+
+private val JsonElement.participant: EventParticipant?
+    get() = (this as? JsonObject)?.let(::EventParticipant)
 
 // Only a changed answer takes the other parts of [answer] too.
 private fun JsonElement.answered(answer: JsonObject): JsonElement {
