@@ -40,6 +40,7 @@ import kotlin.math.roundToInt
 @Stable
 public class PanelExpansion internal constructor(
     private val scope: CoroutineScope,
+    private val skips: Boolean,
 ) {
     internal var stops: List<Float> = listOf(0f)
     private var motionScale = 1f
@@ -112,9 +113,9 @@ public class PanelExpansion internal constructor(
         spec: AnimationSpec<Float>,
     ) {
         val index = target.coerceIn(0, stops.lastIndex)
-        val skips = abs(index - position) > 1f
-        if (skips && index > 0) direct = true
-        skipping = skips || direct
+        val jumps = skips && abs(index - position) > 1f
+        if (jumps && index > 0) direct = true
+        skipping = jumps || direct
         stop = index
         dragging = false
         running?.cancel()
@@ -260,14 +261,19 @@ public class PanelExpansion internal constructor(
  * user's animation speed. When a stop moves under a resting panel it follows at once, as with the
  * keyboard, unless the [content] it grows for changed too, such as a search getting its first
  * letter; then it moves on the motion curve.
+ *
+ * With [skips], opening straight to a stop passes the ones between by, as a button that opens every
+ * filter does. Turn it off where a drag should always reach every stop, such as a week, a month, and
+ * a year.
  */
 @Composable
 public fun rememberPanelExpansion(
     stops: List<Dp>,
     content: Any? = null,
+    skips: Boolean = true,
 ): PanelExpansion {
     val scope = rememberCoroutineScope()
-    val expansion = remember(scope) { PanelExpansion(scope) }
+    val expansion = remember(scope, skips) { PanelExpansion(scope, skips) }
     val density = LocalDensity.current
     val motionScale = LocalMotionScale.current
     // Unobserved, so the panel's height changing on every frame does not recompose the caller.
