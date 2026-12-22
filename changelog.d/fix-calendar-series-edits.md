@@ -7,3 +7,5 @@
   inviting keeps the event's organizer.
 - JMAP calendars: ending or splitting a series whose rule does not read now ends it, and no longer
   removes what others wrote for earlier dates.
+- JMAP calendars: moving a series keeps moved, excluded, and edited occurrences on their dates, keeps
+  the count, starts a new rule on its own first date, and saves overrides one by one.

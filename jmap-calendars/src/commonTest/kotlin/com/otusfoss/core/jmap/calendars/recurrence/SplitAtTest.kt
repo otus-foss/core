@@ -1,6 +1,7 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
+import kotlinx.datetime.DayOfWeek.FRIDAY
 import kotlinx.datetime.DayOfWeek.MONDAY
 import kotlinx.datetime.DayOfWeek.THURSDAY
 import kotlinx.datetime.DayOfWeek.TUESDAY
@@ -121,6 +122,21 @@ class SplitAtTest {
             )
         val parts = event.split("2026-11-03T09:00:00", """{"start": "2026-11-02T09:00:00"}""")
         assertEquals(listOf("2026-11-02T09:00 Retro", "2026-12-02T09:00 Standup"), parts.new.shown("2026-12-31"))
+    }
+
+    @Test
+    fun aDateThatAnEarlierStartReplacesDoesNotUseUpTheCount() {
+        val lastWorkday =
+            RecurrenceRule(
+                Frequency.Monthly,
+                byDay = days(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY),
+                bySetPosition = listOf(-1),
+                count = 6,
+            )
+        val event = series("2026-07-31T09:00:00", lastWorkday)
+        val parts = event.split("2026-09-30T09:00:00", """{"start": "2026-09-29T09:00:00"}""")
+        assertEquals(listOf("2026-07-31", "2026-08-31"), parts.old.all())
+        assertEquals(listOf("2026-09-29", "2026-10-30", "2026-11-30", "2026-12-31"), parts.new.all())
     }
 
     @Test

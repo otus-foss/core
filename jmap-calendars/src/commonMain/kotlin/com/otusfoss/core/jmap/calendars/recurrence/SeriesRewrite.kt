@@ -1,11 +1,10 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
+import com.otusfoss.core.jmap.calendars.OVERRIDE_DEPTH
+import com.otusfoss.core.jmap.calendars.patchEntries
 import com.otusfoss.core.jmap.calendars.text
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.atTime
-import kotlinx.datetime.daysUntil
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -15,7 +14,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * The patch that puts [changes] on every occurrence of this series. [changes] is written for the
  * occurrence at [recurrenceId]. Its new `start` moves the series by the days between [movedFrom] and
  * it, to its time of day; [shown] is where that occurrence starts now, so the same start moves nothing.
- * With [wholeSeries], a rule whose days cannot move keeps the series on its dates.
+ * With [wholeSeries], a rule whose days cannot move keeps the series on its dates, and a new rule
+ * starts on its first date.
  */
 internal fun Series.rewritten(
     recurrenceId: LocalDateTime,
@@ -27,19 +27,26 @@ internal fun Series.rewritten(
     require(changes.keys.none(::isDerived)) { "a rule changes as a whole, and overrides follow by themselves" }
     val written = changes[START]?.let { requireNotNull(changes.text(START)?.toLocalDateTimeOrNull()) { "bad start" } }
     val asked = written?.takeIf { it != shown }
-    val shifted = asked?.let { start.date.plusDays(movedFrom.date.daysUntil(it.date)).atTime(it.time) } ?: start
-    val fixed = wholeSeries && changes[RULE] == null && keepsDays(shifted.date)
-    val newStart = if (fixed) start.date.atTime(shifted.time) else shifted
-    val move = Move(this, newStart, changes[RULE])
-    val others = changes - RULE - START
-    val onAll = if (asked == null) others else others + (START to JsonPrimitive(newStart.toJsonText()))
-    val patch = basePatch(recurrenceId, JsonObject(if (newStart == start) others else onAll))
+    val move =
+        SeriesMove(this, recurrenceId, movedFrom, asked, (asked ?: shown).date, changes[RULE], wholeSeries)
+    // A new start is written in the occurrence's own zone and kind of day, so those hold for all too.
+    val own = if (asked == null) emptyMap() else timingOf(recurrenceId)
+    val others = own + changes - RULE - START
+    val newStart = START to JsonPrimitive(move.newStart.toJsonText())
+    val patch = basePatch(recurrenceId, JsonObject(if (move.newStart == start) others else others + newStart))
     move.rule?.let { patch[RULE] = it }
-    val moved = move.overrides(onAll)
-    if (moved != event.json[OVERRIDES] && (moved.isNotEmpty() || overrides.isNotEmpty())) {
-        patch[OVERRIDES] = if (moved.isEmpty()) JsonNull else moved
-    }
+    val stored = event.json[OVERRIDES]
+    // Only a start the user set takes moved occurrences back to the series' time.
+    val moved = move.overrides(if (asked == null) others else others + newStart)
+    val kept = moved?.takeIf { it.isNotEmpty() || stored is JsonObject }
+    patch += patchEntries(OVERRIDES, stored, kept, OVERRIDE_DEPTH)
     return JsonObject(patch)
+}
+
+// The zone, kind of day, and length that the occurrence has for itself.
+private fun Series.timingOf(recurrenceId: LocalDateTime): Map<String, JsonElement> {
+    val own = occurrence(recurrenceId)
+    return (TIMING - START).filter { own[it] != event.json[it] }.associateWith { own[it] ?: JsonNull }
 }
 
 private fun isDerived(key: String): Boolean {
@@ -63,66 +70,6 @@ private fun Series.basePatch(
     return patch
 }
 
-// Whether the rule stays on its days when the start moves to [date], as the last weekday of a month must.
-private fun Series.keepsDays(date: LocalDate): Boolean =
-    ruleJson != null && rule?.takeIf { expansion.expands }?.movedTo(start.date, date) == null
-
-/** How a series' rule and override ids follow its move to [newStart], or to a rule [asked] for. */
-private class Move(
-    private val series: Series,
-    private val newStart: LocalDateTime,
-    private val asked: JsonElement?,
-) {
-    private val start = series.start
-    private val days = start.date.daysUntil(newStart.date)
-    private val old = series.rule?.takeIf { series.expansion.expands }
-    private val turned = old?.takeIf { asked == null }?.movedTo(start.date, newStart.date)
-
-    // A rule that keeps its days, because they cannot move, keeps its overrides on them too.
-    private val stays = asked == null && series.ruleJson != null && turned == null
-    private val keyDays = if (stays) 0 else days
-
-    // The new start then stands for the rule's date that the old start was on, so that date goes.
-    private val replaced = start.date.atTime(newStart.time).takeIf { stays && newStart.date < start.date }
-
-    /** The rule to write, or null to leave it. A rule this module does not expand is never rewritten. */
-    val rule: JsonElement? = asked ?: movedRule()
-
-    private fun movedRule(): JsonElement? {
-        if (old == null) return null
-        val kept = turned ?: old
-        val last = kept.until?.takeIf { newStart != start }?.let { series.expansion.from(start).lastOrNull() }
-        val ending = last?.let { kept.copy(until = it.date.plusDays(keyDays).atTime(newStart.time)) } ?: kept
-        return ending.takeIf { it != old }?.toJson()
-    }
-
-    // An override follows the series when it is at the series' time of day; others were added by hand.
-    private fun movedId(id: LocalDateTime): LocalDateTime =
-        when {
-            id == start -> newStart
-            id.time == start.time -> id.date.plusDays(keyDays).atTime(newStart.time)
-            else -> id
-        }
-
-    /**
-     * The overrides after the move, without the properties of [changed], which now hold for every
-     * occurrence. With a new rule, those on dates it no longer gives are dropped.
-     */
-    fun overrides(changed: Map<String, JsonElement>): JsonObject {
-        if (asked is JsonNull) return JsonObject(emptyMap())
-        val readable = (asked as? JsonObject)?.let { RecurrenceRule.fromJson(it) }
-        val next = if (asked == null) null else RuleExpansion(readable, newStart)
-        val gone = replaced?.let { it.toJsonText() to JsonObject(mapOf(EXCLUDED to JsonPrimitive(true))) }
-        return series.overrides.entries
-            .map { (id, override) -> Triple(id, movedId(id), override) }
-            .filter { (id, moved, _) -> next == null || !series.expansion.includes(id) || next.includes(moved) }
-            .associate { (id, moved, override) ->
-                val key = if (moved == id) override.key else moved.toJsonText()
-                key to JsonObject(override.patch.overlaid(changed) - changed.keys)
-            }.let { JsonObject(it + listOfNotNull(gone)) }
-    }
-}
-
 /**
  * This series as if it started at the occurrence at [id], with the same occurrences from there on:
  * the rule keeps what the old start gave it, its `count` loses what came before, and earlier
@@ -138,7 +85,7 @@ internal fun Series.restartedAt(
         old?.let {
             if (keepsRule) {
                 expansion.from(id).firstOrNull { date ->
-                    it.keepsStep(start, date)
+                    it.keepsStep(start.date, date.date)
                 }
             } else {
                 id
@@ -166,17 +113,6 @@ private fun RecurrenceRule.startingAt(
     passed: Int,
 ): RecurrenceRule {
     // A start that skip moved, such as 28 February for the 31st, must not become the rule's day.
-    val completed = completedFrom(oldStart.date)
-    val pinned = if (completed == completedFrom(newStart.date)) this else completed
+    val pinned = orPinned(completedFrom(oldStart.date), newStart.date)
     return pinned.copy(count = count?.minus(passed))
 }
-
-private fun RecurrenceRule.keepsStep(
-    start: LocalDateTime,
-    date: LocalDateTime,
-): Boolean =
-    when (frequency) {
-        Frequency.Monthly -> (date.date.monthIndex() - start.date.monthIndex()) % interval == 0
-        Frequency.Yearly -> (date.year - start.year) % interval == 0
-        else -> true
-    }
