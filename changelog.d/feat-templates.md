@@ -14,3 +14,5 @@
   keep the taller height.
 - Design system: an `InputSheet` opened from another sheet now has its field focused, as one that
   opens by itself does.
+- Design system: a selection in `RichTextBody` no longer goes away when the screen around it
+  redraws, such as when a menu opens.

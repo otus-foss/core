@@ -20,6 +20,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -59,7 +60,7 @@ public fun RichTextBody(
 ) {
     val linkColor = OtusColors.accentLight
     val blocks = text.blocks.toList()
-    SideEffect { blocks.filterIsInstance<RichBlock.Text>().forEach { it.state.config.linkColor = linkColor } }
+    SideEffect { blocks.filterIsInstance<RichBlock.Text>().forEach { it.colorLinks(linkColor) } }
     val only = blocks.singleOrNull() as? RichBlock.Text
     if (only != null) {
         TextBlock(text, only, index = 0, TextNames(placeholder, label), modifier)
@@ -75,6 +76,11 @@ public fun RichTextBody(
             }
         }
     }
+}
+
+/** Only for a new [color]: setting it rebuilds the text, which takes away the user's selection. */
+private fun RichBlock.Text.colorLinks(color: Color) {
+    if (state.config.linkColor != color) state.config.linkColor = color
 }
 
 /** What the editor shows while empty, and what screen readers call it. */
