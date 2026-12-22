@@ -19,7 +19,6 @@ import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_check_circle_fill
 import com.otusfoss.core.designsystem.resources.symbol_radio_button_unchecked
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
-import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.selection.PickTokens
@@ -51,23 +50,19 @@ private fun EndCheck(selected: Boolean) {
 
 @Composable
 private fun CheckCircle(selected: Boolean) {
-    CompositionLocalProvider(LocalContentColor provides if (selected) OtusColors.text1 else quietMark()) {
+    CompositionLocalProvider(LocalContentColor provides if (selected) OtusColors.text1 else OtusColors.text3) {
         Symbol(if (selected) Res.drawable.symbol_check_circle_fill else Res.drawable.symbol_radio_button_unchecked)
     }
 }
 
 @Composable
 private fun DrawnMark(mark: PickMark) {
-    val quiet = quietMark()
     Canvas(Modifier.size(PickTokens.markSize)) {
-        val outline = if (mark.selected) OtusColors.text1 else quiet
+        // Unchosen marks keep a quiet text3 outline, so the text1 of a chosen one stands out.
+        val outline = if (mark.selected) OtusColors.text1 else OtusColors.text3
         checkbox(mark.selected, outline)
     }
 }
-
-/** The outline of an unchosen mark, quiet so the `text1` of a chosen one stands out. */
-@Composable
-private fun quietMark(): Color = if (LocalOnSelectedFill.current) OtusColors.text2 else OtusColors.text3
 
 private fun DrawScope.checkbox(
     selected: Boolean,

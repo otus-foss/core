@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -45,13 +44,6 @@ class DockedCardScreenshotTest {
     @Test
     fun light() =
         picture("docked_card_light", ThemeChoice(ThemeBase.Light).palette) {
-            People(DockSide.Bottom, primary = true)
-        }
-
-    // The accent itself would leave the light text unreadable here.
-    @Test
-    fun yellowAccent() =
-        picture("docked_card_yellow", ThemeChoice().withAccent(Color(0xFFF2C94C)).palette) {
             People(DockSide.Bottom, primary = true)
         }
 

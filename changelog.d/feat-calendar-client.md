@@ -122,6 +122,6 @@
 - Accounts: `AccountsState` takes `OfferedAccounts`, and `OfferedAccountsAction` signs in to one of them on
   a tap, or to several picked in a card.
 - Design system: `DockedCard` is a card with a bar docked to its top or bottom edge, and `DockedCardButton` makes
-  the bar a button. `OtusColors.accentSurface` is the accent as a surface text stays readable on.
+  the bar a button.
 - Design system: `isShortWindow` says when tall parts that stay in place belong in the scrolling part of a page.
 - Design system: `PersonActionButton` is an `ActionButton` with a person's avatar and name after its words.

@@ -9,11 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 
@@ -27,7 +25,7 @@ internal val DockedCardShape = RoundedCornerShape(Sizes.touchTarget / 2)
  * A card with a [bar] in a shade of its own docked to its top or bottom edge, such as a list of
  * accounts over the button that connects them. Both slots take anything: the [bar] fills its width and
  * is at least a touch target tall, and a [DockedCardButton] makes the whole bar one button. A [primary]
- * card is in the accent, for the screen's one primary action.
+ * bar is in the accent, for the screen's one primary action.
  */
 @Composable
 public fun DockedCard(
@@ -37,11 +35,19 @@ public fun DockedCard(
     primary: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val surface = if (primary) OtusColors.accentSurface else OtusColors.bgDark
-    Column(modifier.clip(DockedCardShape).background(surface)) {
-        if (side == DockSide.Top) DockedBar(primary, bar)
-        CompositionLocalProvider(LocalOnSelectedFill provides primary) { content() }
-        if (side == DockSide.Bottom) DockedBar(primary, bar)
+    Box(modifier.clip(DockedCardShape)) {
+        // Behind the slots, so the card's outline does not cover the bar's.
+        Box(
+            Modifier
+                .matchParentSize()
+                .background(OtusColors.bgDark)
+                .border(Sizes.borderWidth, OtusColors.strokeBgDark, DockedCardShape),
+        )
+        Column {
+            if (side == DockSide.Top) DockedBar(primary, bar)
+            content()
+            if (side == DockSide.Bottom) DockedBar(primary, bar)
+        }
     }
 }
 

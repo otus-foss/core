@@ -35,12 +35,11 @@ internal fun OfferedAccountsCard(
 ) {
     var left by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val picked = accounts.map { it.first }.filter { it.id !in left }
+    val canConnect = enabled && picked.isNotEmpty()
     DockedCard(
-        bar = {
-            DockedCardButton(connectLabel(picked.size, appName), { onConnect(picked) }, enabled && picked.isNotEmpty())
-        },
+        bar = { DockedCardButton(connectLabel(picked.size, appName), { onConnect(picked) }, canConnect) },
         side = side,
-        primary = primary,
+        primary = primary && canConnect,
     ) {
         Column(Modifier.padding(vertical = Spacing.xs)) {
             accounts.forEach { (account, person) ->

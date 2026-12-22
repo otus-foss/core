@@ -28,16 +28,6 @@ class AccentShadesTest {
     }
 
     @Test
-    fun textStaysReadableOnTheAccentSurfaceInEveryTheme() {
-        ThemeBase.entries.forEach { base ->
-            AccentPreset.entries.forEach { preset ->
-                val palette = ThemeChoice(base).withAccent(preset.color).palette
-                assertTrue(contrast(palette.text1, palette.accentSurface) >= READABLE, "${preset.name} on ${base.name}")
-            }
-        }
-    }
-
-    @Test
     fun aLightThemeGetsAPaleFillAndADarkerText() {
         val orange = AccentPreset.Orange.color
         val shades = ThemeBase.Light.accentShades(orange)

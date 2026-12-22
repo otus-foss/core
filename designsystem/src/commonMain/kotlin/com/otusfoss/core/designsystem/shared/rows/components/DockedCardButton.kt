@@ -20,7 +20,10 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
-/** Makes the whole bar of a [DockedCard] a button that says [label]. */
+/**
+ * Makes the whole bar of a [DockedCard] a button that says [label]. While it is not [enabled], leave the
+ * card's bar out of the accent, as a disabled primary button is grey.
+ */
 @Composable
 public fun DockedCardButton(
     label: String,
@@ -37,8 +40,7 @@ public fun DockedCardButton(
             .padding(horizontal = SheetTokens.inset, vertical = Spacing.iconGap),
         contentAlignment = Alignment.Center,
     ) {
-        // `text3` would not show on the accent, and a disabled label still says what to do.
-        val color = if (enabled) OtusColors.text1 else OtusColors.text2
+        val color = if (enabled) OtusColors.text1 else OtusColors.text3
         Text(label, style = panelTextStyle(), color = color, textAlign = TextAlign.Center)
     }
 }
