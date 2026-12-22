@@ -26,6 +26,8 @@ import com.otusfoss.core.designsystem.shared.controls.elements.textEnterSpec
 import com.otusfoss.core.designsystem.shared.controls.elements.textExitSpec
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
+import com.otusfoss.core.designsystem.shared.people.components.PersonBadge
+import com.otusfoss.core.designsystem.shared.people.elements.BadgedAvatar
 import com.otusfoss.core.designsystem.shared.rows.components.EntryCard
 import com.otusfoss.core.designsystem.shared.rows.components.EntryNeighbors
 import com.otusfoss.core.designsystem.shared.rows.components.EntryTaps
@@ -52,7 +54,10 @@ public class SubscriptionText(
     public val name: String,
     /** The second line, such as when it last sent. */
     public val detail: String,
-    /** What a screen reader says for [detail], which alone does not say what it dates. */
+    /**
+     * What a screen reader says for [detail], which alone does not say what it dates. It also names
+     * the account the row's badge shows.
+     */
     public val detailDescription: String,
 )
 
@@ -60,7 +65,8 @@ public class SubscriptionText(
  * One newsletter on an [EntryCard], as mail is in the inbox: the [avatar], the [text]'s name over
  * its `text2` detail, then Unsubscribe, or a quiet Unsubscribed once [status] says so. A row too
  * narrow for both, as with large text, puts the button under the text. A tap on the row is
- * [onOpen]. [neighbors] rounds the card less where other rows touch it.
+ * [onOpen]. [neighbors] rounds the card less where other rows touch it. [badge] on the avatar is the
+ * account the newsletter comes to, for a list that mixes accounts.
  */
 @Composable
 public fun SubscriptionEntry(
@@ -71,6 +77,7 @@ public fun SubscriptionEntry(
     onUnsubscribe: () -> Unit,
     modifier: Modifier = Modifier,
     neighbors: EntryNeighbors = EntryNeighbors(),
+    badge: ChipAvatar? = null,
 ) {
     BoxWithConstraints(modifier) {
         val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -80,7 +87,7 @@ public fun SubscriptionEntry(
         }
         EntryCard(
             EntryTaps(onOpen),
-            { PersonAvatar(avatar, EntryTokens.avatarSize) },
+            { BadgedAvatar(badge?.let { { PersonBadge(it) } }) { PersonAvatar(avatar, EntryTokens.avatarSize) } },
             neighbors = neighbors,
             verticalAlignment = if (stacked) Alignment.Top else Alignment.CenterVertically,
         ) {
