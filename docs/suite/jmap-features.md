@@ -72,8 +72,8 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
 | Feature | Status | Notes |
 | --- | --- | --- |
 | `/.well-known/jmap` discovery, redirects | Used | https only. A redirect to another host asks the user first. |
-| HTTP Basic auth | Used | The only sign-in method. |
-| OAuth | Planned | [Mail #13](https://github.com/otus-foss/mail/issues/13). Do not design OAuth screens until it is decided. |
+| HTTP Basic auth | Used | Sign-in with a server and an app password. |
+| OAuth | Used | Sign-in with Fastmail, or with a server that lets apps register, on Android. Fastmail needs a client id in the build. See [decision 0024](../decisions/0024-provider-sign-in.md). |
 | Result references in one request | Used | `Email/query` then `Email/get`; `ContactCard/query` then `ContactCard/get`. |
 | `ifInState` on `/set` | Used | Saving rules. A `stateMismatch` makes the app reload and ask the user to save again. |
 | Blob upload | Used | Sieve scripts, signature images, attachments on drafts, and own-address avatar photos. |

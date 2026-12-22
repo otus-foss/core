@@ -121,6 +121,14 @@ account capability and verifies
 No calendar or contact service is assumed. The generic contract lets a future consumer choose
 its own capability and probe without introducing a provider-specific account flow.
 
+An app that passes `ProviderSignIns` to `AccountsState` also offers sign-in with a provider.
+`OAuthSignIns` implements it over a `SignInBrowser`, which the platform supplies, and a protected
+`StringMapStore` for the sign-in that waits. Each declared provider, such as `fastmail(clientId)`, is
+a button above the fields. A typed server that supports it adds its own button below the Server field.
+A failed sign-in says why under its button, which then tries again. The password fields work the whole
+time. Without `ProviderSignIns` the form has a server and a password only, as in an app without a
+browser. The rules are in [decision 0024](decisions/0024-provider-sign-in.md).
+
 HTTPS discovery, HTTP Basic authentication, explicit consent for a redirect, API endpoint, or
 blob endpoint on another host, credential redaction, and app-private protected storage retain the existing Mail behavior.
 The accounts page hides the form behind "Connect an account". The button opens the design system's
