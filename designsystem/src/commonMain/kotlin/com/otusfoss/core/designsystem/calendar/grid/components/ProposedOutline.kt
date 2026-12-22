@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.day.components.DayMinutes
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
@@ -54,8 +55,9 @@ internal fun ProposedOutline(
 }
 
 /**
- * Scrolls so that [time] shows with an hour above it, when a new one is not wholly in view. The
- * [covered] height at the bottom does not count as in view.
+ * Scrolls so that [time] shows with an hour above it, when a new one is not wholly in view. A view too
+ * low for both shows less above, so that the end of [time] stays in view. The [covered] height at the
+ * bottom does not count as in view.
  */
 @Composable
 internal fun RevealTime(
@@ -66,14 +68,19 @@ internal fun RevealTime(
 ) {
     val scale = LocalMotionScale.current
     val density = LocalDensity.current
-    LaunchedEffect(day, time) {
+    // A bar is measured after the first layout: look again once there is something covering the view.
+    val isCovered = covered > 0.dp
+    LaunchedEffect(day, time, isCovered) {
         if (time == null) return@LaunchedEffect
         val view = snapshotFlow { scroll.viewportSize }.first { it > 0 }
         val top = with(density) { (TimeGridTokens.edge + minutesHigh(time.start)).toPx() }
         val bottom = with(density) { (TimeGridTokens.edge + minutesHigh(time.end)).toPx() }
         val clear = view - with(density) { covered.toPx() }
         if (top >= scroll.value && bottom <= scroll.value + clear) return@LaunchedEffect
-        val above = with(density) { TimeGridTokens.hourHeight.toPx() }
+        val above =
+            with(density) {
+                (clear - (bottom - top)).coerceIn(TimeGridTokens.fade.toPx(), TimeGridTokens.hourHeight.toPx())
+            }
         scroll.animateScrollTo(
             (top - above).roundToInt().coerceAtLeast(0),
             Motion.tween(MotionSpeed.Relaxed, scale = scale),
