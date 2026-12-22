@@ -22,6 +22,7 @@ public object StripTokens {
     /** A strip with a title over a detail line, such as a thread position or a newsletter. */
     public val height: Dp = 60.dp
     public val titleSize: TextUnit = 15.sp
+    public val detailLineHeight: TextUnit = 16.sp
     public val chevronSize: Dp = 20.dp
 
     /** From a strip's end to its chevron, the same in every strip, so stacked strips' chevrons line up. */
@@ -38,6 +39,9 @@ public object StripTokens {
 
     /** The narrowest an info strip's button gets, so it keeps its size as its label changes. */
     public val buttonMinWidth: Dp = 136.dp
+
+    /** The narrowest room, at normal text size, in which an info strip's text and button always share a line. */
+    public val besideWidth: Dp = 250.dp
 
     /** The widest a strip button's label gets before it ends in an ellipsis. */
     public val buttonLabelMaxWidth: Dp = 140.dp

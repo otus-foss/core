@@ -45,11 +45,23 @@ class InfoStripScreenshotTest {
     fun statesBlack() =
         compose.screenshot("info_strip_states_black", palette = ThemeChoice(ThemeBase.Black).palette) { States() }
 
+    /** The longest words Mail puts in strips stay whole on a 360 dp phone, as the button makes room. */
+    @Test
+    fun dates() = compose.screenshot("info_strip_dates") { Dates() }
+
     @Test
     fun largeText() =
         compose.screenshot("info_strip_large_text") {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
                 States()
+            }
+        }
+
+    @Test
+    fun datesLargeText() =
+        compose.screenshot("info_strip_dates_large_text") {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                Dates()
             }
         }
 
@@ -93,6 +105,28 @@ class InfoStripScreenshotTest {
                 "Trial ends Mon 1 Feb, then billed every month",
                 "Reminds you Thu 28 Jan, 8:00, the day before",
                 UiAction("Remind me", Res.drawable.symbol_notifications) {},
+                open = open,
+            )
+        }
+    }
+
+    @Composable
+    private fun Dates() {
+        val remind = UiAction("Remind me", Res.drawable.symbol_notifications) {}
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            InfoStrip(
+                Res.drawable.symbol_event,
+                "Fri 12 Mar, 20:00",
+                "Tomorrow",
+                UiAction("Add to calendar", Res.drawable.symbol_event) {},
+                open = open,
+            )
+            InfoStrip(Res.drawable.symbol_event, "Trial ends Mon 1 Feb", "In 8 days", remind, open = open)
+            InfoStrip(
+                Res.drawable.symbol_event,
+                "Due Fri 29 Jan",
+                "Reminds you Thu 28 Jan, 8:00",
+                UiAction("Change", Res.drawable.symbol_notifications) {},
                 open = open,
             )
         }
