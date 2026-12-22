@@ -34,7 +34,7 @@ public fun CalendarEvent.period(zone: TimeZone): EventPeriod? {
     return EventPeriod(starts.toLocalDateTime(zone), ends.toLocalDateTime(zone))
 }
 
-private fun zoneOrNull(id: String): TimeZone? =
+internal fun zoneOrNull(id: String): TimeZone? =
     try {
         TimeZone.of(id)
     } catch (expected: IllegalTimeZoneException) {

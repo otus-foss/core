@@ -57,7 +57,7 @@ module. Calendar consumes only `designsystem` so far. Both apps build Core from 
 | 10 | `json-types` | `jmap` and `jscontact` | RFC 3339 dates and PatchObject paths, the RFC 8620 conventions RFC 9553 reuses; only kotlinx.serialization, so `jscontact` needs no networking. See [JMAP](jmap.md). |
 | 11 | `storage` | Mail `core/preferences`, the four `*PreferenceStore`s, the stored-name digest | Key-value and string-map stores with Android and iOS implementations, `StoredChoice`, and `storedName`. See [shared features](shared-features.md#stored-choices). |
 | 12 | `avatar-ui` | `accounts` presentation | Avatar looks and the own-avatar editor, so `accounts` needs no `avatar`. See [avatars](avatar.md). |
-| 13 | `jmap-calendars` | New | JMAP Calendars (IETF draft) on `jmap`: calendars, events, participant identities, and parsing iCalendar files, consumed by Mail for invitations. See [JMAP features](suite/jmap-features.md#calendars). |
+| 13 | `jmap-calendars` | New | JMAP Calendars (IETF draft) on `jmap`: calendars, events and their edits, participant identities, free time, and parsing iCalendar files, consumed by Mail for invitations and by Calendar. See [calendars](calendars.md). |
 
 Later modules come from the roadmap issues once their APIs exist in one app and the second app
 needs them. Candidates are storage (SQLDelight drivers, migrations, blob files), sync cursors,

@@ -9,7 +9,7 @@
 | [`jmap`](jmap.md) | `com.otusfoss.core:jmap` | JMAP client (RFC 8620), account lookup, login lifecycle, and protected login storage |
 | [`jscontact`](contacts.md) | `com.otusfoss.core:jscontact` | JSContact cards (RFC 9553) |
 | [`jmap-contacts`](contacts.md) | `com.otusfoss.core:jmap-contacts` | JMAP for Contacts (RFC 9610) |
-| [`jmap-calendars`](suite/jmap-features.md#calendars) | `com.otusfoss.core:jmap-calendars` | JMAP Calendars (IETF draft) |
+| [`jmap-calendars`](calendars.md) | `com.otusfoss.core:jmap-calendars` | JMAP Calendars (IETF draft) |
 | [`jmap-push`](push.md) | `com.otusfoss.core:jmap-push` | JMAP push subscriptions |
 | [`dateformat`](dateformat.md) | `com.otusfoss.core:dateformat` | Date display, with day, month, and time names |
 | [`avatar`](avatar.md) | `com.otusfoss.core:avatar` | Contact photos, website icons, and generated initials |
@@ -40,6 +40,7 @@ More modules follow as code moves out of the apps. See
 - [JMAP](jmap.md): the `jmap` module's API, security rules, protocol coverage, and checks.
 - [Contacts](contacts.md): the `jscontact` and `jmap-contacts` modules for JSContact cards and
   JMAP for Contacts, with their RFC coverage.
+- [Calendars](calendars.md): the `jmap-calendars` module's types and edits, and what Stalwart does.
 - [Push subscriptions](push.md): the `jmap-push` module that keeps JMAP push subscriptions current.
 - [Date formatting](dateformat.md): the `dateformat` module's choices, names, and API.
 - [Avatars](avatar.md): the `avatar` and `avatar-ui` modules: lookup order, caching, privacy

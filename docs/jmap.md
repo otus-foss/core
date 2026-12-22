@@ -40,7 +40,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   `account(login, capability)` returns a `JmapLoginAccount` (login, connection, session, and the
   account id for that capability) and throws `Unsupported` when no account offers it;
   `account(loginId, capability)` does the same for a saved login, or returns null once it was
-  removed. `savedLogins()` reads the logins off the main thread.
+  removed. `accounts(loginId, capability)` lists every account with the capability, the primary one
+  first. `savedLogins()` reads the logins off the main thread.
 - `JmapResponse[call]` decodes the explicit response and validates its method name.
   `responses(call)` exposes every response in wire order, including implicit calls and errors;
   an implicit failure does not replace the explicit method's result.
@@ -127,7 +128,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   touches. It throws `Unsupported` instead of sending a request the server cannot serve.
 - Logins (`com.otusfoss.core.jmap.login`): `JmapLogin` identifies a server and user, not a JMAP account.
   Each app resolves its own account per capability with `JmapConnections.account`, so one login can
-  serve mail and calendars. `LoginStore` keeps secrets apart from the list. `LoginLifecycle` is what
+  serve mail and calendars. `accounts` lists every account with a capability, such as the calendars
+  others share. `LoginStore` keeps secrets apart from the list. `LoginLifecycle` is what
   follows a login's life: `connected`, `removing`, `removeFailed`, and `removed`; see
   [shared features](shared-features.md#accounts).
 
