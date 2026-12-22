@@ -11,3 +11,6 @@
 - Design system: `SidebarCalendarEntry` shows or hides a calendar from the sidebar.
 - Breaking: `SidebarInboxEntry` is `SidebarCardEntry` in `shared.sidebar.components`, and takes a
   `badge` and a `density`.
+- Design system: `ActionBar` takes `tabs`, a `BarTabs`, for labelled places such as a calendar's
+  views in place of its icon group.
+- Design system: a `view_3_days` symbol.

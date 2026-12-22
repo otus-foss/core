@@ -304,6 +304,10 @@ ease-in-out and linear timing. `LocalMotionScale` scales all of it.
 The parts the Calendar screens are built from; see
 [decision 0022](decisions/0022-calendar-client.md). The KDoc on each one is the reference.
 
+- **Views.** `ActionBar(tabs = BarTabs(tabs, selected))` puts labelled tabs where the icon group
+  sits. The primary keeps its label while there is room. On a narrow bar, or at large text, it
+  shows only its icon and the tabs share the width. Labels grow with the text size as far as they
+  fit, and never go below their default size. A bar with tabs takes no secondary actions.
 - **Events.** `EventRow` is one event of a list, with a bar in its calendar's color, hollow while
   the event is only proposed. `EventGroup` joins the rows of one day.
 - **Calendars.** `CalendarChip` names a calendar across the panel's edge: a label, or with

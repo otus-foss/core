@@ -59,7 +59,8 @@ import kotlin.math.roundToInt
  * names the context too. The action's end edge and icon stay put while its width animates. A bar
  * that appears over another moves in from it; see [BarEntry]. Any other bar that appears with a
  * context starts full and collapses into it, like one whose context arrives later. When the primary
- * changes, its icon and label swap inside the shell; see [rememberFrontBar].
+ * changes, its icon and label swap inside the shell; see [rememberFrontBar]. With [iconOnly], the
+ * action also collapses to its icon, such as beside tabs that need the room.
  */
 @Composable
 internal fun PrimaryShell(
@@ -68,11 +69,13 @@ internal fun PrimaryShell(
     front: FrontBar,
     entry: BarEntry,
     modifier: Modifier = Modifier,
+    iconOnly: Boolean = false,
 ) {
     val shape = SmoothCornerShape(ActionBarTokens.radius)
     val menu = rememberBarMenu()
     val shown = entry.shownContext(context, primary.action.label)
-    val animation = rememberCollapse(context != null, entry)
+    // Beside tabs the icon is the bar's resting shape, so it starts there instead of collapsing.
+    val animation = rememberCollapse(context != null || iconOnly, startsCollapsed = iconOnly || entry.movesIn)
     val progress = { entry.blend(animation.value) { it.progress } }
     val fadeStart = ActionBarTokens.CONTEXT_FADE_START
     Box(
@@ -165,16 +168,16 @@ private fun PrimaryLabel(
 }
 
 /**
- * How far the action has collapsed toward [collapsed]. A bar moving in from another starts
- * collapsed if it should be, since the move itself narrows the action. Expanding retraces the
- * collapse, so a context leaves the way it arrived.
+ * How far the action has collapsed toward [collapsed]. With [startsCollapsed] it begins there if
+ * it should be collapsed, such as a bar moving in from another, since the move itself narrows the
+ * action. Expanding retraces the collapse, so a context leaves the way it arrived.
  */
 @Composable
 private fun rememberCollapse(
     collapsed: Boolean,
-    entry: BarEntry,
+    startsCollapsed: Boolean,
 ): Animatable<Float, AnimationVector1D> {
-    val animation = remember { Animatable(if (entry.movesIn && collapsed) 1f else 0f) }
+    val animation = remember { Animatable(if (startsCollapsed && collapsed) 1f else 0f) }
     val collapse = motionTween<Float>(MotionSpeed.Fast)
     val expand = motionTween<Float>(MotionSpeed.Fast, MotionCurve.Reverse)
     LaunchedEffect(collapsed) { animation.animateTo(if (collapsed) 1f else 0f, if (collapsed) collapse else expand) }

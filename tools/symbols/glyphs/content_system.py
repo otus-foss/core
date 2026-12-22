@@ -127,6 +127,10 @@ def view_agenda():
     return Icon().front(rbox(3, 3, 18, 8, 3.5) | rbox(3, 13, 18, 8, 3.5))
 
 
+def view_3_days():
+    return Icon().front((rbox(3, 3, 18, 8, 3.5) | rbox(3, 13, 18, 8, 3.5)).rotate(90))
+
+
 def short_text():
     return Icon().front(stroke([(4, 9), (20, 9)], 3.4) | stroke([(4, 15), (14, 15)], 3.4))
 
@@ -297,6 +301,7 @@ ICONS = {
     "call_merge": call_merge,
     "grid_on": grid_on,
     "view_agenda": view_agenda,
+    "view_3_days": view_3_days,
     "short_text": short_text,
     "notes": notes,
     "format_bold": format_bold,
