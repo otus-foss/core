@@ -109,7 +109,10 @@ public class EventBuilder internal constructor(
         json.invite(organizer, people)
     }
 
-    /** Answers for the user, one of [identities], for every occurrence of a series. */
+    /**
+     * Answers for the user, one of [identities], for every occurrence of a series, also for those
+     * that only an override invites them to.
+     */
     public fun answer(
         identities: List<ParticipantIdentity>,
         status: ParticipationStatus,

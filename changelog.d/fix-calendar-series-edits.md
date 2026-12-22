@@ -11,3 +11,5 @@
   the count, starts a new rule on its own first date, and saves overrides one by one.
 - JMAP calendars: deleting this and later events of a series that repeats within a day keeps the
   earlier ones when its first event was already removed.
+- JMAP calendars: an answer finds the user by email as well as by calendar address, and reaches the
+  occurrences that only an override invites them to.

@@ -15,7 +15,8 @@ client looks like this.
 - `CalendarEvent` wraps the event's JSON and reads it by name, so what the module has no name for
   stays. `period(zone)` gives the days or instants it takes.
 - `EventParticipant`, `ParticipationStatus`, and `ParticipantIdentity`.
-  `event.participation(identities)` finds the user. Addresses compare without `mailto:` and case.
+  `event.participation(identities)` finds the user, by calendar address or email. Addresses compare
+  without `mailto:` and case.
 - `EventAlert`. `before` is how long before the start, or the end (`fromEnd`), it rings. It is null
   for other triggers, which are kept and not shown. `event.effectiveAlerts(calendars)` gives what
   rings.
@@ -58,8 +59,9 @@ cannot double it.
 - `people` sets who is invited, by address, and adds the organizer when nobody leads. Participants
   without an address, such as rooms, stay. The event's `organizerCalendarAddress`, when it has one,
   says who leads.
-- `answer` sets the user's status. `askAgain` sets everyone but the organizer back to unanswered.
-  Both also change the answers those people gave for single occurrences. Removing a participant or
+- `answer` sets the user's status, also in the occurrences that only an override invites them to.
+  `askAgain` sets everyone but the organizer back to unanswered. Both also change the answers those
+  people gave for single occurrences. Removing a participant or
   an alert removes the paths that single occurrences have into it.
 
 A patch replaces whole properties. Only `participants` is written per person and per field, so that
