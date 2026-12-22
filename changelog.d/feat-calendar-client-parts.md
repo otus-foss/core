@@ -4,3 +4,7 @@
   `AddressInput` move to `shared.forms.components`, and `RecipientLine` takes `style` and `divided`.
 - Breaking: `ComposeTokens` drops `labelWidth`, `labelGap`, `hairlineWidth`, and `recipientGap`.
 - Design system: `DetailRows` takes a `density`; regular rows are tall enough for a button.
+- Design system: `EventRow` and `EventGroup` list events, and `CalendarChip`, `CalendarPickRow`,
+  and `WeekdayPicker` pick calendars and weekdays.
+- Design system: `FolderColorSwatch` takes a `size`, and `FolderColor` has `mark`.
+- Breaking: `PickStyle` gains `Check`, a check at the end of the selected row.

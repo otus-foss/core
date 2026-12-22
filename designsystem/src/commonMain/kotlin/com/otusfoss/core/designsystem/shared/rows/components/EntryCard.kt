@@ -88,7 +88,7 @@ public class EntryTaps(
  * the two colors trade places, so the card stands out from a raised surface.
  */
 @Composable
-private fun Modifier.entryCard(
+internal fun Modifier.entryCard(
     selection: RowSelection?,
     neighbors: EntryNeighbors,
 ): Modifier {

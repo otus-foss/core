@@ -36,6 +36,15 @@ public fun PickMarkView(mark: PickMark) {
         PickStyle.Card -> if (mark.multiple) DrawnMark(mark)
         PickStyle.CheckCircle -> CheckCircle(mark.selected)
         PickStyle.Fill -> if (mark.multiple) DrawnMark(mark)
+        PickStyle.Check -> EndCheck(mark.selected)
+    }
+}
+
+/** The check of a chosen row; the room stays while it is not, so the row's text never moves. */
+@Composable
+private fun EndCheck(selected: Boolean) {
+    Box(Modifier.size(Sizes.iconSize)) {
+        if (selected) Symbol(Res.drawable.symbol_check)
     }
 }
 

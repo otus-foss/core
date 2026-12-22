@@ -43,7 +43,7 @@ theme. The Otus theme with Otus blue is the palette recorded in [mail design fou
 ## Packages
 
 Elements and components live in `shared/<group>` when any app may use them and in
-`mail/<feature>` when they draw something only Mail has. Each group has an `elements` layer, the
+`mail/<feature>` or `calendar/<feature>` when they draw something only one app has. Each group has an `elements` layer, the
 smallest pieces, and a `components` layer, which combines elements. `theme.OtusTheme` and the
 generated `resources.Res` sit at the module root. The KDoc on each declaration is the inventory;
 this page holds the rules. See [decision 0018](decisions/0018-ui-domain-packages.md) for the
@@ -80,6 +80,8 @@ dependency rules.
 | `mail/read` | Read view strips, quotes, threads, and `HtmlView` |
 | `mail/read/html` | Plain Kotlin: the HTML scanner, sanitizer, quote folds, and CSP pieces `HtmlView` uses |
 | `mail/sidebar` | Mailbox tiles and the Pinned tile editor |
+| `calendar/controls` | The calendar chip, calendar choices, and the weekday picker |
+| `calendar/events` | Event rows and their groups |
 | `theme` | `OtusTheme`; `colors`, `motion`, `brand`, `shapes`, `typography`, and `tokens.<family>` |
 
 A part moves from `mail/` to `shared/` when a second app needs it, not before. Shared code never
@@ -302,6 +304,14 @@ ease-in-out and linear timing. `LocalMotionScale` scales all of it.
 The parts the Calendar screens are built from; see
 [decision 0022](decisions/0022-calendar-client.md). The KDoc on each one is the reference.
 
+- **Events.** `EventRow` is one event of a list, with a bar in its calendar's color, hollow while
+  the event is only proposed. `EventGroup` joins the rows of one day.
+- **Calendars.** `CalendarChip` names a calendar across the panel's edge: a label, or with
+  `onClick` a button that picks another. `CalendarPickRow` is one choice of a calendar in a
+  `RowGroup`. A calendar's color is a `FolderColor`; draw bars and dots in its `mark`, which is
+  `text2` for `Default`.
+- **Repeat.** `WeekdayPicker` picks the days of a weekly repeat, in the order of the week start,
+  and keeps the event's own day.
 - **Forms.** `FormRow`, `FormField`, `FormSwitchRow`, and `RecipientLine` take a `FormRowStyle`:
   `Compact` for a message's header lines, `Regular` for a form such as an event's. A line that
   opens and closes is a row inside `Collapsible`. A value that opens a picker is a `ValueButton`
