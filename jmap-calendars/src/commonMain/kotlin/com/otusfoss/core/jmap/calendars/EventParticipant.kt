@@ -51,7 +51,7 @@ public fun CalendarEvent.isOrganizer(participant: EventParticipant): Boolean =
         organizer?.let { participant.calendarAddress?.isSameAddress(it) } == true
 
 /** This calendar address without its `mailto:`. */
-internal fun String.bareAddress(): String = if (startsWith(MAILTO, ignoreCase = true)) drop(MAILTO.length) else this
+public fun String.bareAddress(): String = if (startsWith(MAILTO, ignoreCase = true)) drop(MAILTO.length) else this
 
 internal fun String.isSameAddress(other: String): Boolean =
     bareAddress().isNotEmpty() && bareAddress().equals(other.bareAddress(), ignoreCase = true)

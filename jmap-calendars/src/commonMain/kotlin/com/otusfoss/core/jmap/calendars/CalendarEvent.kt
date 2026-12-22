@@ -78,6 +78,9 @@ public data class CalendarEvent(
     /** Whether the server keeps it from its participants until it is finished. */
     public val isDraft: Boolean get() = json.flag("isDraft") ?: false
 
+    /** Whether its organizer called it off. */
+    public val isCancelled: Boolean get() = status == "cancelled"
+
     /**
      * Whether this account decides what the event is. False for an invitation, where only the user's
      * answer, alerts, and calendar are theirs to change, even when a server would take more.
