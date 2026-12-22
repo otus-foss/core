@@ -149,10 +149,8 @@ class PatchedSeriesTest {
             series("2026-10-30T09:00:00", lastWorkday, """{"recurrenceOverrides": {"2026-11-30T09:00:00": {}}}""")
         val moved = event.changed("""{"start": "2026-10-29T08:00:00"}""", "2026-10-30T09:00:00")
         assertEquals(lastWorkday, moved.recurrence)
-        assertEquals(
-            listOf("2026-10-29", "2026-10-30", "2026-11-30"),
-            moved.dates("2026-10-01", "2026-11-30"),
-        )
+        assertEquals("2026-10-30T08:00:00", moved.json.text("start"))
+        assertEquals(listOf("2026-10-30", "2026-11-30"), moved.dates("2026-10-01", "2026-11-30"))
         assertEquals(setOf("2026-11-30T08:00:00"), (moved.json["recurrenceOverrides"] as Map<*, *>).keys)
     }
 

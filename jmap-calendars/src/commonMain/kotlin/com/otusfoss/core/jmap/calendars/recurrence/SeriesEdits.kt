@@ -24,7 +24,7 @@ public fun CalendarEvent.patchedSeries(
     val series = series()
     require(series.has(recurrenceId)) { "no occurrence at $recurrenceId" }
     val shown = series.startOf(recurrenceId)
-    return series.rewritten(recurrenceId, changes, shown = shown, movedFrom = shown)
+    return series.rewritten(recurrenceId, changes, shown = shown, movedFrom = shown, wholeSeries = true)
 }
 
 /**
@@ -61,7 +61,8 @@ private fun Series.rest(
     changes: JsonObject,
 ): JsonObject {
     val restarted = restartedAt(recurrenceId, keepsRule = changes[RULE] == null)
-    val patch = restarted.rewritten(recurrenceId, changes, shown = startOf(recurrenceId), movedFrom = recurrenceId)
+    val shown = startOf(recurrenceId)
+    val patch = restarted.rewritten(recurrenceId, changes, shown, movedFrom = recurrenceId, wholeSeries = false)
     return requireNotNull(restarted.event.json.patched(patch)) { "the changes do not fit" }
 }
 

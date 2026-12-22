@@ -106,6 +106,24 @@ class SplitAtTest {
     }
 
     @Test
+    fun aRuleWhoseDaysCannotMoveStillPutsTheEditedOccurrenceWhereItWasMoved() {
+        val secondWorkday =
+            RecurrenceRule(
+                Frequency.Monthly,
+                byDay = days(MONDAY, TUESDAY, WEDNESDAY, THURSDAY),
+                bySetPosition = listOf(2),
+            )
+        val event =
+            series(
+                "2026-10-05T09:00:00",
+                secondWorkday,
+                """{"recurrenceOverrides": {"2026-11-03T09:00:00": {"title": "Retro"}}}""",
+            )
+        val parts = event.split("2026-11-03T09:00:00", """{"start": "2026-11-02T09:00:00"}""")
+        assertEquals(listOf("2026-11-02T09:00 Retro", "2026-12-02T09:00 Standup"), parts.new.shown("2026-12-31"))
+    }
+
+    @Test
     fun splittingAtTheFirstOccurrenceChangesTheWholeSeries() {
         val split = standup().splitAt(at("2026-10-14T09:00:00"), json("""{"title": "Sync"}"""), "u2")
         assertNull(split.following)
