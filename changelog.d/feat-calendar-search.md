@@ -1,0 +1,1 @@
+- Design system: `DateRangePicker` takes a `latest` day after today and its own `DateShortcut`s.
