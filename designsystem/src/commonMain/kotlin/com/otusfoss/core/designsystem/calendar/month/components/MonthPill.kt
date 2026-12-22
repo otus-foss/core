@@ -136,15 +136,14 @@ private fun PillSurface(
     }
 }
 
-/** The month's name, which rolls up for a later one and wraps rather than cut off. */
+/** The month's name, which rolls up for a later one. */
 @Composable
 private fun PillLabel(
     name: String,
     month: YearMonth,
     modifier: Modifier,
 ) {
-    // The box keeps the name at the start: the rolling text centers itself in the room it is given.
-    Box(modifier.padding(vertical = Spacing.xs)) {
+    Box(modifier) {
         AnimatedText(name, month.monthNumber, style = panelTextStyle(), textAlign = TextAlign.Start)
     }
 }

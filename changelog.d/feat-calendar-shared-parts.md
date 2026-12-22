@@ -13,3 +13,8 @@
   It kept room for the context that had faded out, and beside tabs passed it on to the next bar.
 - Design system: a `SearchField` whose text does not fit fades on the side where it is hidden, as a
   `FormField` does.
+- Design system: text over several lines that does not fit fades at the end of its last line, such as a
+  `PanelTitle` or the title of a `DayBlockCard`. It ended in an ellipsis or was cut hard.
+- Design system: at large text, the month pill keeps its year. A label that rolls to a new one shrinks
+  down to the default text size before it fades, and what stands beside it slides along.
+- Design system: a sheet opened over a page's keyboard no longer keeps the keyboard's space empty.
