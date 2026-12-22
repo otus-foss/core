@@ -23,8 +23,9 @@ the inbox. Mail content is also private, so where it is read matters as much as 
 2. **Sure or nothing.** A date shows only when its source is one of three: a calendar file with an
    event to keep, booking data the sender adds for apps (schema.org reservations), or a full date
    beside a known phrase such as "due on" or "zahlbar bis". It must read only one way, and nothing
-   in the mail may contradict it. The sender must pass the same DMARC check as parcel tracking.
-   Offers and sales never count.
+   in the mail may contradict it. In a sentence, every word between the phrase and the date must be
+   one the finder knows, because a list of words to avoid is never complete. The sender must pass
+   the same DMARC check as parcel tracking. Offers and sales never count.
 3. **Every found date names its source.** The user sees the words it came from and can change or
    remove it.
 4. **What was found and what the user decided are kept apart.** The finder's record sits in the
@@ -32,7 +33,8 @@ the inbox. Mail content is also private, so where it is read matters as much as 
    What the user changed, removed, put away, or saved to a calendar sits in a store of its own. No
    update, reread, or sync writes to that store, and it always wins.
 5. **One date counts at a time.** It is the first one still ahead, so a return trip moves on to its
-   next leg. A date is over once its day is over.
+   next leg. A date is over once its day is over. In a conversation, a newer mail speaks for the
+   older ones: it replaces their dates of the same kind, and calls them off when it says so.
 6. **A date changes what a list shows, never where mail is filed.** Mail does not move, delete,
    flag, or mark a message because of a date. A list places mail by date when it loads, not while
    the user looks at it, as decision 0021 asks for everything that sorts.
