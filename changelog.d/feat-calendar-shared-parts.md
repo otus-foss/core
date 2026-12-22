@@ -6,3 +6,4 @@
   (breaking). Without a `phonePanel` the page keeps its own panel while the phone grows.
 - Accounts: `ProvidersSheet` with `Provider` values and `PROVIDERS_LABEL`, the sheet each app's
   first run shows.
+- Design system: `PageHeading`, the large heading over a part of a page, such as the day its rows are on.

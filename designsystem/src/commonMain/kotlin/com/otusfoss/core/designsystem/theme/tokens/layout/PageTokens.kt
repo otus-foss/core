@@ -14,6 +14,9 @@ public object PageTokens {
     /** Free-standing text lines up with the text inside full-width rows. */
     public val textInset: Dp = 12.dp
     public val rowGap: Dp = 8.dp
+
+    /** Above a page's large heading, which sets it apart from what comes before. */
+    public val headingGap: Dp = contentInset + rowGap
     public val captionSize: TextUnit = 14.sp
 
     /** A text link is one touch target tall. */
