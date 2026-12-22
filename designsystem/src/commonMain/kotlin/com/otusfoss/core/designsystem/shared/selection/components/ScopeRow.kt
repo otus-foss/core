@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -24,10 +23,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_keep
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.people.components.SilentAvatarStack
@@ -37,7 +37,6 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ScopeSheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * A top-level [ListSheet][com.otusfoss.core.designsystem.shared.overlays.components.ListSheet] choice, such
@@ -127,22 +126,10 @@ private fun ScopeText(
     modifier: Modifier,
 ) {
     Column(modifier) {
-        Text(
-            option.title,
-            style = panelTextStyle(),
-            fontWeight = if (option.subtitle != null) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val weight = if (option.subtitle != null) FontWeight.SemiBold else FontWeight.Normal
+        FadingText(option.title, Modifier, Color.Unspecified, TextUnit.Unspecified, weight)
         if (option.subtitle != null) {
-            Text(
-                option.subtitle,
-                style = panelTextStyle(),
-                color = OtusColors.text2,
-                fontSize = SheetTokens.detailSize,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            FadingText(option.subtitle, Modifier, OtusColors.text2, SheetTokens.detailSize)
         }
     }
 }

@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Text
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
@@ -52,12 +52,13 @@ public fun ValueButton(
     outline: Color = defaultOutline(),
 ) {
     ValueFrame(modifier.widthIn(max = SettingTokens.valueMaxWidth), swatch, fill, outline) {
-        Text(
+        val color = fill?.let(::readableOn) ?: Color.Unspecified
+        FadingText(
             value,
             Modifier.weight(1f, fill = false),
-            color = fill?.let(::readableOn) ?: Color.Unspecified,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            color,
+            TextUnit.Unspecified,
+            style = LocalTextStyle.current,
         )
     }
 }
