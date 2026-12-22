@@ -15,7 +15,10 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
-/** Labelled single-line form input, with its [note] below; a note without text shows only its mark. */
+/**
+ * Labelled single-line form input, with its [note] below; a note without text shows only its mark. One
+ * that [startsFocused] takes the focus as it appears, with the cursor after its text.
+ */
 @Composable
 public fun InputField(
     label: String,
@@ -25,10 +28,12 @@ public fun InputField(
     placeholder: String = "",
     note: InputNote? = null,
     kind: InputKind = InputKind.Text,
+    startsFocused: Boolean = false,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.iconGap)) {
         FieldLabel(label)
-        InputBox(value, onValueChange, label, InputLook(placeholder, kind, valid = note?.valid))
+        val look = InputLook(placeholder, kind, valid = note?.valid)
+        InputBox(value, onValueChange, label, look, startsFocused = startsFocused)
         // A note may carry only its mark, such as a server that answered.
         if (note != null && note.text.isNotEmpty()) {
             Text(

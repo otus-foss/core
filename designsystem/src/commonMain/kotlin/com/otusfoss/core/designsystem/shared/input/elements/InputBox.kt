@@ -13,12 +13,15 @@ import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -107,8 +110,8 @@ private fun RevealButton(
 /**
  * A single-line text field in an [inputFrame], read to screen readers as [description], with
  * [look]'s placeholder and icon, and with [onRemove], a ✕ at its end that removes the field. A
- * password field ends with a button that shows or hides what was typed. The cursor starts after the
- * text, where typing goes on, and a tap moves it.
+ * password field ends with a button that shows or hides what was typed. One that [startsFocused] takes
+ * the focus as it appears, with the cursor after its text.
  */
 @Composable
 internal fun InputBox(
@@ -118,18 +121,22 @@ internal fun InputBox(
     look: InputLook,
     modifier: Modifier = Modifier,
     onRemove: (() -> Unit)? = null,
+    startsFocused: Boolean = false,
 ) {
     val style = panelTextStyle()
     val password = look.kind == InputKind.Password
     // Not saved: a recreated screen hides the password again.
     var revealed by remember { mutableStateOf(false) }
-    val edited = remember { EditedText(value) }
+    val edited = remember { EditedText(value, atEnd = startsFocused) }
+    val focus = remember { FocusRequester() }
+    if (startsFocused) LaunchedEffect(focus) { focus.requestFocus() }
     BasicTextField(
         value = edited.shown(value),
         onValueChange = { edited.type(it, onValueChange) },
         modifier =
             modifier
                 .fillMaxWidth()
+                .focusRequester(focus)
                 .semantics {
                     contentDescription = description
                     val type = look.kind.contentType

@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -27,36 +28,27 @@ class InputFieldTypingTest {
     private var text by mutableStateOf("Gallery")
 
     @Test
-    fun aSheetForANameThatExistsGoesOnAtItsEnd() {
-        compose.setContent {
-            OtusTheme {
-                WithBackDispatcher {
-                    InputSheet("Rename", "Name", "Save", {}, {}, "Gallery", {
-                        text = it
-                        null
-                    })
-                }
-            }
-        }
+    fun aFieldThatStartsFocusedGoesOnAfterItsText() {
+        show(startsFocused = true)
+        field().assertIsFocused()
         type(" walls")
         assertEquals("Gallery walls", text)
     }
 
     @Test
     fun aTapMovesTheCursor() {
-        show()
+        show(startsFocused = true)
         field().performTouchInput { click(Offset(1f, centerY)) }
         type("The ")
         assertEquals("The Gallery", text)
     }
 
     @Test
-    fun typingGoesOnAfterTextTheOwnerFillsInLater() {
-        text = ""
-        show()
-        compose.runOnIdle { text = "Gallery" }
-        type(" walls")
-        assertEquals("Gallery walls", text)
+    fun aSheetForANameStartsFocused() {
+        compose.setContent {
+            OtusTheme { WithBackDispatcher { InputSheet("Rename", "Name", "Save", {}, {}, "Gallery") } }
+        }
+        field().assertIsFocused()
     }
 
     @Test
@@ -69,7 +61,10 @@ class InputFieldTypingTest {
         assertEquals("a", text)
     }
 
-    private fun show() = compose.setContent { OtusTheme { InputField("Name", text, { text = it }) } }
+    private fun show(startsFocused: Boolean = false) =
+        compose.setContent {
+            OtusTheme { InputField("Name", text, { text = it }, startsFocused = startsFocused) }
+        }
 
     private fun field() = compose.onNode(hasSetTextAction())
 

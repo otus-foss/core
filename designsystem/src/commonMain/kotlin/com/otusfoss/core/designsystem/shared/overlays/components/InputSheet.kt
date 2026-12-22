@@ -2,15 +2,11 @@ package com.otusfoss.core.designsystem.shared.overlays.components
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.input.elements.InputField
 import com.otusfoss.core.designsystem.shared.input.elements.InputNote
@@ -33,8 +29,6 @@ public fun InputSheet(
     problem: (String) -> String? = { null },
 ) {
     var value by rememberSaveable { mutableStateOf(initial) }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(focus) { focus.requestFocus() }
     val error = problem(value)
     SheetFrame(
         title,
@@ -49,11 +43,9 @@ public fun InputSheet(
             label,
             value,
             { value = it },
-            Modifier
-                .sheetInset()
-                .padding(bottom = SheetTokens.inset)
-                .focusRequester(focus),
+            Modifier.sheetInset().padding(bottom = SheetTokens.inset),
             note = error.takeIf { value != initial }?.let(::InputNote),
+            startsFocused = true,
         )
     }
 }
