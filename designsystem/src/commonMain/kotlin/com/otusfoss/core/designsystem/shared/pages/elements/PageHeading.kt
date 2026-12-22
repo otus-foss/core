@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
+import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * The large heading over a part of a page, such as the day its rows are on. A
@@ -28,6 +29,7 @@ public fun PageHeading(
             .padding(horizontal = PageTokens.textInset)
             .padding(top = PageTokens.headingGap, bottom = PageTokens.rowGap)
             .semantics { heading() },
+        style = panelTextStyle(),
         fontSize = TypeScale.title,
         lineHeight = TypeScale.titleLineHeight,
         fontWeight = FontWeight.SemiBold,
