@@ -15,6 +15,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedb
 import com.otusfoss.core.designsystem.shared.day.components.BlockFace
 import com.otusfoss.core.designsystem.shared.day.components.DayBlockCard
 import com.otusfoss.core.designsystem.shared.day.components.DayBlockLook
+import com.otusfoss.core.designsystem.shared.day.elements.spokenProposed
 import com.otusfoss.core.designsystem.shared.overlays.components.HoldMenu
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.content.DayTokens
@@ -26,7 +27,8 @@ internal fun GridBlockCard(
     height: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val face = BlockFace(block.title, block.place, block.color, block.proposed, block.description)
+    val spoken = block.description.spokenProposed(block.proposed)
+    val face = BlockFace(block.title, block.place, block.color, block.proposed, spoken)
     DayBlockCard(face, height, modifier, DayBlockLook.Raised)
 }
 

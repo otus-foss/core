@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.day.elements.ColorBar
+import com.otusfoss.core.designsystem.shared.day.elements.spokenProposed
 import com.otusfoss.core.designsystem.shared.rows.components.EntryNeighbors
 import com.otusfoss.core.designsystem.shared.rows.components.entryCard
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
@@ -53,7 +54,7 @@ public fun EventRow(
     onLongClick: (() -> Unit)? = null,
 ) {
     val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-    val spoken = if (proposed) "$calendar calendar, proposed" else "$calendar calendar"
+    val spoken = "$calendar calendar".spokenProposed(proposed)
     Row(
         modifier
             .fillMaxWidth()

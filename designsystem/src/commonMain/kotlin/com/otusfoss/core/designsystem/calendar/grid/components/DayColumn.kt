@@ -46,7 +46,8 @@ internal fun DayColumn(
     card: @Composable (GridBlock, height: Dp, readAt: Int) -> Unit,
 ) {
     val timed = remember(day, blocks) { blocks.filterNot { it.wholeDay }.segmentsOn(day) }
-    val slots = remember(timed, overlap) { placeSegments(timed, overlap) }
+    val sharedStart = sharedStartMinutes()
+    val slots = remember(timed, overlap, sharedStart) { placeSegments(timed, overlap, sharedStart) }
     val free = remember(timed) { freeTimes(timed) }
     Box(modifier.semantics { isTraversalGroup = true }) {
         HoldSurface({ onHold(day.atMinute(it)) }, Modifier.fillMaxSize())

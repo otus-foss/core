@@ -364,12 +364,15 @@ hours are 62 dp tall and the grids' are 96 dp.
 `TimeGrid` shows the days it gets and `AvailabilityGrid` shows one day with a column per person.
 Both take values and callbacks, and the screen that uses them pages between days. Give every page
 the same `ScrollState` from `rememberTimeGridScroll`, so paging keeps the hour in view.
+A page with less room to scroll, such as one without a whole-day row, goes as far as it can and
+leaves the offset for the next one. Each `TimeGrid` lays out with a scroll of its own, so read the
+shared state's `value`, not its `maxValue`.
 
 `GridBlock` carries local date-times. A column always has 24 hours, also on the days the clocks
 change. A block is cut at midnight and drawn at least 30 minutes tall. With `Overlap.Beside`,
 blocks that touch share the column's width. With `Overlap.Inset`, a later block lies indented on
 an earlier one, and blocks that start within 15 minutes of each other stand side by side so both
-titles show.
+titles show. Larger text takes a taller title, so more minutes.
 
 A screen reader hears a block's `description` and nothing else of it, so put the title, the times,
 and the calendar's name there, such as "Client call, 11:15 to 11:55, Work". Blocks are read in the

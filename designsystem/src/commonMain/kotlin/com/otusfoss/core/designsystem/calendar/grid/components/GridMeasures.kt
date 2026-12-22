@@ -6,9 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.theme.tokens.content.DayTokens
 import com.otusfoss.core.designsystem.theme.tokens.content.TimeGridTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import kotlinx.datetime.LocalTime
+import kotlin.math.ceil
 
 /**
  * A scroll state for a [TimeGrid] or an [AvailabilityGrid] that opens with [opensAt]'s line at the
@@ -28,6 +30,18 @@ public fun rememberTimeGridScroll(opensAt: LocalTime): ScrollState {
 
 /** How tall [minutes] are on the grid. */
 internal fun minutesHigh(minutes: Int): Dp = TimeGridTokens.hourHeight * minutes / MINUTES_PER_HOUR
+
+/**
+ * How close two blocks may start, in minutes, before the later one would cut through the earlier
+ * title at the user's text size.
+ */
+@Composable
+internal fun sharedStartMinutes(): Int {
+    val title = with(LocalDensity.current) { DayTokens.blockTitleLine.toDp() }
+    return ceil((DayTokens.blockInset + title) / minutesHigh(1))
+        .toInt()
+        .coerceAtLeast(TimeGridTokens.SHARED_START_MINUTES)
+}
 
 /** The whole day with the room above and below it. */
 internal val dayHeight: Dp
