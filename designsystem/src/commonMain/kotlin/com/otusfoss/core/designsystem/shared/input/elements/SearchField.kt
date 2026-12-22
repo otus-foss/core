@@ -27,22 +27,21 @@ public fun SearchField(
     onSearch: () -> Unit = {},
 ) {
     val style = panelTextStyle()
-    FadingField(modifier.fillMaxWidth().heightIn(min = Sizes.touchTarget)) { scrolling ->
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = scrolling.semantics { contentDescription = placeholder },
-            singleLine = true,
-            textStyle = style,
-            cursorBrush = SolidColor(OtusColors.accentLight),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-            decorationBox = { field ->
-                Box(contentAlignment = Alignment.CenterStart) {
-                    if (value.isEmpty()) Text(placeholder, style = style, color = OtusColors.text2, maxLines = 1)
-                    field()
-                }
-            },
-        )
-    }
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier =
+            modifier.fillMaxWidth().heightIn(min = Sizes.touchTarget).semantics { contentDescription = placeholder },
+        singleLine = true,
+        textStyle = style,
+        cursorBrush = SolidColor(OtusColors.accentLight),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+        decorationBox = { field ->
+            Box(contentAlignment = Alignment.CenterStart) {
+                if (value.isEmpty()) Text(placeholder, style = style, color = OtusColors.text2, maxLines = 1)
+                FadingField(field)
+            }
+        },
+    )
 }

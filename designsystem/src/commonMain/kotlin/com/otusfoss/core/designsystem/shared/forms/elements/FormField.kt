@@ -37,30 +37,28 @@ public fun FormField(
     val textStyle = panelTextStyle()
     val text = kind == InputKind.Text
     FormRow(label, modifier, style, divided) {
-        FadingField(Modifier.weight(1f)) { scrolling ->
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = scrolling.semantics { contentDescription = label },
-                singleLine = true,
-                textStyle = textStyle,
-                cursorBrush = SolidColor(OtusColors.accentLight),
-                keyboardOptions =
-                    KeyboardOptions(
-                        capitalization = if (text) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
-                        autoCorrectEnabled = text,
-                        keyboardType = kind.keyboardType,
-                        imeAction = imeAction,
-                    ),
-                decorationBox = { field ->
-                    Box(contentAlignment = Alignment.CenterStart) {
-                        if (value.isEmpty() && placeholder != null) {
-                            Text(placeholder, style = textStyle, color = OtusColors.text3)
-                        }
-                        field()
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.weight(1f).semantics { contentDescription = label },
+            singleLine = true,
+            textStyle = textStyle,
+            cursorBrush = SolidColor(OtusColors.accentLight),
+            keyboardOptions =
+                KeyboardOptions(
+                    capitalization = if (text) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
+                    autoCorrectEnabled = text,
+                    keyboardType = kind.keyboardType,
+                    imeAction = imeAction,
+                ),
+            decorationBox = { field ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty() && placeholder != null) {
+                        Text(placeholder, style = textStyle, color = OtusColors.text3)
                     }
-                },
-            )
-        }
+                    FadingField(field)
+                }
+            },
+        )
     }
 }
