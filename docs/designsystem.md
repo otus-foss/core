@@ -412,6 +412,9 @@ The room rests under the header row because of `PanelMotion.resting(height)`, an
 stops count from that height. A panel without it looks and behaves as before.
 `rememberPanelExpansion(skips = false)` lets a drag reach every stop.
 
+`ExpandingSearchField` is the growing title search for a header that holds something else, such as a
+month's pill: its button sits at the end, and the field grows over the pill.
+
 The dates are drawn on a canvas, so a drag only places and scales text that is already measured.
 Invisible targets over the drawing take taps and name each day for screen readers, and custom
 actions such as "Next week" stand in for the swipe. Where seven 48 dp columns do not fit between
