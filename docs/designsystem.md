@@ -410,7 +410,8 @@ day's month, so a month browsed while open is dropped on closing.
 
 The room rests under the header row because of `PanelMotion.resting(height)`, and the expansion's
 stops count from that height. A panel without it looks and behaves as before.
-`rememberPanelExpansion(skips = false)` lets a drag reach every stop.
+`rememberPanelExpansion(skips = false)` lets a drag reach every stop, and `startsAt` puts a panel at a
+stop from its first frame, such as a search room a screen comes back to.
 
 `ExpandingSearchField` is the growing title search for a header that holds something else, such as a
 month's pill: its button sits at the end, and the field grows over the pill.

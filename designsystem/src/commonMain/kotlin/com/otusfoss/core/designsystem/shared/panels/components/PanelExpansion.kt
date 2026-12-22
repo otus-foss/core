@@ -41,6 +41,7 @@ import kotlin.math.roundToInt
 public class PanelExpansion internal constructor(
     private val scope: CoroutineScope,
     private val skips: Boolean,
+    startsAt: Int = 0,
 ) {
     internal var stops: List<Float> = listOf(0f)
     private var motionScale = 1f
@@ -78,8 +79,9 @@ public class PanelExpansion internal constructor(
         private set
 
     /** The stop the panel last settled on or is heading to. */
-    public var stop: Int by mutableIntStateOf(0)
+    public var stop: Int by mutableIntStateOf(startsAt)
         private set
+    private var placed = false
 
     /**
      * Where the panel is between its stops: 0 at the first, 1 at the second, 1.5 halfway to the
@@ -248,6 +250,8 @@ public class PanelExpansion internal constructor(
         if (resting && held != (before ?: held)) {
             if (changed) moveTo(stop, Motion.tween(scale = motionScale)) else height = held
         }
+        if (!placed) height = held
+        placed = true
         // The animation reaches a moved stop only on its next frame; a panel rising to a stop that
         // shrank stops at it now, so it never reads as past it meanwhile.
         if (running?.isActive == true && rising && height > held) height = held
@@ -264,16 +268,17 @@ public class PanelExpansion internal constructor(
  *
  * With [skips], opening straight to a stop passes the ones between by, as a button that opens every
  * filter does. Turn it off where a drag should always reach every stop, such as a week, a month, and
- * a year.
+ * a year. The panel stands at [startsAt] from its first frame, such as a search room a screen comes back to.
  */
 @Composable
 public fun rememberPanelExpansion(
     stops: List<Dp>,
     content: Any? = null,
     skips: Boolean = true,
+    startsAt: Int = 0,
 ): PanelExpansion {
     val scope = rememberCoroutineScope()
-    val expansion = remember(scope, skips) { PanelExpansion(scope, skips) }
+    val expansion = remember(scope, skips) { PanelExpansion(scope, skips, startsAt) }
     val density = LocalDensity.current
     val motionScale = LocalMotionScale.current
     // Unobserved, so the panel's height changing on every frame does not recompose the caller.
