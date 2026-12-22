@@ -76,13 +76,15 @@ public class DateRoomState internal constructor(
  * The state of a [DateRoom] that shows [month] in weeks starting on [weekStart]. The month stop
  * fits the month's weeks, and the year stop fills the window down to [bottomClearance], the room
  * the action bar takes. In a window too short for either, such as a phone on its side, its days
- * keep their height and scroll, and a drag past the last one moves the panel.
+ * keep their height and scroll, and a drag past the last one moves the panel. The room stands at
+ * [startsAt] from its first frame, such as one a screen comes back to.
  */
 @Composable
 public fun rememberDateRoomState(
     month: YearMonth,
     weekStart: DayOfWeek,
     bottomClearance: Dp = ActionBarTokens.height + ActionBarTokens.barInset * 2,
+    startsAt: DateStop = DateStop.Week,
 ): DateRoomState {
     val sizes = rememberDateSizes()
     val rows = remember(month, weekStart) { monthWeeks(month, weekStart).size }
@@ -97,6 +99,7 @@ public fun rememberDateRoomState(
             listOf(monthRoom - sizes.strip, full - sizes.strip).map { it.coerceAtLeast(0.dp) },
             content = rows,
             skips = false,
+            startsAt = startsAt.ordinal,
         )
     // The year's days keep clear of the handle under them.
     val year = full - grownStopHeight(0.dp)

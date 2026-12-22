@@ -426,7 +426,9 @@ ContextPanel(
 
 The caller owns the selection and the shown month. A swipe on the week moves the selection by a
 week; on the month or the year it only changes the shown month. A shut room is on the selected
-day's month, so a month browsed while open is dropped on closing.
+day's month, so a month browsed while open is dropped on closing. A screen that comes back to an
+open room keeps that month by saving `state.stop` and passing it as `startsAt`, so the room is open
+from its first frame.
 
 The room rests under the header row because of `PanelMotion.resting(height)`, and the expansion's
 stops count from that height. A panel without it looks and behaves as before.
