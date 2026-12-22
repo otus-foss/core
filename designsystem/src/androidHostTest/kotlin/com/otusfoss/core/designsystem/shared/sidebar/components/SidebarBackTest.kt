@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.navigationevent.DirectNavigationEventInput
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
 import com.otusfoss.core.designsystem.shared.pages.components.Subpage
 import com.otusfoss.core.designsystem.theme.OtusTheme
@@ -47,8 +46,7 @@ class SidebarBackTest {
     private fun show() =
         compose.setContent {
             OtusTheme {
-                WithBackDispatcher {
-                    LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher?.addInput(back)
+                WithBackDispatcher(back) {
                     LaunchedEffect(opened) { if (opened) sidebar.open() }
                     if (pageShown) Subpage("Settings", onBack = { left++ }) {}
                     Sidebar(sidebar, "Work", header = {}) {}

@@ -4,7 +4,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.navigationevent.DirectNavigationEventInput
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.otusfoss.core.designsystem.calendar.month.DESIGN_PHONE
 import com.otusfoss.core.designsystem.calendar.month.OCTOBER
 import com.otusfoss.core.designsystem.calendar.month.STRIP_Y
@@ -37,10 +36,7 @@ class DateRoomTest {
     private fun show() {
         compose.setContent {
             OtusTheme {
-                WithBackDispatcher {
-                    LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher?.addInput(back)
-                    SchedulePage(days)
-                }
+                WithBackDispatcher(back) { SchedulePage(days) }
             }
         }
         compose.waitForIdle()
