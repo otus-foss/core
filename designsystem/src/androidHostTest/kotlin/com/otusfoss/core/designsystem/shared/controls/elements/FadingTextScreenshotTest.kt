@@ -50,7 +50,7 @@ class FadingTextScreenshotTest {
     @Test
     fun mixedScripts() = compose.screenshot("fading_text_mixed") { Lines(mixed) }
 
-    /** Only the last line fades, at the end of its words. */
+    /** Only the last line fades, at the end of its words, also an English line that ends a Hebrew text. */
     @Test
     fun twoLines() = compose.screenshot("fading_text_two_lines") { Lines(lines.take(2) + mixed, maxLines = 2) }
 

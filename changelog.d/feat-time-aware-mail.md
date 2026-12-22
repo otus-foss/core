@@ -13,7 +13,8 @@
   not fit beside the label goes under it, so large text no longer breaks words or cuts a time.
 - Design system: `Sizes.colorDot`, the size of a calendar's color dot.
 - Design system: a text that fades out reads the way its own first letters do, so a Hebrew one shows
-  its start and fades at the left, and it is right from its first frame.
+  its start and fades at the left, and it is right from its first frame. A last line in one script
+  fades at its own end, such as an English one under Hebrew.
 - Design system: `MailboxQuickUse` and count pills grow with the text size, so large text is not cut.
 - Design system: the button of an `InfoStrip` gives up its spare width and then its symbol before the
   text beside it is cut. On a narrow strip or at a large text size it takes a line of its own, and at
