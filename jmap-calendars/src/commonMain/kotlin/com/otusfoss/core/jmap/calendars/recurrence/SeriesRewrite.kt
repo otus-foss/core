@@ -1,6 +1,7 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
+import com.otusfoss.core.jmap.calendars.text
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime

@@ -1,6 +1,7 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
+import com.otusfoss.core.jmap.calendars.text
 import com.otusfoss.core.json.types.patchPath
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonElement
@@ -8,7 +9,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.contentOrNull
 
 internal const val RULE = "recurrenceRule"
 internal const val OVERRIDES = "recurrenceOverrides"
@@ -92,9 +92,6 @@ internal fun CalendarEvent.series(): Series {
     require(isRecurring) { "not a recurring event" }
     return requireNotNull(Series.of(this)) { "the series has no readable start" }
 }
-
-internal fun JsonObject.text(name: String): String? =
-    (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
 
 /**
  * Whether the patch path [key] names a property that one occurrence cannot have of its own: those

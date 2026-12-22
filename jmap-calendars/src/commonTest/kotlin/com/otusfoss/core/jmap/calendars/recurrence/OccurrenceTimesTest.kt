@@ -1,5 +1,6 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
+import com.otusfoss.core.jmap.calendars.text
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals

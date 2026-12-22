@@ -5,6 +5,7 @@ import com.otusfoss.core.jmap.calendars.EventDuration
 import com.otusfoss.core.jmap.calendars.EventPeriod
 import com.otusfoss.core.jmap.calendars.eventDuration
 import com.otusfoss.core.jmap.calendars.period
+import com.otusfoss.core.jmap.calendars.text
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.IllegalTimeZoneException
 import kotlinx.datetime.LocalDate
