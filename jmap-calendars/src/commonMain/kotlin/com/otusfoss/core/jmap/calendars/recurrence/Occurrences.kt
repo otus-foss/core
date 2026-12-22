@@ -2,19 +2,15 @@ package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
 import com.otusfoss.core.jmap.calendars.EventDuration
-import com.otusfoss.core.jmap.calendars.EventPeriod
-import com.otusfoss.core.jmap.calendars.eventDuration
+import com.otusfoss.core.jmap.calendars.clock
+import com.otusfoss.core.jmap.calendars.duration
+import com.otusfoss.core.jmap.calendars.from
 import com.otusfoss.core.jmap.calendars.period
-import com.otusfoss.core.jmap.calendars.text
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.IllegalTimeZoneException
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonObject
 
 /** Whether it is a series: it has a rule or overrides. An invitation to one occurrence is not. */
@@ -66,23 +62,20 @@ private class Days(
     }
 }
 
-private fun Series.duration(): EventDuration? = eventDuration(event.json.text("duration") ?: "PT0S")
-
 /** The occurrences the rule gives, without those an override changes. They share one time zone. */
 private fun Series.ruled(
     days: Days,
     zone: TimeZone,
 ): List<EventOccurrence> {
-    val duration = duration()
-    val named = event.timeZone.takeUnless { event.allDay }
-    val own = if (named == null) zone else zoneOrNull(named)
+    val duration = event.duration
+    val own = event.clock(zone)
     if (duration == null || own == null) return emptyList()
     val candidates = days.candidates(duration)
     return expansion
         .between(candidates.start, candidates.endInclusive)
         .filterNot { it in overrides }
         .map { id ->
-            val period = periodAt(id, duration, own, zone)
+            val period = duration.from(id, own, zone)
             EventOccurrence(id, CalendarEvent(instance(id)), period.start, period.end)
         }.toList()
 }
@@ -91,7 +84,7 @@ private fun Series.overridden(
     days: Days,
     zone: TimeZone,
 ): List<EventOccurrence> {
-    val candidates = days.candidates(duration())
+    val candidates = days.candidates(event.duration)
     return overrides
         .filter { (id, override) -> !override.excluded && (override.moves || id.date in candidates) }
         .mapNotNull { (id, _) -> occurrenceOf(id, CalendarEvent(occurrence(id)), zone) }
@@ -102,26 +95,6 @@ private fun occurrenceOf(
     event: CalendarEvent,
     zone: TimeZone,
 ): EventOccurrence? = event.period(zone)?.let { EventOccurrence(id, event, it.start, it.end) }
-
-// The same arithmetic as CalendarEvent.period, without reading the event's text again for each one.
-private fun periodAt(
-    local: LocalDateTime,
-    duration: EventDuration,
-    own: TimeZone,
-    zone: TimeZone,
-): EventPeriod {
-    val starts = local.toInstant(own)
-    val days = if (duration.days == 0) starts else starts.plus(duration.days, DateTimeUnit.DAY, own)
-    val ends = days + duration.time
-    return EventPeriod(starts.toLocalDateTime(zone), ends.toLocalDateTime(zone))
-}
-
-private fun zoneOrNull(id: String): TimeZone? =
-    try {
-        TimeZone.of(id)
-    } catch (expected: IllegalTimeZoneException) {
-        null
-    }
 
 // Two zones are at most 26 hours apart, so a day moves by two dates at most.
 private const val ZONE_MARGIN = 2

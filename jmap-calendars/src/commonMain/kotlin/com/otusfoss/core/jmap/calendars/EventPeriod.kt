@@ -25,13 +25,33 @@ public data class EventPeriod(
  */
 public fun CalendarEvent.period(zone: TimeZone): EventPeriod? {
     val start = json.text("start")?.let(LocalDateTime.Formats.ISO::parseOrNull)
-    val duration = eventDuration(json.text("duration") ?: NO_TIME)
-    val named = timeZone.takeUnless { allDay }
-    val own = if (named == null) zone else zoneOrNull(named)
-    if (start == null || duration == null || own == null) return null
+    val duration = duration
+    val own = clock(zone)
+    return if (start == null || duration == null || own == null) null else duration.from(start, own, zone)
+}
+
+/** How long it lasts; no time without a duration, and null when that does not read. */
+internal val CalendarEvent.duration: EventDuration? get() = eventDuration(json.text("duration") ?: NO_TIME)
+
+/**
+ * The time zone its local times are in: its own, or [zone] when it has none or lasts whole days.
+ * Null when its own does not read.
+ */
+internal fun CalendarEvent.clock(zone: TimeZone): TimeZone? {
+    val own = timeZone.takeUnless { allDay } ?: return zone
+    return zoneOrNull(own)
+}
+
+/** The period this long that begins at [start] in the time zone [own], for someone in [zone]. */
+internal fun EventDuration.from(
+    start: LocalDateTime,
+    own: TimeZone,
+    zone: TimeZone,
+): EventPeriod {
     val starts = start.toInstant(own)
-    val ends = starts.plus(duration.days, DateTimeUnit.DAY, own) + duration.time
-    return EventPeriod(starts.toLocalDateTime(zone), ends.toLocalDateTime(zone))
+    // Adding no days still looks up the time zone, which counts when a series has thousands of occurrences.
+    val lastDay = if (days == 0) starts else starts.plus(days, DateTimeUnit.DAY, own)
+    return EventPeriod(starts.toLocalDateTime(zone), (lastDay + time).toLocalDateTime(zone))
 }
 
 internal fun zoneOrNull(id: String): TimeZone? =
