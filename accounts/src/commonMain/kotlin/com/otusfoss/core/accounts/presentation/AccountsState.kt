@@ -6,14 +6,12 @@ import androidx.compose.runtime.setValue
 import com.otusfoss.core.accounts.domain.AccountRepository
 import com.otusfoss.core.accounts.domain.AccountStorageException
 import com.otusfoss.core.accounts.domain.ConnectFailure
-import com.otusfoss.core.accounts.domain.ConnectOutcome
 import com.otusfoss.core.accounts.domain.ConnectedAccount
 import com.otusfoss.core.accounts.domain.JmapAccountDraft
 import com.otusfoss.core.accounts.domain.OfferedAccounts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -49,8 +47,13 @@ public class AccountsState(
 ) {
     public var accounts: List<ConnectedAccount> by mutableStateOf(emptyList())
         private set
-    public var status: ConnectStatus by mutableStateOf(ConnectStatus.Idle)
-        private set
+
+    private val signIn =
+        AccountSignIn(repository, scope) {
+            onChange()
+            reload()
+        }
+    public val status: ConnectStatus get() = signIn.status
 
     public var storageError: String? by mutableStateOf(null)
         private set
@@ -59,11 +62,8 @@ public class AccountsState(
 
     /** What the other app offers to sign in to. */
     public val offers: AccountOffers =
-        AccountOffers(offered, { id -> accounts.any { it.id == id } }) { connect(it) }
+        AccountOffers(offered, signIn) { id -> accounts.any { it.id == id } }
 
-    /** Held in memory only while the user decides about another host. */
-    private var pending: Pair<JmapAccountDraft, String>? = null
-    private var connecting: Job? = null
     private var loadingAccounts: Job? = null
     private var loadGeneration = 0
 
@@ -72,35 +72,7 @@ public class AccountsState(
     }
 
     public fun connect(draft: JmapAccountDraft) {
-        connect { draft }
-    }
-
-    private fun connect(read: suspend () -> JmapAccountDraft?) {
-        if (status == ConnectStatus.Connecting) return
-        status = ConnectStatus.Connecting
-        pending = null
-        connecting =
-            scope.launch {
-                val draft = read()
-                if (draft == null) {
-                    status = ConnectStatus.Idle
-                    return@launch
-                }
-                val outcome = repository.connect(draft)
-                // A save that started finishes even after the sheet closed, so show the stored account.
-                if (outcome is ConnectOutcome.Connected) {
-                    onChange()
-                    reload()
-                }
-                ensureActive()
-                if (outcome is ConnectOutcome.ConfirmHost) pending = draft to outcome.origin
-                status =
-                    when (outcome) {
-                        is ConnectOutcome.Connected -> ConnectStatus.Connected(outcome.account.name)
-                        is ConnectOutcome.Failed -> ConnectStatus.Failed(outcome.reason)
-                        is ConnectOutcome.ConfirmHost -> ConnectStatus.ConfirmHost(outcome.host)
-                    }
-            }
+        signIn.start { signIn.attempt(draft) }
     }
 
     /** Why [sessionUrl] can't be a JMAP server, or null when it can. */
@@ -108,16 +80,12 @@ public class AccountsState(
 
     /** Retries the pending sign-in, trusting only the host the user just approved. */
     public fun trustHost() {
-        val (draft, origin) = pending ?: return
-        connect(draft.copy(trustedOrigins = draft.trustedOrigins + origin))
+        signIn.trustHost()
     }
 
     /** Drops pending credentials and cancels a connection when its sheet closes. */
     public fun cancelConnect() {
-        connecting?.cancel()
-        connecting = null
-        pending = null
-        status = ConnectStatus.Idle
+        signIn.cancel()
     }
 
     public fun reload() {

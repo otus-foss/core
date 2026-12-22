@@ -71,7 +71,8 @@ private val otusBlueShades =
         text = OtusPalette.Otus.accentLight,
     )
 
-private const val MIN_CONTRAST = 4.5f
+/** What text needs on the surface under it. */
+internal const val MIN_CONTRAST = 4.5f
 private const val STEP = 0.01f
 private const val TEXT_STEPS = 60
 private const val DARK_FILL_FACTOR = 0.78f

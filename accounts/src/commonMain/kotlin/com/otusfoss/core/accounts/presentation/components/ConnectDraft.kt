@@ -40,7 +40,7 @@ public class ConnectDraft internal constructor(
         }
     }
 
-    /** Shows whose sign-in runs, and leaves only the password to type if it fails. */
+    /** Leaves only the password of [account] to type. */
     internal fun fill(account: OfferedAccount) {
         server = account.sessionUrl.removePrefix("https://").removeSuffix("/.well-known/jmap")
         username = account.username

@@ -3,7 +3,6 @@ package com.otusfoss.core.accounts.presentation
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.otusfoss.core.accounts.domain.JmapAccountDraft
 import com.otusfoss.core.accounts.domain.OfferedAccount
 import com.otusfoss.core.accounts.domain.OfferedAccounts
 
@@ -13,8 +12,8 @@ import com.otusfoss.core.accounts.domain.OfferedAccounts
  */
 public class AccountOffers internal constructor(
     private val source: OfferedAccounts?,
+    private val signIn: AccountSignIn,
     private val isConnected: (id: String) -> Boolean,
-    private val signIn: (read: suspend () -> JmapAccountDraft?) -> Unit,
 ) {
     private var offered: List<OfferedAccount> by mutableStateOf(emptyList())
 
@@ -28,10 +27,23 @@ public class AccountOffers internal constructor(
     }
 
     /**
-     * Signs in to [account] with a copy of the other app's login, verified like a typed one. When
-     * that app can't give the password, nothing happens and the user types it.
+     * Signs in to [picked] one after another with copies of the other app's logins, verified like typed
+     * ones. An account that fails does not keep the rest from connecting. The first that fails goes to
+     * [onUnfinished] and decides the status. It is [ConnectStatus.Idle] when the other app can't give the
+     * password, so the user types it.
      */
-    public fun connect(account: OfferedAccount) {
-        signIn { source?.draft(account.id) }
+    public fun connect(
+        picked: List<OfferedAccount>,
+        onUnfinished: (OfferedAccount) -> Unit = {},
+    ) {
+        signIn.start {
+            val results = picked.map { it to signInTo(it) }
+            val (account, status) = results.firstOrNull { it.second !is ConnectStatus.Connected } ?: results.last()
+            if (status !is ConnectStatus.Connected) onUnfinished(account)
+            status
+        }
     }
+
+    private suspend fun signInTo(account: OfferedAccount): ConnectStatus =
+        source?.draft(account.id)?.let { signIn.attempt(it) } ?: ConnectStatus.Idle
 }

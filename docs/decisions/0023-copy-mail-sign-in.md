@@ -10,9 +10,9 @@ three again.
 
 ## Decision
 
-On Android, Calendar's first run shows a button for each account of the installed Mail, "Continue as Anna". One tap
-copies that login. Calendar then connects as if it had been typed: it checks that the server offers calendars, and
-saves nothing when that fails.
+On Android, Calendar's first run shows "Continue as Anna" when the installed Mail has one account, and a card to pick
+from when it has several. A tap copies the picked logins. Calendar then connects each as if it had been typed: it
+checks that the server offers calendars, and saves nothing when that fails.
 
 - **A copy, not a shared login.** Each app keeps its own store. Removing the account in one app leaves the other
   connected. Both use the same app password, so revoking it signs both out.

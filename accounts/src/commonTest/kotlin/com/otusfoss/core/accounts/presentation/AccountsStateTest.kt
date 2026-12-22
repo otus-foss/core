@@ -174,6 +174,9 @@ internal class AccountStateRepository : AccountRepository {
     var saved = listOf(account)
     val drafts = mutableListOf<JmapAccountDraft>()
 
+    /** What the next connections answer, in order. */
+    val answers = mutableListOf<ConnectOutcome>()
+
     override suspend fun accounts(): List<ConnectedAccount> {
         pendingRead?.await()
         if (failRead) throw AccountStorageException(IllegalStateException("read failed"))
@@ -191,7 +194,7 @@ internal class AccountStateRepository : AccountRepository {
                 outcome
             }
         }
-        return pendingConnection?.await() ?: ConnectOutcome.Connected(account)
+        return pendingConnection?.await() ?: answers.removeFirstOrNull() ?: ConnectOutcome.Connected(account)
     }
 
     override suspend fun checkServer(sessionUrl: String): ConnectFailure? = null

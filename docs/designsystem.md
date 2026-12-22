@@ -142,6 +142,9 @@ parameter only when a caller needs it.
   list things, whose list may end with a `SheetFootnote`. `ChoiceSheet` picks one option, at once or on Done with `saveOnDone`.
 - **Rows that pick.** `PickRow` with a `PickMark` (radio, checkbox, check, check circle, or card) is
   the one choice row; `PersonPickRow` is its form for a person, with the address at the end.
+- **Cards with a bar.** `DockedCard` docks a bar in a shade of its own to the top or bottom edge of a card, with a slot for
+  each. A `DockedCardButton` makes the whole bar one button, such as the one that connects the accounts picked
+  above it. Text on a `primary` card sits on `accentSurface`, which stays readable with every accent.
 - **Actions.** `UiAction` (label, symbol, enabled, onClick) is the one action value. Surfaces wrap
   it with their own extras: `BarAction` adds a menu, `SwipeAction` whether the row leaves, and
   `OptionsItem.Action` whether the entry opens a page.

@@ -119,5 +119,9 @@
   is no help button. Mail passes the text that was here before.
 - JMAP: `LoginProvider` offers an app's logins to the other Otus app, and `AppLoginOffers` reads them. Each checks the
   other's app id and signing key. See decision 0023.
-- Accounts: `AccountsState` takes `OfferedAccounts`, and `OfferedAccountButtons` signs in to one of them on a tap.
+- Accounts: `AccountsState` takes `OfferedAccounts`, and `OfferedAccountsAction` signs in to one of them on
+  a tap, or to several picked in a card.
+- Design system: `DockedCard` is a card with a bar docked to its top or bottom edge, and `DockedCardButton` makes
+  the bar a button. `OtusColors.accentSurface` is the accent as a surface text stays readable on.
+- Design system: `isShortWindow` says when tall parts that stay in place belong in the scrolling part of a page.
 - Design system: `PersonActionButton` is an `ActionButton` with a person's avatar and name after its words.

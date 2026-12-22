@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.theme.colors
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 /**
  * Every color [OtusColors] hands out. [ThemeChoice.palette] builds one from a theme and an accent;
@@ -33,7 +34,21 @@ public data class OtusPalette(
     public val selectedFill: Color
         get() = bgLight
 
+    /**
+     * The surface around an `accentDark` part, such as a primary card around its bar: the shade nearest
+     * [accentRegular] that [text1] stays readable on. The accent itself is only for outlines, as a
+     * picked one can be any color.
+     */
+    public val accentSurface: Color
+        get() =
+            (0..SURFACE_STEPS)
+                .asSequence()
+                .map { lerp(accentRegular, accentDark, it / SURFACE_STEPS.toFloat()) }
+                .firstOrNull { contrast(text1, it) >= MIN_CONTRAST } ?: accentDark
+
     public companion object {
+        private const val SURFACE_STEPS = 20
+
         public val Otus: OtusPalette =
             OtusPalette(
                 accentLight = Color(0xFF7099C4),
