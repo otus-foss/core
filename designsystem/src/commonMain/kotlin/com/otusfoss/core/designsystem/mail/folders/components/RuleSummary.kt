@@ -29,9 +29,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_filter_list
+import com.otusfoss.core.designsystem.shared.controls.elements.Cut
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
-import com.otusfoss.core.designsystem.shared.controls.elements.fadeRight
+import com.otusfoss.core.designsystem.shared.controls.elements.cut
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeCut
 import com.otusfoss.core.designsystem.shared.rows.components.topHairline
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -213,21 +215,21 @@ private fun Word(
 /** A value in a small grey tag, fading at its right edge instead of ending in "…" when it is too long. */
 @Composable
 private fun ValueTag(value: RuleChipValue) {
-    var clipped by remember(value) { mutableStateOf(false) }
+    var cut by remember(value) { mutableStateOf<Cut?>(null) }
     Text(
         value.annotated(),
         Modifier
             .clip(SmoothCornerShape(CornerTokens.small))
             .background(OtusColors.bgLight)
             .padding(horizontal = RuleChipTokens.summaryTagPadding, vertical = RuleChipTokens.summaryTagPaddingVertical)
-            .fadeRight(clipped),
+            .fadeCut(cut),
         color = OtusColors.text1,
         fontSize = TypeScale.label,
         lineHeight = RuleChipTokens.summaryTagLineHeight,
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Clip,
-        onTextLayout = { clipped = it.hasVisualOverflow },
+        onTextLayout = { cut = it.cut() },
     )
 }
 

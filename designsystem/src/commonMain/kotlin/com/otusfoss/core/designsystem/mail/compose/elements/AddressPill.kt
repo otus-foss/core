@@ -19,8 +19,10 @@ import com.otusfoss.core.designsystem.resources.symbol_expand_more
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrameStyle
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLayout
+import com.otusfoss.core.designsystem.shared.controls.elements.Cut
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
-import com.otusfoss.core.designsystem.shared.controls.elements.fadeRight
+import com.otusfoss.core.designsystem.shared.controls.elements.cut
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeCut
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.people.SenderTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -51,19 +53,19 @@ public fun AddressPill(
         layout = ChipLayout(avatarFirst = true),
     ) {
         avatar()
-        var clipped by remember(address) { mutableStateOf(false) }
+        var cut by remember(address) { mutableStateOf<Cut?>(null) }
         Text(
             address,
             if (labelMaxWidth == Dp.Infinity) {
-                Modifier.weight(1f, fill = false).fadeRight(clipped)
+                Modifier.weight(1f, fill = false).fadeCut(cut)
             } else {
-                Modifier.widthIn(max = labelMaxWidth).fadeRight(clipped)
+                Modifier.widthIn(max = labelMaxWidth).fadeCut(cut)
             },
             style = panelTextStyle().copy(color = Color.Unspecified),
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Clip,
-            onTextLayout = { clipped = it.hasVisualOverflow },
+            onTextLayout = { cut = it.cut() },
         )
         Symbol(if (expanded) Res.drawable.symbol_expand_less else Res.drawable.symbol_expand_more)
     }

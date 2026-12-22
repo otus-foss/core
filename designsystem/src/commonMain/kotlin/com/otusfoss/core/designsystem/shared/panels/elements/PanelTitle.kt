@@ -12,13 +12,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import com.otusfoss.core.designsystem.shared.controls.elements.fadeRight
+import com.otusfoss.core.designsystem.shared.controls.elements.Cut
+import com.otusfoss.core.designsystem.shared.controls.elements.cut
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeCut
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * A page's title beside the control panel's chevron, such as "Settings" or a message's subject. A
- * title on one line fades out at its end where it does not fit.
+ * A page's title beside the control panel's chevron, such as "Settings" or a message's subject. It
+ * fades out at the end of its last line where it does not fit into [maxLines].
  */
 @Composable
 public fun PanelTitle(
@@ -27,20 +29,19 @@ public fun PanelTitle(
     maxLines: Int = 1,
     onTextLayout: (TextLayoutResult) -> Unit = {},
 ) {
-    val oneLine = maxLines == 1
-    var clipped by remember(text) { mutableStateOf(false) }
+    var cut by remember(text) { mutableStateOf<Cut?>(null) }
     Text(
         text,
-        modifier.semantics { heading() }.fadeRight(clipped),
+        modifier.semantics { heading() }.fadeCut(cut),
         style = panelTextStyle(),
         fontSize = PanelTokens.titleSize,
         lineHeight = PanelTokens.titleLineHeight,
         fontWeight = FontWeight.SemiBold,
         maxLines = maxLines,
-        softWrap = !oneLine,
-        overflow = if (oneLine) TextOverflow.Clip else TextOverflow.Ellipsis,
+        softWrap = maxLines > 1,
+        overflow = TextOverflow.Clip,
         onTextLayout = {
-            clipped = oneLine && it.hasVisualOverflow
+            cut = it.cut()
             onTextLayout(it)
         },
     )

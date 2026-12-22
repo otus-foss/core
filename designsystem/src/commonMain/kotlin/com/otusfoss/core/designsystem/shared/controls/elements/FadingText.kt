@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * [text] that fades out at its right edge while it does not fit into [maxLines]. With [wholeWords],
+ * [text] that fades out at the end of its last line while it does not fit into [maxLines]. With [wholeWords],
  * a text that would have to break inside a word takes one line and fades instead. [style] sets what the
  * other parameters leave open, for text that takes its look from its surroundings.
  */
@@ -32,12 +32,12 @@ internal fun FadingText(
     wholeWords: Boolean = false,
     style: TextStyle = panelTextStyle(),
 ) {
-    var clipped by remember(text) { mutableStateOf(false) }
+    var cut by remember(text) { mutableStateOf<Cut?>(null) }
     var broke by remember(text, maxLines) { mutableStateOf(false) }
     val lines = if (broke) 1 else maxLines
     Text(
         text,
-        modifier.fadeRight(clipped),
+        modifier.fadeCut(cut),
         color = color,
         fontSize = fontSize,
         fontWeight = fontWeight,
@@ -47,7 +47,7 @@ internal fun FadingText(
         softWrap = lines > 1,
         overflow = TextOverflow.Clip,
         onTextLayout = {
-            clipped = it.hasVisualOverflow
+            cut = it.cut()
             if (wholeWords && it.breaksAWord(text)) broke = true
         },
     )
