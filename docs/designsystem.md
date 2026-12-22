@@ -315,7 +315,8 @@ The parts the Calendar screens are built from; see
   primary no room for its label, as at large text, the group moves to a row above it.
 - **Events.** `EventRow` is one event of a list, with a bar in its calendar's color, hollow while
   the event is only proposed. `EventGroup` joins the rows of one day. `HoldMenu` gives a row its
-  actions when it is held; a `TimeGrid` takes them as `blockActions`.
+  actions when it is held; a `TimeGrid` takes them as `blockActions`. `InvitationEntry` is one
+  invitation of a list, with its organizer's avatar.
 - **Calendars.** `CalendarChip` names a calendar across the panel's edge: a label, or with
   `onClick` a button that picks another. A `ChoiceSheet` with `PickStyle.Check` picks a calendar or
   its color, each `swatch` as a dot. A calendar's color is a `FolderColor`; draw bars and dots in
