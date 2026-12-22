@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.mail.read.components
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,23 +17,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.content.InviteTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
-import kotlin.math.min
 
 /**
  * [day] from midnight to midnight, as tall as there is room for up to
@@ -121,24 +114,6 @@ private fun Hours(
         }
     }
 }
-
-/** Fades the rows at an edge while there is more of the day past it. */
-private fun Modifier.fadeEdges(scroll: ScrollState): Modifier =
-    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
-        drawContent()
-        val fade = Sizes.edgeFade.toPx()
-        val top = min(scroll.value / fade, 1f)
-        val bottom = min((scroll.maxValue - scroll.value) / fade, 1f)
-        drawRect(
-            Brush.verticalGradient(
-                0f to Color.Black.copy(alpha = 1f - top),
-                fade / size.height to Color.Black,
-                1f - fade / size.height to Color.Black,
-                1f to Color.Black.copy(alpha = 1f - bottom),
-            ),
-            blendMode = BlendMode.DstIn,
-        )
-    }
 
 /** The scroll that centers [invite] in [height], or shows its start when it is taller than that. */
 private fun firstScroll(
