@@ -8,3 +8,6 @@
   and `WeekdayPicker` pick calendars and weekdays.
 - Design system: `FolderColorSwatch` takes a `size`, and `FolderColor` has `mark`.
 - Breaking: `PickStyle` gains `Check`, a check at the end of the selected row.
+- Design system: `SidebarCalendarEntry` shows or hides a calendar from the sidebar.
+- Breaking: `SidebarInboxEntry` is `SidebarCardEntry` in `shared.sidebar.components`, and takes a
+  `badge` and a `density`.
