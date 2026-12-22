@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -22,10 +22,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check_circle
 import com.otusfoss.core.designsystem.resources.symbol_more_horiz
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -95,14 +95,14 @@ private fun CardLabel(
         horizontalArrangement = Arrangement.spacedBy(Spacing.inlineGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        FadingText(
             title,
             Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            fontSize = ThemeTokens.cardTitleSize,
-            lineHeight = ThemeTokens.cardTitleLineHeight,
-            fontWeight = FontWeight.SemiBold,
+            LocalContentColor.current,
+            ThemeTokens.cardTitleSize,
+            FontWeight.SemiBold,
+            ThemeTokens.cardTitleLineHeight,
+            style = LocalTextStyle.current,
         )
         when {
             selected && onMenu != null -> MoreButton(title, onMenu)

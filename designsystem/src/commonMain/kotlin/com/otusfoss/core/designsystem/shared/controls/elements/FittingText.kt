@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 internal fun FittingText(
     text: String,
     style: TextStyle,
+    modifier: Modifier = Modifier,
 ) {
     val default =
         with(LocalDensity.current) {
@@ -32,7 +33,7 @@ internal fun FittingText(
     var cut by remember(text) { mutableStateOf<Cut?>(null) }
     BasicText(
         text,
-        Modifier.fadeCut(cut),
+        modifier.fadeCut(cut),
         style.copy(color = style.color.takeOrElse { LocalContentColor.current }),
         onTextLayout = { cut = it.cut() },
         overflow = TextOverflow.Clip,

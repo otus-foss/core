@@ -34,7 +34,7 @@ import kotlin.math.roundToInt
  * under the control panel, with a phone's metal frame and black bezel along its sides and rounded
  * bottom, so it reads as a device. A tap or a drag down grows it with [expansion] to most of the
  * screen, showing more of [screen], while a [ThemePhonePanel] can take over the page's panel; a
- * tap, a drag up, or back shrinks it again.
+ * tap, a drag up, or back shrinks it again. A drag it cannot follow scrolls the page.
  *
  * [screen] is what the app shows on the phone, its parts stacked with the phone's gap. It is only
  * a picture: its parts take no taps and no focus, and a screen reader hears the phone alone.

@@ -2,9 +2,11 @@ package com.otusfoss.core.designsystem.shared.settings.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.ScrollScope
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -20,6 +22,7 @@ import com.otusfoss.core.designsystem.theme.motion.Motion
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -51,14 +54,21 @@ public class PhoneExpansion internal constructor(
         animateTo(0f)
     }
 
-    internal fun drag(delta: Float) {
-        if (reach <= 0f) return
-        scope.launch { progress.snapTo((progress.value + delta / reach).coerceIn(0f, 1f)) }
+    /** Follows a drag by [delta] pixels and returns how many of them the phone grew or shrank by. */
+    internal fun drag(delta: Float): Float {
+        if (reach <= 0f) return 0f
+        val before = progress.value
+        val after = (before + delta / reach).coerceIn(0f, 1f)
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { progress.snapTo(after) }
+        return (after - before) * reach
     }
 
-    internal fun settle(velocity: Float) {
+    /** Finishes what a drag left partway and returns the [velocity] that is left, all of it at either end. */
+    internal fun settle(velocity: Float): Float {
+        if (progress.value == 0f || progress.value == 1f) return velocity
         val grows = if (abs(velocity) > fling) velocity > 0f else progress.value > HALFWAY
         animateTo(if (grows) 1f else 0f)
+        return 0f
     }
 
     private fun animateTo(target: Float) {
@@ -84,13 +94,22 @@ public fun rememberPhoneExpansion(): PhoneExpansion {
     }
 }
 
-/** A vertical drag grows the phone downward and shrinks it upward, in step with the finger. */
+/**
+ * A vertical drag grows the phone downward and shrinks it upward, in step with the finger. What the
+ * phone has no use for scrolls the page it is on, which it can fill on a wide screen.
+ */
 @Composable
 internal fun Modifier.dragsPhone(expansion: PhoneExpansion): Modifier =
-    draggable(
-        rememberDraggableState(expansion::drag),
+    scrollable(
+        rememberScrollableState(expansion::drag),
         Orientation.Vertical,
-        onDragStopped = { expansion.settle(it) },
+        flingBehavior = remember(expansion) { PhoneFling(expansion) },
     )
+
+private class PhoneFling(
+    private val expansion: PhoneExpansion,
+) : FlingBehavior {
+    override suspend fun ScrollScope.performFling(initialVelocity: Float): Float = expansion.settle(initialVelocity)
+}
 
 private const val HALFWAY = 0.5f

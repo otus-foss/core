@@ -99,3 +99,11 @@
   (`until`) in place of its count.
 - JMAP calendars: whole-day events and occurrences start and end at midnight also in zones whose clock
   skips it.
+- Design system: back closes an open `Sidebar` before it leaves the page under it.
+- Design system: a drag that a `ThemePhonePreview` cannot follow scrolls the page.
+- Design system: a field that gets the focus has its cursor after the text it holds, such as a name to change.
+- Design system: a sheet's title stays clear of its header's actions at large text, and the name of a theme
+  card fades out where it is cut.
+- Settings: `ThemeChoice.themeTitle` is "System" while the theme takes the device's colors.
+- Accounts, breaking: `AccountSetupScreen` takes `avatarsInfo`, the help beside its heading. Without it there
+  is no help button. Mail passes the text that was here before.
