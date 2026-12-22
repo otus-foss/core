@@ -137,7 +137,7 @@ public class JmapClient(
         auth: JmapAuth,
         calls: List<JmapCall<*>>,
     ): JmapResponse {
-        val using = linkedSetOf(JmapCapability.CORE) + calls.map { it.method.capability }
+        val using = linkedSetOf(JmapCapability.CORE) + calls.flatMap { it.method.using }
         checkSupported(session, calls, using)
         val body =
             buildJsonObject {

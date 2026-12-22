@@ -17,6 +17,9 @@ public class ParseEventsMethod(
     accountId: String,
     private val blobId: String,
 ) : JmapMethod<List<CalendarEvent>>("CalendarEvent/parse", JmapCapability.CALENDARS_PARSE, accountId) {
+    /** Stalwart refuses the method when only the parse capability is named. */
+    override val using: Set<String> get() = setOf(JmapCapability.CALENDARS, JmapCapability.CALENDARS_PARSE)
+
     override fun arguments(): JsonObject =
         buildJsonObject {
             put("accountId", JsonPrimitive(accountId))

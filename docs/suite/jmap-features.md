@@ -57,8 +57,8 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
 | `urn:ietf:params:jmap:submission` | RFC 8621 | Used | Sending addresses on the accounts page and in compose. Sending is in progress on Mail `feat/send`. |
 | `urn:ietf:params:jmap:sieve` | RFC 9661 | Used | Rules in Mail. |
 | `urn:ietf:params:jmap:contacts` | RFC 9610 | Used | Contact photos for inbox senders, and a self card per own address for its avatar. Contact management is planned. The `jmap-contacts` library implements every RFC 9610 method; Mail uses it only for self cards. See [contacts](../contacts.md). |
-| `urn:ietf:params:jmap:calendars` | IETF draft | Partial | Mail reads and answers invitations with it. The Calendar app is planned. |
-| `urn:ietf:params:jmap:calendars:parse` | IETF draft | Used | Mail reads an invitation's iCalendar file with `CalendarEvent/parse`. |
+| `urn:ietf:params:jmap:calendars` | IETF draft | Partial | Mail reads and answers invitations with it, and saves dates found in mail. The Calendar app is planned. |
+| `urn:ietf:params:jmap:calendars:parse` | IETF draft | Used | Mail reads the iCalendar file of an invitation or a ticket with `CalendarEvent/parse`. |
 | `urn:ietf:params:jmap:vacationresponse` | RFC 8621 | No plan | Rules only detect Stalwart's `vacation` Sieve script. |
 | `urn:ietf:params:jmap:quota` | RFC 9425 | No plan | |
 | `urn:ietf:params:jmap:mdn` | RFC 9007 | No plan | |

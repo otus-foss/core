@@ -35,3 +35,5 @@
 - Design system: `GroupRow` takes a null `onClick` for a row that does nothing, which is then no button.
 - Design system: a sheet's title stays clear of its header actions, such as beside a worded Save at a
   large text size.
+- JMAP: `CalendarEvent/parse` names the calendars capability beside its own, without which Stalwart
+  refuses it. A `JmapMethod` whose capability extends another overrides `using`.

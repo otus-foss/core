@@ -1,5 +1,6 @@
 package com.otusfoss.core.jmap.calendars
 
+import com.otusfoss.core.jmap.JmapCapability
 import com.otusfoss.core.jmap.JmapJson
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -86,5 +87,11 @@ class CalendarEventTest {
         assertEquals(listOf("u1"), method.decode(JmapJson.parseToJsonElement(answer).jsonObject).map { it.uid })
         val none = """{"accountId": "acc", "parsed": null, "notParsable": ["b1"]}"""
         assertEquals(emptyList(), method.decode(JmapJson.parseToJsonElement(none).jsonObject))
+    }
+
+    @Test
+    fun parsingNamesTheCapabilityItExtendsToo() {
+        val both = setOf(JmapCapability.CALENDARS, JmapCapability.CALENDARS_PARSE)
+        assertEquals(both, ParseEventsMethod("acc", "b1").using)
     }
 }
