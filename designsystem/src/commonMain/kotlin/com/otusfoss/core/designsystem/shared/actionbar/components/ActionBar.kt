@@ -26,7 +26,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.actionbar.elements.BarAddButton
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.pages.components.PageChrome
@@ -88,6 +92,7 @@ public fun ActionBar(
                 group = { SecondaryGroup(secondary, add, allActions, parts.group) },
                 shell = { PrimaryShell(primary, context, front, entry, parts.primary) },
                 modifier = modifier,
+                shellNeeds = if (secondary.any { it.symbol == null }) labelledWidth(primary.action.label) else 0.dp,
                 groupWidth = { if (hasGroup) it.maxIntrinsicWidth(ActionBarTokens.height.roundToPx()) else 0 },
             )
         }
@@ -96,7 +101,9 @@ public fun ActionBar(
 
 /**
  * The [group] at the start, as wide as [groupWidth] says and nothing at 0, and the [shell] over
- * the rest, which starts from where [entry] found the bar before it.
+ * the rest, which starts from where [entry] found the bar before it. When less than [shellNeeds]
+ * would be left beside the group, such as beside words at large text, the group gets a row of its
+ * own above the shell, so neither is cut.
  */
 @Composable
 private fun BarRow(
@@ -104,6 +111,7 @@ private fun BarRow(
     group: @Composable () -> Unit,
     shell: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    shellNeeds: Dp = 0.dp,
     groupWidth: Density.(Measurable) -> Int,
 ) {
     Layout(listOf(group, shell), modifier.fillMaxWidth()) { (groups, shells), constraints ->
@@ -111,6 +119,15 @@ private fun BarRow(
         val gap = ActionBarTokens.gap.roundToPx()
         val first = groups.single()
         val ownGroup = groupWidth(first).let { if (it > 0) it + gap else 0 }
+        if (ownGroup > 0 && width - ownGroup < shellNeeds.roundToPx()) {
+            val wide = (ownGroup - gap).coerceAtMost(width)
+            val above = first.measure(constraints.copy(minWidth = wide, maxWidth = wide))
+            val below = shells.single().measure(constraints.copy(minWidth = width, maxWidth = width))
+            return@Layout layout(width, above.height + gap + below.height) {
+                above.placeRelative(0, 0)
+                below.placeRelative(0, above.height + gap)
+            }
+        }
         val shellWidth = entry.blend((width - ownGroup).toFloat()) { it.shellWidth.toFloat() }.roundToInt()
         val primary = shells.single().measure(constraints.copy(minWidth = shellWidth, maxWidth = shellWidth))
         // The group ends one gap before the shell, also while the shell moves in.
@@ -122,6 +139,16 @@ private fun BarRow(
             primary.placeRelative(width - shellWidth, (height - primary.height) / 2)
         }
     }
+}
+
+/** How wide the shell must be to show the primary's [label] beside its symbol. */
+@Composable
+private fun labelledWidth(label: String): Dp {
+    val style = panelTextStyle().copy(fontSize = ActionBarTokens.titleSize, fontWeight = FontWeight.SemiBold)
+    val measurer = rememberTextMeasurer()
+    val text = measurer.measure(label, style, softWrap = false, maxLines = 1).size.width
+    return ActionBarTokens.labelInset + with(LocalDensity.current) { text.toDp() } +
+        ActionBarTokens.collapsedActionWidth
 }
 
 /** Most secondary actions an [ActionBar] shows. */

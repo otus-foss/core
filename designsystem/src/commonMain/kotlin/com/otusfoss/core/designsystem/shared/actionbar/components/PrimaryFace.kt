@@ -49,7 +49,8 @@ internal class FrontBar(
  */
 @Composable
 internal fun rememberFrontBar(primary: BarAction): FrontBar {
-    val own = PrimaryFace(primary.symbol, primary.action.label)
+    val symbol = requireNotNull(primary.symbol) { "A primary action needs a symbol" }
+    val own = PrimaryFace(symbol, primary.action.label)
     val hosted = LocalHostedBar.current
     val slot = remember { FrontBars.Slot(own) }
     // This bar's own face while it is in front, since its slot catches up only after composing.
