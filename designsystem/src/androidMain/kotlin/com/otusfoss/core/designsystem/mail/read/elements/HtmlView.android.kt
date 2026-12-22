@@ -183,8 +183,5 @@ private class FittingWebView(
     }
 }
 
-/** The furthest a page zooms out to fit, so a very wide page stays readable and scrolls instead. */
-private const val MIN_FIT_ZOOM = 0.3f
-
 private const val THEME_DARK = android.R.style.Theme_Material
 private const val THEME_LIGHT = android.R.style.Theme_Material_Light
