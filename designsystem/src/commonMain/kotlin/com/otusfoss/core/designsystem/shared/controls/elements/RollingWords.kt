@@ -22,7 +22,7 @@ import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
  * that changed slides up when the number grew and down when it shrank, and a digit gained or lost
  * at the front rolls in or out while the words after it ease to their new place. A sign before a
  * number, as in "+5", stays put while its digits roll. A changed word rolls whole. Unchanged digits
- * and words stay still.
+ * and words stay still. A label wider than its room fades out at its right edge.
  */
 @Composable
 internal fun RollingWords(
@@ -34,7 +34,7 @@ internal fun RollingWords(
     val words = text.split(' ')
     // The words follow the text's own direction, not the layout's, as one Text would lay them out:
     // English under a right-to-left locale still reads left to right.
-    Box(modifier.clipToBounds()) {
+    Box(modifier.fadeRightWhenCut().clipToBounds()) {
         CompositionLocalProvider(LocalLayoutDirection provides text.direction()) {
             Row { RollingRow(words, direction, style) }
         }
