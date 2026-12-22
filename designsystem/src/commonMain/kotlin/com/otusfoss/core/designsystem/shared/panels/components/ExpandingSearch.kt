@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.shared.panels.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -23,9 +24,13 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_close
@@ -33,11 +38,14 @@ import com.otusfoss.core.designsystem.resources.symbol_search
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.input.elements.SearchField
 import com.otusfoss.core.designsystem.shared.panels.elements.PanelTitle
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import kotlin.math.roundToInt
 
@@ -72,21 +80,25 @@ internal fun ExpandingSearch(
     Layout(
         content = {
             SearchTitle(title, progress)
-            Box(
-                Modifier
-                    .layoutId(SearchPart.Fill)
-                    .graphicsLayer { alpha = SearchSteps.fill(progress()) }
-                    .background(OtusColors.bgRegular, CircleShape),
+            SearchFill(progress)
+            SearchInput(
+                PillSearch(search.query, search.onQueryChange, fieldModifier = Modifier.focusRequester(focus)),
+                search.placeholder,
+                open,
+                progress,
             )
-            SearchInput(search, open, focus, progress)
             SearchIcon(search.placeholder, open, { onOpenChange(true) }, progress)
-            SearchClear(open, progress) {
-                search.onQueryChange("")
-                onOpenChange(false)
-            }
+            SearchClear(
+                UiAction("Close search") {
+                    search.onQueryChange("")
+                    onOpenChange(false)
+                },
+                open,
+                progress,
+            )
         },
         modifier = Modifier.height(Sizes.touchTarget),
-        measurePolicy = SearchMeasurePolicy(progress),
+        measurePolicy = SearchMeasurePolicy(progress, SearchShape.Title),
     )
 }
 
@@ -95,22 +107,37 @@ private fun SearchTitle(
     title: String,
     progress: () -> Float,
 ) {
-    PanelTitle(
-        title,
-        Modifier.layoutId(SearchPart.Title).graphicsLayer {
-            val p = progress()
-            alpha = 1f - SearchSteps.title(p)
-            translationX = -PanelTokens.titleSlide.toPx() * SearchSteps.slide(p)
-        },
+    PanelTitle(title, Modifier.layoutId(SearchPart.Lead).leavingForSearch(progress))
+}
+
+/** Fades what the field grows over, and slides it toward the header's start. */
+@Composable
+internal fun Modifier.leavingForSearch(progress: () -> Float): Modifier {
+    val toStart = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1f else -1f
+    return graphicsLayer {
+        val p = progress()
+        alpha = 1f - SearchSteps.title(p)
+        translationX = toStart * PanelTokens.titleSlide.toPx() * SearchSteps.slide(p)
+    }
+}
+
+/** The field's fill, which fades in as it starts to grow. */
+@Composable
+internal fun SearchFill(progress: () -> Float) {
+    Box(
+        Modifier
+            .layoutId(SearchPart.Fill)
+            .graphicsLayer { alpha = SearchSteps.fill(progress()) }
+            .background(OtusColors.bgRegular, CircleShape),
     )
 }
 
 /** The text field, composed only while it shows, so screen readers and taps find the button while search is closed. */
 @Composable
-private fun SearchInput(
-    search: PageSearch,
+internal fun SearchInput(
+    search: PillSearch,
+    placeholder: String,
     open: Boolean,
-    focus: FocusRequester,
     progress: () -> Float,
 ) {
     val shown by remember(open) { derivedStateOf { open || progress() > 0f } }
@@ -119,8 +146,9 @@ private fun SearchInput(
             SearchField(
                 search.query,
                 search.onQueryChange,
-                search.placeholder,
-                Modifier.focusRequester(focus).graphicsLayer { alpha = SearchSteps.input(progress()) },
+                placeholder,
+                search.fieldModifier.graphicsLayer { alpha = SearchSteps.input(progress()) },
+                search.onSubmit,
             )
         }
     }
@@ -128,7 +156,7 @@ private fun SearchInput(
 
 /** The search button, which stays at the field's start and turns grey once it has grown. */
 @Composable
-private fun SearchIcon(
+internal fun SearchIcon(
     description: String,
     open: Boolean,
     onOpen: () -> Unit,
@@ -146,15 +174,23 @@ private fun SearchIcon(
     }
 }
 
+/** The ✕ at the field's end while the search is [open], faded out while [clear] offers nothing. */
 @Composable
-private fun SearchClear(
+internal fun SearchClear(
+    clear: UiAction?,
     open: Boolean,
     progress: () -> Float,
-    onClose: () -> Unit,
 ) {
-    Box(Modifier.layoutId(SearchPart.Clear).graphicsLayer { alpha = SearchSteps.clear(progress()) }) {
+    val offered by animateFloatAsState(if (clear == null) 0f else 1f, motionTween(), label = "Search clear")
+    Box(Modifier.layoutId(SearchPart.Clear).graphicsLayer { alpha = SearchSteps.clear(progress()) * offered }) {
         if (open) {
-            IconButton("Close search", onClose, look = IconButtonLook.Bare) {
+            IconButton(
+                clear?.label.orEmpty(),
+                { clear?.onClick?.invoke() },
+                if (clear == null) Modifier.clearAndSetSemantics {} else Modifier,
+                enabled = clear != null,
+                look = IconButtonLook.Bare,
+            ) {
                 CompositionLocalProvider(
                     LocalContentColor provides OtusColors.text2,
                 ) { Symbol(Res.drawable.symbol_close) }
@@ -163,9 +199,27 @@ private fun SearchClear(
     }
 }
 
-/** Grows the field from the button's place at the end to just after the chevron. */
-private class SearchMeasurePolicy(
+/** Where a growing search field sits in its header. */
+internal class SearchShape(
+    val leadStart: Dp,
+    val leadGap: Dp,
+    val fieldStart: Dp,
+    val fieldHeight: Dp,
+) {
+    companion object {
+        /** Over a page's title, ending just after the chevron. */
+        val Title =
+            SearchShape(PanelTokens.titleStart, leadGap = 0.dp, PanelTokens.searchFieldStart, Sizes.touchTarget)
+
+        /** Over what a header holds in its slot, as tall as that header's pills. */
+        val Pill = SearchShape(leadStart = 0.dp, Spacing.xs, fieldStart = 0.dp, PanelTokens.searchPillHeight)
+    }
+}
+
+/** Grows the field from the button's place at the end over what leads the header. */
+internal class SearchMeasurePolicy(
     private val progress: () -> Float,
+    private val shape: SearchShape,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<Measurable>,
@@ -174,33 +228,38 @@ private class SearchMeasurePolicy(
         val grown = SearchSteps.grow(progress())
         val width = constraints.maxWidth
         val target = Sizes.touchTarget.roundToPx()
-        val fieldWidth = lerp(target.toFloat(), (width - PanelTokens.searchFieldStart.roundToPx()).toFloat(), grown)
+        val fieldHeight = shape.fieldHeight.roundToPx()
+        val fieldWidth = lerp(target.toFloat(), (width - shape.fieldStart.roundToPx()).toFloat(), grown)
         val fieldLeft = width - fieldWidth.roundToInt()
         val iconLeft = fieldLeft + (PanelTokens.searchIconShift.toPx() * grown).roundToInt()
         val inputLeft = iconLeft + target - PanelTokens.searchInputPull.roundToPx()
 
         fun part(id: SearchPart) = measurables.first { it.layoutId == id }
 
-        fun exact(partWidth: Int) = Constraints.fixed(partWidth.coerceAtLeast(0), target)
-        val title = part(SearchPart.Title).measure(Constraints(maxWidth = (width - target).coerceAtLeast(0)))
-        val fill = part(SearchPart.Fill).measure(exact(width - fieldLeft))
+        fun exact(
+            partWidth: Int,
+            partHeight: Int = target,
+        ) = Constraints.fixed(partWidth.coerceAtLeast(0), partHeight)
+        val leadWidth = width - target - shape.leadGap.roundToPx()
+        val lead = part(SearchPart.Lead).measure(Constraints(maxWidth = leadWidth.coerceAtLeast(0), maxHeight = target))
+        val fill = part(SearchPart.Fill).measure(exact(width - fieldLeft, fieldHeight))
         val icon = part(SearchPart.Icon).measure(exact(target))
         val clear = part(SearchPart.Clear).measure(Constraints(maxHeight = target))
         val input = part(SearchPart.Input).measure(exact(width - inputLeft - target))
         return layout(width, target) {
-            title.place(PanelTokens.titleStart.roundToPx(), (target - title.height) / 2)
-            fill.place(fieldLeft, 0)
-            input.place(inputLeft, 0)
-            icon.place(iconLeft, 0)
-            clear.place(width - clear.width, 0)
+            lead.placeRelative(shape.leadStart.roundToPx(), (target - lead.height) / 2)
+            fill.placeRelative(fieldLeft, (target - fieldHeight) / 2)
+            input.placeRelative(inputLeft, 0)
+            icon.placeRelative(iconLeft, 0)
+            clear.placeRelative(width - clear.width, 0)
         }
     }
 }
 
-private enum class SearchPart { Title, Fill, Input, Icon, Clear }
+internal enum class SearchPart { Lead, Fill, Input, Icon, Clear }
 
 /** Each part of the search expansion runs over its own slice of the motion, as in the design. */
-private object SearchSteps {
+internal object SearchSteps {
     const val GREY_AT = 0.5f
     private const val FILL_END = 0.4f
     private const val TITLE_END = 0.35f

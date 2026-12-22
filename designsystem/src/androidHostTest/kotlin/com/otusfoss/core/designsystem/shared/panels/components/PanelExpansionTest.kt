@@ -64,6 +64,17 @@ class PanelExpansionTest {
     }
 
     @Test
+    fun aPanelAskedToStartAtAStopStandsThereFromItsFirstFrame() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                expansion = rememberPanelExpansion(stops, startsAt = 1)
+            }
+        }
+        assertAt(1, QUICK)
+    }
+
+    @Test
     fun aReleaseSettlesOnTheNearerStop() {
         show()
         dragTo(60f)

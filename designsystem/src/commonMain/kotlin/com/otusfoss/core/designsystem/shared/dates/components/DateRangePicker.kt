@@ -38,19 +38,22 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.yearMonth
 
 /**
- * Picks a range of dates up to today: a summary of the range, shortcuts such as Last 7 days, and a
- * calendar in the rest of its room, where taps pick the start and then the end, and a hold and drag
- * picks a range. [start] and [end] are ISO dates; [onChange] gets the new pair, with a null end
- * while only the start is chosen.
+ * Picks a range of dates: a summary of the range, shortcuts, and a calendar in the rest of its room,
+ * where taps pick the start and then the end, and a hold and drag picks a range. [start] and [end]
+ * are ISO dates; [onChange] gets the new pair, with a null end while only the start is chosen. Days
+ * end at [latest], which is today unless a later one is given, such as to search coming events. The
+ * [shortcuts] default to Today, Last 7 days, and Last 30 days.
  */
 @Composable
 public fun DateRangePicker(
     start: String?,
     end: String?,
     dateFormatter: DateFormatter,
+    latest: LocalDate? = null,
+    shortcuts: List<DateShortcut>? = null,
     onChange: (String?, String?) -> Unit,
 ) {
-    val calendar = rememberRangeCalendar(start)
+    val calendar = rememberRangeCalendar(start, latest)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val controlsHeight = maxHeight * CalendarTokens.CONTROLS_HEIGHT_FRACTION
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(SheetTokens.gap)) {
@@ -59,9 +62,9 @@ public fun DateRangePicker(
                 verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
             ) {
                 DateRangeSummary(start, end, dateFormatter, calendar.today)
-                DateRangeShortcuts(calendar.today, start, end) { first, last ->
-                    calendar.goToMonth(calendar.today)
-                    onChange(first, last)
+                DateRangeShortcuts(shortcuts ?: pastShortcuts(calendar.today), start, end) { chosen ->
+                    calendar.goToMonth(chosen.last)
+                    onChange(chosen.first.toString(), chosen.last.toString())
                 }
             }
             RangeCalendarBody(calendar, start, end, onChange, Modifier.weight(1f))
@@ -86,10 +89,13 @@ private class RangeCalendar(
 }
 
 @Composable
-private fun rememberRangeCalendar(start: String?): RangeCalendar {
+private fun rememberRangeCalendar(
+    start: String?,
+    latest: LocalDate?,
+): RangeCalendar {
     val today = currentLocalDate()
     val initialMonth = LocalDate.parse((start ?: today.toString()).take(YEAR_MONTH_LENGTH) + "-01")
-    val weeks = remember(today) { CalendarWeeks(today) }
+    val weeks = remember(today, latest) { CalendarWeeks(latest ?: today) }
     val listState = rememberLazyListState(weeks.indexOf(initialMonth))
     val scope = rememberCoroutineScope()
     val scroll = motionTween<Float>(MotionSpeed.Relaxed)
@@ -116,7 +122,7 @@ private fun RangeCalendarBody(
             onDate = { chosen, throughToday ->
                 val date = chosen.toString()
                 when {
-                    chosen > today -> Unit
+                    chosen > calendar.weeks.last -> Unit
                     throughToday -> onChange(minOf(chosen, today).toString(), maxOf(chosen, today).toString())
                     start == null || end != null -> onChange(date, null)
                     date < start -> onChange(date, start)
@@ -151,25 +157,28 @@ private fun DateRangeSummary(
 
 @Composable
 private fun DateRangeShortcuts(
-    today: LocalDate,
+    shortcuts: List<DateShortcut>,
     start: String?,
     end: String?,
-    onChoose: (String, String) -> Unit,
+    onChoose: (DateShortcut) -> Unit,
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(SheetTokens.gap),
         verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
     ) {
-        listOf("Today" to 1, "Last 7 days" to WEEK_LENGTH, "Last 30 days" to THIRTY_DAYS).forEach { (label, days) ->
-            val first = today.minus(days - 1, DateTimeUnit.DAY).toString()
-            val last = today.toString()
-            val active = start == first && end == last
+        shortcuts.forEach { shortcut ->
+            val active = start == shortcut.first.toString() && end == shortcut.last.toString()
             ActionButton(
-                label,
-                { onChoose(first, last) },
+                shortcut.label,
+                { onChoose(shortcut) },
                 modifier = Modifier.semantics { selected = active },
                 primary = active,
             )
         }
     }
 }
+
+private fun pastShortcuts(today: LocalDate): List<DateShortcut> =
+    listOf("Today" to 1, "Last 7 days" to WEEK_LENGTH, "Last 30 days" to THIRTY_DAYS).map { (label, days) ->
+        DateShortcut(label, today.minus(days - 1, DateTimeUnit.DAY), today)
+    }
