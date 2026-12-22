@@ -8,17 +8,7 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /** The page for writing a message, from the "Write" boards. */
 public object ComposeTokens {
-    /** Space between a field's label and its value. */
-    public val labelGap: Dp = 4.dp
-
-    /** The label column of To, Cc, Bcc, and Subject, so their values line up. */
-    public val labelWidth: Dp = 56.dp
-
-    /** The `bgLight` line under each header field. */
-    public val hairlineWidth: Dp = 1.dp
-
     public val recipientRadius: Dp = CornerTokens.chip
-    public val recipientGap: Dp = 6.dp
 
     /** The smaller line under an address in a dropdown of addresses. */
     public val detailSize: TextUnit = TypeScale.detail

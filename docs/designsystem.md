@@ -58,6 +58,7 @@ dependency rules.
 | `shared/feedback` | Empty states, info strips and tips, pull to refresh, and toasts |
 | `shared/filters` | The filter panel and its rows |
 | `shared/folders` | Folder glyphs, paths, stacks, and color swatches |
+| `shared/forms` | Form lines: a label column with a slot, and text field, switch, and recipient lines |
 | `shared/input` | Text fields and search fields |
 | `shared/overlays` | Sheets (`SheetFrame`, `ListSheet`, `InputSheet`), dialogs, menus, and popup placement |
 | `shared/pages` | Page scaffolds, slides, insets, and pinned chrome |
@@ -71,7 +72,7 @@ dependency rules.
 | `shared/swipe` | Swipe actions on rows and swipe to dismiss |
 | `mail/attachments` | Attachment chips and strips |
 | `mail/brand` | Mail's app icon |
-| `mail/compose` | Compose fields, rich text, the formatting and image bars, and the From pill |
+| `mail/compose` | Rich text, the formatting and image bars, and the From pill |
 | `mail/folders` | Folder rows, rules, hints, destination pills, and folder symbols |
 | `mail/inbox` | The compact conversation row |
 | `mail/launch` | Mail's launch animation and its art |
@@ -295,6 +296,16 @@ tap, the mark shrinks to `BrandTokens.LAUNCH_EXIT_SCALE` and the whole screen fa
 of `Motion.LAUNCH_MILLIS` (3 s) and `Motion.LAUNCH_LOOP_MILLIS` (4.2 s), and `KeyframeTrack` eases
 between them like a CSS keyframes rule. The tilt and the blink use `Standard` where the SVGs use
 ease-in-out and linear timing. `LocalMotionScale` scales all of it.
+
+## Calendar client parts
+
+The parts the Calendar screens are built from; see
+[decision 0022](decisions/0022-calendar-client.md). The KDoc on each one is the reference.
+
+- **Forms.** `FormRow`, `FormField`, `FormSwitchRow`, and `RecipientLine` take a `FormRowStyle`:
+  `Compact` for a message's header lines, `Regular` for a form such as an event's. A line that
+  opens and closes is a row inside `Collapsible`. A value that opens a picker is a `ValueButton`
+  with a description.
 
 ## Behavior guides
 
