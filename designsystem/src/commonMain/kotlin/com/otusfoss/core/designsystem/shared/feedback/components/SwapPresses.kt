@@ -109,11 +109,15 @@ internal fun Modifier.guardsSwaps(
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 presses.begin(label())
-                // The button clicks in the main pass, so the final pass comes after its click.
-                do {
-                    val event = awaitPointerEvent(PointerEventPass.Final)
-                } while (event.changes.any { it.pressed })
-                presses.end()
+                try {
+                    // The button clicks in the main pass, so the final pass comes after its click.
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Final)
+                    } while (event.changes.any { it.pressed })
+                } finally {
+                    // A change of the window restarts this block, so the finger is gone without lifting.
+                    presses.end()
+                }
             }
         }
 

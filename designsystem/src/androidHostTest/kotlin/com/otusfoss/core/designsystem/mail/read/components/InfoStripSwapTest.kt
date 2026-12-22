@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.mail.read.components
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,6 +13,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -27,6 +29,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_content_copy
@@ -49,6 +52,7 @@ class InfoStripSwapTest {
 
     private val ran = mutableListOf<String>()
     private var label by mutableStateOf<String?>("Copy")
+    private var zoom by mutableStateOf(1f)
     private lateinit var input: InputModeManager
     private val elsewhere = FocusRequester()
 
@@ -189,6 +193,20 @@ class InfoStripSwapTest {
         assertEquals(listOf("Copy"), ran)
     }
 
+    /** A change of the window, such as of its density, restarts how the button hears touches. */
+    @Test
+    fun aFingerLostToAWindowChangeDoesNotCostAScreenReaderItsClick() {
+        show()
+        button("Copy").performTouchInput { down(center) }
+        zoom = 1.5f
+        swapTo("Delete")
+        compose.mainClock.advanceTimeBy(PAST_A_DOUBLE_TAP)
+
+        button("Delete").performSemanticsAction(SemanticsActions.OnClick)
+
+        assertEquals(listOf("Delete"), ran)
+    }
+
     @Test
     fun anActionInAnEmptySlotTakesATapAtOnce() {
         label = null
@@ -227,10 +245,13 @@ class InfoStripSwapTest {
                         then(name)
                     }
                 }
-            OtusTheme {
-                Box {
-                    InfoStrip(Res.drawable.symbol_key, "482 913", "Valid until 14:32", action)
-                    Box(Modifier.size(1.dp).focusRequester(elsewhere).focusable())
+            val window = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(window.density * zoom, window.fontScale)) {
+                OtusTheme {
+                    Box {
+                        InfoStrip(Res.drawable.symbol_key, "482 913", "Valid until 14:32", action)
+                        Box(Modifier.size(1.dp).focusRequester(elsewhere).focusable())
+                    }
                 }
             }
         }
