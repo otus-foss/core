@@ -3,6 +3,8 @@ package com.otusfoss.core.designsystem.mail.inbox.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -12,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.shared.controls.elements.CountPill
 import com.otusfoss.core.designsystem.shared.rows.components.EntryCard
@@ -30,7 +33,8 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
  *
  * A [read] row steps back through weight and color, its text, icons, and count all in text3, never
  * opacity, so its avatar stays as bright as an unread one. The exception is a date that leads, see
- * [CompactRowText.trailingLeads], which stays in text1. While selected the row keeps its weight but
+ * [CompactRowText.trailingLeads], which stays in text1 and takes a line of its own where it would
+ * leave the first line too little, see [LeadingDateLine]. While selected the row keeps its weight but
  * takes the unread colors, so the text reads on the accent fill. Give [leading] an avatar of [size]'s
  * [EntrySize.avatarSize]. [neighbors] rounds the card less where other rows touch it.
  */
@@ -81,17 +85,34 @@ private fun FirstLine(
     text: CompactRowText,
     tone: RowTone,
 ) {
-    CountedLine(text.first, tone.first, tone, text.countIn(CountPlacement.AfterFirst)) {
-        val count = text.countIn(CountPlacement.BeforeTrailing)
-        if (count != null) CountPill(count, color = tone.detail)
-        Text(
-            text.trailing,
-            color = if (text.trailingLeads) OtusColors.text1 else tone.detail,
-            fontSize = InboxTokens.compactDateSize,
-            lineHeight = InboxTokens.compactLineHeight,
-            maxLines = 1,
+    val count = text.countIn(CountPlacement.AfterFirst)
+    if (text.trailingLeads) {
+        LeadingDateLine(
+            line = { LineAndCount(text.first, tone.first, tone, count) },
+            date = { MarkedRow { TrailingEnd(text, tone) } },
         )
+    } else {
+        CountedLine(text.first, tone.first, tone, count) { TrailingEnd(text, tone) }
     }
+}
+
+/** The count pill that stands before the date, then the date. */
+@Composable
+private fun TrailingEnd(
+    text: CompactRowText,
+    tone: RowTone,
+) {
+    val count = text.countIn(CountPlacement.BeforeTrailing)
+    if (count != null) CountPill(count, color = tone.detail)
+    Text(
+        text.trailing,
+        color = if (text.trailingLeads) OtusColors.text1 else tone.detail,
+        fontSize = InboxTokens.compactDateSize,
+        lineHeight = InboxTokens.compactLineHeight,
+        // A leading date on its own line may still be wider than it, and then wraps.
+        maxLines = if (text.trailingLeads) Int.MAX_VALUE else 1,
+        style = LocalTextStyle.current.copy(lineBreak = LineBreak.Heading),
+    )
 }
 
 /** The second line with the count pill after it, then the marks and either the folders and "+N" or a quick use. */
@@ -118,20 +139,38 @@ private fun CountedLine(
     count: String?,
     end: @Composable () -> Unit,
 ) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(InboxTokens.markGap),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(InboxTokens.markGap),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RowLineText(line, style, tone.detail, Modifier.weight(1f, fill = false))
-            if (count != null) CountPill(count, color = tone.detail)
-        }
+    MarkedRow {
+        LineAndCount(line, style, tone, count, Modifier.weight(1f))
         end()
     }
+}
+
+@Composable
+private fun LineAndCount(
+    line: RowLine,
+    style: LineStyle,
+    tone: RowTone,
+    count: String?,
+    modifier: Modifier = Modifier,
+) {
+    MarkedRow(modifier) {
+        RowLineText(line, style, tone.detail, Modifier.weight(1f, fill = false))
+        if (count != null) CountPill(count, color = tone.detail)
+    }
+}
+
+/** The parts of a line, side by side and centered on each other. */
+@Composable
+private fun MarkedRow(
+    modifier: Modifier = Modifier,
+    parts: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(InboxTokens.markGap),
+        verticalAlignment = Alignment.CenterVertically,
+        content = parts,
+    )
 }
 
 private fun CompactRowText.countIn(placement: CountPlacement): String? = count?.takeIf { countPlacement == placement }

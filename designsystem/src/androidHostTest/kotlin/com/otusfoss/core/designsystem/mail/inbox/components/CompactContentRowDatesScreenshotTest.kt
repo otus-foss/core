@@ -93,12 +93,40 @@ class CompactContentRowDatesScreenshotTest {
 
     @Test
     @Config(qualifiers = "w360dp-h1000dp-mdpi")
-    fun crowdedLargeText() =
-        compose.pageScreenshot("compact_row_crowded_large_text") {
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
-                Crowded()
-            }
+    fun crowdedLargeText() = compose.pageScreenshot("compact_row_crowded_large_text") { LargeText { Crowded() } }
+
+    @Test
+    @Config(qualifiers = "w360dp-h1000dp-mdpi")
+    fun datesLargeText() = compose.pageScreenshot("compact_row_dates_large_text") { LargeText { LongDates() } }
+
+    @Test
+    @Config(qualifiers = "w320dp-h1000dp-mdpi")
+    fun datesLargeTextNarrow() =
+        compose.pageScreenshot("compact_row_dates_large_text_narrow") { LargeText { LongDates() } }
+
+    @Composable
+    private fun LargeText(content: @Composable () -> Unit) {
+        CompositionLocalProvider(
+            LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f),
+            content = content,
+        )
+    }
+
+    /** A short date, a long one, and long ones over a quick use and a count. */
+    @Composable
+    private fun LongDates() {
+        val long = trial.copy(trailing = "Trial ends 1 Feb 2028")
+        val counted = long.copy(count = "3", countPlacement = CountPlacement.BeforeTrailing)
+        Column(
+            Modifier.background(OtusColors.bgRegular).padding(InboxTokens.pageInset),
+            verticalArrangement = Arrangement.spacedBy(EntryTokens.gap),
+        ) {
+            Row(0, bill, "WB")
+            Row(1, long, "SK")
+            Row(2, long.copy(quickUse = code.quickUse), "SK", read = true)
+            Row(3, counted, "SK")
         }
+    }
 
     @Composable
     private fun Crowded() {

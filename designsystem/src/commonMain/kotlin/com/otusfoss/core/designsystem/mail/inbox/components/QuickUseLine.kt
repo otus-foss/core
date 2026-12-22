@@ -9,6 +9,7 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import com.otusfoss.core.designsystem.mail.inbox.elements.MailboxQuickUse
 import com.otusfoss.core.designsystem.shared.controls.elements.CountPill
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
@@ -46,8 +47,7 @@ internal fun QuickUseLine(
         val use = parts.last().single().measure(loose)
         val number = counts.singleOrNull()?.measure(loose)
         val numberWidth = number?.let { it.width + gap } ?: 0
-        val leastWidth = (InboxTokens.leastLineWidth * fontScale.coerceAtLeast(1f)).roundToPx()
-        val least = min(line.maxIntrinsicWidth(Constraints.Infinity), leastWidth) + numberWidth
+        val least = min(line.maxIntrinsicWidth(Constraints.Infinity), leastLineWidthPx()) + numberWidth
 
         val beside = least + gap + use.width <= width
         val end = if (beside) width - use.width - gap else width
@@ -74,7 +74,11 @@ internal fun QuickUseLine(
 private fun Modifier.spoken(description: String?): Modifier =
     if (description == null) this else semantics { contentDescription = description }
 
-private fun centered(
+/** What a line's text keeps before something beside it makes room, at the user's text size. */
+internal fun Density.leastLineWidthPx(): Int = (InboxTokens.leastLineWidth * fontScale.coerceAtLeast(1f)).roundToPx()
+
+/** Where [part] starts to stand in the middle of a line [height] tall. */
+internal fun centered(
     part: Placeable,
     height: Int,
 ): Int = Alignment.CenterVertically.align(part.height, height)
