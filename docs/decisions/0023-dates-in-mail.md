@@ -35,7 +35,9 @@ the inbox. Mail content is also private, so where it is read matters as much as 
 5. **One date counts at a time.** It is the first one still ahead, so a return trip moves on to its
    next leg. A date is over once its day is over. In a conversation, a newer mail speaks for the
    older ones: it replaces their dates of the same kind, and takes them back when it says that the
-   visit is off, the bill is paid, or the plan has ended.
+   visit is off, the bill is paid, or the plan has ended. An event today or tomorrow that no newer
+   mail speaks for counts before a deadline on a later day, whichever mail of the conversation holds
+   it.
 6. **A date changes what a list shows, never where mail is filed.** Mail does not move, delete,
    flag, or mark a message because of a date. A list places mail by date when it loads, not while
    the user looks at it, as decision 0021 asks for everything that sorts.
