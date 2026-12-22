@@ -21,3 +21,8 @@
   text sizes above normal a title or subtitle may take a second line.
 - Design system: `TimeWheelPicker` offers the minute of an `initial` time that is on no five-minute
   step, such as 18:23, so confirming keeps the time it was given.
+- Design system: a press on an `InfoStrip` button runs only the action it began on, and an action
+  that took another's place takes no tap for the time of a double tap. An open press no longer
+  turns Copy into Delete.
+- Design system: an `InfoStrip` that changes height, such as when its button leaves a line of its
+  own, eases into it with its bottom edge in place, and a button that goes fades out.

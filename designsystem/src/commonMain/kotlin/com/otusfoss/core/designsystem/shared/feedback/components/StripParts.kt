@@ -27,8 +27,7 @@ import kotlin.math.max
  *
  * A new height is eased into, and the symbol moves with it. Meanwhile the text stays where it will
  * end up under the top edge, and a button on its own line stays over the bottom edge, so neither
- * jumps. A [leaving] button takes no
- * room: it stays under the text while the space it had closes.
+ * jumps. A [leaving] button takes no room: it stays under the text while the space it had closes.
  */
 @Composable
 internal fun StripParts(
