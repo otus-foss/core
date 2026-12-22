@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
+import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 
 /** Theme cards, accent swatches, and color sliders on the theme settings page, and folder color swatches. */
@@ -50,6 +51,9 @@ public object ThemeTokens {
     public val previewIconGap: Dp = 6.dp
     public val previewBarHeight: Dp = 44.dp
     public val previewBarPadding: Dp = 14.dp
+
+    /** How small full-size parts are drawn on the phone, so an action bar comes out [previewBarHeight] tall. */
+    public val previewScale: Float = previewBarHeight / ActionBarTokens.height
 
     /** The phone around the preview: a metal frame, then a black bezel, then the screen. */
     public val phoneRadius: Dp = 44.dp
