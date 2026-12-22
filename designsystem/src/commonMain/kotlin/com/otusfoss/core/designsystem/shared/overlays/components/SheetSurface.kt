@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.ProvideTextStyle
@@ -19,12 +22,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -120,11 +126,23 @@ private fun SheetBody(
                 // A sheet that slides away after one action, such as Save, takes no second one, such as Delete.
                 .ignoreTouches(position.closing)
                 .swipeToDismiss(position, close)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(BottomAndSides)),
+                .sheetInsetsPadding(),
         ) {
             CompositionLocalProvider(LocalSheetPull provides null) { content() }
         }
     }
+}
+
+/**
+ * Keeps the content clear of the system bars, and of the keyboard once something in the sheet has had
+ * focus. A keyboard before that belongs to the page below and is on its way out, so it must not lift the sheet.
+ */
+@Composable
+private fun Modifier.sheetInsetsPadding(): Modifier {
+    var focused by remember { mutableStateOf(false) }
+    val insets =
+        if (focused) WindowInsets.safeDrawing else WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    return onFocusChanged { if (it.hasFocus) focused = true }.windowInsetsPadding(insets.only(BottomAndSides))
 }
 
 /**
