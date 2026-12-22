@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -22,6 +23,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectZero
+import platform.UIKit.UIEdgeInsetsMake
 import platform.WebKit.WKContentRuleList
 import platform.WebKit.WKContentRuleListStore
 import platform.WebKit.WKNavigation
@@ -37,18 +39,25 @@ import platform.WebKit.WKWebViewConfiguration
 import platform.WebKit.WKWebsiteDataStore
 import platform.darwin.NSObject
 
+/** None: the scroll view's own inset keeps the room under a page. */
+internal actual val documentRoomBelow: Int = 0
+
+@OptIn(ExperimentalForeignApi::class)
 @Composable
 internal actual fun SandboxedWebView(
     page: SandboxedPage,
     html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
+    insets: PaddingValues,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
     // WebKit keeps only a weak reference to its delegate.
     val delegate = remember(renderKey) { LinkDelegate(renderKey, callbacks) }
     val scroll = callbacks.scroll
+    // Points, which are dp.
+    val bottom = insets.calculateBottomPadding()
     key(page) {
         var loaded by remember { mutableStateOf<WKWebView?>(null) }
         SideEffect { delegate.onLoaded = { loaded = it } }
@@ -58,7 +67,8 @@ internal actual fun SandboxedWebView(
                 val images = LocalImageHandler(page, renderKey, scope, callbacks::readImage).takeIf { page.localImages }
                 htmlWebView(page.document, page.loadRemote, delegate, images).apply { scroll?.let(::previewsWith) }
             },
-            modifier = if (scroll == null) modifier else modifier.height(pageHeight(loaded)),
+            modifier = if (scroll == null) modifier else modifier.height(pageHeight(loaded, bottom)),
+            update = { it.scrollView.contentInset = UIEdgeInsetsMake(0.0, 0.0, bottom.value.toDouble(), 0.0) },
         )
     }
 }
@@ -70,10 +80,17 @@ private fun WKWebView.previewsWith(scroll: HtmlScroll) {
     configuration.preferences.textInteractionEnabled = false
 }
 
-/** The height of [view]'s page, which WebKit lays out in the frames after it loaded; zero until then. */
+/**
+ * The height of [view]'s page, which WebKit lays out in the frames after it loaded, and the room
+ * [below] it, which its scroll view keeps outside the page; zero until then, so a caller can tell
+ * that nothing is drawn yet.
+ */
 @OptIn(ExperimentalForeignApi::class)
 @Composable
-private fun pageHeight(view: WKWebView?): Dp {
+private fun pageHeight(
+    view: WKWebView?,
+    below: Dp,
+): Dp {
     val height by produceState(0.dp, view) {
         if (view == null) return@produceState
         repeat(LAYOUT_FRAMES) {
@@ -84,7 +101,7 @@ private fun pageHeight(view: WKWebView?): Dp {
                     .dp
         }
     }
-    return height
+    return if (height > 0.dp) height + below else height
 }
 
 /** How many frames after a load the page's height is read, about half a second. */
