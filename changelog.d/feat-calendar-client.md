@@ -65,8 +65,9 @@
 - Design system: text that does not fit fades where it is hidden instead of ending in an ellipsis or
   being cut hard: sidebar entries, `SidebarHeader`, `SectionCaption`, `ScopeRow`, `ValueButton`,
   `FormField`, `SearchField`, `PanelTitle`, the title of a `DayBlockCard`, a person's name in a
-  `RecipientLine`, a people filter, and other pills, and both lines of `PersonRow`, `PickRow`, and
-  `PersonPickRow`. Text over several lines fades at the end of its last line.
+  `RecipientLine`, a people filter, and other pills, and both lines of `PersonRow`, `PickRow`,
+  `PersonPickRow`, `ContactRow`, and `ContactEntry`. Text over several lines fades at the end of its
+  last line.
 - Design system: text a caller puts into a `RecipientLine`'s field, such as a chip taken back to edit it,
   has the cursor at its end. The cursor sat at the start.
 - Design system, breaking: `SwipeActions` takes its `edgeInset` as `PaddingValues`, because a cutout makes

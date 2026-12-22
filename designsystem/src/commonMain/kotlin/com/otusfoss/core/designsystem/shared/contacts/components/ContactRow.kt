@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.LabelPill
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
@@ -113,14 +113,7 @@ private fun RowScope.ContactText(
     subtitle: String,
 ) {
     Column(Modifier.weight(1f)) {
-        Text(title, style = panelTextStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(
-            subtitle,
-            style = panelTextStyle(),
-            color = OtusColors.text2,
-            fontSize = SheetTokens.detailSize,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        FadingText(title, Modifier)
+        FadingText(subtitle, Modifier, OtusColors.text2, SheetTokens.detailSize)
     }
 }
