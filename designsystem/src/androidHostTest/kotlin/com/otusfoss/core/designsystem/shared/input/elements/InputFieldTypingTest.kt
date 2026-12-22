@@ -61,6 +61,16 @@ class InputFieldTypingTest {
         assertEquals("a", text)
     }
 
+    @Test
+    fun typingGoesOnAfterASuggestionThatReplacedTheText() {
+        text = ""
+        show()
+        type("eli")
+        compose.runOnIdle { text = "eli@home.test" }
+        type(", ")
+        assertEquals("eli@home.test, ", text)
+    }
+
     private fun show(startsFocused: Boolean = false) =
         compose.setContent {
             OtusTheme { InputField("Name", text, { text = it }, startsFocused = startsFocused) }

@@ -15,14 +15,19 @@ import androidx.compose.ui.text.input.TextFieldValue
  */
 internal class EditedText(
     text: String,
-    atEnd: Boolean,
+    private val atEnd: Boolean,
 ) {
     private var value by mutableStateOf(TextFieldValue(text, TextRange(if (atEnd) text.length else 0)))
 
-    /** The owner's [text] with the cursor in it. The owner can change it as well, such as to clear it. */
+    /**
+     * The owner's [text] with the cursor in it. The owner can change it as well, such as to a picked
+     * suggestion, and a cursor that was after the text stays after it.
+     */
     @Composable
     fun shown(text: String): TextFieldValue {
-        val shown = value.copy(text = text)
+        val follows = value.selection.min == value.text.length && (atEnd || value.text.isNotEmpty())
+        val cursor = if (text != value.text && follows) TextRange(text.length) else value.selection
+        val shown = value.copy(text = text, selection = cursor)
         SideEffect { value = shown }
         return shown
     }

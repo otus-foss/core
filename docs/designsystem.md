@@ -309,7 +309,7 @@ ease-in-out and linear timing. `LocalMotionScale` scales all of it.
 ## Theme preview
 
 `ThemePhonePreview` draws the phone of the Theme page and of a first run: its frame, its bezel, and how it grows on a
-tap or a drag. A drag it cannot follow any further scrolls the page. The app says what the phone shows in the `screen` slot, and what the phone's own control panel holds in
+tap or a drag. A drag it cannot follow any further scrolls the page, and a scrolled page comes back before the phone grows. The app says what the phone shows in the `screen` slot, and what the phone's own control panel holds in
 the slot of `ThemePhonePanel`. Both are pictures: their parts take no taps and no focus, and a screen reader hears the
 phone alone. A list on the phone grows with `growingRows`.
 

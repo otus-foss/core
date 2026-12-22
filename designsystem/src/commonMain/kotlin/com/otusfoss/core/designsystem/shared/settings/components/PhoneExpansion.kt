@@ -15,6 +15,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
@@ -96,15 +101,27 @@ public fun rememberPhoneExpansion(): PhoneExpansion {
 
 /**
  * A vertical drag grows the phone downward and shrinks it upward, in step with the finger. What the
- * phone has no use for scrolls the page it is on, which it can fill on a wide screen.
+ * phone has no use for scrolls the page it is on, which it can fill on a wide screen. A page that is
+ * scrolled comes back to its top before the phone grows.
  */
 @Composable
-internal fun Modifier.dragsPhone(expansion: PhoneExpansion): Modifier =
-    scrollable(
-        rememberScrollableState(expansion::drag),
-        Orientation.Vertical,
-        flingBehavior = remember(expansion) { PhoneFling(expansion) },
-    )
+internal fun Modifier.dragsPhone(expansion: PhoneExpansion): Modifier {
+    val page = remember { NestedScrollDispatcher() }
+    val drags =
+        rememberScrollableState { delta ->
+            val back = if (delta > 0f) page.scrollBy(delta) else 0f
+            // The phone's reach is measured again at the page's top, so it grows from the next step on.
+            if (back > 0f) back else expansion.drag(delta)
+        }
+    return nestedScroll(DispatchOnly, page)
+        .scrollable(drags, Orientation.Vertical, flingBehavior = remember(expansion) { PhoneFling(expansion) })
+}
+
+/** Scrolls what is around this by [delta] pixels and returns how many of them it took. */
+private fun NestedScrollDispatcher.scrollBy(delta: Float): Float =
+    dispatchPostScroll(Offset.Zero, Offset(0f, delta), NestedScrollSource.UserInput).y
+
+private object DispatchOnly : NestedScrollConnection
 
 private class PhoneFling(
     private val expansion: PhoneExpansion,

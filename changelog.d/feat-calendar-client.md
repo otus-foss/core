@@ -100,7 +100,8 @@
 - JMAP calendars: whole-day events and occurrences start and end at midnight also in zones whose clock
   skips it.
 - Design system: back closes an open `Sidebar` before it leaves the page under it.
-- Design system: a drag that a `ThemePhonePreview` cannot follow scrolls the page.
+- Design system: a drag that a `ThemePhonePreview` cannot follow scrolls the page, and one down brings a
+  scrolled page back before the phone grows.
 - Design system: an `InputField` that `startsFocused`, as in an `InputSheet`, has its cursor after its text.
 - Design system: a sheet's title stays clear of its header's actions at large text, and the name of a theme
   card fades out where it is cut.
