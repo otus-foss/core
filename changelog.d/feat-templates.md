@@ -12,3 +12,5 @@
 - Design system: `RichText.htmlWithoutImages` is the text without its images.
 - Design system: a sheet page shorter than the one before it now shrinks the sheet, which used to
   keep the taller height.
+- Design system: an `InputSheet` opened from another sheet now has its field focused, as one that
+  opens by itself does.

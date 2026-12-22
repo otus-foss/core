@@ -53,6 +53,14 @@ class RichTextInsertTest {
     }
 
     @Test
+    fun aSelectedLastWordIsKeptAndTheTemplateStartsAParagraph() {
+        val text = RichText("<p>Greetings from Zurich</p>")
+        text.focusAt(15, 21)
+        text.insert("<p>See you.</p>")
+        assertEquals("<p>Greetings from Zurich</p><br><p>See you.</p>", text.html)
+    }
+
+    @Test
     fun onAnEmptyLineNoBlankLineIsAdded() {
         val text = RichText("<p>Hi Mara,</p><br><br>")
         text.focusAt(10)

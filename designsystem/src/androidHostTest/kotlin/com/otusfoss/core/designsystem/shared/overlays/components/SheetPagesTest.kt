@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -63,6 +64,20 @@ class SheetPagesTest {
         compose.onNodeWithContentDescription("Add").performClick()
         compose.waitForIdle()
         assertEquals("test", saved)
+    }
+
+    @Test
+    fun anInputSheetOpenedFromASheetHasItsFieldFocused() {
+        compose.setContent {
+            var open by remember { mutableStateOf(false) }
+            SheetFrame("Templates", {}) {
+                Text("Open", Modifier.clickable { open = true })
+                if (open) InputSheet("Save template", "Name", "Save", onConfirm = {}, onDismiss = { open = false })
+            }
+        }
+        compose.onNodeWithText("Open").performClick()
+        compose.waitForIdle()
+        compose.onNode(hasSetTextAction()).assertIsFocused()
     }
 
     @Test

@@ -42,7 +42,6 @@ public fun InputSheet(
 ) {
     var value by rememberSaveable { mutableStateOf(initial) }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(focus) { focus.requestFocus() }
     var refusal by remember { mutableStateOf<String?>(null) }
     val error = problem(value).takeIf { value != initial } ?: refusal
     SheetFrame(
@@ -59,6 +58,8 @@ public fun InputSheet(
             refusal == null
         },
     ) {
+        // Asked from inside the sheet: as a page of another sheet, its field composes later than this.
+        LaunchedEffect(focus) { focus.requestFocus() }
         InputField(
             label,
             value,
