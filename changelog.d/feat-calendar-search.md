@@ -1,4 +1,0 @@
-- Design system: `DateRangePicker` takes a `latest` day after today and its own `DateShortcut`s.
-- Design system: `ExpandingSearchField`, a search button that grows into a field over what a panel header holds.
-- Design system: the panel title search mirrors in right-to-left layouts.
-- Design system: `rememberPanelExpansion(startsAt = ...)` for a panel that stands at a stop from the start.

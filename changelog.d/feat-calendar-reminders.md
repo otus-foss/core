@@ -1,1 +1,0 @@
-- Design system: `otus_calendar_status_icon`, a white calendar drawable for Android's status bar.

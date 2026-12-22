@@ -1,5 +1,0 @@
-- Design system: `calendar/month`, with `CalendarDates`, `WeekStrip`, `MonthGrid`, `YearGrid`, and `MonthCard`.
-- Design system: `DateRoom` with `rememberDateRoomState`, which opens a week into its month and year in the control panel.
-- Design system: `MonthPill` and `DateSheet`.
-- Design system: `PanelMotion.resting`, for a room that is always below the control panel's header row.
-- Design system: `rememberPanelExpansion(skips = false)`, so a drag reaches every stop.
