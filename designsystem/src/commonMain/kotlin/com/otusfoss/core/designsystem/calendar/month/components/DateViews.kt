@@ -1,9 +1,11 @@
 package com.otusfoss.core.designsystem.calendar.month.components
 
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -77,8 +79,9 @@ public fun MonthGrid(
 }
 
 /**
- * The twelve months of [month]'s year in the room it is given. A tap on a month gives [onShow] that
- * month, and a sideways swipe the same month a year on or back.
+ * The twelve months of [month]'s year in the room it is given, which scrolls them when they would
+ * not be legible in it. A tap on a month gives [onShow] that month, and a sideways swipe the same
+ * month a year on or back.
  */
 @Composable
 public fun YearGrid(
@@ -88,11 +91,14 @@ public fun YearGrid(
     modifier: Modifier = Modifier,
 ) {
     val stage = remember { DateStage({ 2f }, top = 0.dp) }
-    Box(modifier) {
+    val least = rememberDateSizes().year
+    val scroll = rememberScrollState()
+    BoxWithConstraints(modifier) {
         DateSlider(
             pageOf(month, dates.selected, dates.weekStart),
             dateTurns(DateStop.Year, dates),
             onTurn = { onShow(it.month) },
+            if (maxHeight < least) Modifier.verticalScroll(scroll).height(least) else Modifier,
         ) { page, turns -> DatePageView(page, dates, stage, DateTaps(onMonth = onShow, turns = turns)) }
     }
 }

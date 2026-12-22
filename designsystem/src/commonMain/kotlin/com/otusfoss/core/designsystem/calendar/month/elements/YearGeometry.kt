@@ -32,12 +32,8 @@ internal class YearGeometry(
     private val bottom = DateRoomTokens.miniBottom.toPx()
     private val room = (height - top) / DateRoomTokens.YEAR_ROWS - daysTop - bottom
 
-    /** A mini day's height, which a short window squeezes so all four rows of months fit. */
-    val dayHeight: Float =
-        minOf(
-            DateRoomTokens.miniDayHeight.toPx(),
-            room / DateRoomTokens.MONTH_ROWS,
-        ).coerceAtLeast(1f)
+    /** A mini day's height, smaller in a shorter year. The height given keeps it legible. */
+    val dayHeight: Float = minOf(DateRoomTokens.miniDayHeight.toPx(), room / DateRoomTokens.MONTH_ROWS)
     private val blockHeight = daysTop + dayHeight * DateRoomTokens.MONTH_ROWS + bottom
     private val rowPitch = (height - top - blockHeight) / (DateRoomTokens.YEAR_ROWS - 1)
 

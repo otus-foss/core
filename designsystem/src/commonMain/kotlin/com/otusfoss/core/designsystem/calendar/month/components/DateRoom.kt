@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.calendar.month.components
 
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -13,6 +14,7 @@ import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
 import com.otusfoss.core.designsystem.calendar.month.elements.monthDays
 import com.otusfoss.core.designsystem.calendar.month.elements.pageOf
 import com.otusfoss.core.designsystem.calendar.month.elements.selectionFrom
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.yearMonth
@@ -57,6 +59,10 @@ public fun DateRoom(
         onBackCompleted = expansion::collapse,
     )
     LaunchedEffect(shown, month) { if (shown != month) onShow(shown) }
+    // Each stop of a room that scrolls starts at its top.
+    val scroll = rememberScrollState()
+    val toTop = motionTween<Float>()
+    LaunchedEffect(stop) { scroll.animateScrollTo(0, toTop) }
     val stage = remember(state) { DateStage({ expansion.heldPosition }, yearHeight = state.yearHeight) }
     DateSlider(
         pageOf(shown, dates.selected, dates.weekStart),
@@ -65,7 +71,7 @@ public fun DateRoom(
             if (level == DateStop.Week) onSelect(turned.selected)
             onShow(turned.month)
         },
-        modifier,
+        modifier.scrollWhenShort(scroll, state.scrolls) { state.short(expansion.heldPosition) },
     ) { page, turns ->
         val taps =
             DateTaps(
