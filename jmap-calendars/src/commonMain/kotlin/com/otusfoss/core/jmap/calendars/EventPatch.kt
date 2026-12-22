@@ -61,6 +61,6 @@ internal fun patchEntries(
 internal const val OVERRIDE_DEPTH = 1
 
 /** `participants`, the participant, and its property. */
-private const val PARTICIPANT_DEPTH = 2
+internal const val PARTICIPANT_DEPTH = 2
 
 private val DEPTHS = mapOf("participants" to PARTICIPANT_DEPTH, OVERRIDES to OVERRIDE_DEPTH)

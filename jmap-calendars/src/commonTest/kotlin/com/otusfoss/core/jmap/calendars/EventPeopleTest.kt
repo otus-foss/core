@@ -14,9 +14,9 @@ class EventPeopleTest {
             parse(
                 """
                 {"participants": {
-                  "p2": {"@type": "Participant", "name": "Eli Baum", "calendarAddress": "mailto:eli5@cal.test",
+                  "p_eli5_cal_test": {"@type": "Participant", "name": "Eli Baum", "calendarAddress": "mailto:eli5@cal.test",
                          "roles": {"owner": true}, "participationStatus": "accepted"},
-                  "p1": {"@type": "Participant", "name": "Nina Rossi", "calendarAddress": "mailto:eli7@cal.test",
+                  "p_eli7_cal_test": {"@type": "Participant", "name": "Nina Rossi", "calendarAddress": "mailto:eli7@cal.test",
                          "participationStatus": "needs-action", "expectReply": true}}}
                 """,
             ),
@@ -31,7 +31,7 @@ class EventPeopleTest {
             parse(
                 """
                 {"participants/x": null,
-                 "participants/p1": {"@type": "Participant", "calendarAddress": "mailto:eli7@cal.test",
+                 "participants/p_eli7_cal_test": {"@type": "Participant", "calendarAddress": "mailto:eli7@cal.test",
                                      "participationStatus": "needs-action", "expectReply": true}}
                 """,
             ),
@@ -65,9 +65,9 @@ class EventPeopleTest {
             parse(
                 """
                 {"participants": {
-                  "p2": {"@type": "Participant", "calendarAddress": "mailto:alias@cal.test",
+                  "p_alias_cal_test": {"@type": "Participant", "calendarAddress": "mailto:alias@cal.test",
                          "roles": {"owner": true}, "participationStatus": "accepted"},
-                  "p1": {"@type": "Participant", "calendarAddress": "mailto:eli7@cal.test",
+                  "p_eli7_cal_test": {"@type": "Participant", "calendarAddress": "mailto:eli7@cal.test",
                          "participationStatus": "needs-action", "expectReply": true}}}
                 """,
             ),

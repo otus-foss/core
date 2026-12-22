@@ -2,6 +2,7 @@ package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
 import com.otusfoss.core.jmap.calendars.OVERRIDE_DEPTH
+import com.otusfoss.core.jmap.calendars.PARTICIPANT_DEPTH
 import com.otusfoss.core.jmap.calendars.patchEntries
 import com.otusfoss.core.jmap.calendars.text
 import kotlinx.datetime.LocalDateTime
@@ -27,17 +28,20 @@ internal fun Series.rewritten(
     require(changes.keys.none(::isDerived)) { "a rule changes as a whole, and overrides follow by themselves" }
     val written = changes[START]?.let { requireNotNull(changes.text(START)?.toLocalDateTimeOrNull()) { "bad start" } }
     val asked = written?.takeIf { it != shown }
+    // People go by person and not by path, so they are done before the rest.
+    val peopled = withPeople(recurrenceId, changes)
     val move =
-        SeriesMove(this, recurrenceId, movedFrom, asked, (asked ?: shown).date, changes[RULE], wholeSeries)
+        SeriesMove(peopled, recurrenceId, movedFrom, asked, (asked ?: shown).date, changes[RULE], wholeSeries)
     // A new start is written in the occurrence's own zone and kind of day, so those hold for all too.
     val own = if (asked == null) emptyMap() else timingOf(recurrenceId)
-    val others = own + changes.keyedForEveryDate(this, recurrenceId) - RULE - START
+    val others = own + changes.filterKeys { tokensOf(it).firstOrNull() != PARTICIPANTS } - RULE - START
     val newStart = START to JsonPrimitive(move.newStart.toJsonText())
-    val patch = basePatch(recurrenceId, JsonObject(if (move.newStart == start) others else others + newStart))
+    val patch = peopled.basePatch(recurrenceId, JsonObject(if (move.newStart == start) others else others + newStart))
+    patch += patchEntries(PARTICIPANTS, event.json[PARTICIPANTS], peopled.event.json[PARTICIPANTS], PARTICIPANT_DEPTH)
     move.rule?.let { patch[RULE] = it }
     val stored = event.json[OVERRIDES]
     // Only a start the user set takes moved occurrences back to the series' time.
-    val moved = move.overrides((if (asked == null) others else others + newStart).personByPerson())
+    val moved = move.overrides(if (asked == null) others else others + newStart)
     val kept = moved?.takeIf { it.isNotEmpty() || stored is JsonObject }
     patch += patchEntries(OVERRIDES, stored, kept, OVERRIDE_DEPTH)
     return JsonObject(patch)

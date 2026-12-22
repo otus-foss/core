@@ -62,11 +62,12 @@ cannot double it.
 - `people` sets who is invited, by address, and adds the organizer when nobody leads. Participants
   without an address, such as rooms, stay. The event's `organizerCalendarAddress`, when it has one,
   says who leads.
-- On a series, a new participant, location, or alert takes no key that an override uses. Someone an
-  override already invites keeps the key it gives them.
+- A new participant gets a key made from their address, such as `p_mara_studio_test`, so two
+  devices that each invite someone do not write the same path. Someone who has one key on every date
+  keeps it. A new location or alert takes no key that an override uses.
 - `answer` sets the user's status, also in the occurrences that only an override invites them to.
-  `askAgain` sets everyone but the organizer back to unanswered. Both also change the answers those
-  people gave for single occurrences. Removing a participant or
+  `askAgain` sets everyone but the organizer back to unanswered, also the guests that only one date
+  has. Both also change the answers those people gave for single occurrences. Removing a participant or
   an alert removes the paths that single occurrences have into it.
 
 A patch replaces whole properties. Only `participants` is written per person and per field, so that

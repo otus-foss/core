@@ -88,9 +88,15 @@ changes set `recurrenceRule` as a whole, not a path into it.
   zone, kind of day, and length come along.
 - Every changed property leaves the overrides, so it holds everywhere. They keep the rest. A moved
   occurrence returns to the series' time when `start` changes. Excluded dates stay excluded.
-- People are the exception: added ones join the guests an override has of its own. An override names a
-  participant by key alone, so a new participant takes no key that a date uses for someone else, and
-  someone a date already has keeps their key.
+- People are the exception. An override names a participant by key alone, and one key can be two
+  people on two dates, so what the changes do to people goes by person. A person is an address. A
+  participant without one, such as a room, is its key.
+  - Someone taken off leaves the series and every date that names them. Nobody else leaves.
+  - Someone added joins the series and every date. A date that has them already keeps one entry of
+    them, with the answer they gave there. A date keeps its own guests.
+  - A change about someone the series has, such as being asked again, holds on every date. A change
+    about a date's own guest stays on that date.
+  - A series without people gains only those who were added, and the organizer.
 - Overrides move with the series. In a monthly or yearly series each goes to the new rule's date in
   its own period, and one whose period has none is dropped. An added date at another time of day stays
   where it is, unless it is the edited one.

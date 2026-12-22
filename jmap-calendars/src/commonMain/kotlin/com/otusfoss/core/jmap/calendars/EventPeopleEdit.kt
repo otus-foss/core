@@ -56,7 +56,10 @@ internal fun MutableMap<String, JsonElement>.askAgain() {
     val event = CalendarEvent(JsonObject(this))
     val asked = event.participants.filterValues { !event.isOrganizer(it) }.keys
     val reply = mapOf("expectReply" to JsonPrimitive(true))
-    setAnswers(ParticipationStatus.NeedsAction, reply) { key, _ -> key in asked }
+    // A date can have guests of its own under any key. A path to an answer alone is the series'.
+    setAnswers(ParticipationStatus.NeedsAction, reply) { key, participant ->
+        participant?.let { !event.isOrganizer(it) } ?: (key in asked)
+    }
 }
 
 /** Picks participants by their [key], or by [participant] where their whole entry is at hand. */
