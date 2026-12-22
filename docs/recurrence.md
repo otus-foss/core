@@ -99,6 +99,9 @@ changes set `recurrenceRule` as a whole, not a path into it.
 - `count` does not change, and `until` moves with the last occurrence, so the series keeps its
   length. Only a rule that keeps its days and gets an earlier start counts one more, for the date the
   start stands in for.
+- Where the moved rule also gives dates in months the old one skipped, the count would run out before
+  the last moved date. The rule then takes `until` as that date in place of `count`, and keeps the
+  extra dates: a series on the 31st moved a day later also falls on 1 March.
 - A whole-day series moves by days. Making a series whole-day puts its overrides at midnight.
 - With a new rule, the series starts on the rule's first date from the moved start on, and takes from
   the chosen day what the rule leaves out. Overrides on dates it no longer gives are dropped. Added

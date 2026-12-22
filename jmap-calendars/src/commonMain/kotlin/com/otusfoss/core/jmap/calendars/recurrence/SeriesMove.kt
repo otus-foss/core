@@ -75,9 +75,20 @@ internal class SeriesMove(
         val kept = shift?.let { old.orPinned(it.rule, newStart.date) } ?: old
         // The date that goes still takes its place in the count.
         val counted = if (replaced == null) kept else kept.copy(count = kept.count?.plus(1))
-        val last = counted.until?.takeIf { newStart != start || kept != old }?.let { lastMovedDate() }
-        val ending = last?.let { counted.copy(until = it.atTime(time)) } ?: counted
+        val ends = counted.count != null || counted.until != null
+        val last = if (ends && (newStart != start || kept != old)) lastMovedDate() else null
+        val ending = last?.let { counted.reaching(it) } ?: counted
         return ending.takeIf { it != old }?.toJson()
+    }
+
+    /**
+     * This rule, ending so that it still gives [last]. An end moves there. A count stays, unless it
+     * runs out before: months and years differ in length, so a moved rule can give dates in periods
+     * the old one skipped.
+     */
+    private fun RecurrenceRule.reaching(last: LocalDate): RecurrenceRule {
+        val counts = count != null && RuleExpansion(this, newStart).from(newStart).last().date >= last
+        return if (counts) this else copy(count = null, until = last.atTime(time))
     }
 
     private fun lastMovedDate(): LocalDate? =

@@ -15,3 +15,5 @@
   occurrences that only an override invites them to.
 - JMAP calendars: changing the reminders keeps the alerts after the start or from the end.
   `EventAlert.isReminder` says which alerts an app shows and replaces.
+- JMAP calendars: moving a counted series on a day that some months lack keeps every occurrence. The
+  rule then ends on a date (`until`) in place of its count.

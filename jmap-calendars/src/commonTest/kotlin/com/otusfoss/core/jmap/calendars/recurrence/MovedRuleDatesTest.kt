@@ -54,6 +54,40 @@ class MovedRuleDatesTest {
         assertEquals(listOf("2026-01-31", "2026-03-31", "2026-05-31"), moved.dates("2026-01-01", "2027-12-31"))
     }
 
+    // 31 January and 31 March. A day later, the rule on the 1st also gives 1 March.
+    @Test
+    fun aCountThatWouldRunOutBeforeTheMovedDateBecomesAnEnd() {
+        val event = series("2026-01-31T09:00:00", RecurrenceRule(Frequency.Monthly, count = 2))
+        val moved = event.allOccurrences("2026-03-31T09:00:00", """{"start": "2026-04-01T09:00:00"}""")
+        assertEquals(null to at("2026-04-01T09:00:00"), moved.recurrence?.count to moved.recurrence?.until)
+        assertEquals(listOf("2026-02-01", "2026-03-01", "2026-04-01"), moved.dates("2026-01-01", "2027-12-31"))
+    }
+
+    @Test
+    fun aLongerCountStillReachesItsLastMovedDate() {
+        val event = series("2026-01-31T09:00:00", RecurrenceRule(Frequency.Monthly, count = 6))
+        val moved = event.allOccurrences("2026-03-31T09:00:00", """{"start": "2026-04-01T09:00:00"}""")
+        val dates = moved.dates("2026-01-01", "2027-12-31")
+        assertEquals("2026-02-01" to "2026-11-01", dates.first() to dates.last())
+        assertEquals(10, dates.size)
+    }
+
+    @Test
+    fun aCountOfLeapDaysReachesItsLastMovedDate() {
+        val event = series("2028-02-29T09:00:00", RecurrenceRule(Frequency.Yearly, count = 2))
+        val moved = event.allOccurrences("2032-02-29T09:00:00", """{"start": "2032-03-01T09:00:00"}""")
+        assertEquals(
+            listOf("2028-03-01", "2029-03-01", "2030-03-01", "2031-03-01", "2032-03-01"),
+            moved.dates("2028-01-01", "2040-12-31"),
+        )
+    }
+
+    @Test
+    fun aCountStaysWhileTheMovedRuleGivesAsManyDates() {
+        val event = series("2026-01-13T09:00:00", secondTuesday.copy(count = 3))
+        assertEquals(3, event.onThursdays().recurrence?.count)
+    }
+
     @Test
     fun theEditedOccurrenceLandsWhereItWasMoved() {
         val event = series("2026-01-13T09:00:00", secondTuesday)
