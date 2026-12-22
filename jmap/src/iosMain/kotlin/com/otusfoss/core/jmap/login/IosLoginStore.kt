@@ -80,16 +80,19 @@ public class IosLoginStore internal constructor(
     ): Unit =
         locked {
             val encoded = LoginCodec.encode(readLogins().filterNot { it.id == login.id } + login)
-            val data =
-                NSString.create(string = secret).dataUsingEncoding(NSUTF8StringEncoding)
-                    ?: throw LoginStoreException("The secret could not be encoded.")
-            val retained = CFBridgingRetain(data)
-            try {
-                writeSecret(login.id, retained)
-            } finally {
-                CFRelease(retained)
-            }
+            writeSecret(login.id, secret)
             defaults.setObject(encoded, listKey)
+        }
+
+    override fun replaceSecret(
+        id: String,
+        expected: String,
+        secret: String,
+    ): Boolean =
+        locked {
+            val isExpected = (secret(id) as? LoginSecret.Found)?.value == expected
+            if (isExpected) writeSecret(id, secret)
+            isExpected
         }
 
     override fun remove(id: String): Unit =
@@ -101,6 +104,21 @@ public class IosLoginStore internal constructor(
             }
             defaults.setObject(encoded, listKey)
         }
+
+    private fun writeSecret(
+        id: String,
+        secret: String,
+    ) {
+        val data =
+            NSString.create(string = secret).dataUsingEncoding(NSUTF8StringEncoding)
+                ?: throw LoginStoreException("The secret could not be encoded.")
+        val retained = CFBridgingRetain(data)
+        try {
+            writeSecret(id, retained)
+        } finally {
+            CFRelease(retained)
+        }
+    }
 
     private fun writeSecret(
         id: String,

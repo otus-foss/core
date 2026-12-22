@@ -8,16 +8,25 @@ import kotlinx.coroutines.sync.withLock
  * state (RFC 8620, section 3.4), and drops it after a failure so the next request starts fresh.
  * A missing blob or an unapproved origin keeps the session, because a new one would not help.
  */
-public class JmapConnection(
+public class JmapConnection internal constructor(
     internal val client: JmapClient,
     public val sessionUrl: String,
-    internal val auth: JmapAuth,
-    private val trustedOrigins: Set<String> = emptySet(),
+    private val credentials: JmapCredentials,
+    private val trustedOrigins: Set<String>,
 ) {
+    public constructor(
+        client: JmapClient,
+        sessionUrl: String,
+        auth: JmapAuth,
+        trustedOrigins: Set<String> = emptySet(),
+    ) : this(client, sessionUrl, FixedCredentials(auth), trustedOrigins)
+
     private val lock = Mutex()
     private var cached: JmapSession? = null
 
-    public suspend fun session(): JmapSession =
+    public suspend fun session(): JmapSession = authorized(::session)
+
+    private suspend fun session(auth: JmapAuth): JmapSession =
         lock.withLock {
             val current = cached
             if (current != null) return@withLock current
@@ -43,29 +52,54 @@ public class JmapConnection(
         mediaType: String,
         maxBytes: Long,
         name: String = DEFAULT_DOWNLOAD_NAME,
-    ): JmapBlob = withSession { client.download(it, auth, accountId, blobId, mediaType, maxBytes, name) }
+    ): JmapBlob =
+        withSession {
+            session,
+            auth,
+            ->
+            client.download(session, auth, accountId, blobId, mediaType, maxBytes, name)
+        }
 
     public suspend fun upload(
         accountId: String,
         bytes: ByteArray,
         mediaType: String,
-    ): JmapUpload = withSession { client.upload(it, auth, accountId, bytes, mediaType) }
+    ): JmapUpload = withSession { session, auth -> client.upload(session, auth, accountId, bytes, mediaType) }
 
     /** One request; read any call's result from the response. */
     public suspend fun send(build: JmapRequestBuilder.() -> Unit): JmapResponse =
         exchange(JmapRequestBuilder().apply(build).calls)
 
     private suspend fun exchange(calls: List<JmapCall<*>>): JmapResponse =
-        withSession { session ->
+        withSession { session, auth ->
             val response = client.send(session, auth, calls)
             if (response.isOutdated(session)) invalidate(session)
             response
         }
 
-    internal suspend fun <T> withSession(block: suspend (JmapSession) -> T): T {
-        val session = session()
+    internal suspend fun <T> withSession(block: suspend (JmapSession, JmapAuth) -> T): T =
+        authorized { auth -> withSession(auth, block) }
+
+    /**
+     * Runs [block] once more with renewed credentials after a 401. The server did nothing for the
+     * refused request, so even one that changes something is safe to send again.
+     */
+    private suspend fun <T> authorized(block: suspend (JmapAuth) -> T): T {
+        val auth = credentials.current()
         return try {
-            block(session)
+            block(auth)
+        } catch (error: JmapException.Unauthorized) {
+            block(credentials.renewed(auth) ?: throw error)
+        }
+    }
+
+    private suspend fun <T> withSession(
+        auth: JmapAuth,
+        block: suspend (JmapSession, JmapAuth) -> T,
+    ): T {
+        val session = session(auth)
+        return try {
+            block(session, auth)
         } catch (error: JmapException) {
             // Never replay a failed mutation; refresh discovery on the caller's next attempt.
             if (error.mayMeanStaleSession()) invalidate(session)
