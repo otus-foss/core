@@ -31,10 +31,12 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import kotlin.coroutines.CoroutineContext
 
 /**
  * Verifies a server, credentials, and the app's [service], then saves the login. Nothing is saved
- * when verification fails. Each of [lifecycles] follows every login that is saved and removed.
+ * when verification fails. Each of [lifecycles] follows every login that is saved and removed. Logins
+ * are read and written on [io].
  */
 public class JmapAccountRepository(
     private val client: JmapClient,
@@ -42,6 +44,7 @@ public class JmapAccountRepository(
     private val logins: LoginStore,
     private val service: AccountService,
     private val lifecycles: List<LoginLifecycle> = emptyList(),
+    private val io: CoroutineContext = Dispatchers.IO,
 ) : AccountRepository {
     /** Asks every login's server at once, so the list waits for the slowest server, not for each in turn. */
     override suspend fun accounts(): List<ConnectedAccount> =
@@ -104,7 +107,7 @@ public class JmapAccountRepository(
     /** Tells every lifecycle that the removal stopped, unless the login cannot be confirmed saved. */
     private suspend fun stopRemoving(id: String) {
         val saved =
-            withContext(Dispatchers.IO) {
+            withContext(io) {
                 try {
                     logins.logins().any { it.id == id }
                 } catch (expected: LoginStoreException) {
@@ -116,7 +119,7 @@ public class JmapAccountRepository(
     }
 
     private suspend fun <T> storage(read: () -> T): T =
-        withContext(Dispatchers.IO) {
+        withContext(io) {
             try {
                 read()
             } catch (error: LoginStoreException) {
@@ -145,7 +148,7 @@ public class JmapAccountRepository(
     ): ConnectOutcome {
         currentCoroutineContext().ensureActive()
         return withContext(NonCancellable) {
-            val login = withContext(Dispatchers.IO) { saveLogin(draft, session) }
+            val login = withContext(io) { saveLogin(draft, session) }
             connections.forget(login.id)
             lifecycles.forEach { it.connected(login.id) }
             ConnectOutcome.Connected(login.toConnected())

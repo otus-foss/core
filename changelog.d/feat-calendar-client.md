@@ -69,6 +69,8 @@
   Android's status bar.
 - Accounts: `ProvidersSheet` with `Provider` values and `PROVIDERS_LABEL`, the sheet each app's first run
   shows.
+- Accounts: `JmapAccountRepository` takes the `io` context it reads and writes logins on, as
+  `JmapConnections` does.
 - Date format: `formatLongDay`, `formatDays`, and `DayOfWeek.fullName` for headings,
   `paddedClockTime` for times in a column, and `firstDayOfWeek(localeIdentifier)`.
 - JMAP: `JmapConnections.accounts` lists every account of a login with a capability, and
