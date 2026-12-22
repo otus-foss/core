@@ -4,14 +4,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Surface
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,16 +20,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_close
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * A picked person in a filter, such as a sender on a
@@ -43,25 +43,22 @@ internal fun RemovablePersonChip(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier.height(Sizes.chipHeight),
+        modifier.heightIn(min = Sizes.chipHeight),
         shape = CircleShape,
         color = OtusColors.selectedFill,
         contentColor = OtusColors.text1,
         border = BorderStroke(Sizes.borderWidth, OtusColors.selectedFill),
     ) {
         Row(
-            Modifier.padding(start = ControlTokens.chipIconGap),
+            Modifier.height(IntrinsicSize.Min).padding(start = ControlTokens.chipIconGap),
             horizontalArrangement = Arrangement.spacedBy(ControlTokens.chipIconGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.clearAndSetSemantics {}) { PersonAvatar(person.avatar, ControlTokens.chipAvatarSize) }
-            Text(
+            FadingText(
                 person.name,
                 Modifier.widthIn(max = ControlTokens.chipNameMaxWidth).clearAndSetSemantics {},
-                style = panelTextStyle(),
                 fontSize = TypeScale.label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             // Compose widens this small target to 48 dp for touch, without making the chip taller.
             Box(

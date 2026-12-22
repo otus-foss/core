@@ -32,12 +32,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import com.otusfoss.core.designsystem.shared.forms.elements.FormRow
 import com.otusfoss.core.designsystem.shared.forms.elements.FormRowStyle
+import com.otusfoss.core.designsystem.shared.input.elements.EditedText
 import com.otusfoss.core.designsystem.shared.people.components.Recipient
 import com.otusfoss.core.designsystem.shared.people.components.RecipientChip
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -112,16 +111,11 @@ private fun AddressField(
     modifier: Modifier,
 ) {
     val text = input.text
-    var edited by remember { mutableStateOf(TextFieldValue()) }
-    // The field keeps its cursor while the text is what it last typed. Text the caller put there, such as
-    // a chip taken back, gets the cursor at its end.
-    val value = edited.takeIf { it.text == text } ?: TextFieldValue(text, TextRange(text.length))
+    // Text the caller puts there, such as a chip taken back, is there to go on typing.
+    val edited = remember { EditedText(text, atEnd = true) }
     BasicTextField(
-        value = value,
-        onValueChange = {
-            edited = it
-            if (it.text != text) input.onTextChange(it.text)
-        },
+        value = edited.shown(text),
+        onValueChange = { edited.type(it, input.onTextChange) },
         modifier =
             modifier
                 .widthIn(min = FormTokens.minAddressWidth)
