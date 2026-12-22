@@ -321,6 +321,12 @@ colors before they apply. `SchedulePhoneScreen` is Calendar's: the real week str
 at `ThemeTokens.previewScale`. Those parts take the app's theme, so this screen cannot show colors that are only being
 tried.
 
+## Notification picture
+
+`NotificationStack` is the picture on the notification step of both first runs: one example notification on a stack of
+two empty ones. Each app passes its own icon and wording, in the order its real notifications use. It takes no taps, and
+screen readers skip it.
+
 ## Calendar client parts
 
 The parts the Calendar screens are built from; see

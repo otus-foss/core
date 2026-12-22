@@ -121,7 +121,10 @@
   other's app id and signing key. See decision 0023.
 - Accounts: `AccountsState` takes `OfferedAccounts`, and `OfferedAccountsAction` signs in to one of them on
   a tap, or to several picked in a card. `ConnectStep` is the sign-in step of each app's first run, with them in it.
+- Avatar: `ResolvedAvatar.toShared` and `sharedAvatar` hand an account's picture to the other Otus app, and
+  `rememberOfferedAvatar` in `avatar-ui` shows it.
 - Design system: `DockedCard` is a card with a bar docked to its top or bottom edge, and `DockedCardButton` makes
   the bar a button.
+- Design system: `NotificationStack` draws an example notification on a stack, for a first run's notification step.
 - Design system: `isShortWindow` says when tall parts that stay in place belong in the scrolling part of a page.
 - Design system: `PersonActionButton` is an `ActionButton` with a person's avatar and name after its words.
