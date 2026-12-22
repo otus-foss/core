@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.shared.input.elements
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -9,27 +8,33 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_error
@@ -58,18 +63,6 @@ internal fun Modifier.inputFrame(endsWithButton: Boolean): Modifier {
         .heightIn(min = Sizes.touchTarget)
         .darkSurface(shape)
         .padding(start = SheetTokens.gap, end = if (endsWithButton) Spacing.iconGap else SheetTokens.gap)
-}
-
-/**
- * A [field] as wide as its text inside a sideways scroll, which follows the cursor, so each side
- * fades only while text is hidden past it.
- */
-@Composable
-private fun FadingSides(field: @Composable () -> Unit) {
-    val scroll = rememberScrollState()
-    Box(Modifier.sidewaysFade(scroll, ControlTokens.labelFade), propagateMinConstraints = true) {
-        Box(Modifier.horizontalScroll(scroll), propagateMinConstraints = true) { field() }
-    }
 }
 
 /** A field's `text2` icon before its text, such as a note's. */
@@ -138,39 +131,96 @@ internal fun InputBox(
     val password = look.kind == InputKind.Password
     // Not saved: a recreated screen hides the password again.
     var revealed by remember { mutableStateOf(false) }
-    BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier =
-            modifier.fillMaxWidth().semantics {
-                contentDescription = description
-                val type = look.kind.contentType
-                if (type != null) contentType = type
-                when (look.valid) {
-                    true -> stateDescription = "Valid"
-                    false -> error("Not valid")
-                    null -> Unit
-                }
-            },
-        singleLine = true,
-        textStyle = style,
-        cursorBrush = SolidColor(OtusColors.accentLight),
-        visualTransformation =
-            if (password && !revealed) PasswordVisualTransformation() else VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = look.kind.keyboardType),
-        decorationBox = { field ->
+    val text = rememberFieldText(value, onValueChange)
+    val field = rememberFieldScroll(text.state, rememberScrollState(), ControlTokens.labelFade)
+    val fieldModifier =
+        modifier.fillMaxWidth().onFocusChanged { field.focused = it.isFocused }.semantics {
+            contentDescription = description
+            val type = look.kind.contentType
+            if (type != null) contentType = type
+            when (look.valid) {
+                true -> stateDescription = "Valid"
+                false -> error("Not valid")
+                null -> Unit
+            }
+        }
+    val decorator =
+        TextFieldDecorator { input ->
             Row(Modifier.inputFrame(onRemove != null || password), verticalAlignment = Alignment.CenterVertically) {
                 val icon = look.icon
                 if (icon != null) InputIcon(icon)
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) Text(look.placeholder, style = style, color = OtusColors.text3, maxLines = 1)
-                    FadingSides(field)
+                    FadingSides(field, input)
                 }
                 val valid = look.valid
                 if (valid != null) ValidityMark(valid)
                 if (password) RevealButton(revealed) { revealed = !revealed }
                 if (onRemove != null) RemoveFieldButton("Remove $description", onRemove)
             }
-        },
-    )
+        }
+    EditableText(text, field, look.kind, revealed, fieldModifier, decorator)
+}
+
+/**
+ * The text field itself, in [decorator]'s frame: a secure one for a password, hidden unless
+ * [revealed]. Either scrolls through [field] and yields a sideways swipe while its text fits.
+ */
+@Composable
+private fun EditableText(
+    text: FieldText,
+    field: FieldScroll,
+    kind: InputKind,
+    revealed: Boolean,
+    modifier: Modifier,
+    decorator: TextFieldDecorator,
+) {
+    val style = panelTextStyle()
+    val keyboard = KeyboardOptions(autoCorrectEnabled = false, keyboardType = kind.keyboardType)
+    val cursor = SolidColor(OtusColors.accentLight)
+    val fits by remember(field) { derivedStateOf { field.scroll.maxValue == 0 } }
+    YieldSwipes(yields = fits) {
+        if (kind == InputKind.Password) {
+            BasicSecureTextField(
+                state = text.state,
+                modifier = modifier,
+                inputTransformation = text.input,
+                textStyle = style,
+                keyboardOptions = keyboard,
+                onTextLayout = { field.layout = it },
+                cursorBrush = cursor,
+                decorator = decorator,
+                textObfuscationMode = if (revealed) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+                scrollState = field.scroll,
+            )
+        } else {
+            BasicTextField(
+                state = text.state,
+                modifier = modifier,
+                inputTransformation = text.input,
+                textStyle = style,
+                keyboardOptions = keyboard,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                onTextLayout = { field.layout = it },
+                cursorBrush = cursor,
+                decorator = decorator,
+                scrollState = field.scroll,
+            )
+        }
+    }
+}
+
+/** The text of a [field] that scrolls itself, each side faded only while text is hidden past it. */
+@Composable
+private fun FadingSides(
+    field: FieldScroll,
+    input: @Composable () -> Unit,
+) {
+    val thickness = with(LocalDensity.current) { CURSOR_THICKNESS.toPx() }
+    Box(
+        Modifier
+            .onSizeChanged { field.width = it.width }
+            .sidewaysFade(field.scroll, ControlTokens.labelFade) { field.cursor(thickness) },
+        propagateMinConstraints = true,
+    ) { input() }
 }
