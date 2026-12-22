@@ -24,6 +24,9 @@
 - Design system: a press on an `InfoStrip` button runs only the action it began on, and an action
   that took another's place takes no tap for the time of a double tap. An open press no longer
   turns Copy into Delete.
+- Design system: a strip button whose action changed in place no longer ignores the first
+  screen-reader click after a key's release was lost. A change of focus no longer lets a finger
+  that stays down run the new action.
 - Design system: an `InfoStrip` that changes height, such as when its button leaves a line of its
   own, eases into it with its bottom edge in place, and a button that goes fades out.
 - Design system: an `InputBox`, and so an `InputField`, whose text does not fit fades on the side
