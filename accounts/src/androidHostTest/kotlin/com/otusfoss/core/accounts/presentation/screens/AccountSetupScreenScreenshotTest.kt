@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import com.otusfoss.core.accounts.presentation.AccountsState
 import com.otusfoss.core.accounts.presentation.DemoAccounts
 import com.otusfoss.core.accounts.screenshot.screenScreenshot
+import com.otusfoss.core.designsystem.shared.feedback.components.InfoText
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -58,6 +59,7 @@ class AccountSetupScreenScreenshotTest {
             title = "Accounts",
             service = DemoAccounts.mail,
             onBack = {},
+            avatarsInfo = InfoText("Address avatars", "Where the app shows them."),
         )
     }
 }

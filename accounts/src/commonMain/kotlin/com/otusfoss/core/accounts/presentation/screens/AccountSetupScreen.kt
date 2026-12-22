@@ -33,7 +33,8 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 /**
  * Connected JMAP accounts with their [avatars], and a form that verifies a new one before saving
  * it. [avatarEditor] edits the avatar of one address of an account, or of all of them when the
- * address is null. [accountRows] adds the app's own rows under each account, such as sender names.
+ * address is null. [avatarsInfo] explains on request where the app shows the avatars. [accountRows]
+ * adds the app's own rows under each account, such as sender names.
  */
 @Composable
 public fun AccountSetupScreen(
@@ -43,6 +44,7 @@ public fun AccountSetupScreen(
     title: String,
     service: AccountService,
     onBack: () -> Unit,
+    avatarsInfo: InfoText? = null,
     accountRows: @Composable (ConnectedAccount) -> Unit = {},
 ) {
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
@@ -70,6 +72,7 @@ public fun AccountSetupScreen(
         ConnectedAccounts(
             state,
             avatars,
+            avatarsInfo,
             onRemove = { removing = it },
             onEditAvatar = { id, email -> editing = id to email },
             onEditAll = { editing = it to null },
@@ -101,12 +104,13 @@ public fun AccountSetupScreen(
 private fun ConnectedAccounts(
     state: AccountsState,
     avatars: AccountAvatars,
+    avatarsInfo: InfoText?,
     onRemove: (String) -> Unit,
     onEditAvatar: (account: String, email: String) -> Unit,
     onEditAll: (account: String) -> Unit,
     accountRows: @Composable (ConnectedAccount) -> Unit,
 ) {
-    SettingsSection("Connected accounts", info = AvatarsInfo.takeIf { state.accounts.isNotEmpty() }) {
+    SettingsSection("Connected accounts", info = avatarsInfo.takeIf { state.accounts.isNotEmpty() }) {
         if (state.accounts.isEmpty() && state.storageError == null) {
             PageNote(if (state.loading) "Loading accounts…" else "No accounts connected yet.")
         }
@@ -144,9 +148,3 @@ private fun AddAccountSheet(
         ) { ConnectAccountForm(state, service) }
     }
 }
-
-private val AvatarsInfo =
-    InfoText(
-        "Address avatars",
-        "Otus shows it wherever it marks which address a message was sent to.",
-    )

@@ -115,7 +115,8 @@ and the login is still saved, and `removed` once it is gone. A `removing` that t
 avatar service, so no wrapper repository has to undo a failed removal.
 
 `AccountSetupScreen` takes the avatars it shows as an `AccountAvatars` and the avatar editor as a
-slot, so `accounts` does not depend on `avatar`. Mail fills both from `avatar-ui`.
+slot, so `accounts` does not depend on `avatar`. Mail and Calendar fill both from `avatar-ui`. With
+`avatarsInfo`, a question mark beside the heading explains where the app shows them, as in Mail.
 
 Mail defines its service with `JmapCapability.MAIL` and `Mailbox`. Setup checks the advertised
 account capability and verifies
