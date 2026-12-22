@@ -37,8 +37,8 @@ public fun CalendarEvent.patchedOccurrence(
 
 /**
  * The `/set` patch that removes the occurrence at [recurrenceId]. An occurrence the rule gives is
- * marked as excluded, and one that an override added is taken out. It counts toward the rule's
- * `count` either way.
+ * marked as excluded and still counts toward the rule's `count`. One that an override added is
+ * taken out.
  *
  * Throws [IllegalArgumentException] when the series has no occurrence at [recurrenceId].
  */
