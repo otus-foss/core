@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 class OfferedAccountsTest {
     private val ada = JmapLogin("a", "https://example.org/jmap", "ada", "Ada")
     private val grace = ada.copy(id = "b", username = "grace", trustedOrigins = setOf("https://api.example.org"))
-    private val offeredGrace = OfferedAccount(grace.id, grace.sessionUrl, grace.username)
+    private val offeredGrace = OfferedAccount(grace.id, grace.sessionUrl, grace.username, grace.name)
     private val repository = AccountStateRepository()
 
     @Test

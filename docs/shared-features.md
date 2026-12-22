@@ -136,8 +136,8 @@ consent. Each
 installed app has its own store; sharing the library does not share credentials.
 
 `AccountsState` takes the other app's `OfferedAccounts`, which `LoginOfferedAccounts` reads from its `LoginOffers`.
-`AccountsState.offers` asks for them, and `OfferedAccountRows` shows one row for each account that is not connected
-yet. A tap fills the form and connects with a copy of that account's login, so a failure is explained and can be
+`AccountsState.offers` asks for them, and `OfferedAccountButtons` shows a "Continue as" button for each account that is
+not connected yet. The app passes the avatars, as for the account page. A tap fills the form and connects with a copy of that account's login, so a failure is explained and can be
 corrected in the same place. Mail offers its logins and Calendar's first run shows them; see
 [decision 0023](decisions/0023-copy-mail-sign-in.md).
 

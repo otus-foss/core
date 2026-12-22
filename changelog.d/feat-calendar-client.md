@@ -119,4 +119,5 @@
   is no help button. Mail passes the text that was here before.
 - JMAP: `LoginProvider` offers an app's logins to the other Otus app, and `AppLoginOffers` reads them. Each checks the
   other's app id and signing key. See decision 0023.
-- Accounts: `AccountsState` takes `OfferedAccounts`, and `OfferedAccountRows` signs in to one of them on a tap.
+- Accounts: `AccountsState` takes `OfferedAccounts`, and `OfferedAccountButtons` signs in to one of them on a tap.
+- Design system: `PersonActionButton` is an `ActionButton` with a person's avatar and name after its words.

@@ -5,6 +5,7 @@ public data class OfferedAccount(
     val id: String,
     val sessionUrl: String,
     val username: String,
+    val name: String,
 )
 
 /** The accounts the other Otus app on this device offers. It offers none when it is missing or not to be trusted. */

@@ -10,7 +10,7 @@ public class LoginOfferedAccounts(
     private val offers: LoginOffers,
 ) : OfferedAccounts {
     override suspend fun accounts(): List<OfferedAccount> =
-        offers.logins().map { OfferedAccount(it.id, it.sessionUrl, it.username) }
+        offers.logins().map { OfferedAccount(it.id, it.sessionUrl, it.username, it.name) }
 
     override suspend fun draft(id: String): JmapAccountDraft? =
         offers.logins().firstOrNull { it.id == id }?.let { login ->

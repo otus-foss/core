@@ -10,7 +10,7 @@ three again.
 
 ## Decision
 
-On Android, Calendar's first run lists the accounts of the installed Mail as "Continue as anna@example.com". One tap
+On Android, Calendar's first run shows a button for each account of the installed Mail, "Continue as Anna". One tap
 copies that login. Calendar then connects as if it had been typed: it checks that the server offers calendars, and
 saves nothing when that fails.
 
