@@ -102,6 +102,8 @@ choice applies at once and is written to the theme's `StoredChoice` first. Pass
 
 `com.otusfoss.core:accounts` owns account models/contracts, JMAP server-address parsing,
 `JmapAccountRepository`, `AccountsState`, `AccountSetupScreen`, and `ConnectedAccountRow`.
+`ProvidersSheet` answers "Which providers work?" on a first run: each app passes its `Provider`
+values and a note, and labels its link `PROVIDERS_LABEL`.
 The app supplies its login store, transport, connection cache, coroutine scope, required
 `AccountService`, and the `LoginLifecycle`s that follow each login. Screen titles are app
 supplied.

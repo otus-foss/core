@@ -4,3 +4,5 @@
 - Design system: `SchedulePhoneScreen`, Calendar's Schedule on the phone of a theme preview.
 - Settings: `ThemeSettingsScreen` takes a `phoneScreen` slot and an optional `phonePanel` slot
   (breaking). Without a `phonePanel` the page keeps its own panel while the phone grows.
+- Accounts: `ProvidersSheet` with `Provider` values and `PROVIDERS_LABEL`, the sheet each app's
+  first run shows.
