@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
@@ -42,7 +43,7 @@ internal class PreviewPosition(
     var fadesInPlace by mutableStateOf(false)
 
     /** The height of the card and its menu in px, set as they are measured. */
-    var height: Int = 0
+    var height by mutableIntStateOf(0)
 
     /** Where the row was when the preview opened, so one that moves later does not move the preview along. */
     var anchor: Rect? = null

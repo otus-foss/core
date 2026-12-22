@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
@@ -24,6 +26,8 @@ import com.otusfoss.core.designsystem.shared.selection.components.DropdownPanel
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.PreviewTokens
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * A look at a held list row over its dimmed list while [item] is set: a [card] that grows out of
@@ -49,6 +53,7 @@ public fun <T : Any> PreviewOverlay(
     LaunchedEffect(item != null) { if (item != null) position.show() else position.hide() }
     val shown = last.value ?: return
     if (item == null && !position.visible) return
+    val menuRests = rememberMenuRests(position)
     val density = LocalDensity.current
     // The dialog's own window can be a pixel taller than the page, which would move a preview at its bottom.
     val pageHeight =
@@ -76,13 +81,34 @@ public fun <T : Any> PreviewOverlay(
                     PreviewCardSurface(shown, card, open, Modifier.pulledAway(position, onDismiss))
                 },
                 menu = {
-                    DropdownPanel(Modifier.pulledAway(position, onDismiss).width(MenuTokens.optionsMenuWidth)) {
+                    DropdownPanel(
+                        Modifier
+                            .pulledAway(position, onDismiss)
+                            .ignoreTouches(!menuRests)
+                            .width(MenuTokens.optionsMenuWidth),
+                    ) {
                         OptionsList(actions(shown).map { OptionsItem.Action(it) }, onDismiss)
                     }
                 },
             )
         }
     }
+}
+
+/**
+ * Whether the menu has stayed in place for a moment. A card that grows as its body loads moves it,
+ * and a tap already on its way to one action would hit another, such as Delete.
+ */
+@Composable
+private fun rememberMenuRests(position: PreviewPosition): Boolean {
+    val rests by produceState(false, position) {
+        snapshotFlow { position.height }.collectLatest {
+            value = false
+            delay(PreviewTokens.MENU_SETTLE_MILLIS)
+            value = true
+        }
+    }
+    return rests
 }
 
 /** Closes [position]'s preview by a downward drag, and takes no touches once it is closing. */

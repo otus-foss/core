@@ -27,4 +27,10 @@ internal object PreviewTokens {
 
     /** How far the card has opened, from 0 to 1, when it is solid; before that it fades in over its row. */
     const val SOLID: Float = 0.3f
+
+    /**
+     * How long the menu takes no taps after it moved, so a tap aimed before that hits nothing. It is
+     * shorter than the opening, so a menu that stays put is ready once it has opened.
+     */
+    const val MENU_SETTLE_MILLIS: Long = 200
 }

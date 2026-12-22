@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -35,6 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class PreviewOverlayTest {
@@ -43,6 +46,7 @@ class PreviewOverlayTest {
 
     private var item by mutableStateOf<String?>("Lunch")
     private val calls = mutableListOf<String>()
+    private var lines by mutableStateOf(30)
 
     @Test
     fun aTapOnTheCardOpensTheItemEvenOnALinkInside() {
@@ -84,6 +88,28 @@ class PreviewOverlayTest {
     }
 
     @Test
+    fun theMenuTakesNoTapWhileAGrowingCardMovesIt() {
+        lines = 1
+        show()
+        val archive = compose.onNodeWithText("Archive")
+        val before = archive.getUnclippedBoundsInRoot().top
+        compose.mainClock.autoAdvance = false
+        lines = 30
+        repeat(6) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.waitForIdle()
+        }
+        assertTrue(archive.getUnclippedBoundsInRoot().top > before, "The menu moves")
+        archive.performTouchInput { click() }
+        compose.mainClock.advanceTimeByFrame()
+        assertEquals(emptyList(), calls)
+        compose.mainClock.autoAdvance = true
+        compose.mainClock.advanceTimeBy(1000)
+        archive.performClick()
+        assertEquals(listOf("dismiss", "archive"), calls)
+    }
+
+    @Test
     fun aDragDownDismissesFromTheBodyOnlyAtItsTop() {
         show()
         compose.onNodeWithText("Link").performTouchInput { swipeUp(startY = 0f, endY = -200f) }
@@ -121,7 +147,7 @@ class PreviewOverlayTest {
     private fun Body() {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             Text("Link", Modifier.clickable { calls += "link" }.padding(16.dp))
-            repeat(30) { Text("Line $it", Modifier.height(48.dp)) }
+            repeat(lines) { Text("Line $it", Modifier.height(48.dp)) }
         }
     }
 }
