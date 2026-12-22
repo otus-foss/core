@@ -24,7 +24,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.otusfoss.core.designsystem.shared.controls.components.StripChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.day.elements.ColorBar
-import com.otusfoss.core.designsystem.shared.day.elements.solid
 import com.otusfoss.core.designsystem.shared.rows.components.StripCard
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.content.InviteTokens
@@ -148,7 +147,7 @@ private fun CalendarLabel(calendar: InviteCalendarLabel) {
         horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(InviteTokens.calendarDot).background(calendar.color.solid, CircleShape))
+        Box(Modifier.size(InviteTokens.calendarDot).background(calendar.color.mark, CircleShape))
         FadingText(
             calendar.name,
             Modifier.widthIn(max = InviteTokens.calendarNameMaxWidth),

@@ -10,6 +10,5 @@ internal object EventRowTokens {
     public val paddingVertical: Dp = 12.dp
     public val contentGap: Dp = 12.dp
     public val timeWidth: Dp = 44.dp
-    public val barWidth: Dp = 3.dp
     public val barHeight: Dp = 40.dp
 }

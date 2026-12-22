@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.day.components.DayMinutes
 import com.otusfoss.core.designsystem.theme.tokens.content.TimeGridTokens
 import kotlinx.datetime.LocalDate
@@ -31,7 +32,8 @@ import kotlinx.datetime.atTime
 
 /**
  * One [day] of a [TimeGrid]: its timed blocks, the empty time that can be held, and, for screen
- * readers, the free stretches between the blocks. A [heading] names the day where there are several.
+ * readers, the free stretches between the blocks. A [heading] names the day where there are several,
+ * and [card] draws a block, given its height and its place in the reading order.
  */
 @Composable
 internal fun DayColumn(
@@ -39,9 +41,9 @@ internal fun DayColumn(
     blocks: List<GridBlock>,
     overlap: Overlap,
     heading: String?,
-    onBlock: (String) -> Unit,
     onHold: (LocalDateTime) -> Unit,
     modifier: Modifier = Modifier,
+    card: @Composable (GridBlock, height: Dp, readAt: Int) -> Unit,
 ) {
     val timed = remember(day, blocks) { blocks.filterNot { it.wholeDay }.segmentsOn(day) }
     val slots = remember(timed, overlap) { placeSegments(timed, overlap) }
@@ -51,8 +53,7 @@ internal fun DayColumn(
         if (heading != null) ColumnHeading(heading)
         free.forEach { FreeTime(it) { onHold(day.atMinute(startIn(it))) } }
         SlotLayout(slots, Modifier.fillMaxSize()) { segment, height ->
-            val open = Modifier.opensBlock({ onBlock(segment.block.id) }, readAt = segment.minutes.start)
-            GridBlockCard(segment.block, height, open)
+            card(segment.block, height, segment.minutes.start)
         }
     }
 }

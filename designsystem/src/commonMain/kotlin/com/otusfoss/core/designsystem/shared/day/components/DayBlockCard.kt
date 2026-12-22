@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.day.elements.ColorBar
-import com.otusfoss.core.designsystem.shared.day.elements.solid
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -62,7 +61,7 @@ internal fun DayBlockCard(
     modifier: Modifier = Modifier,
     look: DayBlockLook = DayBlockLook.Flat,
 ) {
-    val color = face.color.solid
+    val color = face.color.mark
     val proposed by animateFloatAsState(if (face.proposed) 1f else 0f, motionTween())
     val raised = look == DayBlockLook.Raised
     val ground = if (raised) OtusColors.bgRegular else OtusColors.bgDark

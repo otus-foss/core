@@ -3,12 +3,16 @@ package com.otusfoss.core.designsystem.calendar.events.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.screenshot.OnPage
 import com.otusfoss.core.designsystem.screenshot.screenshot
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.overlays.components.HoldMenu
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
@@ -77,6 +81,22 @@ class EventRowScreenshotTest {
         compose.onNodeWithContentDescription("Work calendar, proposed", substring = true).assertExists()
         compose.onNodeWithText("Portfolio review").assertHasClickAction().performClick()
         assertEquals(1, opened)
+    }
+
+    @Test
+    fun holdingARowOffersItsActionsAndDoesNotOpenIt() {
+        val calls = mutableListOf<String>()
+        compose.setContent {
+            OtusTheme {
+                HoldMenu(listOf(UiAction("Delete") { calls += "deleted" })) { onHold ->
+                    val open = { calls += "opened" }
+                    EventRow("Client call", "11:15", "Work", FolderColor.Blue, open, onLongClick = onHold)
+                }
+            }
+        }
+        compose.onNodeWithText("Client call").performTouchInput { longClick() }
+        compose.onNodeWithText("Delete").performClick()
+        assertEquals(listOf("deleted"), calls)
     }
 
     @Composable

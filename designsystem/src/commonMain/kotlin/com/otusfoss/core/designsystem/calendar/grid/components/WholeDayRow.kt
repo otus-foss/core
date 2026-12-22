@@ -39,14 +39,15 @@ import kotlin.math.roundToInt
 
 /**
  * The whole-day blocks above the hours of [columns] days. It opens and closes as they come and go,
- * and scrolls once more rows than [WHOLE_DAY_ROWS][TimeGridTokens.WHOLE_DAY_ROWS] stack up.
+ * and scrolls once more rows than [WHOLE_DAY_ROWS][TimeGridTokens.WHOLE_DAY_ROWS] stack up. [card]
+ * draws a block, given its height and its place in the reading order.
  */
 @Composable
 internal fun WholeDayRow(
     spans: List<WholeDaySpan>,
     columns: Int,
     gutter: Dp,
-    onBlock: (String) -> Unit,
+    card: @Composable (GridBlock, height: Dp, readAt: Int) -> Unit,
 ) {
     val scale = LocalMotionScale.current
     AnimatedContent(
@@ -61,7 +62,7 @@ internal fun WholeDayRow(
         // Only the row appearing or going moves the grid; new blocks just take their place in it.
         contentKey = { it.isEmpty() },
     ) { shown ->
-        if (shown.isEmpty()) Spacer(Modifier.fillMaxWidth()) else WholeDays(shown, columns, gutter, onBlock)
+        if (shown.isEmpty()) Spacer(Modifier.fillMaxWidth()) else WholeDays(shown, columns, gutter, card)
     }
 }
 
@@ -70,7 +71,7 @@ private fun WholeDays(
     spans: List<WholeDaySpan>,
     columns: Int,
     gutter: Dp,
-    onBlock: (String) -> Unit,
+    card: @Composable (GridBlock, height: Dp, readAt: Int) -> Unit,
 ) {
     val density = LocalDensity.current
     // At least tall enough for a title at the user's text size.
@@ -98,8 +99,7 @@ private fun WholeDays(
                 .verticalScroll(scroll),
         ) {
             SpanLayout(spans, columns, row, Modifier.fillMaxWidth().animateContentSize(motionTween())) { span, at ->
-                val open = Modifier.opensBlock({ onBlock(span.block.id) }, readAt = at)
-                GridBlockCard(span.block, row, open)
+                card(span.block, row, at)
             }
         }
     }

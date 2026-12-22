@@ -16,11 +16,14 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -71,6 +74,20 @@ class TimeGridTest {
     fun holdingABlockDoesNotHoldTheTimeUnderIt() {
         show(listOf(early))
         compose.onNodeWithContentDescription(early.description).performTouchInput { longClick() }
+        assertEquals(emptyList(), held)
+    }
+
+    @Test
+    fun holdingABlockOffersItsActions() {
+        val fair = DemoGrid.wholeDays("Fair", FolderColor.Teal, wednesday, until = LocalDate(2026, 10, 15))
+        val deleted = mutableListOf<String>()
+        show(listOf(fair, early)) { id -> listOf(UiAction("Delete") { deleted += id }) }
+        listOf(early, fair).forEach { block ->
+            compose.onNodeWithContentDescription(block.description).performTouchInput { longClick() }
+            compose.onNodeWithText("Delete").performClick()
+        }
+        assertEquals(listOf(early.id, fair.id), deleted)
+        assertEquals(emptyList(), opened)
         assertEquals(emptyList(), held)
     }
 
@@ -155,11 +172,13 @@ class TimeGridTest {
     private fun show(
         blocks: List<GridBlock>,
         days: List<LocalDate> = listOf(wednesday),
-    ) = compose.setContent { Grid(blocks, days) }
+        actions: (id: String) -> List<UiAction> = { emptyList() },
+    ) = compose.setContent { Grid(blocks, days, actions) }
 
     @Composable
     private fun Grid(
         blocks: List<GridBlock>,
         days: List<LocalDate>,
-    ) = TimeGrid(days, blocks, wednesday, scroll, { opened += it }, { held += it })
+        actions: (id: String) -> List<UiAction> = { emptyList() },
+    ) = TimeGrid(days, blocks, wednesday, scroll, { opened += it }, { held += it }, blockActions = actions)
 }

@@ -1,10 +1,11 @@
 package com.otusfoss.core.designsystem.calendar.events.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -17,8 +18,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import com.otusfoss.core.designsystem.calendar.events.elements.EventBar
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
+import com.otusfoss.core.designsystem.shared.day.elements.ColorBar
 import com.otusfoss.core.designsystem.shared.rows.components.EntryNeighbors
 import com.otusfoss.core.designsystem.shared.rows.components.entryCard
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
@@ -31,7 +32,7 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
  * One event of a list on its own card: the [start] time over the [end] time, a bar in the
  * [color] of its [calendar], then the [title] over the [place]. A whole-day event passes the
  * words for that, such as "All day", as [start] with no [end]. A [proposed] event has a hollow
- * bar.
+ * bar. Pass a `HoldMenu`'s `onHold` as [onLongClick] to offer actions on a held row.
  *
  * Screen readers hear the [calendar] where the bar is, and "proposed" for a proposed one, so
  * neither is told by color or shape alone. Space the rows of one day with [EventGroup], or work
@@ -49,6 +50,7 @@ public fun EventRow(
     place: String? = null,
     proposed: Boolean = false,
     neighbors: EntryNeighbors = EntryNeighbors(),
+    onLongClick: (() -> Unit)? = null,
 ) {
     val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     val spoken = if (proposed) "$calendar calendar, proposed" else "$calendar calendar"
@@ -56,14 +58,18 @@ public fun EventRow(
         modifier
             .fillMaxWidth()
             .entryCard(selection = null, neighbors = neighbors)
-            .clickable(role = Role.Button, onClick = onClick)
+            .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
             .heightIn(min = EventRowTokens.height)
             .padding(EventRowTokens.paddingHorizontal, EventRowTokens.paddingVertical),
         horizontalArrangement = Arrangement.spacedBy(EventRowTokens.contentGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         EventTimes(start, end, Modifier.widthIn(min = EventRowTokens.timeWidth * scale))
-        EventBar(color, proposed, scale, Modifier.semantics { contentDescription = spoken })
+        ColorBar(
+            color,
+            Modifier.height(EventRowTokens.barHeight * scale).semantics { contentDescription = spoken },
+            hollow = proposed,
+        )
         Column(Modifier.weight(1f)) {
             FadingText(title, Modifier.fillMaxWidth(), OtusColors.text1, TypeScale.body, FontWeight.SemiBold)
             if (place != null) FadingText(place, Modifier.fillMaxWidth(), OtusColors.text2, TypeScale.label)
