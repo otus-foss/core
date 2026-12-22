@@ -135,6 +135,12 @@ password in memory. Dismissal cancels pending connection work and drops credenti
 consent. Each
 installed app has its own store; sharing the library does not share credentials.
 
+`AccountsState` takes the other app's `OfferedAccounts`, which `LoginOfferedAccounts` reads from its `LoginOffers`.
+`AccountsState.offers` asks for them, and `OfferedAccountRows` shows one row for each account that is not connected
+yet. A tap fills the form and connects with a copy of that account's login, so a failure is explained and can be
+corrected in the same place. Mail offers its logins and Calendar's first run shows them; see
+[decision 0023](decisions/0023-copy-mail-sign-in.md).
+
 Saved mail accounts discover sending addresses through `Identity/get`, following
 [RFC 8621, section 6](https://www.rfc-editor.org/rfc/rfc8621.html#section-6). Discovery checks
 submission support on both the session and the selected mail account. It never substitutes a

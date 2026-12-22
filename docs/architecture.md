@@ -5,7 +5,8 @@
 This repository owns code that Otus Mail and Otus Calendar both use and that has no reason to
 differ between them. Each app keeps its own app-specific features and screens, app wiring, navigation graph,
 database instance, credentials, notifications, and release. Shared code does not give one app
-access to the other app's accounts or storage.
+access to the other app's accounts or storage. The one exception is a sign-in the user copies from Mail
+to Calendar; see [decision 0023](decisions/0023-copy-mail-sign-in.md).
 
 Move code here when the second app needs it or the user explicitly requests a suite extraction
 of existing behavior. The settings/account extraction followed that request. Calendar now consumes

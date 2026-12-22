@@ -81,5 +81,6 @@ More modules follow as code moves out of the apps. See
 - [0020: Core publishes no artifacts](decisions/0020-no-library-publishing.md)
 - [0021: One rule system for filing, notifications, and categories](decisions/0021-one-rule-system.md), proposed
 - [0022: The Calendar client on shared foundations](decisions/0022-calendar-client.md), proposed
+- [0023: Calendar can copy a sign-in from Mail](decisions/0023-copy-mail-sign-in.md)
 
 Decisions 0001 to 0004 were made in the app repositories and apply to every Otus repository.

@@ -117,3 +117,6 @@
 - Settings: `ThemeChoice.themeTitle` is "System" while the theme takes the device's colors.
 - Accounts, breaking: `AccountSetupScreen` takes `avatarsInfo`, the help beside its heading. Without it there
   is no help button. Mail passes the text that was here before.
+- JMAP: `LoginProvider` offers an app's logins to the other Otus app, and `AppLoginOffers` reads them. Each checks the
+  other's app id and signing key. See decision 0023.
+- Accounts: `AccountsState` takes `OfferedAccounts`, and `OfferedAccountRows` signs in to one of them on a tap.

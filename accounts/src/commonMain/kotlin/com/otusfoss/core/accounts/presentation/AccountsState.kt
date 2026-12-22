@@ -9,6 +9,7 @@ import com.otusfoss.core.accounts.domain.ConnectFailure
 import com.otusfoss.core.accounts.domain.ConnectOutcome
 import com.otusfoss.core.accounts.domain.ConnectedAccount
 import com.otusfoss.core.accounts.domain.JmapAccountDraft
+import com.otusfoss.core.accounts.domain.OfferedAccounts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -36,10 +37,14 @@ public sealed interface ConnectStatus {
     ) : ConnectStatus
 }
 
-/** Screen state for connected accounts. [onChange] runs after an account is added or removed. */
+/**
+ * Screen state for connected accounts. [onChange] runs after an account is added or removed.
+ * [offered] are the accounts of the other Otus app, where the platform has them.
+ */
 public class AccountsState(
     private val repository: AccountRepository,
     private val scope: CoroutineScope,
+    offered: OfferedAccounts? = null,
     private val onChange: () -> Unit = {},
 ) {
     public var accounts: List<ConnectedAccount> by mutableStateOf(emptyList())
@@ -52,6 +57,10 @@ public class AccountsState(
     public var loading: Boolean by mutableStateOf(true)
         private set
 
+    /** What the other app offers to sign in to. */
+    public val offers: AccountOffers =
+        AccountOffers(offered, { id -> accounts.any { it.id == id } }) { connect(it) }
+
     /** Held in memory only while the user decides about another host. */
     private var pending: Pair<JmapAccountDraft, String>? = null
     private var connecting: Job? = null
@@ -63,11 +72,20 @@ public class AccountsState(
     }
 
     public fun connect(draft: JmapAccountDraft) {
+        connect { draft }
+    }
+
+    private fun connect(read: suspend () -> JmapAccountDraft?) {
         if (status == ConnectStatus.Connecting) return
         status = ConnectStatus.Connecting
         pending = null
         connecting =
             scope.launch {
+                val draft = read()
+                if (draft == null) {
+                    status = ConnectStatus.Idle
+                    return@launch
+                }
                 val outcome = repository.connect(draft)
                 // A save that started finishes even after the sheet closed, so show the stored account.
                 if (outcome is ConnectOutcome.Connected) {

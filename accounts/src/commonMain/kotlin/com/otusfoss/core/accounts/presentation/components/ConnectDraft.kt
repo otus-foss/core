@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.otusfoss.core.accounts.domain.JmapAccountDraft
 import com.otusfoss.core.accounts.domain.JmapServerAddress
+import com.otusfoss.core.accounts.domain.OfferedAccount
 import com.otusfoss.core.accounts.domain.isValidUsername
 import com.otusfoss.core.accounts.domain.parseJmapServer
 import com.otusfoss.core.accounts.presentation.AccountsState
@@ -37,6 +38,13 @@ public class ConnectDraft internal constructor(
         if (address is JmapServerAddress.Valid) {
             state.connect(JmapAccountDraft(address.sessionUrl, username.trim(), password))
         }
+    }
+
+    /** Shows whose sign-in runs, and leaves only the password to type if it fails. */
+    internal fun fill(account: OfferedAccount) {
+        server = account.sessionUrl.removePrefix("https://").removeSuffix("/.well-known/jmap")
+        username = account.username
+        password = ""
     }
 
     internal fun clear() {
