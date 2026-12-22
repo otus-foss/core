@@ -29,9 +29,9 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * An action written as a word, in a 48 dp target, for an [ActionBar][com.otusfoss.core.designsystem.shared.actionbar.components.ActionBar]'s
- * group. A toggle passes [on]: while it is true, a pill of `selectedFill` sits behind the word,
- * the word is SemiBold, and accessibility services read it as selected.
+ * An action written as a word, in a 48 dp target, for an action bar's group. A toggle passes [on]:
+ * while it is true, a pill of `selectedFill` sits behind the word, the word is SemiBold, and
+ * accessibility services read it as selected.
  */
 @Composable
 internal fun BarTextButton(
