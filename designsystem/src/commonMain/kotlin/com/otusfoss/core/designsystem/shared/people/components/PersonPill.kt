@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipDivider
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -109,14 +110,7 @@ internal fun PersonPillFrame(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PersonAvatar(avatar, size.avatar)
-        Text(
-            name,
-            style = panelTextStyle(),
-            color = if (small) OtusColors.text2 else Color.Unspecified,
-            fontSize = size.textSize,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        FadingText(name, Modifier, if (small) OtusColors.text2 else Color.Unspecified, size.textSize)
         if (detail != null) {
             ChipDivider(selected = false)
             Text(
