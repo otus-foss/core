@@ -1,6 +1,5 @@
-package com.otusfoss.core.designsystem.mail.read.components
+package com.otusfoss.core.designsystem.shared.day.components
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,41 +17,34 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.tokens.content.InviteTokens
+import com.otusfoss.core.designsystem.theme.tokens.content.DayTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
-import kotlin.math.min
 
 /**
  * [day] from midnight to midnight, as tall as there is room for up to
- * [dayMaxHeight][InviteTokens.dayMaxHeight], scrolling and opening with the invite in the middle.
+ * [dayMaxHeight][DayTokens.dayMaxHeight], scrolling and opening with the invite in the middle.
  */
 @Composable
 internal fun DayTimeline(
     day: InviteDay,
     modifier: Modifier = Modifier,
 ) {
-    BoxWithConstraints(modifier.fillMaxWidth().heightIn(max = InviteTokens.dayMaxHeight)) {
+    BoxWithConstraints(modifier.fillMaxWidth().heightIn(max = DayTokens.dayMaxHeight)) {
         val start = with(LocalDensity.current) { firstScroll(day.invite, maxHeight).roundToPx() }
         // An invite that moves to another time opens on it instead of where the old one was.
         val scroll = key(day.invite.start, day.invite.end) { rememberScrollState(start) }
         Box(Modifier.fillMaxWidth().fadeEdges(scroll).verticalScroll(scroll)) {
-            val blockStart = InviteTokens.blockStart * LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val blockStart = DayTokens.blockStart * LocalDensity.current.fontScale.coerceAtLeast(1f)
             Hours(day.hourLabel, blockStart)
-            Blocks(day, Modifier.padding(start = blockStart, end = InviteTokens.blockEnd, top = EDGE))
+            Blocks(day, Modifier.padding(start = blockStart, end = DayTokens.blockEnd, top = EDGE))
         }
     }
 }
@@ -66,23 +58,26 @@ private fun Blocks(
     BoxWithConstraints(modifier.fillMaxWidth().height(minutesHigh(DAY_MINUTES))) {
         val placed =
             remember(day) {
-                val shortest = (InviteTokens.blockMinHeight / minutesHigh(1)).toInt()
-                placeBlocks(day.others + day.invite, shortest)
+                val shortest = (DayTokens.blockMinHeight / minutesHigh(1)).toInt()
+                placeBlocks(day.others + day.invite, shortest) { DayMinutes(it.start, it.end) }
             }
         placed.forEach { block ->
-            val width = (maxWidth - InviteTokens.blockGap * (block.columns - 1)) / block.columns
+            val width = (maxWidth - DayTokens.blockGap * (block.columns - 1)) / block.columns
             // A gap between back to back blocks, so each keeps its own corners.
             val tall = minutesHigh(block.block.end - block.block.start) - BLOCK_SEAM
             DayBlockCard(
-                block.block,
-                tall.coerceAtLeast(InviteTokens.blockMinHeight),
+                block.block.face,
+                tall.coerceAtLeast(DayTokens.blockMinHeight),
                 Modifier
-                    .offset((width + InviteTokens.blockGap) * block.column, minutesHigh(block.block.start))
+                    .offset((width + DayTokens.blockGap) * block.column, minutesHigh(block.block.start))
                     .width(width),
             )
         }
     }
 }
+
+private val DayBlock.face: BlockFace
+    get() = BlockFace(title, detail, color, proposed, listOfNotNull(title, time, detail).joinToString())
 
 /** The hour labels and their lines. Screen readers skip them, since each block says its own time. */
 @Composable
@@ -102,7 +97,7 @@ private fun Hours(
                         drawLine(
                             line,
                             Offset(blockStart.toPx(), center.y),
-                            Offset(size.width - InviteTokens.blockEnd.toPx(), center.y),
+                            Offset(size.width - DayTokens.blockEnd.toPx(), center.y),
                             Sizes.borderWidth.toPx(),
                         )
                     },
@@ -110,7 +105,7 @@ private fun Hours(
             ) {
                 Text(
                     label(hour),
-                    Modifier.padding(start = InviteTokens.hourLabelStart),
+                    Modifier.padding(start = DayTokens.hourLabelStart),
                     color = OtusColors.text2,
                     fontSize = TypeScale.detail,
                     style = panelTextStyle(),
@@ -122,24 +117,6 @@ private fun Hours(
     }
 }
 
-/** Fades the rows at an edge while there is more of the day past it. */
-private fun Modifier.fadeEdges(scroll: ScrollState): Modifier =
-    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
-        drawContent()
-        val fade = Sizes.edgeFade.toPx()
-        val top = min(scroll.value / fade, 1f)
-        val bottom = min((scroll.maxValue - scroll.value) / fade, 1f)
-        drawRect(
-            Brush.verticalGradient(
-                0f to Color.Black.copy(alpha = 1f - top),
-                fade / size.height to Color.Black,
-                1f - fade / size.height to Color.Black,
-                1f to Color.Black.copy(alpha = 1f - bottom),
-            ),
-            blendMode = BlendMode.DstIn,
-        )
-    }
-
 /** The scroll that centers [invite] in [height], or shows its start when it is taller than that. */
 private fun firstScroll(
     invite: DayBlock,
@@ -149,7 +126,7 @@ private fun firstScroll(
     return (EDGE + minutesHigh(invite.start) - room.coerceAtLeast(Sizes.edgeFade)).coerceAtLeast(0.dp)
 }
 
-private fun minutesHigh(minutes: Int): Dp = InviteTokens.hourHeight * minutes / HOUR_MINUTES
+private fun minutesHigh(minutes: Int): Dp = DayTokens.hourHeight * minutes / HOUR_MINUTES
 
 private const val HOURS = 24
 private const val HOUR_MINUTES = 60

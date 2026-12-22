@@ -1,0 +1,165 @@
+package com.otusfoss.core.designsystem.calendar.grid.components
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeUp
+import com.otusfoss.core.designsystem.theme.colors.FolderColor
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import org.junit.Rule
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w412dp-h892dp-mdpi")
+class TimeGridTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val wednesday = DemoGrid.wednesday
+    private val early = meeting("Night train", "02:00", "03:00")
+    private val opened = mutableListOf<String>()
+    private val held = mutableListOf<LocalDateTime>()
+    private val scroll = ScrollState(0)
+
+    @Test
+    fun aTapOnABlockOpensIt() {
+        show(listOf(early))
+        compose.onNodeWithContentDescription(early.description).performTouchInput { click() }
+        assertEquals(listOf(early.id), opened)
+        assertEquals(emptyList(), held)
+    }
+
+    @Test
+    fun aTapOnAWholeDayBlockOpensIt() {
+        val fair = DemoGrid.wholeDays("Fair", FolderColor.Teal, wednesday, until = LocalDate(2026, 10, 15))
+        show(listOf(fair))
+        compose.onNodeWithContentDescription(fair.description).performTouchInput { click() }
+        assertEquals(listOf(fair.id), opened)
+    }
+
+    @Test
+    fun holdingEmptyTimeGivesTheQuarterHourUnderTheFinger() {
+        show(listOf(early))
+        compose.onRoot().performTouchInput { longClick(Offset(200f, yOf(5, 40))) }
+        assertEquals(listOf(DemoGrid.at("05:30")), held)
+    }
+
+    @Test
+    fun holdingABlockDoesNotHoldTheTimeUnderIt() {
+        show(listOf(early))
+        compose.onNodeWithContentDescription(early.description).performTouchInput { longClick() }
+        assertEquals(emptyList(), held)
+    }
+
+    @Test
+    fun aDragScrollsTheHoursAndNeitherOpensNorHolds() {
+        show(listOf(early))
+        compose.onNodeWithContentDescription(early.description).performTouchInput { swipeUp() }
+        compose.runOnIdle { assertTrue(scroll.value > 0) }
+        assertEquals(emptyList(), opened)
+        assertEquals(emptyList(), held)
+    }
+
+    @Test
+    fun aBlockIsAButtonThatOpens() {
+        show(listOf(early))
+        compose
+            .onNodeWithContentDescription(early.description)
+            .assertHasClickAction()
+            .assert(hasClickLabel("Open"))
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(listOf(early.id), opened)
+    }
+
+    @Test
+    fun blocksAndTheFreeTimeBetweenThemAreReadInOrderOfTime() {
+        // Last in time but first in the list.
+        val dinner = meeting("Dinner", "06:00", "07:00")
+        show(listOf(dinner, early))
+        val read =
+            compose
+                .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.TraversalIndex))
+                .fetchSemanticsNodes()
+                .sortedBy { it.config[SemanticsProperties.TraversalIndex] }
+                .map { it.config[SemanticsProperties.ContentDescription].single() }
+        val expected =
+            listOf("Free until 02:00", early.description, "Free, 03:00 to 06:00", dinner.description, "Free from 07:00")
+        assertEquals(expected, read)
+    }
+
+    @Test
+    fun aScreenReaderCanStartAnEventInFreeTime() {
+        show(listOf(early))
+        compose
+            .onNodeWithContentDescription("Free from 03:00")
+            .assert(hasClickLabel("New event"))
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(listOf(DemoGrid.at("09:00")), held)
+    }
+
+    @Test
+    fun withSeveralDaysEachColumnAndLabelIsAHeading() {
+        show(emptyList(), DemoGrid.threeDays)
+        compose.onNodeWithContentDescription("Thursday 15").assert(isHeading())
+        compose.onNodeWithContentDescription("Wed 14, today").assert(isHeading())
+    }
+
+    @Test
+    fun inAPagerASidewaysSwipePagesAndAnUpwardOneScrolls() {
+        lateinit var pager: PagerState
+        compose.setContent {
+            pager = rememberPagerState { 3 }
+            HorizontalPager(pager) { Grid(listOf(early), listOf(wednesday)) }
+        }
+        compose.onNodeWithContentDescription(early.description).performTouchInput { swipeUp() }
+        val scrolled = compose.runOnIdle { scroll.value }
+        compose.runOnIdle { assertEquals(0, pager.currentPage) }
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.runOnIdle {
+            assertEquals(1, pager.currentPage)
+            assertEquals(scrolled, scroll.value)
+        }
+        assertTrue(scrolled > 0)
+    }
+
+    @Test
+    fun theScrollStateOpensWithTheGivenTimeAtTheTop() {
+        lateinit var opening: ScrollState
+        compose.setContent { opening = rememberTimeGridScroll(LocalTime(8, 0)) }
+        compose.runOnIdle { assertEquals(minutesHigh(8 * MINUTES_PER_HOUR).value.toInt(), opening.value) }
+    }
+
+    private fun show(
+        blocks: List<GridBlock>,
+        days: List<LocalDate> = listOf(wednesday),
+    ) = compose.setContent { Grid(blocks, days) }
+
+    @Composable
+    private fun Grid(
+        blocks: List<GridBlock>,
+        days: List<LocalDate>,
+    ) = TimeGrid(days, blocks, wednesday, scroll, { opened += it }, { held += it })
+}

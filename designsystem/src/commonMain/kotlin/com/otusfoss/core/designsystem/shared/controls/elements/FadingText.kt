@@ -8,12 +8,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
-/** [text] that fades out at its right edge while it does not fit into [maxLines]. */
+/**
+ * [text] that fades out at its right edge while it does not fit into [maxLines]. With [wholeWords],
+ * a text that would have to break inside a word takes one line and fades instead.
+ */
 @Composable
 internal fun FadingText(
     text: String,
@@ -23,8 +27,11 @@ internal fun FadingText(
     fontWeight: FontWeight = FontWeight.Normal,
     lineHeight: TextUnit = TextUnit.Unspecified,
     maxLines: Int = 1,
+    wholeWords: Boolean = false,
 ) {
     var clipped by remember(text) { mutableStateOf(false) }
+    var broke by remember(text, maxLines) { mutableStateOf(false) }
+    val lines = if (broke) 1 else maxLines
     Text(
         text,
         modifier.fadeRight(clipped),
@@ -33,9 +40,19 @@ internal fun FadingText(
         fontWeight = fontWeight,
         lineHeight = lineHeight,
         style = panelTextStyle(),
-        maxLines = maxLines,
-        softWrap = maxLines > 1,
+        maxLines = lines,
+        softWrap = lines > 1,
         overflow = TextOverflow.Clip,
-        onTextLayout = { clipped = it.hasVisualOverflow },
+        onTextLayout = {
+            clipped = it.hasVisualOverflow
+            if (wholeWords && it.breaksAWord(text)) broke = true
+        },
     )
 }
+
+/** Whether a line of this layout of [text] ends inside a word. */
+private fun TextLayoutResult.breaksAWord(text: String): Boolean =
+    (0 until lineCount - 1).any { line ->
+        val end = getLineEnd(line)
+        end in 1..<text.length && text[end - 1].isLetterOrDigit() && text[end].isLetterOrDigit()
+    }
