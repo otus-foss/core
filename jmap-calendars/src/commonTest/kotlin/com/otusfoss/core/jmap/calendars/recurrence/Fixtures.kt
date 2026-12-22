@@ -43,6 +43,20 @@ internal fun CalendarEvent.found(
     zone: TimeZone = ZURICH,
 ): List<EventOccurrence> = occurrences(LocalDate.parse(from), LocalDate.parse(to), zone)
 
+/** Each occurrence from [from] to [to] as its start and title. */
+internal fun CalendarEvent.titled(
+    from: String,
+    to: String,
+    zone: TimeZone = ZURICH,
+): List<String> = found(from, to, zone).map { "${it.start} ${it.event.title}" }
+
+internal fun CalendarEvent.overrideKeys(): Set<String> = (json["recurrenceOverrides"] as? JsonObject)?.keys.orEmpty()
+
+internal fun CalendarEvent.allOccurrences(
+    id: String,
+    changes: String,
+): CalendarEvent = applying(patchedSeries(at(id), json(changes)))
+
 /** The start dates of the occurrences from [from] to [to]. */
 internal fun CalendarEvent.dates(
     from: String,

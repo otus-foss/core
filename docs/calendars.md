@@ -56,9 +56,11 @@ cannot double it.
   alerts and other triggers stay. It switches the calendar's default alerts off, and then each alert
   gets a new id.
 - `people` sets who is invited, by address, and adds the organizer when nobody leads. Participants
-  without an address, such as rooms, stay.
+  without an address, such as rooms, stay. The event's `organizerCalendarAddress`, when it has one,
+  says who leads.
 - `answer` sets the user's status. `askAgain` sets everyone but the organizer back to unanswered.
-  Both drop the answers those people gave for single occurrences.
+  Both also change the answers those people gave for single occurrences. Removing a participant or
+  an alert removes the paths that single occurrences have into it.
 
 A patch replaces whole properties. Only `participants` is written per person and per field, so that
 an answer does not overwrite what others sent meanwhile. Whole properties are also what servers
