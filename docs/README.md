@@ -42,6 +42,7 @@ More modules follow as code moves out of the apps. See
   JMAP for Contacts, with their RFC coverage.
 - [Calendars](calendars.md): the `jmap-calendars` module's types and edits, and what Stalwart does.
 - [Push subscriptions](push.md): the `jmap-push` module that keeps JMAP push subscriptions current.
+- [Recurring events](recurrence.md): how `jmap-calendars` expands a series, and what each edit does.
 - [Date formatting](dateformat.md): the `dateformat` module's choices, names, and API.
 - [Avatars](avatar.md): the `avatar` and `avatar-ui` modules: lookup order, caching, privacy
   limits, and the own-avatar editor.
