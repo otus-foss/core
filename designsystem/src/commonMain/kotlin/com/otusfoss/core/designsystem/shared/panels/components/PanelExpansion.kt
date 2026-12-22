@@ -151,10 +151,28 @@ public class PanelExpansion internal constructor(
             }
     }
 
-    /** Moves to the height the current stop has now. */
-    private fun resize() {
-        moveTo(stop, Motion.tween(scale = motionScale))
-        resizing = true
+    /**
+     * Takes the panel to [held], the height its stop has now. A moving panel already heads there. A
+     * resting one moves on the motion curve for new content, and else follows at once, as with the
+     * keyboard, rather than stand off its stop and read as dragged. New content during such a move
+     * starts it again from here.
+     */
+    private fun follow(
+        held: Float,
+        changed: Boolean,
+    ) {
+        if (dragging) return
+        val resting = running?.isActive != true
+        when {
+            changed && (resting || resizing) -> {
+                moveTo(stop, Motion.tween(scale = motionScale))
+                resizing = true
+            }
+
+            resting -> {
+                height = held
+            }
+        }
     }
 
     /** A drag that ended right on a stop: nothing left to animate, but the panel is at that stop. */
@@ -216,16 +234,7 @@ public class PanelExpansion internal constructor(
         this.motionScale = motionScale
         this.flingSpeed = flingSpeed
         val held = this.stops.getOrNull(stop) ?: 0f
-        // A moving panel already heads for the stop wherever it is. A resting one moves on the motion
-        // curve for new content, and else follows at once, as with the keyboard, rather than stand
-        // off its stop and read as dragged. New content during such a move starts it again from here.
-        val resting = !dragging && running?.isActive != true
-        if (!dragging && held != (before ?: held)) {
-            when {
-                changed && (resting || resizing) -> resize()
-                resting -> height = held
-            }
-        }
+        if (held != (before ?: held)) follow(held, changed)
         // The animation reaches a moved stop only on its next frame; a panel rising to a stop that
         // shrank stops at it now, so it never reads as past it meanwhile.
         if (running?.isActive == true && rising && height > held) height = held
