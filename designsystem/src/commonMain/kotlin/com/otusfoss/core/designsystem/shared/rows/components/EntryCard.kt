@@ -36,7 +36,8 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
 /**
  * One entry of a list, such as a mail or a person, on its own card: the [leading] avatar, which
  * turns into a check while the entry is selected, then the [content]. [taps] says what a tap and
- * a hold do. Space entries [EntryTokens.gap] apart; [entryNeighbors] works out each entry's
+ * a hold do; without [taps] the card only shows its entry, which screen readers hear as one. Space
+ * entries [EntryTokens.gap] apart; [entryNeighbors] works out each entry's
  * [neighbors], and [rowSelection] its [selection]. [size] sets the padding and the avatar's room.
  *
  * A selected card fills with the accent. Where [RowSelection.joinedAbove] or
@@ -46,7 +47,7 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun EntryCard(
-    taps: EntryTaps,
+    taps: EntryTaps?,
     leading: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     selection: RowSelection? = null,
@@ -60,7 +61,7 @@ internal fun EntryCard(
             .fillMaxWidth()
             .entryCard(selection, neighbors)
             .semantics { if (selection != null) selected = selection.selected }
-            .combinedClickable(role = Role.Button, onLongClick = taps.onLongClick, onClick = taps.onClick)
+            .entryTaps(taps)
             .padding(
                 start = EntryTokens.paddingStart,
                 top = size.paddingVertical,
@@ -80,6 +81,14 @@ public class EntryTaps(
     public val onClick: () -> Unit,
     public val onLongClick: (() -> Unit)? = null,
 )
+
+@OptIn(ExperimentalFoundationApi::class)
+private fun Modifier.entryTaps(taps: EntryTaps?): Modifier =
+    if (taps == null) {
+        semantics(mergeDescendants = true) {}
+    } else {
+        combinedClickable(role = Role.Button, onLongClick = taps.onLongClick, onClick = taps.onClick)
+    }
 
 /**
  * The card on the theme's raised color, filled with the accent while selected. It rounds less

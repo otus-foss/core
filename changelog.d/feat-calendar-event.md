@@ -1,0 +1,2 @@
+- Design system: `ContactEntry` takes null `taps` for a person that only shows, such as in an event's people, and `size`, as `EntrySize`.
+- Design system: `FormField` takes `imeAction`, the keyboard's action key, `Next` by default.

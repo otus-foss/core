@@ -19,7 +19,7 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * A [FormRow] with a borderless single-line field, such as a subject or a title. [kind] picks the
  * keyboard; text fields also capitalize sentences. [placeholder] shows in `text3` while it is
- * empty.
+ * empty. [imeAction] is the keyboard's action key: the last field of a form passes `Done`.
  */
 @Composable
 public fun FormField(
@@ -31,6 +31,7 @@ public fun FormField(
     placeholder: String? = null,
     style: FormRowStyle = FormRowStyle.Compact,
     divided: Boolean = true,
+    imeAction: ImeAction = ImeAction.Next,
 ) {
     val textStyle = panelTextStyle()
     val text = kind == InputKind.Text
@@ -47,7 +48,7 @@ public fun FormField(
                     capitalization = if (text) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
                     autoCorrectEnabled = text,
                     keyboardType = kind.keyboardType,
-                    imeAction = ImeAction.Next,
+                    imeAction = imeAction,
                 ),
             decorationBox = { field ->
                 Box(contentAlignment = Alignment.CenterStart) {
