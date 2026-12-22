@@ -60,8 +60,12 @@ internal fun EntryCard(
             .fillMaxWidth()
             .entryCard(selection, neighbors)
             .semantics { if (selection != null) selected = selection.selected }
-            .combinedClickable(role = Role.Button, onLongClick = taps.onLongClick, onClick = taps.onClick)
-            .padding(
+            .combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = taps.onLongClickLabel,
+                onLongClick = taps.onLongClick,
+                onClick = taps.onClick,
+            ).padding(
                 start = EntryTokens.paddingStart,
                 top = size.paddingVertical,
                 end = EntryTokens.paddingEnd,
@@ -75,10 +79,14 @@ internal fun EntryCard(
     }
 }
 
-/** What tapping an [EntryCard] does, and holding it, such as starting a selection. */
+/**
+ * What tapping an [EntryCard] does, and holding it, such as starting a selection. Screen readers
+ * name the hold by [onLongClickLabel].
+ */
 public class EntryTaps(
     public val onClick: () -> Unit,
     public val onLongClick: (() -> Unit)? = null,
+    public val onLongClickLabel: String? = null,
 )
 
 /**

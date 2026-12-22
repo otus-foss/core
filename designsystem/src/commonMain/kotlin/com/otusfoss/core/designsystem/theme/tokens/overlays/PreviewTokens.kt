@@ -1,0 +1,30 @@
+package com.otusfoss.core.designsystem.theme.tokens.overlays
+
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
+
+/** The card a held row opens over its list, and the menu that belongs to it; see PreviewOverlay. */
+internal object PreviewTokens {
+    val radius: Dp = CornerTokens.surface
+    val maxWidth: Dp = SheetTokens.maxWidth
+
+    /** The space the card and its menu keep from the screen edges, and from each other. */
+    val edge: Dp = MenuTokens.edge
+
+    /** The tallest the card grows, on a screen with room for it, before its content scrolls. */
+    val maxHeight: Dp = 480.dp
+
+    /** The room the menu leaves the card on a short screen, where the menu's rows scroll instead. */
+    val minHeight: Dp = 160.dp
+
+    /** On a wide screen shorter than this, such as a phone on its side, the menu sits beside the card. */
+    val besideHeight: Dp = 480.dp
+
+    /** The fade over the card's bottom edge, where its content is cut. */
+    val fade: Dp = Sizes.edgeFade
+
+    /** How far the card has opened, from 0 to 1, when it is solid; before that it fades in over its row. */
+    const val SOLID: Float = 0.3f
+}

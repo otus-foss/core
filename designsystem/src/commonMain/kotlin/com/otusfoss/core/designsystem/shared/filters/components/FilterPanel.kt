@@ -16,19 +16,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeBottom
 import com.otusfoss.core.designsystem.shared.panels.components.PanelSheet
 import com.otusfoss.core.designsystem.shared.panels.components.PanelSheetHeader
 import com.otusfoss.core.designsystem.shared.panels.elements.PanelNavigation
@@ -97,21 +91,3 @@ private fun FloatingFooter(
         ) { footer() }
     }
 }
-
-/**
- * Hides the content behind the last [height], where the footer floats, and fades it out over
- * [Sizes.edgeFade] above that, as the pill rail fades its pills before its edge.
- */
-private fun Modifier.fadeBottom(height: Dp): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithContent {
-            drawContent()
-            val end = size.height - height.toPx()
-            val start = end - Sizes.edgeFade.toPx()
-            // The gradient clamps to transparent below its end, so the footer's band stays clear.
-            drawRect(
-                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = start, endY = end),
-                topLeft = Offset(0f, start),
-                blendMode = BlendMode.DstIn,
-            )
-        }

@@ -41,6 +41,10 @@ import kotlinx.coroutines.withContext
  * and date and unfolds on a tap, without scripts. The top and bottom of [insets] add room above and
  * under the page, so it can scroll clear of parts that float over the view's edges, such as a
  * header, strips, and an action bar.
+ *
+ * As a [preview], such as in a card over a list, the view only scrolls: it is as tall as its page
+ * up to the height it may take, holding it selects no text, and a downward drag that starts at its
+ * top goes to the scrolling parent, which can close the card.
  */
 @Composable
 public fun HtmlView(
@@ -52,22 +56,26 @@ public fun HtmlView(
     quote: HtmlQuote? = null,
     insets: PaddingValues = PaddingValues(),
     localImages: LocalImages? = null,
+    preview: Boolean = false,
 ) {
     val renderKey = remember { newRenderKey() }
     val page =
         rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, insets, renderKey, localImages?.states)
+    val scroll = remember(preview) { if (preview) HtmlScroll() else null }
     val callbacks =
         HtmlViewCallbacks(
             rememberUpdatedState(onOpenLink),
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
+            scroll,
         )
     if (page == null) {
         // The view keeps its place while the first page is built.
         Box(modifier)
         return
     }
-    SandboxedWebView(page, html, renderKey, callbacks, modifier)
+    val pulls = if (scroll == null) modifier else modifier.pullsParentAtTop(scroll)
+    SandboxedWebView(page, html, renderKey, callbacks, pulls)
 }
 
 /**
@@ -84,11 +92,15 @@ internal expect fun SandboxedWebView(
     modifier: Modifier,
 )
 
-/** [HtmlView]'s latest callbacks, which a web view made for an earlier composition still reaches. */
+/**
+ * [HtmlView]'s latest callbacks, which a web view made for an earlier composition still reaches. A
+ * preview's view reports to [scroll], which is null for any other.
+ */
 internal class HtmlViewCallbacks(
     private val openLink: State<(String) -> Unit>,
     private val showRemote: State<(() -> Unit)?>,
     private val readImage: State<(suspend (String) -> LocalImage?)?>,
+    val scroll: HtmlScroll?,
 ) {
     fun openLink(url: String) = openLink.value(url)
 

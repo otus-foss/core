@@ -1,19 +1,30 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitView
 import com.otusfoss.core.designsystem.mail.read.html.LOCAL_IMAGE_SCHEME
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
+import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectZero
 import platform.WebKit.WKContentRuleList
 import platform.WebKit.WKContentRuleListStore
+import platform.WebKit.WKNavigation
 import platform.WebKit.WKNavigationAction
 import platform.WebKit.WKNavigationActionPolicy
 import platform.WebKit.WKNavigationActionPolicy.WKNavigationActionPolicyAllow
@@ -37,17 +48,47 @@ internal actual fun SandboxedWebView(
     val scope = rememberCoroutineScope()
     // WebKit keeps only a weak reference to its delegate.
     val delegate = remember(renderKey) { LinkDelegate(renderKey, callbacks) }
+    val scroll = callbacks.scroll
     key(page) {
+        var loaded by remember { mutableStateOf<WKWebView?>(null) }
+        SideEffect { delegate.onLoaded = { loaded = it } }
         UIKitView(
             factory = {
                 // WebKit keeps the handler for as long as the view lives.
                 val images = LocalImageHandler(page, renderKey, scope, callbacks::readImage).takeIf { page.localImages }
-                htmlWebView(page.document, page.loadRemote, delegate, images)
+                htmlWebView(page.document, page.loadRemote, delegate, images).apply { scroll?.let(::previewsWith) }
             },
-            modifier = modifier,
+            modifier = if (scroll == null) modifier else modifier.height(pageHeight(loaded)),
         )
     }
 }
+
+/** Tells [scroll] where this view is scrolled to, and lets a hold select nothing. */
+@OptIn(ExperimentalForeignApi::class)
+private fun WKWebView.previewsWith(scroll: HtmlScroll) {
+    scroll.offset = { scrollView.contentOffset.useContents { y.toFloat() } }
+    configuration.preferences.textInteractionEnabled = false
+}
+
+/** The height of [view]'s page, which WebKit lays out in the frames after it loaded; zero until then. */
+@OptIn(ExperimentalForeignApi::class)
+@Composable
+private fun pageHeight(view: WKWebView?): Dp {
+    val height by produceState(0.dp, view) {
+        if (view == null) return@produceState
+        repeat(LAYOUT_FRAMES) {
+            withFrameNanos {}
+            value =
+                view.scrollView.contentSize
+                    .useContents { height }
+                    .dp
+        }
+    }
+    return height
+}
+
+/** How many frames after a load the page's height is read, about half a second. */
+private const val LAYOUT_FRAMES = 30
 
 @OptIn(ExperimentalForeignApi::class)
 private fun htmlWebView(
@@ -90,6 +131,14 @@ private class LinkDelegate(
     private val callbacks: HtmlViewCallbacks,
 ) : NSObject(),
     WKNavigationDelegateProtocol {
+    /** Runs with the view once its page has loaded. */
+    var onLoaded: (WKWebView) -> Unit = {}
+
+    override fun webView(
+        webView: WKWebView,
+        didFinishNavigation: WKNavigation?,
+    ) = onLoaded(webView)
+
     override fun webView(
         webView: WKWebView,
         decidePolicyForNavigationAction: WKNavigationAction,

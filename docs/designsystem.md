@@ -59,7 +59,7 @@ dependency rules.
 | `shared/filters` | The filter panel and its rows |
 | `shared/folders` | Folder glyphs, paths, stacks, and color swatches |
 | `shared/input` | Text fields and search fields |
-| `shared/overlays` | Sheets (`SheetFrame`, `ListSheet`, `InputSheet`), dialogs, menus, and popup placement |
+| `shared/overlays` | Sheets (`SheetFrame`, `ListSheet`, `InputSheet`), dialogs, menus, the preview of a held row, and popup placement |
 | `shared/pages` | Page scaffolds, slides, insets, and pinned chrome |
 | `shared/panels` | The context panel, its search, stages, and the grown panel |
 | `shared/people` | Avatars, person chips, pills, and rows |
@@ -73,7 +73,7 @@ dependency rules.
 | `mail/brand` | Mail's app icon |
 | `mail/compose` | Compose fields, rich text, the formatting and image bars, and the From pill |
 | `mail/folders` | Folder rows, rules, hints, destination pills, and folder symbols |
-| `mail/inbox` | The compact conversation row |
+| `mail/inbox` | The compact conversation row and the header of its preview |
 | `mail/launch` | Mail's launch animation and its art |
 | `mail/quickview` | The quick view's modules |
 | `mail/read` | Read view strips, quotes, threads, and `HtmlView` |
@@ -142,7 +142,9 @@ parameter only when a caller needs it.
   `OptionsItem.Action` whether the entry opens a page.
 - **Popups.** Menus, dropdowns, tooltips, and the quick action bar place themselves through
   `PopupPlacement.kt`, which keeps them inside the window.
-- **Dismissing.** Sheets, panel sheets, and toasts close by one `DismissRule`: past a distance or
+- **Previews.** `PreviewOverlay` shows a held row's item over its list, with its actions in a menu.
+  A tap on its card opens the item, so nothing inside the card takes taps of its own.
+- **Dismissing.** Sheets, previews, panel sheets, and toasts close by one `DismissRule`: past a distance or
   faster than a fling.
 - **Chips.** `Chip` is the one selectable chip. Its `ChipStyle` sets how it toggles (`ChipRole`)
   and its fill (`ChipLook.Raised` sits on a `bgDark` surface); a `ChipLabel` can carry a prefix and
