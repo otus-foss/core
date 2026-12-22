@@ -18,7 +18,8 @@ client looks like this.
   `event.participation(identities)` finds the user, by calendar address or email. Addresses compare
   without `mailto:` and case.
 - `EventAlert`. `before` is how long before the start, or the end (`fromEnd`), it rings. It is null
-  for other triggers, which are kept and not shown. `event.effectiveAlerts(calendars)` gives what
+  for other triggers, which are kept and not shown. `isReminder` marks the alerts an app shows and
+  replaces: display alerts at or before the start. `event.effectiveAlerts(calendars)` gives what
   rings.
 - `Principal` with `PrincipalType` and `principalEmailFilter`, and `GetAvailabilityMethod` with
   `BusyPeriod`.
@@ -53,9 +54,9 @@ cannot double it.
   The same period sends nothing.
 - `place` names the first named location, or removes it for a blank name. The others stay.
 - `repeat` sets or drops the rule. Dropping it drops the exceptions too.
-- `reminders` replaces the display alerts that have an offset with ones before the start. Email
-  alerts and other triggers stay. It switches the calendar's default alerts off, and then each alert
-  gets a new id.
+- `reminders` replaces the alerts that are reminders with ones before the start. Email alerts, other
+  triggers, and alerts after the start or from the end stay. It switches the calendar's default alerts
+  off, and then each alert gets a new id.
 - `people` sets who is invited, by address, and adds the organizer when nobody leads. Participants
   without an address, such as rooms, stay. The event's `organizerCalendarAddress`, when it has one,
   says who leads.

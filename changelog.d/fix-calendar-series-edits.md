@@ -13,3 +13,5 @@
   earlier ones when its first event was already removed.
 - JMAP calendars: an answer finds the user by email as well as by calendar address, and reaches the
   occurrences that only an override invites them to.
+- JMAP calendars: changing the reminders keeps the alerts after the start or from the end.
+  `EventAlert.isReminder` says which alerts an app shows and replaces.

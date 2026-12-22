@@ -90,8 +90,9 @@ public class EventBuilder internal constructor(
     }
 
     /**
-     * Reminds [before] the start and no longer uses the calendar's default alerts. Alerts the apps
-     * cannot make stay: emails and fixed times. Call it only when the user changed the reminders.
+     * Reminds [before] the start and no longer uses the calendar's default alerts. Alerts that are no
+     * [EventAlert.isReminder] stay: emails, fixed times, and alerts after the start or from the end.
+     * Call it only when the user changed the reminders.
      */
     public fun reminders(before: List<Duration>) {
         json.remind(before)

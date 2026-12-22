@@ -28,7 +28,7 @@ internal fun MutableMap<String, JsonElement>.namePlace(name: String) {
     }
 }
 
-/** Replaces the alerts the apps can make with one for each of [before], keeping those that match. */
+/** Replaces the alerts the apps show with one for each of [before], keeping those that match. */
 internal fun MutableMap<String, JsonElement>.remind(before: List<Duration>) {
     val event = CalendarEvent(JsonObject(this))
     val current = event.alerts
@@ -37,7 +37,7 @@ internal fun MutableMap<String, JsonElement>.remind(before: List<Duration>) {
     val reminders =
         before.distinct().associate { duration ->
             current.entries
-                .firstOrNull { (_, alert) -> alert.isReminder && !alert.fromEnd && alert.before == duration }
+                .firstOrNull { (_, alert) -> alert.isReminder && alert.before == duration }
                 ?.let { it.key to it.value.json }
                 ?: (unusedKey("r", taken) to reminderAlert(duration))
         }

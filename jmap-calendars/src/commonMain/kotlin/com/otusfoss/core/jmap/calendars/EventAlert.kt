@@ -27,8 +27,11 @@ public data class EventAlert(
     /** Whether [before] counts from the event's end rather than its start. */
     public val fromEnd: Boolean get() = trigger?.text("relativeTo") == "end"
 
-    /** Whether the apps can show it as a reminder. */
-    internal val isReminder: Boolean get() = action == DISPLAY && before != null
+    /**
+     * Whether the apps show it as a reminder, and so may replace it: a display alert at or before the
+     * start. Others, such as one that counts from the end, stay as they are.
+     */
+    public val isReminder: Boolean get() = action == DISPLAY && !fromEnd && before?.isNegative() == false
 
     private val trigger: JsonObject? get() = json["trigger"] as? JsonObject
 }
