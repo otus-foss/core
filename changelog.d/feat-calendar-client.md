@@ -68,6 +68,8 @@
   fades at the end of its last line.
 - Design system: text a caller puts into a `RecipientLine`'s field, such as a chip taken back to edit it,
   has the cursor at its end. The cursor sat at the start.
+- Design system: `Modifier.acrossPageInset` widens a list of swiped rows over a page's side inset, so
+  the band behind a row reaches the sides of the screen.
 - Design system: a `view_3_days` symbol, and `otus_calendar_status_icon`, a white calendar drawable for
   Android's status bar.
 - Accounts: `ProvidersSheet` with `Provider` values and `PROVIDERS_LABEL`, the sheet each app's first run
