@@ -25,13 +25,14 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
 
 /**
  * A two-line [EntryCard]: [CompactRowText.first] and the date, then [CompactRowText.second] with
- * its marks and folders, or a [MailboxQuickUse] for [CompactRowText.quickUse] in their place, and
- * an optional preview. Accessibility services read
+ * its marks and folders, and an optional preview. A [MailboxQuickUse] for [CompactRowText.quickUse]
+ * follows the marks and takes the folders' place. Accessibility services read
  * [CompactRowText.description] instead of the visible text, because the marks and pills are icons.
  *
  * A [read] row steps back through weight and color, its text, icons, and count all in text3, never
- * opacity, so its avatar stays as bright as an unread one. While selected it keeps its weight but takes the unread
- * colors, so the text reads on the accent fill. Give [leading] an avatar of [size]'s
+ * opacity, so its avatar stays as bright as an unread one. The exception is a date that leads, see
+ * [CompactRowText.trailingLeads], which stays in text1. While selected the row keeps its weight but
+ * takes the unread colors, so the text reads on the accent fill. Give [leading] an avatar of [size]'s
  * [EntrySize.avatarSize]. [neighbors] rounds the card less where other rows touch it.
  */
 @Composable
@@ -86,7 +87,7 @@ private fun FirstLine(
         if (count != null) CountPill(count, color = tone.detail)
         Text(
             text.trailing,
-            color = tone.detail,
+            color = if (text.trailingLeads) OtusColors.text1 else tone.detail,
             fontSize = InboxTokens.compactDateSize,
             lineHeight = InboxTokens.compactLineHeight,
             maxLines = 1,
@@ -94,7 +95,7 @@ private fun FirstLine(
     }
 }
 
-/** The second line with the count pill after it, then the marks, folder glyphs, and "+N", or the quick use. */
+/** The second line with the count pill after it, then the marks and either the folders and "+N" or the quick use. */
 @Composable
 private fun SecondLine(
     text: CompactRowText,
@@ -102,6 +103,7 @@ private fun SecondLine(
 ) {
     CountedLine(text.second, tone.second, tone, text.countIn(CountPlacement.AfterSecond)) {
         val quickUse = text.quickUse ?: return@CountedLine RowEndIcons(text, tone.detail)
+        RowMarks(text.marks, tone.detail)
         val description = text.quickUseDescription
         val modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description }
         MailboxQuickUse(quickUse, modifier)

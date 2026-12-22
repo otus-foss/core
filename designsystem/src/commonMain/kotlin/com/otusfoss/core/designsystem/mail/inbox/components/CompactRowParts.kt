@@ -58,24 +58,13 @@ internal fun RowLineText(
     }
 }
 
-/**
- * The marks, folder glyphs, and "+N" at the end of line 2, each [FolderTokens.markSize] wide. Plain
- * marks take [markColor]; Flagged and Read later stay text1, since they are what the user marked.
- */
+/** The marks, folder glyphs, and "+N" at the end of line 2. */
 @Composable
 internal fun RowEndIcons(
     text: CompactRowText,
     markColor: Color,
 ) {
-    text.marks.forEach { mark ->
-        when (mark) {
-            RowMark.Answered -> MarkSymbol(Res.drawable.symbol_reply, markColor)
-            RowMark.Attachment -> MarkSymbol(Res.drawable.symbol_attach_file, markColor)
-            RowMark.Invite -> MarkSymbol(Res.drawable.symbol_event, markColor)
-            RowMark.Flagged -> MarkSymbol(Res.drawable.symbol_flag, OtusColors.text1)
-            RowMark.ReadLater -> MarkSymbol(Res.drawable.symbol_bookmark_fill, OtusColors.text1)
-        }
-    }
+    RowMarks(text.marks, markColor)
     text.folders.forEach { FolderGlyph(it.color, icon = it.icon) }
     if (text.moreFolders > 0) {
         Text(
@@ -85,6 +74,26 @@ internal fun RowEndIcons(
             lineHeight = InboxTokens.moreFoldersSize,
             maxLines = 1,
         )
+    }
+}
+
+/**
+ * [marks] side by side, each [FolderTokens.markSize] wide. Plain marks take [markColor]; Flagged and
+ * Read later stay text1, since they are what the user marked.
+ */
+@Composable
+internal fun RowMarks(
+    marks: List<RowMark>,
+    markColor: Color,
+) {
+    marks.forEach { mark ->
+        when (mark) {
+            RowMark.Answered -> MarkSymbol(Res.drawable.symbol_reply, markColor)
+            RowMark.Attachment -> MarkSymbol(Res.drawable.symbol_attach_file, markColor)
+            RowMark.Invite -> MarkSymbol(Res.drawable.symbol_event, markColor)
+            RowMark.Flagged -> MarkSymbol(Res.drawable.symbol_flag, OtusColors.text1)
+            RowMark.ReadLater -> MarkSymbol(Res.drawable.symbol_bookmark_fill, OtusColors.text1)
+        }
     }
 }
 

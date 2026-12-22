@@ -1,0 +1,118 @@
+package com.otusfoss.core.designsystem.mail.inbox.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_content_copy
+import com.otusfoss.core.designsystem.resources.symbol_event
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.pages.components.pageScreenshot
+import com.otusfoss.core.designsystem.shared.people.elements.Avatar
+import com.otusfoss.core.designsystem.shared.people.elements.avatarFill
+import com.otusfoss.core.designsystem.shared.rows.components.EntrySize
+import com.otusfoss.core.designsystem.shared.rows.components.RowSelection
+import com.otusfoss.core.designsystem.shared.rows.components.entryNeighbors
+import com.otusfoss.core.designsystem.theme.colors.FolderColor
+import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.colors.ThemeBase
+import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
+import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
+import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
+import org.junit.Rule
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.test.Test
+
+/** Rows with marks before a quick use, and rows whose date leads, unread, read, and selected. */
+@RunWith(RobolectricTestRunner::class)
+class CompactContentRowDatesScreenshotTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val ticket =
+        CompactRowText(
+            first = line("Dein Ticket: Nachtfalter, live"),
+            second = line("Halle Zwölf"),
+            trailing = "Yesterday",
+            marks = listOf(RowMark.Attachment),
+            // Hidden: the quick use takes the folders' place.
+            folders = listOf(RowFolderIcon(FolderColor.Green)),
+            moreFolders = 2,
+            quickUse = UiAction("12 Mar", Res.drawable.symbol_event) {},
+        )
+    private val code =
+        CompactRowText(
+            first = line("Your sign-in code"),
+            second = line("Birken Bank"),
+            trailing = "14:22",
+            marks = listOf(RowMark.Attachment, RowMark.Flagged),
+            quickUse = UiAction("482 913", Res.drawable.symbol_content_copy) {},
+        )
+    private val bill =
+        CompactRowText(
+            first = line("Rechnung für Januar"),
+            second = line("Wasserwerk Birkental"),
+            trailing = "Due 29 Jan",
+            trailingLeads = true,
+        )
+    private val trial =
+        bill.copy(first = line("Your trial ends soon"), second = line("Skizze"), trailing = "Trial ends 1 Feb")
+    private val renewal =
+        bill.copy(first = line("Your plan renews soon"), second = line("Lumen Music"), trailing = "Renews 3 Feb")
+
+    @Test
+    fun rows() = compose.pageScreenshot("compact_row_dates") { Rows() }
+
+    @Test
+    fun rowsLight() = compose.pageScreenshot("compact_row_dates_light", ThemeChoice(ThemeBase.Light).palette) { Rows() }
+
+    @Test
+    fun rowsBlack() = compose.pageScreenshot("compact_row_dates_black", ThemeChoice(ThemeBase.Black).palette) { Rows() }
+
+    @Test
+    @Config(qualifiers = "w320dp-h800dp-mdpi")
+    fun rowsNarrow() = compose.pageScreenshot("compact_row_dates_narrow") { Rows() }
+
+    @Composable
+    private fun Rows() {
+        Column(
+            Modifier.background(OtusColors.bgRegular).padding(InboxTokens.pageInset),
+            verticalArrangement = Arrangement.spacedBy(EntryTokens.gap),
+        ) {
+            Row(0, code, "BB")
+            Row(1, ticket, "HZ", read = true)
+            Row(2, bill, "WB")
+            Row(3, trial, "SK", read = true)
+            Row(4, renewal, "LM", read = true, selected = true)
+        }
+    }
+
+    @Composable
+    private fun Row(
+        index: Int,
+        text: CompactRowText,
+        initials: String,
+        read: Boolean = false,
+        selected: Boolean = false,
+    ) {
+        CompactContentRow(
+            text,
+            read = read,
+            onClick = {},
+            selection = RowSelection(selected),
+            neighbors = entryNeighbors(index, ROWS),
+        ) {
+            Avatar(initials, fill = avatarFill(index), size = EntrySize.Compact.avatarSize)
+        }
+    }
+}
+
+private fun line(text: String) = RowLine(listOf(RowTextPart(text)))
+
+private const val ROWS = 5

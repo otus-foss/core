@@ -18,14 +18,14 @@ public data class CompactRowText(
     public val first: RowLine,
     /** Line 2, 14sp, one line: text2 while unread, text3 once read. */
     public val second: RowLine,
-    /** The trailing date, 13sp, never cut: text2 while unread, text3 once read. */
+    /** The trailing date, 13sp, never cut: text2 while unread, text3 once read, unless [trailingLeads]. */
     public val trailing: String,
     /** Count pill text, or null for none. Never cut. */
     public val count: String? = null,
     public val countPlacement: CountPlacement = CountPlacement.AfterFirst,
-    /** Marks at the end of line 2, in this order, each 16dp with 4dp gaps. */
+    /** Marks at the end of line 2, in this order, each 16dp with 4dp gaps. They show with and without [quickUse]. */
     public val marks: List<RowMark> = emptyList(),
-    /** Folder glyphs after the marks; the caller limits them (max 2). */
+    /** Folder glyphs after the marks; the caller limits them (max 2). A [quickUse] takes their place. */
     public val folders: List<RowFolderIcon> = emptyList(),
     /** "+N" after the folders in text3 11sp when > 0. */
     public val moreFolders: Int = 0,
@@ -36,10 +36,12 @@ public data class CompactRowText(
     public val description: String = "",
     /** The row's state for screen readers, such as "Unread". */
     public val stateLabel: String = "",
-    /** A [MailboxQuickUse] that ends line 2 in place of the marks and folders, such as a code to copy. */
+    /** A [MailboxQuickUse], such as a code to copy, that ends line 2 after the [marks] in place of the folders. */
     public val quickUse: UiAction? = null,
     /** A spoken name when the shortcut's visible label alone does not describe the action. */
     public val quickUseDescription: String? = null,
+    /** The list is ordered by [trailing], such as by a coming date, so it draws in text1, also once read. */
+    public val trailingLeads: Boolean = false,
 )
 
 /** Where a [CompactRowText.count] pill sits. */
