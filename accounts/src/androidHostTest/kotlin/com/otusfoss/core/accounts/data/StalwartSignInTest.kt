@@ -20,6 +20,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assume.assumeNotNull
 import org.junit.Before
 import kotlin.test.Test
@@ -73,6 +74,13 @@ class StalwartSignInTest {
         System.setProperty("javax.net.ssl.trustStore", System.getenv("OTUS_OAUTH_TEST_TRUST_STORE"))
         System.setProperty("javax.net.ssl.trustStorePassword", "changeit")
     }
+
+    /** Lets the next test see the page's question again. */
+    @After
+    fun endGrants() =
+        runBlocking {
+            logins.logins().mapNotNull { logins.grant(it.id) }.forEach { OAuthClient(client).revoke(it) }
+        }
 
     private suspend fun openPage(): String {
         val provider = assertNotNull(signIns.offeredBy("https://$host/.well-known/jmap"))

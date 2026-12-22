@@ -17,7 +17,10 @@ internal class StalwartPage(
     private val user: String,
     private val password: String,
 ) {
-    /** The redirect Stalwart answers the page at [url] with. */
+    /**
+     * The redirect Stalwart answers the page at [url] with. It skips the question while an earlier
+     * grant for the same app is alive, so a refusal needs a user without one.
+     */
     fun answer(
         url: String,
         consent: Boolean,
@@ -28,6 +31,8 @@ internal class StalwartPage(
                 put("accountName", JsonPrimitive(user))
                 put("accountSecret", JsonPrimitive(password))
             }
+        val redirect = signedIn["location"]
+        if (consent && redirect != null) return redirect.jsonPrimitive.content
         assertEquals("consentRequired", signedIn["type"]?.jsonPrimitive?.content)
         val answered =
             post("authConsent", query) {
