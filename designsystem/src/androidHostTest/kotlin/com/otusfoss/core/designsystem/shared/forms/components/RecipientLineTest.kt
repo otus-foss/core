@@ -1,9 +1,16 @@
 package com.otusfoss.core.designsystem.shared.forms.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.text.TextRange
 import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.Recipient
@@ -37,5 +44,18 @@ class RecipientLineTest {
         compose.setContent { RecipientLine("To", people, input, {}, collapsedAfter = 1) }
         compose.onNodeWithText("+2 more").assertIsDisplayed()
         compose.onNodeWithContentDescription("To").assertDoesNotExist()
+    }
+
+    @Test
+    fun textPutIntoTheFieldHasTheCursorAtItsEnd() {
+        var typed by mutableStateOf("")
+        compose.setContent { RecipientLine("To", people, AddressInput(typed, { typed = it }, {}, {}), {}) }
+
+        compose.runOnIdle { typed = "Grace Hopper" }
+
+        val end = TextRange("Grace Hopper".length)
+        compose
+            .onNodeWithContentDescription("To")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, end))
     }
 }
