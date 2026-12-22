@@ -110,7 +110,8 @@ private fun periodAt(
     zone: TimeZone,
 ): EventPeriod {
     val starts = local.toInstant(own)
-    val ends = starts.plus(duration.days, DateTimeUnit.DAY, own) + duration.time
+    val days = if (duration.days == 0) starts else starts.plus(duration.days, DateTimeUnit.DAY, own)
+    val ends = days + duration.time
     return EventPeriod(starts.toLocalDateTime(zone), ends.toLocalDateTime(zone))
 }
 

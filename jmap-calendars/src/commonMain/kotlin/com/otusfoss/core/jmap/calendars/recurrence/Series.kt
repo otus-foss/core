@@ -41,13 +41,19 @@ internal class Series(
                 (value as? JsonObject)?.let { id to Override(key, it) }
             }.toMap()
 
+    // Every occurrence starts from this one copy of the event.
+    private val single = event.json - RULE - OVERRIDES
+
     /** Whether [id] names an occurrence of this series, shown or excluded. */
     fun has(id: LocalDateTime): Boolean = id in overrides || expansion.includes(id)
 
     /** The occurrence at [id] before its override: the series without its recurrence, starting then. */
     fun instance(id: LocalDateTime): JsonObject {
         val time = JsonPrimitive(id.toJsonText())
-        return JsonObject(event.json - RULE - OVERRIDES + (START to time) + (RECURRENCE_ID to time))
+        val json = LinkedHashMap(single)
+        json[START] = time
+        json[RECURRENCE_ID] = time
+        return JsonObject(json)
     }
 
     /** The occurrence at [id] with its override. One that does not fit is left out whole. */

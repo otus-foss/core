@@ -15,8 +15,16 @@ internal const val DAYS_IN_WEEK = 7
 internal const val MONTHS_IN_YEAR = 12
 internal const val SHORTEST_MONTH = 28
 
-/** JSCalendar's LocalDateTime, which always has seconds, unlike [LocalDateTime.toString]. */
-internal fun LocalDateTime.toJsonText(): String = format(LocalDateTime.Formats.ISO)
+/**
+ * JSCalendar's LocalDateTime, which always has seconds, unlike [LocalDateTime.toString]. It is put
+ * together by hand, since a formatter is slow where every occurrence of a month view needs it.
+ */
+internal fun LocalDateTime.toJsonText(): String =
+    if (nanosecond == 0) {
+        listOf(hour, minute, second).joinToString(":", "${date}T") { "$it".padStart(2, '0') }
+    } else {
+        format(LocalDateTime.Formats.ISO)
+    }
 
 internal fun String.toLocalDateTimeOrNull(): LocalDateTime? = LocalDateTime.Formats.ISO.parseOrNull(this)
 
