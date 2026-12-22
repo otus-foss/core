@@ -13,15 +13,17 @@ class DatePatchTest {
     private val path = "recurrenceOverrides/$WEEK2"
 
     /** Mara is a guest of the second week only, and Eli of every week. */
-    private fun weekly(own: String) =
-        series(
-            WEEK1,
-            RecurrenceRule(Frequency.Weekly),
-            """
+    private fun weekly(
+        own: String,
+        others: String = "",
+    ) = series(
+        WEEK1,
+        RecurrenceRule(Frequency.Weekly),
+        """
             {"participants": {"${ORGANIZER.first}": ${ORGANIZER.second}, "${eli.first}": ${eli.second}},
-             "locations": {"l": {"name": "Studio"}}, "recurrenceOverrides": {"$WEEK2": $own}}
+             "locations": {"l": {"name": "Studio"}}, "recurrenceOverrides": {"$WEEK2": $own$others}}
             """,
-        )
+    )
 
     private fun mara(status: String = "needs-action") = """"participants/m": ${participant("mara", status)}"""
 
@@ -44,12 +46,17 @@ class DatePatchTest {
     }
 
     @Test
-    fun aGuestJoinsAndLeavesADateByTheirOwnPath() {
+    fun aGuestJoinsADateByTheirOwnPath() {
         val nina = participant("nina")
         val joined = weekly("""{${mara()}}""").onWeek2("""{"participants/n": $nina}""")
         assertEquals(json("""{"$path/participants~1n": $nina}"""), joined)
+    }
+
+    // Once the series has Mara too, Stalwart stores only her answer there, below the path of her entry.
+    @Test
+    fun aGuestLeavesADateWithTheWholeDate() {
         val left = weekly("""{"title": "Retro", ${mara()}}""").onWeek2("""{"participants/m": null}""")
-        assertEquals(json("""{"$path/participants~1m": null}"""), left)
+        assertEquals(json("""{"$path": {"title": "Retro"}}"""), left)
     }
 
     // A null at a path takes the key away, and then Eli would be a guest of that date again.
@@ -64,9 +71,16 @@ class DatePatchTest {
     // Stalwart keeps no empty changes for a date of the rule, so a path below them has no parent there.
     @Test
     fun aDateThatLostItsChangesIsWrittenWhole() {
-        val emptied = weekly("""{"title": "Retro"}""").let { it.applying(it.onWeek2("""{"title": "Standup"}""")) }
-        assertEquals(json("{}"), (emptied.json["recurrenceOverrides"] as JsonObject)[WEEK2])
+        val emptied = weekly("{}", """, "$WEEK3": {"title": "Review"}""")
         assertEquals(json("""{"$path": {"title": "Again"}}"""), emptied.onWeek2("""{"title": "Again"}"""))
+    }
+
+    @Test
+    fun withoutAnyChangesLeftTheWholePropertyIsWritten() {
+        val emptied = weekly("""{"title": "Retro"}""").let { it.applying(it.onWeek2("""{"title": "Standup"}""")) }
+        assertEquals(json("""{"$WEEK2": {}}"""), emptied.json["recurrenceOverrides"])
+        val changed = emptied.patchedOccurrence(at(WEEK3), json("""{"title": "Review"}"""))
+        assertEquals(json("""{"recurrenceOverrides": {"$WEEK2": {}, "$WEEK3": {"title": "Review"}}}"""), changed)
     }
 
     // Stalwart stores such a map by its entries, so a path to it would leave those behind.

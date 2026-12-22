@@ -67,15 +67,12 @@ internal class Series(
     /** When the occurrence at [id] starts, after its override. */
     fun startOf(id: LocalDateTime): LocalDateTime = occurrence(id).text(START)?.toLocalDateTimeOrNull() ?: id
 
-    /** The entries of a patch that make [override] the override of [id], or remove it when null. */
-    fun entriesFor(
-        id: LocalDateTime,
-        override: JsonObject?,
-    ): List<Pair<String, JsonElement>> {
+    /** The `/set` patch that gives each date in [changes] this override, or none when null. */
+    fun patchFor(changes: Map<LocalDateTime, JsonObject?>): JsonObject {
         val stored = event.json[OVERRIDES] as? JsonObject
-        val key = keyOf(id)
-        val others = stored.orEmpty() - key
-        return overrideEntries(stored, JsonObject(if (override == null) others else others + (key to override)))
+        val written = changes.mapKeys { (id, _) -> keyOf(id) }
+        val new = (stored.orEmpty() + written).mapNotNull { (key, override) -> override?.let { key to it } }
+        return JsonObject(overrideEntries(stored, JsonObject(new.toMap())).toMap())
     }
 
     fun keyOf(id: LocalDateTime): String = overrides[id]?.key ?: id.toJsonText()

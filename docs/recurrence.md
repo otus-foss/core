@@ -54,8 +54,8 @@ for an occurrence the series does not have. Write local date-times in `changes` 
 The patches write `recurrenceOverrides` one key at a time, so an override that another device added
 meanwhile stays. A series without overrides gets the whole property. An override that the series has
 gets only the properties that differ, so an answer that someone gave for that date meanwhile stays. It
-goes whole where a server could not follow: when it was empty, when it has to hold a null, when a map
-that it holds whole changes, and when the date is deleted.
+goes whole where a server could not follow: when it was empty, when it has to hold a null, when an
+object in it changes, and when the date is deleted. When every override is empty, they go whole.
 
 | The user picks | Function |
 | --- | --- |

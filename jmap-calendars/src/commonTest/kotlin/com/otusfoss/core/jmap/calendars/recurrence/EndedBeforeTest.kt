@@ -54,6 +54,13 @@ class EndedBeforeTest {
     }
 
     @Test
+    fun addedDatesWithoutChangesGoFromTheSplitOn() {
+        val added = """{"2026-10-15T09:00:00": {}, "2026-10-29T09:00:00": {}, "2026-11-05T09:00:00": {}}"""
+        val ended = standup(more = """{"recurrenceOverrides": $added}""").endedAt("2026-10-28T09:00:00")
+        assertEquals(listOf("2026-10-14", "2026-10-15", "2026-10-21"), ended.all())
+    }
+
+    @Test
     fun theLastOverrideLeavesByItsOwnKey() {
         val event = standup(more = """{"recurrenceOverrides": {"2026-10-28T09:00:00": {"title": "Retro"}}}""")
         val ended = event.endedAt("2026-10-28T09:00:00")
@@ -106,7 +113,7 @@ class EndedBeforeTest {
             json(
                 """
                 {"recurrenceRule": {"frequency": "daily", "byHour": [9], "until": "2026-10-20T08:59:59"},
-                 "recurrenceOverrides/2026-10-20T09:00:00": null}
+                 "recurrenceOverrides": null}
                 """,
             ),
             patch,

@@ -8,24 +8,29 @@ import kotlinx.serialization.json.JsonObject
 
 /**
  * The entries of a patch that turn the overrides [old] into [new]. An override that the event has
- * gets only what differs, so an answer that someone gave for that date meanwhile stays.
+ * gets only what differs, so an answer that someone gave for that date meanwhile stays. When all of
+ * [old] is empty, [new] goes whole: Stalwart drops the property with the last override that says
+ * something, and refuses a path into it from then on.
  */
 internal fun overrideEntries(
     old: JsonElement?,
     new: JsonElement?,
 ): List<Pair<String, JsonElement>> {
-    if (old !is JsonObject || new !is JsonObject) return patchEntries(OVERRIDES, old, new, depth = 0)
-    return (old.keys + new.keys).flatMap { key ->
-        val depth = if (leadsByPath(old[key], new[key])) 1 else 0
-        patchEntries(patchPath(OVERRIDES, key), old[key], new[key], depth)
+    val stored = (old as? JsonObject).orEmpty()
+    if (new !is JsonObject || stored.values.all(::isEmpty)) {
+        return patchEntries(OVERRIDES, old, new.takeUnless { it == null || isEmpty(it) }, depth = 0)
+    }
+    return (stored.keys + new.keys).flatMap { key ->
+        val depth = if (leadsByPath(stored[key], new[key])) 1 else 0
+        patchEntries(patchPath(OVERRIDES, key), stored[key], new[key], depth)
     }
 }
 
 /**
  * Whether the paths that differ turn the override [old] into [new] on the server too. A null at a
  * path takes the key away, so it cannot say that one date has no such thing. Stalwart drops an empty
- * override, and it splits a map that an override holds whole, so paths into those may miss. A date
- * that is deleted keeps nothing.
+ * override, and it stores an object in one by the parts that differ from the series, which a path to
+ * the object may leave behind. A date that is deleted keeps nothing.
  */
 private fun leadsByPath(
     old: JsonElement?,
@@ -33,7 +38,7 @@ private fun leadsByPath(
 ): Boolean {
     if (old !is JsonObject || new !is JsonObject || old.isEmpty()) return false
     val changed = (old.keys + new.keys).filter { old[it] != new[it] }
-    return changed.none {
-        it == EXCLUDED || new[it] is JsonNull || (old[it] is JsonObject && tokensOf(it).size == 1)
-    }
+    return changed.none { it == EXCLUDED || new[it] is JsonNull || old[it] is JsonObject }
 }
+
+private fun isEmpty(override: JsonElement): Boolean = override is JsonObject && override.isEmpty()

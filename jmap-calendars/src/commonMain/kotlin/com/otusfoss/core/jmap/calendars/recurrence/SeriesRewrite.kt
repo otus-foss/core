@@ -38,11 +38,8 @@ internal fun Series.rewritten(
     val patch = peopled.basePatch(recurrenceId, JsonObject(if (move.newStart == start) others else others + newStart))
     patch += patchEntries(PARTICIPANTS, event.json[PARTICIPANTS], peopled.event.json[PARTICIPANTS], PARTICIPANT_DEPTH)
     move.rule?.let { patch[RULE] = it }
-    val stored = event.json[OVERRIDES]
     // Only a start the user set takes moved occurrences back to the series' time.
-    val moved = move.overrides(if (asked == null) others else others + newStart)
-    val kept = moved?.takeIf { it.isNotEmpty() || stored is JsonObject }
-    patch += overrideEntries(stored, kept)
+    patch += overrideEntries(event.json[OVERRIDES], move.overrides(if (asked == null) others else others + newStart))
     return JsonObject(patch)
 }
 

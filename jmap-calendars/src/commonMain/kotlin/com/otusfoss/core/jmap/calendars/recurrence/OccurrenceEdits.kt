@@ -42,7 +42,7 @@ public fun CalendarEvent.patchedOccurrence(
         }
     require(instance.patched(override) != null) { "a path of the changes does not fit the occurrence" }
     if (override == written) return JsonObject(emptyMap())
-    return JsonObject(series.entriesFor(recurrenceId, JsonObject(override)).toMap())
+    return series.patchFor(mapOf(recurrenceId to JsonObject(override)))
 }
 
 /**
@@ -55,9 +55,7 @@ public fun CalendarEvent.patchedOccurrence(
 public fun CalendarEvent.excludedOccurrence(recurrenceId: LocalDateTime): JsonObject {
     val series = series()
     require(series.has(recurrenceId)) { "no occurrence at $recurrenceId" }
-    val excluded = JsonObject(mapOf(EXCLUDED to JsonPrimitive(true)))
-    val override = excluded.takeUnless { series.isAdded(recurrenceId) }
-    return JsonObject(series.entriesFor(recurrenceId, override).toMap())
+    return series.patchFor(mapOf(recurrenceId to excludedDate.takeUnless { series.isAdded(recurrenceId) }))
 }
 
 /**
@@ -92,12 +90,9 @@ private fun Series.endPatch(
     last: LocalDateTime?,
     kept: Map<LocalDateTime, Override>,
 ): JsonObject {
-    val patch = linkedMapOf<String, JsonElement>()
-    endedRule(split, last)?.let { patch[RULE] = it }
-    // By their keys, so that what others wrote for earlier dates meanwhile stays.
-    patch += (overrides.keys - kept.keys).flatMap { entriesFor(it, null) }
-    if (last == null) patch += entriesFor(start, JsonObject(mapOf(EXCLUDED to JsonPrimitive(true))))
-    return JsonObject(patch)
+    val rule = endedRule(split, last)?.let { mapOf(RULE to it) }.orEmpty()
+    val gone = (overrides.keys - kept.keys).associateWith { null }
+    return JsonObject(rule + patchFor(if (last == null) gone + (start to excludedDate) else gone))
 }
 
 private fun Series.endedRule(
@@ -120,6 +115,8 @@ private fun JsonObject.endingBefore(split: LocalDateTime): JsonObject {
     val until = text("until")?.toLocalDateTimeOrNull()?.takeIf { it < before } ?: before
     return JsonObject(this + ("until" to JsonPrimitive(until.toJsonText())))
 }
+
+private val excludedDate = JsonObject(mapOf(EXCLUDED to JsonPrimitive(true)))
 
 // Whether the object already is as the patch entry would leave it.
 private fun JsonObject.holds(
