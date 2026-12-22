@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.content.LabelTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.typography.growingWithText
 
 /**
  * A small outlined capsule with a count, such as the mails in a conversation. It is decoration:
@@ -29,7 +30,7 @@ internal fun CountPill(
     Box(
         modifier
             .clearAndSetSemantics {}
-            .height(LabelTokens.countHeight)
+            .height(LabelTokens.countHeight.growingWithText())
             .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape)
             .padding(horizontal = LabelTokens.countPadding),
         contentAlignment = Alignment.Center,

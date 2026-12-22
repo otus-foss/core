@@ -5,11 +5,16 @@
 - Design system: an `InfoStrip` title or subtitle that does not fit fades out instead of ending in
   an ellipsis.
 - Design system: `CompactRowText.marks` now show before a `quickUse`, which takes the place of only
-  the folders and "+N". An app that wants no marks on such a row passes none.
+  the folders and "+N". An app that wants no marks on such a row passes none. In a narrow row the
+  text keeps a least width, then the first marks make room, then the quick use takes its own line.
 - Design system: `CompactRowText.trailingLeads` draws the trailing date in `text1`, also on a read
   row, for a list ordered by that date.
-- Design system: `GroupRow` takes `valueTint`, a dot of that color before the value. A value too long
-  for the row fades out, and the label and chevron keep their place.
+- Design system: `GroupRow` takes `valueTint`, a dot of that color before the value. A value that does
+  not fit beside the label goes under it, so large text no longer breaks words or cuts a time.
 - Design system: `Sizes.colorDot`, the size of a calendar's color dot.
-- Design system: a faded line that would lose its start on the right, such as a Hebrew one, keeps it
-  and fades at the left.
+- Design system: a text that fades out reads the way its own first letters do, so a Hebrew one shows
+  its start and fades at the left, and it is right from its first frame.
+- Design system: `MailboxQuickUse` and count pills grow with the text size, so large text is not cut.
+- Design system: the button of an `InfoStrip` gives up its spare width and then its symbol before the
+  text beside it is cut. On a narrow strip or at a large text size it takes a line of its own, and at
+  text sizes above normal a title or subtitle may take a second line.

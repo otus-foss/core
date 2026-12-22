@@ -21,6 +21,9 @@ public object InboxTokens {
     public val compactDateSize: TextUnit = 13.sp
     public val moreFoldersSize: TextUnit = 11.sp
 
+    /** What the second line's text keeps, at normal text size, before marks or a quick use make room. */
+    public val leastLineWidth: Dp = 44.dp
+
     // MailboxQuickUse, as tall as a row's second line so the row keeps its height.
     public val quickUseHeight: Dp = 20.dp
     public val quickUsePadding: Dp = 8.dp

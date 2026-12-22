@@ -2,8 +2,11 @@ package com.otusfoss.core.designsystem.shared.rows.components
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_calendar_month
@@ -55,6 +58,14 @@ class RowGroupScreenshotTest {
     @Test
     fun tintedValuesBlack() =
         compose.screenshot("row_group_tinted_black", palette = ThemeChoice(ThemeBase.Black).palette) { TintedGroup() }
+
+    @Test
+    fun largeText() =
+        compose.screenshot("row_group_large_text") {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                TintedGroup()
+            }
+        }
 
     /** A short calendar name, one too long for the row, and the event sheet's date row. */
     @Composable

@@ -23,7 +23,10 @@ public data class CompactRowText(
     /** Count pill text, or null for none. Never cut. */
     public val count: String? = null,
     public val countPlacement: CountPlacement = CountPlacement.AfterFirst,
-    /** Marks at the end of line 2, in this order, each 16dp with 4dp gaps. They show with and without [quickUse]. */
+    /**
+     * Marks at the end of line 2, in this order, each 16dp with 4dp gaps. They show with and without
+     * [quickUse]; beside one, the first of them go where the row is too narrow for all.
+     */
     public val marks: List<RowMark> = emptyList(),
     /** Folder glyphs after the marks; the caller limits them (max 2). A [quickUse] takes their place. */
     public val folders: List<RowFolderIcon> = emptyList(),

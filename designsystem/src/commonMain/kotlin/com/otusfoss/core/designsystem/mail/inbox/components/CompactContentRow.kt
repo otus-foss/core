@@ -13,7 +13,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import com.otusfoss.core.designsystem.mail.inbox.elements.MailboxQuickUse
 import com.otusfoss.core.designsystem.shared.controls.elements.CountPill
 import com.otusfoss.core.designsystem.shared.rows.components.EntryCard
 import com.otusfoss.core.designsystem.shared.rows.components.EntryNeighbors
@@ -25,8 +24,8 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
 
 /**
  * A two-line [EntryCard]: [CompactRowText.first] and the date, then [CompactRowText.second] with
- * its marks and folders, and an optional preview. A [MailboxQuickUse] for [CompactRowText.quickUse]
- * follows the marks and takes the folders' place. Accessibility services read
+ * its marks and folders, and an optional preview. A [CompactRowText.quickUse] takes the folders'
+ * place, see [QuickUseLine]. Accessibility services read
  * [CompactRowText.description] instead of the visible text, because the marks and pills are icons.
  *
  * A [read] row steps back through weight and color, its text, icons, and count all in text3, never
@@ -95,18 +94,18 @@ private fun FirstLine(
     }
 }
 
-/** The second line with the count pill after it, then the marks and either the folders and "+N" or the quick use. */
+/** The second line with the count pill after it, then the marks and either the folders and "+N" or a quick use. */
 @Composable
 private fun SecondLine(
     text: CompactRowText,
     tone: RowTone,
 ) {
-    CountedLine(text.second, tone.second, tone, text.countIn(CountPlacement.AfterSecond)) {
-        val quickUse = text.quickUse ?: return@CountedLine RowEndIcons(text, tone.detail)
-        RowMarks(text.marks, tone.detail)
-        val description = text.quickUseDescription
-        val modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description }
-        MailboxQuickUse(quickUse, modifier)
+    val count = text.countIn(CountPlacement.AfterSecond)
+    val quickUse = text.quickUse
+    if (quickUse == null) {
+        CountedLine(text.second, tone.second, tone, count) { RowEndIcons(text, tone.detail) }
+    } else {
+        QuickUseLine(text, quickUse, count, tone.second, tone.detail)
     }
 }
 

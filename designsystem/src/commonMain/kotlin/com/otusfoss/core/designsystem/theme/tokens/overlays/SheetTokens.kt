@@ -28,7 +28,4 @@ public object SheetTokens {
     public val pageBlur: Dp = 6.dp
     public const val HEIGHT_FRACTION: Float = 0.88f
     public const val SCRIM_ALPHA: Float = 0.65f
-
-    /** The most of a row's text room its value keeps from a label that needs more than the rest. */
-    internal const val VALUE_SHARE: Float = 2f / 3
 }

@@ -70,7 +70,8 @@ public fun RowGroup(
  * A row of a [RowGroup]: an [icon] when it has one, the [label], and a `text2` [value] at its end,
  * such as a time. A check follows on the row in use, which is [checked], and a chevron on one that
  * [opens] something more. A [valueTint] puts a dot of that color before the value, such as a
- * calendar's color before its name. A value too long for the row fades out.
+ * calendar's color before its name. A value that does not fit beside the label goes under it, and
+ * fades out only where a whole line is too short.
  */
 @Composable
 public fun GroupRow(
@@ -109,8 +110,8 @@ public fun GroupRow(
 }
 
 /**
- * [label] at the start and [value] at the end. Where both do not fit, the label wraps beside the
- * value, which fades only once it would take more than [SheetTokens.VALUE_SHARE] of the room.
+ * [label] at the start and [value] at the end. Where they do not fit on one line, the value takes a
+ * line of its own under the label, so neither a word nor a date gets cut apart.
  */
 @Composable
 private fun LabelAndValue(
@@ -127,25 +128,23 @@ private fun LabelAndValue(
         modifier = modifier,
     ) { (start, end), constraints ->
         val gap = SheetTokens.inset.roundToPx()
-        val labelWidth = start.maxIntrinsicWidth(constraints.maxHeight)
+        val needed = start.maxIntrinsicWidth(Constraints.Infinity) + gap + end.maxIntrinsicWidth(Constraints.Infinity)
         // Unbounded only while a parent asks for this row's natural size.
-        val width =
-            if (constraints.hasBoundedWidth) {
-                constraints.maxWidth
-            } else {
-                labelWidth + gap + end.maxIntrinsicWidth(constraints.maxHeight)
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else needed
+        val name = start.measure(Constraints(maxWidth = width))
+        val detail = end.measure(Constraints(maxWidth = width))
+        if (needed <= width) {
+            val height = max(name.height, detail.height)
+            layout(width, height) {
+                name.placeRelative(0, Alignment.CenterVertically.align(name.height, height))
+                detail.placeRelative(width - detail.width, Alignment.CenterVertically.align(detail.height, height))
             }
-        val room = (width - gap).coerceAtLeast(0)
-        val valueRoom = max(room - labelWidth, (room * SheetTokens.VALUE_SHARE).toInt())
-        val placedValue = end.measure(Constraints(maxWidth = valueRoom))
-        val placedLabel = start.measure(Constraints.fixedWidth(room - placedValue.width))
-        val height = max(placedLabel.height, placedValue.height)
-        layout(width, height) {
-            placedLabel.placeRelative(0, Alignment.CenterVertically.align(placedLabel.height, height))
-            placedValue.placeRelative(
-                width - placedValue.width,
-                Alignment.CenterVertically.align(placedValue.height, height),
-            )
+        } else {
+            val inset = SheetTokens.rowPadding.roundToPx()
+            layout(width, inset + name.height + detail.height + inset) {
+                name.placeRelative(0, inset)
+                detail.placeRelative(0, inset + name.height)
+            }
         }
     }
 }

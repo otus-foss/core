@@ -2,12 +2,16 @@ package com.otusfoss.core.designsystem.shared.rows.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_event
@@ -34,41 +38,54 @@ class RowGroupTest {
     private val date = "Fri 12 Mar, 20:00"
 
     @Test
-    fun aLongValueKeepsTheLabelOnOneLineAndTheChevronInTheRow() {
-        show("Calendar", longValue)
-        val label = bounds("Calendar")
-        val value = bounds(longValue)
-        assertEquals(value.height, label.height)
-        assertTrue(label.right < value.left)
-        assertEquals(chevronStart() - gap(), value.right, absoluteTolerance = 1f)
+    fun aShortValueStandsAtTheEndOfTheLabelsLine() {
+        show("Date", date)
+        assertTrue(bounds("Date").right < bounds(date).left)
+        assertEquals(bounds("Date").center.y, bounds(date).center.y, absoluteTolerance = 1f)
+        assertEquals(chevronStart() - gap(), bounds(date).right, absoluteTolerance = 1f)
     }
 
     @Test
-    fun aDateStaysWholeBesideALongLabel() {
+    fun aLongValueGoesUnderTheLabelAndLeavesTheChevronInTheRow() {
+        show("Calendar", longValue)
+        assertTrue(bounds("Calendar").bottom <= bounds(longValue).top)
+        assertEquals(chevronStart() - gap(), bounds(longValue).right, absoluteTolerance = 1f)
+    }
+
+    @Test
+    fun aDateStaysWholeUnderALongLabel() {
         show(longLabel, date)
-        val value = bounds(date)
         assertFalse(layout(date).hasVisualOverflow)
-        // The label wraps beside it.
-        assertTrue(bounds(longLabel).height > value.height)
-        assertEquals(chevronStart() - gap(), value.right, absoluteTolerance = 1f)
+        assertTrue(bounds(longLabel).bottom <= bounds(date).top)
+    }
+
+    @Test
+    fun largeTextCutsNeitherTheWordsNorTheTime() {
+        show("Date and time", date, tint = null, fontScale = 2f)
+        assertEquals(1, layout("Date and time").lineCount)
+        assertFalse(layout(date).hasVisualOverflow)
     }
 
     private fun show(
         label: String,
         value: String,
+        tint: Color? = FolderColor.Blue.tint,
+        fontScale: Float = 1f,
     ) = compose.setContent {
         OtusTheme {
-            // The theme's surface stretches its child, so the row sits in a box that does not.
-            Box {
-                GroupRow(
-                    Res.drawable.symbol_event,
-                    label,
-                    onClick = {},
-                    Modifier.width(WIDTH.dp),
-                    value = value,
-                    opens = true,
-                    valueTint = FolderColor.Blue.tint,
-                )
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                // The theme's surface stretches its child, so the row sits in a box that does not.
+                Box {
+                    GroupRow(
+                        Res.drawable.symbol_event,
+                        label,
+                        onClick = {},
+                        Modifier.width(WIDTH.dp),
+                        value = value,
+                        opens = true,
+                        valueTint = tint,
+                    )
+                }
             }
         }
     }

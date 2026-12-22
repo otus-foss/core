@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.Density
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_content_copy
 import com.otusfoss.core.designsystem.resources.symbol_event
@@ -78,6 +81,41 @@ class CompactContentRowDatesScreenshotTest {
     @Test
     @Config(qualifiers = "w320dp-h800dp-mdpi")
     fun rowsNarrow() = compose.pageScreenshot("compact_row_dates_narrow") { Rows() }
+
+    /** The sender keeps its place, then marks make room, then the quick use takes its own line. */
+    @Test
+    @Config(qualifiers = "w320dp-h800dp-mdpi")
+    fun crowdedNarrow() = compose.pageScreenshot("compact_row_crowded_narrow") { Crowded() }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-mdpi")
+    fun crowded() = compose.pageScreenshot("compact_row_crowded") { Crowded() }
+
+    @Test
+    @Config(qualifiers = "w360dp-h1000dp-mdpi")
+    fun crowdedLargeText() =
+        compose.pageScreenshot("compact_row_crowded_large_text") {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                Crowded()
+            }
+        }
+
+    @Composable
+    private fun Crowded() {
+        val tomorrow = UiAction("Trial ends tomorrow") {}
+        val row = trial.copy(second = line("Skizze Studio"), trailing = "Yesterday", trailingLeads = false)
+        val threaded = row.copy(count = "3", countPlacement = CountPlacement.AfterSecond)
+        Column(
+            Modifier.background(OtusColors.bgRegular).padding(InboxTokens.pageInset),
+            verticalArrangement = Arrangement.spacedBy(EntryTokens.gap),
+        ) {
+            Row(0, row.copy(quickUse = tomorrow), "SK")
+            Row(1, threaded.copy(quickUse = tomorrow, marks = listOf(RowMark.Attachment)), "SK")
+            Row(2, threaded.copy(quickUse = tomorrow, marks = RowMark.entries), "SK")
+            Row(3, threaded.copy(quickUse = ticket.quickUse, marks = RowMark.entries), "SK")
+            Row(4, code, "BB")
+        }
+    }
 
     @Composable
     private fun Rows() {
