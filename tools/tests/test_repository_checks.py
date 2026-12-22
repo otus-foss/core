@@ -54,6 +54,16 @@ class WorkflowSecretTests(unittest.TestCase):
                     ["step 'Sign' runs Gradle with a secret"], workflow_secret_violations(text)
                 )
 
+    def test_only_the_signing_step_gets_the_nightly_key(self):
+        text = WORKFLOW.replace("secrets.KEY", "secrets.OTUS_NIGHTLY_KEYSTORE")
+        self.assertEqual(
+            ["step 'Sign' gets the nightly key; only 'Sign the APK' may"],
+            workflow_secret_violations(text),
+        )
+        self.assertEqual(
+            [], workflow_secret_violations(text.replace("name: Sign", "name: Sign the APK"))
+        )
+
     def test_workflow_and_job_env_share_no_secrets(self):
         for text in (
             "env:\n  TOKEN: ${{ secrets.TOKEN }}\n" + WORKFLOW,

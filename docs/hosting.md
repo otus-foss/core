@@ -1,7 +1,7 @@
 # Hosting and CI
 
 This guide covers all three repositories. Each app's own `docs/hosting.md` adds only what is
-particular to it, such as Mail's nightly builds.
+particular to it, such as Mail's in-app updates.
 
 ## Repositories
 
@@ -42,6 +42,9 @@ Leave it unset to save macOS minutes.
 - `actionlint` lints workflows in pull requests that change `.github/`.
 - `issue link` warns when a pull request closes no issue, and `issue report` lists each Monday the
   open issues that merged pull requests name, in an issue called "Open issues with merged work".
+- `nightly`, in the apps, signs and publishes an APK of `main` each night that the app or Core changes. Both
+  take the build's number and notes from Core's `tools/nightly_version.py` and `tools/nightly_notes.py`, and both
+  sign with one key, which only the step named "Sign the APK" may read; the architecture check enforces that.
 - `land` merges a pull request once a maintainer adds `ready to land`, together with its partners
   in the other repositories; see [landing](landing.md). It runs on label changes and pushes, and
   on every finished check workflow, and checks out no code, so it needs no ready gate.
