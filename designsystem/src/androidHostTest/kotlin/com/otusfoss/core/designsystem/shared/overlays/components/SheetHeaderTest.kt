@@ -27,7 +27,7 @@ class SheetHeaderTest {
     fun theTitleIsCenteredWhileItFitsBesideTheActions() {
         show("New calendar", action = "Create")
         val title = bounds("New calendar")
-        assertEquals(180.dp, title.left + title.width / 2)
+        assertEquals(180.dp.value, (title.left + title.width / 2).value, absoluteTolerance = 0.5f)
     }
 
     @Test

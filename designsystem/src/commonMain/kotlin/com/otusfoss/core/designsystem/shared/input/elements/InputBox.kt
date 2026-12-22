@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -108,8 +107,8 @@ private fun RevealButton(
 /**
  * A single-line text field in an [inputFrame], read to screen readers as [description], with
  * [look]'s placeholder and icon, and with [onRemove], a ✕ at its end that removes the field. A
- * password field ends with a button that shows or hides what was typed. Focus puts the cursor after
- * the text, where typing goes on, and a tap where it lands.
+ * password field ends with a button that shows or hides what was typed. The cursor starts after the
+ * text, where typing goes on, and a tap moves it.
  */
 @Composable
 internal fun InputBox(
@@ -131,7 +130,6 @@ internal fun InputBox(
         modifier =
             modifier
                 .fillMaxWidth()
-                .onFocusChanged { if (it.isFocused) edited.moveToEnd() }
                 .semantics {
                     contentDescription = description
                     val type = look.kind.contentType

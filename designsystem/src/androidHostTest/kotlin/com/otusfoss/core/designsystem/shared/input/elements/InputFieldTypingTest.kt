@@ -51,6 +51,15 @@ class InputFieldTypingTest {
     }
 
     @Test
+    fun typingGoesOnAfterTextTheOwnerFillsInLater() {
+        text = ""
+        show()
+        compose.runOnIdle { text = "Gallery" }
+        type(" walls")
+        assertEquals("Gallery walls", text)
+    }
+
+    @Test
     fun theSameTextCanBeTypedAgainAfterTheOwnerClearedIt() {
         text = ""
         show()

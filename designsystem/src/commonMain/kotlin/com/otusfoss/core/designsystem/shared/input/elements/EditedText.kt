@@ -8,16 +8,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 
-/** Keeps the cursor of a field whose owner keeps only the text. */
+/**
+ * Keeps the cursor of a field whose owner keeps only the text. It starts after the text, where typing
+ * goes on, and stays there until the user moves it.
+ */
 internal class EditedText(
     text: String,
 ) {
-    private var value by mutableStateOf(TextFieldValue(text))
+    private var value by mutableStateOf(TextFieldValue(text, text.end))
 
     /** The owner's [text] with the cursor in it. The owner can change it as well, such as to clear it. */
     @Composable
     fun shown(text: String): TextFieldValue {
-        val shown = value.copy(text = text)
+        val cursor = if (value.selection == value.text.end) text.end else value.selection
+        val shown = value.copy(text, cursor)
         SideEffect { value = shown }
         return shown
     }
@@ -31,9 +35,6 @@ internal class EditedText(
         value = next
         if (changed) onChange(next.text)
     }
-
-    /** Puts the cursor after the text, where typing goes on. */
-    fun moveToEnd() {
-        value = value.copy(selection = TextRange(value.text.length))
-    }
 }
+
+private val String.end get() = TextRange(length)
