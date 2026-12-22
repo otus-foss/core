@@ -12,7 +12,8 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
  * says what will happen and what is kept; leave it out when the title says it all. Cancel, or
  * [dismissLabel], Back, and the scrim change nothing; [confirmLabel] closes the popup and then
  * runs [onConfirm]. An [alternative], such as Send anyway, takes Cancel's place and also closes the
- * popup first; Back and the scrim are then the ways to change nothing.
+ * popup first; Back and the scrim are then the ways to change nothing. [onCancel] runs after
+ * [onDismiss] when the user picks a way that changes nothing.
  */
 @Composable
 public fun ConfirmDialog(
@@ -23,15 +24,16 @@ public fun ConfirmDialog(
     onDismiss: () -> Unit,
     dismissLabel: String = "Cancel",
     alternative: UiAction? = null,
+    onCancel: () -> Unit = {},
 ) {
-    DialogFrame(title, onDismiss) {
+    val closeThen = { action: () -> Unit ->
+        onDismiss()
+        action()
+    }
+    DialogFrame(title, { closeThen(onCancel) }) {
         if (message != null) Text(message, color = OtusColors.text2, fontSize = TypeScale.label)
-        val closeThen = { action: () -> Unit ->
-            onDismiss()
-            action()
-        }
         ButtonPair(
-            UiAction(alternative?.label ?: dismissLabel) { closeThen(alternative?.onClick ?: {}) },
+            UiAction(alternative?.label ?: dismissLabel) { closeThen(alternative?.onClick ?: onCancel) },
             UiAction(confirmLabel) { closeThen(onConfirm) },
         )
     }
