@@ -25,8 +25,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -36,6 +34,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.otusfoss.core.designsystem.shared.overlays.elements.Scrim
+import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
@@ -118,6 +117,7 @@ private fun SheetBody(
     ProvideTextStyle(panelTextStyle()) {
         Column(
             Modifier
+                // A sheet that slides away after one action, such as Save, takes no second one, such as Delete.
                 .ignoreTouches(position.closing)
                 .swipeToDismiss(position, close)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(BottomAndSides)),
@@ -126,21 +126,6 @@ private fun SheetBody(
         }
     }
 }
-
-/**
- * Keeps touches from everything inside while [ignored], so a sheet that slides away after one action,
- * such as Save, cannot take a second one, such as Delete.
- */
-private fun Modifier.ignoreTouches(ignored: Boolean): Modifier =
-    if (!ignored) {
-        this
-    } else {
-        pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-            }
-        }
-    }
 
 /**
  * Never lets the sheet get shorter than [held], the tallest it has been, so its top stays put when

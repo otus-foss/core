@@ -7,3 +7,5 @@
 - Accounts: `ProvidersSheet` with `Provider` values and `PROVIDERS_LABEL`, the sheet each app's
   first run shows.
 - Design system: `PageHeading`, the large heading over a part of a page, such as the day its rows are on.
+- Design system: `Modifier.ignoreSecondTap(page)` for `SlidingPages` keeps the second tap of a double tap
+  from pressing what came under the finger with the next page.

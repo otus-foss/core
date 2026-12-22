@@ -195,6 +195,10 @@ have a bar in an `ActionBarHost`, that chrome keeps its place while the rest of 
 under it. The arriving page's chrome draws on top, and the leaving page's copy fades out under it.
 Chrome that only one of the pages has slides with its page.
 
+Since the bar stays in place, the second tap of a double tap on New event would land on the form's
+Save. An app that passes `Modifier.ignoreSecondTap(page)` to `SlidingPages` ignores touches for the
+time of one slide after the page changed. Calendar does.
+
 A composable reads the scale for you:
 
 ```kotlin
