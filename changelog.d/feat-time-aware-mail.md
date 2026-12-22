@@ -18,3 +18,5 @@
 - Design system: the button of an `InfoStrip` gives up its spare width and then its symbol before the
   text beside it is cut. On a narrow strip or at a large text size it takes a line of its own, and at
   text sizes above normal a title or subtitle may take a second line.
+- Design system: `TimeWheelPicker` offers the minute of an `initial` time that is on no five-minute
+  step, such as 18:23, so confirming keeps the time it was given.
