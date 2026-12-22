@@ -157,6 +157,39 @@ class InfoStripSwapTest {
     }
 
     @Test
+    fun aKeyStillDownAfterATapDoesNotRunTheActionThatTookItsPlace() {
+        show { if (it == "Copy") label = "Delete" }
+        focusByKeyboard("Copy")
+        button("Copy").performKeyInput { keyDown(Key.Enter) }
+        button("Copy").performClick()
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(PAST_A_DOUBLE_TAP)
+
+        button("Delete").performKeyInput { keyUp(Key.Enter) }
+        compose.waitForIdle()
+
+        assertEquals(listOf("Copy"), ran)
+    }
+
+    @Test
+    fun aKeyStillDownAfterAScreenReadersClickDoesNotRunTheNewActionByRepeating() {
+        show { if (it == "Copy") label = "Delete" }
+        focusByKeyboard("Copy")
+        button("Copy").performKeyInput { keyDown(Key.Enter) }
+        button("Copy").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(PAST_A_DOUBLE_TAP)
+
+        button("Delete").performKeyInput {
+            advanceEventTime(PAST_A_KEY_REPEAT)
+            keyUp(Key.Enter)
+        }
+        compose.waitForIdle()
+
+        assertEquals(listOf("Copy"), ran)
+    }
+
+    @Test
     fun anActionInAnEmptySlotTakesATapAtOnce() {
         label = null
         show()
