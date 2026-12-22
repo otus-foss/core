@@ -325,6 +325,30 @@ Mail's calendar uses `MonthYearPicker`. Confirmation without a day navigates to 
 preserves its current range; an explicit day retains start/end selection behavior.
 The continuous calendar layout and gestures remain unchanged.
 
+## Time grids
+
+`calendar.grid.components` draws the hours of Calendar's day, three-day, and availability views.
+`shared.day` holds what Mail's invite card draws too, such as `DayBlock` and `ColorBar`. Mail's
+hours are 62 dp tall and the grids' are 96 dp.
+
+`TimeGrid` shows the days it gets and `AvailabilityGrid` shows one day with a column per person.
+Both take values and callbacks, and the screen that uses them pages between days. Give every page
+the same `ScrollState` from `rememberTimeGridScroll`, so paging keeps the hour in view.
+
+`GridBlock` carries local date-times. A column always has 24 hours, also on the days the clocks
+change. A block is cut at midnight and drawn at least 30 minutes tall. With `Overlap.Beside`,
+blocks that touch share the column's width. With `Overlap.Inset`, a later block lies indented on
+an earlier one, and blocks that start within 15 minutes of each other stand side by side so both
+titles show.
+
+A screen reader hears a block's `description` and nothing else of it, so put the title, the times,
+and the calendar's name there, such as "Client call, 11:15 to 11:55, Work". Blocks are read in the
+order of their start. Between them it hears each free stretch, such as "Free, 12:00 to 13:00",
+with a "New event" action that runs `onHold`.
+
+`Modifier.pinchSteps` turns a two-finger spread or pinch into one step per gesture. Put it around
+the pager. It leaves one-finger taps, holds, and scrolls alone.
+
 ## Tests
 
 Common tests cover the calendar week model, the decoded-avatar cache, motion, reorder, drag to
