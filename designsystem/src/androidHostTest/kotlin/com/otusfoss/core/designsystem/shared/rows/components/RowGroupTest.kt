@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
@@ -36,6 +37,14 @@ class RowGroupTest {
     private val longValue = "Birkental community theatre rehearsals and concerts"
     private val longLabel = "Date and time of the appointment at the practice"
     private val date = "Fri 12 Mar, 20:00"
+
+    @Test
+    fun aRowWithNothingToDoIsNoButtonAndStillReadsAsOne() {
+        compose.setContent { OtusTheme { GroupRow(Res.drawable.symbol_event, "Calendar", null, value = "Personal") } }
+        val row = compose.onNodeWithText("Calendar").fetchSemanticsNode().config
+        assertFalse(SemanticsActions.OnClick in row)
+        assertEquals(listOf("Calendar", "Personal"), row[SemanticsProperties.Text].map { it.text })
+    }
 
     @Test
     fun aShortValueStandsAtTheEndOfTheLabelsLine() {

@@ -77,7 +77,7 @@ public fun RowGroup(
 public fun GroupRow(
     icon: DrawableResource?,
     label: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     value: String? = null,
     opens: Boolean = false,
@@ -88,8 +88,8 @@ public fun GroupRow(
         modifier
             .fillMaxWidth()
             .heightIn(min = SheetTokens.rowHeight)
-            .semantics { if (checked) selected = true }
-            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = onClick == null) { if (checked) selected = true }
+            .clickableWhenSet(onClick)
             .sheetInset(),
         horizontalArrangement = Arrangement.spacedBy(SheetTokens.inset),
         verticalAlignment = Alignment.CenterVertically,
@@ -157,6 +157,9 @@ private fun RowValue(
     val name = @Composable { FadingText(value, Modifier, OtusColors.text2, TypeScale.body) }
     if (tint == null) name() else DotLabel(tint, content = name)
 }
+
+private fun Modifier.clickableWhenSet(onClick: (() -> Unit)?): Modifier =
+    if (onClick == null) this else clickable(role = Role.Button, onClick = onClick)
 
 private fun Modifier.raisedOutline(
     raised: Boolean,
