@@ -1,5 +1,9 @@
 package com.otusfoss.core.designsystem.shared.selection.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -52,6 +56,32 @@ class SaveOnDoneChoiceSheetScreenshotTest {
         compose.onNodeWithContentDescription("Done").performClick()
         compose.waitForIdle()
         assertEquals(listOf("Slate"), saved)
+    }
+
+    @Test
+    fun aPickStaysOnItsOptionWhenTheOptionsChange() {
+        val saved = mutableListOf<String>()
+        var themes by mutableStateOf(listOf("Ink", "Slate"))
+        compose.setContent {
+            ChoiceSheet(
+                "Theme",
+                ChoiceOptions(themes, "Ink"),
+                { ChoiceRow(it) },
+                { saved += it },
+                {},
+                saveOnDone = SaveOnDone(),
+            )
+        }
+        compose.onNodeWithText("Slate").performClick()
+        themes = listOf("Ink", "Dune", "Slate")
+        compose.waitForIdle()
+        compose.onNodeWithText("Slate").assertIsSelected()
+        themes = listOf("Ink", "Dune")
+        compose.waitForIdle()
+        compose.onNodeWithText("Ink").assertIsSelected()
+        compose.onNodeWithContentDescription("Done").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("Ink"), saved)
     }
 
     private data class Theme(

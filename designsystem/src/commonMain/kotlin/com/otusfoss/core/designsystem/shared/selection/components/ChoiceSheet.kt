@@ -16,7 +16,8 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -66,10 +67,9 @@ public fun <T> ChoiceSheet(
     footnote: String? = null,
     saveOnDone: SaveOnDone<T>? = null,
 ) {
-    // The index survives process death for any option type; the option itself might not be saveable.
-    var pickedIndex by rememberSaveable { mutableIntStateOf(choices.options.indexOf(choices.selected)) }
-    val picked =
-        if (saveOnDone == null) choices.selected else choices.options.getOrElse(pickedIndex) { choices.selected }
+    // Held as the option, so options that change while the sheet is open never move the pick to another row.
+    var held by rememberSaveable(stateSaver = positionSaver(choices)) { mutableStateOf(choices.selected) }
+    val picked = if (saveOnDone == null || held !in choices.options) choices.selected else held
     val done =
         if (saveOnDone == null) {
             UiAction("Done", onClick = onDismiss)
@@ -93,7 +93,7 @@ public fun <T> ChoiceSheet(
             verticalArrangement = Arrangement.spacedBy(ChoiceSheetTokens.groupGap),
         ) {
             ChoiceList(choices.placed, picked, row) { option ->
-                if (saveOnDone == null) onSelect(option) else pickedIndex = choices.options.indexOf(option)
+                if (saveOnDone == null) onSelect(option) else held = option
             }
             saveOnDone?.below?.invoke(this, picked)
             if (footnote != null) {
@@ -107,6 +107,13 @@ public fun <T> ChoiceSheet(
         }
     }
 }
+
+/** Saves an option as its position in [choices], since an option of any type might not be saveable itself. */
+private fun <T> positionSaver(choices: ChoiceOptions<T>): Saver<T, Int> =
+    Saver(
+        save = { choices.options.indexOf(it) },
+        restore = { choices.options.getOrElse(it) { choices.selected } },
+    )
 
 /**
  * A [ChoiceSheet] that applies on Done: Done is [enabled] for the picked option, and [below] shows
