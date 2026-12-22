@@ -53,11 +53,14 @@ cannot double it.
 - `place` names the first named location, or removes it for a blank name. The others stay.
 - `repeat` sets or drops the rule. Dropping it drops the exceptions too.
 - `reminders` replaces the display alerts that have an offset with ones before the start. Email
-  alerts and other triggers stay. It switches the calendar's default alerts off.
+  alerts and other triggers stay. It switches the calendar's default alerts off, and then each alert
+  gets a new id.
 - `people` sets who is invited, by address, and adds the organizer when nobody leads. Participants
-  without an address, such as rooms, stay.
+  without an address, such as rooms, stay. The event's `organizerCalendarAddress`, when it has one,
+  says who leads.
 - `answer` sets the user's status. `askAgain` sets everyone but the organizer back to unanswered.
-  Both drop the answers those people gave for single occurrences.
+  Both also change the answers those people gave for single occurrences. Removing a participant or
+  an alert removes the paths that single occurrences have into it.
 
 A patch replaces whole properties. Only `participants` is written per person and per field, so that
 an answer does not overwrite what others sent meanwhile. Whole properties are also what servers
@@ -96,6 +99,10 @@ these builders. Changing the start of a series leaves `recurrenceOverrides` keye
   answer for the series does not remove it, which is why `answer` does.
 - An empty override on a date the rule gives is dropped. On another date it stays, and it adds that
   occurrence.
+- `recurrenceOverrides/<time>` adds, replaces, or removes one override, and null for a missing one
+  is accepted. Without a `recurrenceOverrides` property, any such path is `invalidPatch`.
+- `useDefaultAlerts` inside an override is refused, and an override that holds only `alerts` is
+  dropped without an error. So one occurrence cannot have reminders of its own.
 
 ### Invitations
 
@@ -115,7 +122,8 @@ these builders. Changing the start of a series leaves `recurrenceOverrides` keye
 While `useDefaultAlerts` is true, `/get` shows the calendar's current defaults as `alerts` and hides
 the event's own, which return when the switch goes off. A change of the defaults shows in no event's
 `/changes`. So read the calendar's defaults, as `effectiveAlerts` does, and say `alerts` again when
-switching off, as `eventPatch` does.
+switching off, as `eventPatch` does. In that same patch, an alert under the id of a shown default is
+dropped without an error, so `reminders` gives each alert a new one.
 
 ### Queries and changes
 

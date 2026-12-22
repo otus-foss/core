@@ -41,11 +41,18 @@ A far range costs no more than a near one. The expansion jumps to it, except for
 whose periods hold a varying number of dates, such as a monthly one, which it counts from the start.
 A test expands 500 series over six weeks, and a warm desktop JVM takes about 30 ms for that.
 
+An override is read from its patch first, and its event is built only when it can show in the range,
+so a series whose occurrences were moved for years costs little more than one that never was.
+
 ## Editing
 
 The edits are pure functions. They return a `/set` patch of the stored event, and `splitAt` also
 returns a new event. They throw `IllegalArgumentException` for an event that is not a series and
-for an occurrence the series does not have. Write local date-times in `changes` with seconds, as `LocalDateTime.Formats.ISO` does.
+for an occurrence the series does not have. Write local date-times in `changes` with seconds, as
+`LocalDateTime.Formats.ISO` does.
+
+The patches write `recurrenceOverrides` one key at a time, so an override that another device added
+meanwhile stays. A series without overrides gets the whole property.
 
 | The user picks | Function |
 | --- | --- |
@@ -62,7 +69,8 @@ To delete all events, destroy the event.
 `patchedOccurrence` writes an override. It adds to the one the occurrence has, and it takes a value
 out again when it matches the series, so later changes of the series reach it. It refuses what an
 occurrence cannot have of its own, such as `recurrenceRule`, `calendarIds`, or `uid`. The patch is
-empty when nothing changes.
+empty when nothing changes. Changes that leave the default alerts keep their `alerts`, also when
+they read the same. Stalwart cannot store this, see [calendars](calendars.md).
 
 `excludedOccurrence` marks a date of the rule as `excluded`. It removes an added date instead.
 
@@ -76,17 +84,25 @@ empty when nothing changes.
 changes set `recurrenceRule` as a whole, not a path into it.
 
 - A new `start` moves the series by as many days as the occurrence moved, to the new time of day.
-  Choosing another day or time for one occurrence does this to all of them.
+  Choosing another day or time for one occurrence does this to all of them, and that occurrence's own
+  zone, kind of day, and length come along.
 - Every changed property leaves the overrides, so it holds everywhere. They keep the rest. A moved
   occurrence returns to the series' time when `start` changes. Excluded dates stay excluded.
-- Overrides move with the series. An added date at another time of day stays where it is.
+- Overrides move with the series. In a monthly or yearly series each goes to the new rule's date in
+  its own period, and one whose period has none is dropped. An added date at another time of day stays
+  where it is, unless it is the edited one.
 - Weekly and daily weekdays turn with the start. A monthly or yearly rule takes the new day of the
-  month, month, or numbered weekday, and a fifth weekday becomes the last.
+  month, month, or numbered weekday, and a fifth weekday becomes the last. Where `skip` had moved
+  the edited date, the start's day says what the rule's day is.
 - A rule whose days cannot move, such as the last weekday of a month, keeps its dates and takes
   only the new time.
-- `count` does not change. `until` moves with the last occurrence, so the series keeps its length.
+- `count` does not change, and `until` moves with the last occurrence, so the series keeps its
+  length. Only a rule that keeps its days and gets an earlier start counts one more, for the date the
+  start stands in for.
 - A whole-day series moves by days. Making a series whole-day puts its overrides at midnight.
-- With a new rule, overrides on dates it no longer gives are dropped. Added dates stay.
+- With a new rule, the series starts on the rule's first date from the moved start on, and takes from
+  the chosen day what the rule leaves out. Overrides on dates it no longer gives are dropped. Added
+  dates stay.
 - `{"recurrenceRule": null}` leaves one event at the series' start, without overrides.
 
 ### This and future events
@@ -97,8 +113,9 @@ occurrence on. Send both of `SeriesSplit` in one `CalendarEvent/set`.
 `endedBefore` returns null when nothing would be left, so destroy the event then.
 
 - The rule's `until` becomes the last occurrence before the split, and `count` goes away. A rule
-  that does not read stays as it is.
-- Overrides from the split on are removed, by their `recurrenceId`. An earlier occurrence that was
+  that does not read keeps its parts and ends one second before the split. One with a `count` cannot
+  be split, and both functions throw `IllegalArgumentException`.
+- Overrides from the split on are removed one key at a time, by their `recurrenceId`. An earlier occurrence that was
   moved past the split stays.
 - If only added dates come before the split, the rule goes and the start is excluded.
 - A whole-day series ends at midnight of its last day.

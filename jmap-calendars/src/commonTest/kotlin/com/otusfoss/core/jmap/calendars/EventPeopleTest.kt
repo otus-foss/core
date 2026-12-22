@@ -58,6 +58,40 @@ class EventPeopleTest {
     }
 
     @Test
+    fun theOrganizerAddressOfAnEventLeadsTheFirstPeople() {
+        val event = event("""{"organizerCalendarAddress": "mailto:alias@cal.test"}""")
+        val patch = event.patchFor { people(eli, mapOf("eli7@cal.test" to null, "ALIAS@cal.test" to null)) }
+        assertEquals(
+            parse(
+                """
+                {"participants": {
+                  "p2": {"@type": "Participant", "calendarAddress": "mailto:alias@cal.test",
+                         "roles": {"owner": true}, "participationStatus": "accepted"},
+                  "p1": {"@type": "Participant", "calendarAddress": "mailto:eli7@cal.test",
+                         "participationStatus": "needs-action", "expectReply": true}}}
+                """,
+            ),
+            patch,
+        )
+    }
+
+    // The user takes part under another address than the one that organizes.
+    @Test
+    fun theOrganizerJoinsBesideTheUserWhoIsNotThem() {
+        val event =
+            event(
+                """{"organizerCalendarAddress": "mailto:alias@cal.test",
+                    "participants": {"a": {"calendarAddress": "mailto:eli5@cal.test"}}}""",
+            )
+        val after = event.edited { people(eli, mapOf("eli7@cal.test" to null)) }
+        val leaders =
+            after.participants.values
+                .filter { "owner" in it.roles }
+                .map { it.calendarAddress }
+        assertEquals(listOf("mailto:alias@cal.test"), leaders)
+    }
+
+    @Test
     fun findsTheUserAndTheOrganizer() {
         val (key, me) = checkNotNull(organized.participation(listOf(alex)))
         assertEquals("x" to "eli6@cal.test", key to me.email)
@@ -86,9 +120,8 @@ class EventPeopleTest {
             )
         assertEquals(
             parse(
-                """{"participants/p/participationStatus": "accepted", "recurrenceOverrides": {
-                    "2026-10-21T09:00:00": {},
-                    "2026-10-28T09:00:00": {"title": "Later", "participants/q/participationStatus": "declined"}}}""",
+                """{"participants/p/participationStatus": "accepted",
+                    "recurrenceOverrides/2026-10-21T09:00:00": {}}""",
             ),
             series.patchFor { answer(listOf(alex), ParticipationStatus.Accepted) },
         )

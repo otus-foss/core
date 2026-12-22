@@ -4,7 +4,9 @@ import com.otusfoss.core.jmap.calendars.CalendarEvent
 import kotlinx.datetime.DayOfWeek.MONDAY
 import kotlinx.datetime.DayOfWeek.THURSDAY
 import kotlinx.datetime.DayOfWeek.TUESDAY
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTimedValue
@@ -25,6 +27,33 @@ class ExpansionSpeedTest {
             series(start, rules[it % rules.size], """{"timeZone": "Asia/Tokyo"}""")
         }
 
+    // Wednesdays since 2007, each moved an hour by hand, of an event with as much on it as a synced one.
+    private fun movedEveryWeek(): CalendarEvent {
+        val first = LocalDate.parse("2007-10-03")
+        val overrides =
+            (0 until MOVED).joinToString { week ->
+                val date = first.plusDays(week * DAYS_IN_WEEK)
+                """"${date}T09:00:00": {"start": "${date}T10:00:00", "title": "Moved",
+                    "participants/p1/participationStatus": "accepted"}"""
+            }
+        val people =
+            (1..20).joinToString { """"p$it": {"calendarAddress": "mailto:alex$it@cal.test", "name": "Alex $it"}""" }
+        val synced = (1..20).joinToString { """"example.com:property$it": true""" }
+        val more =
+            """{"timeZone": "Europe/Zurich", "participants": {$people}, $synced, "recurrenceOverrides": {$overrides}}"""
+        return series("${first}T09:00:00", RecurrenceRule(Frequency.Weekly), more)
+    }
+
+    // Building every moved occurrence for every page takes several times the limit.
+    @Test
+    fun manyMovedOccurrencesAreOnlyBuiltWhenTheyShow() {
+        val event = movedEveryWeek()
+        val (found, took) = measureTimedValue { (1..PAGES).sumOf { event.found("2026-10-26", "2026-11-08").size } }
+        println("$found occurrences from $PAGES pages of a series with $MOVED moved ones in $took")
+        assertEquals(PAGES * 2, found)
+        assertTrue(took < LIMIT, "$took")
+    }
+
     // The limits are far above what a jump takes and far below what a walk takes, so machines can differ.
     private fun assertQuick(events: List<CalendarEvent>) {
         val (found, took) = measureTimedValue { events.sumOf { it.found("2026-10-26", "2026-12-06").size } }
@@ -42,4 +71,6 @@ class ExpansionSpeedTest {
 }
 
 private const val SERIES = 500
+private const val MOVED = 1_000
+private const val PAGES = 300
 private val LIMIT = 5.seconds

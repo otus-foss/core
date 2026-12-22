@@ -4,8 +4,11 @@ import com.otusfoss.core.jmap.calendars.CalendarEvent
 import com.otusfoss.core.jmap.calendars.EventDuration
 import com.otusfoss.core.jmap.calendars.clock
 import com.otusfoss.core.jmap.calendars.duration
+import com.otusfoss.core.jmap.calendars.eventDuration
 import com.otusfoss.core.jmap.calendars.from
 import com.otusfoss.core.jmap.calendars.period
+import com.otusfoss.core.jmap.calendars.shownIn
+import com.otusfoss.core.jmap.calendars.text
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -68,26 +71,45 @@ private fun Series.ruled(
     zone: TimeZone,
 ): List<EventOccurrence> {
     val duration = event.duration
-    val own = event.clock(zone)
+    val shown = event.shownIn(zone)
+    val own = event.clock(shown)
     if (duration == null || own == null) return emptyList()
     val candidates = days.candidates(duration)
     return expansion
         .between(candidates.start, candidates.endInclusive)
         .filterNot { it in overrides }
         .map { id ->
-            val period = duration.from(id, own, zone)
+            val period = duration.from(id, own, shown)
             EventOccurrence(id, CalendarEvent(instance(id)), period.start, period.end)
         }.toList()
 }
 
+/**
+ * The occurrences with an override. An old series can have moved hundreds of them, and building an
+ * event is what costs, so only those that can touch the days are built.
+ */
 private fun Series.overridden(
     days: Days,
     zone: TimeZone,
 ): List<EventOccurrence> {
-    val candidates = days.candidates(event.duration)
+    val duration = event.duration
+    val usual = days.candidates(duration)
+    // An override that does not fit is ignored, so one that moves still counts at its own date too.
     return overrides
-        .filter { (id, override) -> !override.excluded && (override.moves || id.date in candidates) }
-        .mapNotNull { (id, _) -> occurrenceOf(id, CalendarEvent(occurrence(id)), zone) }
+        .filter { (id, override) ->
+            !override.excluded && (id.date in usual || (override.moves && days.canHold(id, override, duration)))
+        }.mapNotNull { (id, _) -> occurrenceOf(id, CalendarEvent(occurrence(id)), zone) }
+}
+
+/** Whether the start and length that [override] sets can reach these days, read from its patch alone. */
+private fun Days.canHold(
+    id: LocalDateTime,
+    override: Override,
+    usual: EventDuration?,
+): Boolean {
+    val start = override.patch.text(START)?.toLocalDateTimeOrNull() ?: id
+    val duration = override.patch.text("duration")?.let(::eventDuration) ?: usual
+    return start.date in candidates(duration)
 }
 
 private fun occurrenceOf(
