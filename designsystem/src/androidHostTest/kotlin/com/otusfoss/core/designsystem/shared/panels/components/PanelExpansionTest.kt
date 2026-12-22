@@ -141,6 +141,28 @@ class PanelExpansionTest {
     }
 
     @Test
+    fun aDragThatTakesOverAResizeEasesWhatIsHeld() {
+        show()
+        compose.runOnIdle { expansion.expandTo(1) }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        content = "another month"
+        stops = listOf(200.dp, FILTERS)
+        Snapshot.sendApplyNotifications()
+        compose.mainClock.advanceTimeByFrame()
+        // While the panel follows its stop, what a resting room draws holds still.
+        assertEquals(1f, expansion.heldPosition)
+
+        compose.runOnUiThread { expansion.drag(-1f) }
+
+        // No jump in the frame the drag takes over, and then it closes in on where the panel is.
+        assertEquals(1f, expansion.heldPosition, 0.02f)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(expansion.position, expansion.heldPosition)
+    }
+
+    @Test
     fun stopsWithinAPixelCountAsOneHeight() {
         stops = listOf(FILTERS, FILTERS + 0.5.dp)
         show()

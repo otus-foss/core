@@ -99,12 +99,15 @@ public class PanelExpansion internal constructor(
     /** Whether the panel only follows its stop to a new height, rather than move between stops. */
     private var resizing by mutableStateOf(false)
 
+    /** What [heldPosition] still stands off [position] after a drag took over a resize. */
+    private val lag = EasedGap(scope)
+
     /**
      * [position], but the stop itself while the panel only follows it to a new height, such as a
      * month with another number of weeks. What a resting room draws then holds still.
      */
     internal val heldPosition: Float
-        get() = if (resizing) stop.toFloat() else position
+        get() = if (resizing) stop.toFloat() else (position + lag.left).coerceIn(0f, stops.lastIndex.toFloat())
 
     /**
      * Whether the panel stands out past its first stop, so what is behind it should not take taps.
@@ -193,6 +196,8 @@ public class PanelExpansion internal constructor(
     public fun collapse(): Unit = expandTo(0)
 
     internal fun drag(delta: Float) {
+        // What is drawn stood on the stop, so it eases to where the panel really is rather than jump.
+        if (resizing) lag.close(stop - position, Motion.tween(scale = motionScale))
         dragging = true
         moving = true
         resizing = false

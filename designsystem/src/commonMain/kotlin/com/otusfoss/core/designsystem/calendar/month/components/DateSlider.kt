@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
-import com.otusfoss.core.designsystem.shared.swipe.components.DismissRule
 import com.otusfoss.core.designsystem.shared.swipe.components.slide
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
@@ -136,8 +135,7 @@ private class Slider<T>(
         current: T,
     ): T? {
         val next = other ?: return null
-        val rule = DismissRule(width * DateRoomTokens.PAGE_FRACTION, fling)
-        val turned = rule.dismisses(-offset * otherSide, -velocity * otherSide)
+        val turned = pageTurn(-offset, -velocity, width, fling) == otherSide
         if (turned) swap(current, next, otherSide)
         settle()
         return next.takeIf { turned }
