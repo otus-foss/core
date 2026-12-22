@@ -85,6 +85,41 @@ class OccurrenceTimesTest {
         )
     }
 
+    // Chile and Egypt move their clocks at midnight, so that midnight does not happen there.
+    @Test
+    fun wholeDaysStartAndEndAtMidnightWhereTheClockSkipsIt() {
+        val allDay = """{"showWithoutTime": true, "duration": "P1D"}"""
+        val santiago = TimeZone.of("America/Santiago")
+        val cairo = TimeZone.of("Africa/Cairo")
+        val saturday = single("2026-09-05T00:00:00", "P1D", """, "showWithoutTime": true""")
+        assertEquals(
+            listOf("2026-09-05T00:00 2026-09-06T00:00"),
+            periods(saturday.found("2026-09-05", "2026-09-06", santiago)),
+        )
+        val days = series("2026-09-04T00:00:00", daily.copy(count = 2), allDay)
+        assertTrue(days.found("2026-09-06", "2026-09-06", santiago).isEmpty())
+        val friday = series("2026-04-17T00:00:00", weekly.copy(count = 2), allDay)
+        assertEquals(
+            listOf("2026-04-24T00:00 2026-04-25T00:00"),
+            periods(friday.found("2026-04-24", "2026-04-24", cairo)),
+        )
+        assertEquals(
+            "2026-04-24T00:00",
+            friday
+                .found("2026-04-24", "2026-04-24", cairo)
+                .single()
+                .start
+                .toString(),
+        )
+        val moved = """{"showWithoutTime": true, "duration": "P1D",
+            "recurrenceOverrides": {"2026-04-17T00:00:00": {"start": "2026-04-24T00:00:00"}}}"""
+        val override = series("2026-04-17T00:00:00", weekly.copy(count = 1), moved)
+        assertEquals(
+            listOf("2026-04-24T00:00 2026-04-25T00:00"),
+            periods(override.found("2026-04-24", "2026-04-24", cairo)),
+        )
+    }
+
     @Test
     fun aTokyoEventShowsOnTheDayBeforeForZurich() {
         val series = series("2026-10-15T07:00:00", weekly, """{"timeZone": "Asia/Tokyo"}""")

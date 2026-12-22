@@ -26,12 +26,19 @@ public data class EventPeriod(
 public fun CalendarEvent.period(zone: TimeZone): EventPeriod? {
     val start = json.text("start")?.let(LocalDateTime.Formats.ISO::parseOrNull)
     val duration = duration
-    val own = clock(zone)
-    return if (start == null || duration == null || own == null) null else duration.from(start, own, zone)
+    val shown = shownIn(zone)
+    val own = clock(shown)
+    return if (start == null || duration == null || own == null) null else duration.from(start, own, shown)
 }
 
 /** How long it lasts; no time without a duration, and null when that does not read. */
 internal val CalendarEvent.duration: EventDuration? get() = eventDuration(json.text("duration") ?: NO_TIME)
+
+/**
+ * The zone to read its times in for someone in [zone]. Whole days are plain dates, so they are worked
+ * out in UTC, which never skips a midnight as Santiago or Cairo do when their clocks move.
+ */
+internal fun CalendarEvent.shownIn(zone: TimeZone): TimeZone = if (allDay) TimeZone.UTC else zone
 
 /**
  * The time zone its local times are in: its own, or [zone] when it has none or lasts whole days.

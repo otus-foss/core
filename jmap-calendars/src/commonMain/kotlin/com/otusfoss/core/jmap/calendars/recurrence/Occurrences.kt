@@ -6,6 +6,7 @@ import com.otusfoss.core.jmap.calendars.clock
 import com.otusfoss.core.jmap.calendars.duration
 import com.otusfoss.core.jmap.calendars.from
 import com.otusfoss.core.jmap.calendars.period
+import com.otusfoss.core.jmap.calendars.shownIn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -68,14 +69,15 @@ private fun Series.ruled(
     zone: TimeZone,
 ): List<EventOccurrence> {
     val duration = event.duration
-    val own = event.clock(zone)
+    val shown = event.shownIn(zone)
+    val own = event.clock(shown)
     if (duration == null || own == null) return emptyList()
     val candidates = days.candidates(duration)
     return expansion
         .between(candidates.start, candidates.endInclusive)
         .filterNot { it in overrides }
         .map { id ->
-            val period = duration.from(id, own, zone)
+            val period = duration.from(id, own, shown)
             EventOccurrence(id, CalendarEvent(instance(id)), period.start, period.end)
         }.toList()
 }
