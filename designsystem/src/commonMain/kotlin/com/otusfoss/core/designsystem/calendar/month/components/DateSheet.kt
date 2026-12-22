@@ -15,7 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.dateformat.fullName
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
+import com.otusfoss.core.designsystem.calendar.month.elements.MONTHS_IN_YEAR
 import com.otusfoss.core.designsystem.calendar.month.elements.daySides
+import com.otusfoss.core.designsystem.calendar.month.elements.monthNumber
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_left
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
@@ -44,10 +46,10 @@ public fun DateSheet(
     title: String = "Date",
 ) {
     var picked by rememberSaveable { mutableLongStateOf(dates.selected.start.toEpochDays()) }
-    var months by rememberSaveable { mutableIntStateOf(monthNumber(dates.selected.start.yearMonth)) }
+    var months by rememberSaveable { mutableIntStateOf(dates.selected.start.yearMonth.monthNumber) }
     val day = LocalDate.fromEpochDays(picked)
-    val month = YearMonth(months.floorDiv(MONTHS), months.mod(MONTHS) + 1)
-    val show = { shown: YearMonth -> months = monthNumber(shown) }
+    val month = YearMonth(months.floorDiv(MONTHS_IN_YEAR), months.mod(MONTHS_IN_YEAR) + 1)
+    val show = { shown: YearMonth -> months = shown.monthNumber }
     SheetFrame(title, onDismiss, done = UiAction("Done") { onConfirm(day) }, doneIcon = null) {
         MonthHeading(month, show)
         MonthGrid(
@@ -82,7 +84,3 @@ private fun MonthHeading(
         }
     }
 }
-
-private fun monthNumber(month: YearMonth): Int = month.year * MONTHS + month.month.ordinal
-
-private const val MONTHS = 12

@@ -29,6 +29,12 @@ public data class CalendarDates(
     public val showsSelection: Boolean = true,
 )
 
+internal const val MONTHS_IN_YEAR = 12
+
+/** The months from the start of year 0 to this one, which puts months in order. */
+internal val YearMonth.monthNumber: Int
+    get() = year * MONTHS_IN_YEAR + month.ordinal
+
 /** The weeks that hold [month], each seven days from the week's start, from four to six of them. */
 internal fun monthWeeks(
     month: YearMonth,

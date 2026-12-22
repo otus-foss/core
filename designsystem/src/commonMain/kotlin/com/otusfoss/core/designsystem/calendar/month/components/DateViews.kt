@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
 import com.otusfoss.core.designsystem.calendar.month.elements.monthWeeks
 import com.otusfoss.core.designsystem.calendar.month.elements.pageOf
+import com.otusfoss.core.designsystem.calendar.month.elements.rememberDateGlyphs
 import com.otusfoss.core.designsystem.calendar.month.elements.rememberDateSizes
 import com.otusfoss.core.designsystem.calendar.month.elements.selectionFrom
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -33,6 +34,7 @@ public fun WeekStrip(
 ) {
     val stage = remember { DateStage({ 0f }) }
     val height = rememberDateSizes().strip
+    val glyphs = rememberDateGlyphs()
     DateSlider(
         pageOf(dates.selected.start.yearMonth, dates.selected, dates.weekStart),
         dateTurns(DateStop.Week, dates),
@@ -40,7 +42,7 @@ public fun WeekStrip(
         modifier.fillMaxWidth().height(height),
     ) { page, turns ->
         val taps = DateTaps(onDay = { onSelect(dates.selectionFrom(it)) }, turns = turns)
-        DatePageView(page, dates.copy(selected = page.selected), stage, taps)
+        DatePageView(page, dates.copy(selected = page.selected), stage, glyphs, taps)
     }
 }
 
@@ -60,6 +62,7 @@ public fun MonthGrid(
     val sizes = rememberDateSizes()
     val stage = remember { DateStage({ 1f }, side = 0.dp, top = 0.dp) }
     val height by animateDpAsState(sizes.grid(monthWeeks(month, dates.weekStart).size), motionTween(), "Month height")
+    val glyphs = rememberDateGlyphs()
     DateSlider(
         pageOf(month, dates.selected, dates.weekStart),
         dateTurns(DateStop.Month, dates),
@@ -74,7 +77,7 @@ public fun MonthGrid(
                 },
                 turns = turns,
             )
-        DatePageView(page, dates, stage, taps)
+        DatePageView(page, dates, stage, glyphs, taps)
     }
 }
 
@@ -93,12 +96,15 @@ public fun YearGrid(
     val stage = remember { DateStage({ 2f }, top = 0.dp) }
     val least = rememberDateSizes().year
     val scroll = rememberScrollState()
+    val glyphs = rememberDateGlyphs()
     BoxWithConstraints(modifier) {
         DateSlider(
             pageOf(month, dates.selected, dates.weekStart),
             dateTurns(DateStop.Year, dates),
             onTurn = { onShow(it.month) },
             if (maxHeight < least) Modifier.verticalScroll(scroll).height(least) else Modifier,
-        ) { page, turns -> DatePageView(page, dates, stage, DateTaps(onMonth = onShow, turns = turns)) }
+        ) { page, turns ->
+            DatePageView(page, dates, stage, glyphs, DateTaps(onMonth = onShow, turns = turns))
+        }
     }
 }

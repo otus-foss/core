@@ -2,6 +2,8 @@ package com.otusfoss.core.designsystem.calendar.month.components
 
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
 import com.otusfoss.core.designsystem.calendar.month.elements.DatePage
+import com.otusfoss.core.designsystem.calendar.month.elements.MONTHS_IN_YEAR
+import com.otusfoss.core.designsystem.calendar.month.elements.monthNumber
 import com.otusfoss.core.designsystem.calendar.month.elements.pageOf
 import com.otusfoss.core.designsystem.shared.dates.elements.startOfWeek
 import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
@@ -30,8 +32,8 @@ internal fun dateTurns(
 ): DateTurns<DatePage> =
     when (level) {
         DateStop.Week -> DateTurns("week", { it.weekNumber(dates) }, { page, by -> page.weeksOn(by, dates) })
-        DateStop.Month -> DateTurns("month", { it.monthNumber() }, { page, by -> page.monthsOn(by, dates) })
-        DateStop.Year -> DateTurns("year", { it.month.year }, { page, by -> page.monthsOn(by * MONTHS, dates) })
+        DateStop.Month -> DateTurns("month", { it.month.monthNumber }, { page, by -> page.monthsOn(by, dates) })
+        DateStop.Year -> DateTurns("year", { it.month.year }, { page, by -> page.monthsOn(by * MONTHS_IN_YEAR, dates) })
     }
 
 private fun DatePage.weekNumber(dates: CalendarDates): Int =
@@ -40,8 +42,6 @@ private fun DatePage.weekNumber(dates: CalendarDates): Int =
         .toEpochDays()
         .floorDiv(CalendarTokens.DAYS_PER_WEEK)
         .toInt()
-
-private fun DatePage.monthNumber(): Int = month.year * MONTHS + month.month.ordinal
 
 private fun DatePage.weeksOn(
     weeks: Int,
@@ -56,5 +56,3 @@ private fun DatePage.monthsOn(
     months: Int,
     dates: CalendarDates,
 ): DatePage = pageOf(month.plus(months, DateTimeUnit.MONTH), selected, dates.weekStart)
-
-private const val MONTHS = 12

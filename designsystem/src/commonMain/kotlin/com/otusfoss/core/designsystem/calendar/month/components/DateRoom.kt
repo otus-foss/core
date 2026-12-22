@@ -13,6 +13,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
 import com.otusfoss.core.designsystem.calendar.month.elements.monthDays
 import com.otusfoss.core.designsystem.calendar.month.elements.pageOf
+import com.otusfoss.core.designsystem.calendar.month.elements.rememberDateGlyphs
 import com.otusfoss.core.designsystem.calendar.month.elements.selectionFrom
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import kotlinx.datetime.LocalDate
@@ -64,6 +65,7 @@ public fun DateRoom(
     val toTop = motionTween<Float>()
     LaunchedEffect(stop) { scroll.animateScrollTo(0, toTop) }
     val stage = remember(state) { DateStage({ expansion.heldPosition }, yearHeight = state.yearHeight) }
+    val glyphs = rememberDateGlyphs()
     DateSlider(
         pageOf(shown, dates.selected, dates.weekStart),
         dateTurns(level, dates),
@@ -85,7 +87,7 @@ public fun DateRoom(
                 },
                 turns = turns,
             )
-        DatePageView(page, dates.copy(selected = page.selected), stage, taps)
+        DatePageView(page, dates.copy(selected = page.selected), stage, glyphs, taps)
     }
 }
 
