@@ -10,19 +10,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_close
 import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -91,21 +95,58 @@ private fun SheetHeader(
 ) {
     Box(Modifier.fillMaxWidth().height(ChoiceSheetTokens.headerHeight)) {
         SheetHandle(Modifier.align(Alignment.TopCenter))
-        if (leadingAction != null) Box(Modifier.align(Alignment.CenterStart)) { leadingAction() }
-        Text(
-            title,
-            Modifier.align(Alignment.Center).semantics { heading() },
-            fontSize = SheetTokens.titleSize,
-            fontWeight = FontWeight.SemiBold,
-        )
-        if (onDone != null) {
-            SheetHeaderAction(
-                doneLabel,
-                onDone,
-                Modifier.align(Alignment.CenterEnd),
-                color = OtusColors.text1,
-                enabled = doneEnabled,
-                icon = doneIcon,
+        BetweenActions(
+            start = { leadingAction?.invoke() },
+            end = {
+                if (onDone != null) {
+                    SheetHeaderAction(
+                        doneLabel,
+                        onDone,
+                        color = OtusColors.text1,
+                        enabled = doneEnabled,
+                        icon = doneIcon,
+                    )
+                }
+            },
+            modifier = Modifier.matchParentSize(),
+        ) {
+            val style = LocalTextStyle.current.copy(fontSize = SheetTokens.titleSize, fontWeight = FontWeight.SemiBold)
+            FadingText(AnnotatedString(title), Modifier.semantics { heading() }, style)
+        }
+    }
+}
+
+/**
+ * [title] in the middle, between [start] and [end] at the two edges. Where the middle would run into
+ * one of them, such as beside a worded action at a large text size, the title moves off it, and it
+ * fades out where even the room between them is too narrow.
+ */
+@Composable
+private fun BetweenActions(
+    start: @Composable () -> Unit,
+    end: @Composable () -> Unit,
+    modifier: Modifier,
+    title: @Composable () -> Unit,
+) {
+    Layout(contents = listOf(start, title, end), modifier = modifier) { (starts, titles, ends), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val leading = starts.singleOrNull()?.measure(loose)
+        val trailing = ends.singleOrNull()?.measure(loose)
+        val inset = SheetTokens.inset.roundToPx()
+        val from = leading?.width ?: inset
+        val to = constraints.maxWidth - (trailing?.width ?: inset)
+        val words = titles.single().measure(loose.copy(maxWidth = (to - from).coerceAtLeast(0)))
+        val middle = Alignment.CenterHorizontally.align(words.width, constraints.maxWidth, layoutDirection)
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            val centered = Alignment.CenterVertically
+            leading?.placeRelative(0, centered.align(leading.height, constraints.maxHeight))
+            words.placeRelative(
+                middle.coerceIn(from, (to - words.width).coerceAtLeast(from)),
+                centered.align(words.height, constraints.maxHeight),
+            )
+            trailing?.placeRelative(
+                constraints.maxWidth - trailing.width,
+                centered.align(trailing.height, constraints.maxHeight),
             )
         }
     }
