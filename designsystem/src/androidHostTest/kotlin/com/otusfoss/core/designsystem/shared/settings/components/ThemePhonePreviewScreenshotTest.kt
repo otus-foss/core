@@ -12,6 +12,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.mail.inbox.components.InboxPhonePanel
+import com.otusfoss.core.designsystem.mail.inbox.components.InboxPhoneScreen
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
@@ -48,9 +50,9 @@ class ThemePhonePreviewScreenshotTest {
             Box(Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxWidth()) {
                     Box(Modifier.fillMaxWidth().height(PANEL))
-                    ThemePhonePreview(palette, expansion)
+                    ThemePhonePreview(palette, expansion) { InboxPhoneScreen(palette, expansion) }
                 }
-                ThemePhonePanel(palette, expansion, Modifier.fillMaxWidth().height(PANEL))
+                ThemePhonePanel(palette, expansion, Modifier.fillMaxWidth().height(PANEL)) { InboxPhonePanel(palette) }
             }
         }
 

@@ -75,7 +75,7 @@ dependency rules.
 | `mail/brand` | Mail's app icon |
 | `mail/compose` | Rich text, the formatting and image bars, and the From pill |
 | `mail/folders` | Folder rows, rules, hints, destination pills, and folder symbols |
-| `mail/inbox` | The compact conversation row |
+| `mail/inbox` | The compact conversation row and the inbox of the theme preview |
 | `mail/launch` | Mail's launch animation and its art |
 | `mail/quickview` | The quick view's modules |
 | `mail/read` | Read view strips, quotes, threads, and `HtmlView` |
@@ -83,6 +83,7 @@ dependency rules.
 | `mail/sidebar` | Mailbox tiles and the Pinned tile editor |
 | `calendar/controls` | The calendar chip, calendar choices, and the weekday picker |
 | `calendar/events` | Event rows and their groups |
+| `calendar/schedule` | The Schedule of the theme preview |
 | `theme` | `OtusTheme`; `colors`, `motion`, `brand`, `shapes`, `typography`, and `tokens.<family>` |
 
 A part moves from `mail/` to `shared/` when a second app needs it, not before. Shared code never
@@ -300,6 +301,18 @@ tap, the mark shrinks to `BrandTokens.LAUNCH_EXIT_SCALE` and the whole screen fa
 of `Motion.LAUNCH_MILLIS` (3 s) and `Motion.LAUNCH_LOOP_MILLIS` (4.2 s), and `KeyframeTrack` eases
 between them like a CSS keyframes rule. The tilt and the blink use `Standard` where the SVGs use
 ease-in-out and linear timing. `LocalMotionScale` scales all of it.
+
+## Theme preview
+
+`ThemePhonePreview` draws the phone of the Theme page and of a first run: its frame, its bezel, and how it grows on a
+tap or a drag. The app says what the phone shows in the `screen` slot, and what the phone's own control panel holds in
+the slot of `ThemePhonePanel`. Both are pictures: their parts take no taps and no focus, and a screen reader hears the
+phone alone. A list on the phone grows with `growingRows`.
+
+`InboxPhoneScreen` and `InboxPhonePanel` are Mail's. They draw sketches in the phone's palette, so Mail can try
+colors before they apply. `SchedulePhoneScreen` is Calendar's: the real week strip, event rows, and action bar, drawn
+at `ThemeTokens.previewScale`. Those parts take the app's theme, so this screen cannot show colors that are only being
+tried.
 
 ## Calendar client parts
 
