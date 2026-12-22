@@ -58,6 +58,38 @@ class OccurrenceEditTest {
         assertTrue(event.patchedOccurrence(second, json("""{"title": "Retro"}""")).isEmpty())
     }
 
+    private val defaulted =
+        """{"useDefaultAlerts": true, "alerts": {"d": {"trigger": {"offset": "-PT15M"}}}}"""
+
+    // The series shows the calendar's alerts there, which stop counting once an occurrence leaves the defaults.
+    @Test
+    fun leavingTheDefaultAlertsKeepsTheAlertsThatAreNamed() {
+        val own = """"alerts": {"d": {"trigger": {"offset": "-PT15M"}}}"""
+        val patch = standup(defaulted).patchedOccurrence(second, json("""{"useDefaultAlerts": false, $own}"""))
+        assertEquals(
+            json("""{"recurrenceOverrides": {"2026-10-21T09:00:00": {"useDefaultAlerts": false, $own}}}"""),
+            patch,
+        )
+    }
+
+    @Test
+    fun aLaterChoiceOfTheSameAlertsStaysWithTheOccurrence() {
+        val override = """{"useDefaultAlerts": false, "alerts": {"r1": {"trigger": {"offset": "-PT1H"}}}}"""
+        val event =
+            standup(
+                """{"useDefaultAlerts": true, "alerts": {"d": {"trigger": {"offset": "-PT15M"}}},
+                    "recurrenceOverrides": {"2026-10-21T09:00:00": $override}}""",
+            )
+        val patch = event.patchedOccurrence(second, json("""{"alerts": {"d": {"trigger": {"offset": "-PT15M"}}}}"""))
+        assertEquals(
+            json(
+                """{"recurrenceOverrides/2026-10-21T09:00:00":
+                    {"useDefaultAlerts": false, "alerts": {"d": {"trigger": {"offset": "-PT15M"}}}}}""",
+            ),
+            patch,
+        )
+    }
+
     @Test
     fun removingAPropertyRemovesItFromOneOccurrence() {
         val event = standup(places)

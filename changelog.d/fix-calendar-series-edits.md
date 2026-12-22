@@ -5,3 +5,5 @@
 - JMAP calendars: reminders chosen while leaving the default alerts are no longer lost on save.
 - JMAP calendars: answers and removed people or reminders no longer break single occurrences, and
   inviting keeps the event's organizer.
+- JMAP calendars: ending or splitting a series whose rule does not read now ends it, and no longer
+  removes what others wrote for earlier dates.

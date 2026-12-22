@@ -99,6 +99,10 @@ these builders. Changing the start of a series leaves `recurrenceOverrides` keye
   answer for the series does not remove it, which is why `answer` does.
 - An empty override on a date the rule gives is dropped. On another date it stays, and it adds that
   occurrence.
+- `recurrenceOverrides/<time>` adds, replaces, or removes one override, and null for a missing one
+  is accepted. Without a `recurrenceOverrides` property, any such path is `invalidPatch`.
+- `useDefaultAlerts` inside an override is refused, and an override that holds only `alerts` is
+  dropped without an error. So one occurrence cannot have reminders of its own.
 
 ### Invitations
 

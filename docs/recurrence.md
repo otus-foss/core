@@ -65,7 +65,8 @@ To delete all events, destroy the event.
 `patchedOccurrence` writes an override. It adds to the one the occurrence has, and it takes a value
 out again when it matches the series, so later changes of the series reach it. It refuses what an
 occurrence cannot have of its own, such as `recurrenceRule`, `calendarIds`, or `uid`. The patch is
-empty when nothing changes.
+empty when nothing changes. Changes that leave the default alerts keep their `alerts`, also when
+they read the same. Stalwart cannot store this, see [calendars](calendars.md).
 
 `excludedOccurrence` marks a date of the rule as `excluded`. It removes an added date instead.
 
@@ -100,8 +101,9 @@ occurrence on. Send both of `SeriesSplit` in one `CalendarEvent/set`.
 `endedBefore` returns null when nothing would be left, so destroy the event then.
 
 - The rule's `until` becomes the last occurrence before the split, and `count` goes away. A rule
-  that does not read stays as it is.
-- Overrides from the split on are removed, by their `recurrenceId`. An earlier occurrence that was
+  that does not read keeps its parts and ends one second before the split. One with a `count` cannot
+  be split, and both functions throw `IllegalArgumentException`.
+- Overrides from the split on are removed one key at a time, by their `recurrenceId`. An earlier occurrence that was
   moved past the split stays.
 - If only added dates come before the split, the rule goes and the start is excluded.
 - A whole-day series ends at midnight of its last day.

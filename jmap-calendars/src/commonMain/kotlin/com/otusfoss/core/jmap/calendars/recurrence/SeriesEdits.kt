@@ -32,6 +32,9 @@ public fun CalendarEvent.patchedSeries(
  * every later one. The old series ends before it. The new event has [uid], starts at the changed
  * `start`, takes the later overrides along, and keeps what is left of a `count`. Each names the
  * other in `relatedTo`.
+ *
+ * Throws [IllegalArgumentException] when the series has no occurrence at [recurrenceId], and when a
+ * rule this module does not expand has a `count`; see [endedBefore].
  */
 public fun CalendarEvent.splitAt(
     recurrenceId: LocalDateTime,

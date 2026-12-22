@@ -47,6 +47,9 @@ internal class Series(
     /** Whether [id] names an occurrence of this series, shown or excluded. */
     fun has(id: LocalDateTime): Boolean = id in overrides || expansion.includes(id)
 
+    /** Whether only its override makes [id] an occurrence. A rule that does not expand may give it on the server. */
+    fun isAdded(id: LocalDateTime): Boolean = !expansion.includes(id) && (ruleJson == null || expansion.expands)
+
     /** The occurrence at [id] before its override: the series without its recurrence, starting then. */
     fun instance(id: LocalDateTime): JsonObject {
         val time = JsonPrimitive(id.toJsonText())
@@ -106,7 +109,7 @@ internal fun isFixed(key: String): Boolean {
 internal const val EXCLUDED = "excluded"
 internal const val RECURRENCE_ID = "recurrenceId"
 private const val ADDRESS_DEPTH = 3
-private val TIMING = setOf(START, "duration", "timeZone", "showWithoutTime")
+internal val TIMING = setOf(START, "duration", "timeZone", "showWithoutTime")
 private val FIXED =
     setOf(
         "@type",

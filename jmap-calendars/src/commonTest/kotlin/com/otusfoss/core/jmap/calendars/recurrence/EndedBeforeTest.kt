@@ -54,10 +54,10 @@ class EndedBeforeTest {
     }
 
     @Test
-    fun theLastOverrideLeavingTakesThePropertyWithIt() {
+    fun theLastOverrideLeavesByItsOwnKey() {
         val event = standup(more = """{"recurrenceOverrides": {"2026-10-28T09:00:00": {"title": "Retro"}}}""")
         val ended = event.endedAt("2026-10-28T09:00:00")
-        assertNull(ended.json["recurrenceOverrides"])
+        assertEquals(emptySet(), ended.overrideKeys())
     }
 
     @Test
@@ -93,7 +93,7 @@ class EndedBeforeTest {
     }
 
     @Test
-    fun aRuleThatDoesNotReadIsLeftAsItIs() {
+    fun aRuleThatDoesNotReadKeepsItsPartsAndEndsBeforeTheSplit() {
         val event =
             event(
                 """
@@ -102,6 +102,14 @@ class EndedBeforeTest {
                 """,
             )
         val patch = event.endedBefore(at("2026-10-20T09:00:00"))
-        assertEquals(json("""{"recurrenceOverrides": null}"""), patch)
+        assertEquals(
+            json(
+                """
+                {"recurrenceRule": {"frequency": "daily", "byHour": [9], "until": "2026-10-20T08:59:59"},
+                 "recurrenceOverrides/2026-10-20T09:00:00": null}
+                """,
+            ),
+            patch,
+        )
     }
 }
