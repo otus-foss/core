@@ -69,6 +69,7 @@ dependency rules.
 | `shared/settings` | Setting rows and sections, theme cards, and the change log |
 | `shared/sidebar` | The sidebar, its header, entries, folders, and footer |
 | `shared/swipe` | Swipe actions on rows and swipe to dismiss |
+| `calendar/month` | Otus Calendar's week strip, month and year grids, month pill, and date sheet |
 | `mail/attachments` | Attachment chips and strips |
 | `mail/brand` | Mail's app icon |
 | `mail/compose` | Compose fields, rich text, the formatting and image bars, and the From pill |
@@ -349,6 +350,44 @@ with a "New event" action that runs `onHold`.
 
 `Modifier.pinchSteps` turns a two-finger spread or pinch into one step per gesture. Put it around
 the pager. It leaves one-finger taps, holds, and scrolls alone.
+
+## Week, month, and year
+
+`calendar/month` shows Otus Calendar's days. `CalendarDates` carries what every view needs: today,
+the selected days (one, or several in a row), the day the week starts on, one `FolderColor` dot
+per calendar with events on a day, and whether the selection is filled.
+
+| Component | What it is |
+| --- | --- |
+| `WeekStrip`, `MonthGrid`, `YearGrid` | One view each. A sideways swipe pages it |
+| `DateRoom` | The three as the stops of a control panel, in one drawing that follows the drag |
+| `MonthPill` | The header pill, with a chevron over a `DateRoom` or with arrows over a month on a page |
+| `MonthCard` | A `MonthGrid` in a card on a page |
+| `DateSheet` | A sheet that picks one day |
+
+A page puts the room in its control panel like this:
+
+```kotlin
+val room = rememberDateRoomState(month, dates.weekStart)
+ContextPanel(
+    navigation = { PanelNavigation("Open navigation", onOpenNavigation) },
+    placement = ChipPlacement.None,
+    motion = room.motion { DateRoom(room, month, dates, onSelect, onShow) },
+) { MonthPill(month, room, onToday = onToday.takeIf { awayFromToday }) }
+```
+
+The caller owns the selection and the shown month. A swipe on the week moves the selection by a
+week; on the month or the year it only changes the shown month. A shut room is on the selected
+day's month, so a month browsed while open is dropped on closing.
+
+The room rests under the header row because of `PanelMotion.resting(height)`, and the expansion's
+stops count from that height. A panel without it looks and behaves as before.
+`rememberPanelExpansion(skips = false)` lets a drag reach every stop.
+
+The dates are drawn on a canvas, so a drag only places and scales text that is already measured.
+Invisible targets over the drawing take taps and name each day for screen readers, and custom
+actions such as "Next week" stand in for the swipe. Where seven 48 dp columns do not fit between
+the side margins, the margins shrink.
 
 ## Tests
 
