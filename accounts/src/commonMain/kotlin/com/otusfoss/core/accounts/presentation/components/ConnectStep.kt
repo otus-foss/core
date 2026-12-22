@@ -34,7 +34,7 @@ public fun ColumnScope.ConnectStep(
     accounts: AccountsState,
     service: AccountService,
     otherApp: String,
-    avatar: (OfferedAccount) -> ChipAvatar,
+    avatar: @Composable (OfferedAccount) -> ChipAvatar,
     providersSheet: @Composable (onDismiss: () -> Unit) -> Unit,
     onNext: () -> Unit,
 ) {

@@ -83,6 +83,8 @@ class LoginProviderTest {
             announce(mail(saved))
             assertEquals(listOf(login), offers.logins())
             assertEquals("secret of a", offers.password("a"))
+            assertEquals("picture of a", offers.picture("a")?.decodeToString())
+            assertNull(offers.picture("t"))
         }
 
     @Test
@@ -106,6 +108,7 @@ class LoginProviderTest {
     private fun assertTurnsAway(provider: LoginProvider) {
         assertFailsWith<SecurityException> { provider.call("logins", null, null) }
         assertFailsWith<SecurityException> { provider.call("password", "a", null) }
+        assertFailsWith<SecurityException> { provider.call("picture", "a", null) }
     }
 
     /** Mail's provider, asked by [caller]. */
@@ -155,6 +158,8 @@ class LoginProviderTest {
         private val checked: Boolean = true,
     ) : LoginProvider() {
         override val reader = OtusApp.Calendar
+
+        override suspend fun picture(login: JmapLogin) = "picture of ${login.id}".encodeToByteArray()
 
         override fun call(
             method: String,

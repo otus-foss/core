@@ -28,4 +28,5 @@ internal fun PackageManager.signedAlike(
 internal object LoginCalls {
     const val LOGINS = "logins"
     const val PASSWORD = "password"
+    const val PICTURE = "picture"
 }

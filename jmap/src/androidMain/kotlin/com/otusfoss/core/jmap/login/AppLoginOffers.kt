@@ -22,20 +22,22 @@ public class AppLoginOffers(
     private val authority = loginAuthority(partner)
 
     override suspend fun logins(): List<JmapLogin> =
-        when (val decoded = LoginCodec.decode(ask(LoginCalls.LOGINS))) {
+        when (val decoded = LoginCodec.decode(ask(LoginCalls.LOGINS)?.getString(LoginCalls.LOGINS))) {
             is LoginCodec.Decoded.Logins -> decoded.logins
             is LoginCodec.Decoded.Unreadable -> emptyList()
         }
 
-    override suspend fun password(id: String): String? = ask(LoginCalls.PASSWORD, id)
+    override suspend fun password(id: String): String? = ask(LoginCalls.PASSWORD, id)?.getString(LoginCalls.PASSWORD)
+
+    override suspend fun picture(id: String): ByteArray? = ask(LoginCalls.PICTURE, id)?.getByteArray(LoginCalls.PICTURE)
 
     private suspend fun ask(
         method: String,
         id: String? = null,
-    ): String? =
+    ): Bundle? =
         withContext(io) {
             try {
-                if (isPartnerInstalled()) call(method, id)?.getString(method) else null
+                if (isPartnerInstalled()) call(method, id) else null
             } catch (_: RemoteException) {
                 null
             } catch (_: SecurityException) {

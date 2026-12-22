@@ -10,4 +10,7 @@ public interface LoginOffers {
 
     /** The password of the login [id], or null when the partner can't give it. Ask only once the user picked it. */
     public suspend fun password(id: String): String?
+
+    /** The picture the partner shows for the login [id], in the avatar module's format, or null when it has none. */
+    public suspend fun picture(id: String): ByteArray?
 }

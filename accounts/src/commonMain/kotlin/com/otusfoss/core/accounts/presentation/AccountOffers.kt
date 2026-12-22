@@ -16,14 +16,24 @@ public class AccountOffers internal constructor(
     private val isConnected: (id: String) -> Boolean,
 ) {
     private var offered: List<OfferedAccount> by mutableStateOf(emptyList())
+    private var pictures: Map<String, ByteArray> by mutableStateOf(emptyMap())
 
     /** The offered accounts that are not connected here yet. Empty until [load]. */
     public val accounts: List<OfferedAccount>
         get() = offered.filterNot { isConnected(it.id) }
 
-    /** Asks the other app, which may start it, so only a page that shows the accounts asks. */
+    /** The picture the other app shows for [account], or null before it arrives or when there is none. */
+    public fun picture(account: OfferedAccount): ByteArray? = pictures[account.id]
+
+    /**
+     * Asks the other app, which may start it, so only a page that shows the accounts asks. The accounts
+     * show before their pictures, which come one at a time to stay within what Android passes between apps.
+     */
     public suspend fun load() {
         offered = source?.accounts().orEmpty()
+        accounts.forEach { account ->
+            source?.picture(account.id)?.let { pictures = pictures + (account.id to it) }
+        }
     }
 
     /**

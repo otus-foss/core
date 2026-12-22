@@ -14,4 +14,7 @@ public interface OfferedAccounts {
 
     /** What signs in to the account [id], or null when it can't be had. Ask only once the user picked it. */
     public suspend fun draft(id: String): JmapAccountDraft?
+
+    /** The picture the other app shows for the account [id], which avatar code reads, or null when it has none. */
+    public suspend fun picture(id: String): ByteArray?
 }

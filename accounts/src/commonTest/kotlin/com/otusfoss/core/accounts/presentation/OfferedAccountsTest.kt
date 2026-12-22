@@ -7,10 +7,13 @@ import com.otusfoss.core.jmap.login.JmapLogin
 import com.otusfoss.core.jmap.login.LoginOffers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /** What Core does with the accounts the other app offers, over a repository that has Ada's account, "a". */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -20,6 +23,7 @@ class OfferedAccountsTest {
     private val offeredAda = OfferedAccount(ada.id, ada.sessionUrl, ada.username, ada.name)
     private val offeredGrace = OfferedAccount(grace.id, grace.sessionUrl, grace.username, grace.name)
     private val repository = AccountStateRepository()
+    private val picture = CompletableDeferred<ByteArray?>()
 
     @Test
     fun theOtherAppIsAskedOnlyOnceAPageWantsItsAccounts() =
@@ -27,8 +31,22 @@ class OfferedAccountsTest {
             val state = AccountsState(repository, this, offers(ada, grace))
             runCurrent()
             assertEquals(emptyList(), state.offers.accounts)
+            picture.complete(null)
             state.offers.load()
             assertEquals(listOf("grace"), state.offers.accounts.map { it.username })
+        }
+
+    @Test
+    fun anAccountShowsBeforeItsPicture() =
+        runTest {
+            val state = AccountsState(repository, this, offers(grace))
+            val loading = launch { state.offers.load() }
+            runCurrent()
+            assertEquals(listOf(offeredGrace), state.offers.accounts)
+            assertNull(state.offers.picture(offeredGrace))
+            picture.complete(byteArrayOf(1))
+            loading.join()
+            assertContentEquals(byteArrayOf(1), state.offers.picture(offeredGrace))
         }
 
     @Test
@@ -109,14 +127,17 @@ class OfferedAccountsTest {
     private fun offers(
         vararg logins: JmapLogin,
         answer: suspend (String) -> String? = { "secret of $it" },
-    ) = LoginOfferedAccounts(Offers(logins.toList(), answer))
+    ) = LoginOfferedAccounts(Offers(logins.toList(), picture, answer))
 
     private class Offers(
         private val offered: List<JmapLogin>,
+        private val picture: CompletableDeferred<ByteArray?>,
         private val answer: suspend (String) -> String?,
     ) : LoginOffers {
         override suspend fun logins() = offered
 
         override suspend fun password(id: String) = answer(id)
+
+        override suspend fun picture(id: String) = picture.await()
     }
 }

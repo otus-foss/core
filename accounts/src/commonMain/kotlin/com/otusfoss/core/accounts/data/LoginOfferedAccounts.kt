@@ -16,4 +16,6 @@ public class LoginOfferedAccounts(
         offers.logins().firstOrNull { it.id == id }?.let { login ->
             offers.password(id)?.let { JmapAccountDraft(login.sessionUrl, login.username, it, login.trustedOrigins) }
         }
+
+    override suspend fun picture(id: String): ByteArray? = offers.picture(id)
 }

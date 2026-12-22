@@ -20,7 +20,8 @@ that the server offers its mail or calendars, and saves nothing when that fails.
 - **Same signing key only.** A signature permission guards each app's `LoginProvider`, which also checks the
   caller's app id and key on every call, since the permission alone would let in any app with that key. The app that
   asks checks the other in the same way first.
-- **The password moves only after the tap.** The list holds servers and usernames. Only logins with a password are
+- **The password moves only after the tap.** The list holds servers and usernames, and each
+  account's picture is read from the other app to show it. Only logins with a password are
   offered, because a token belongs to the app it was issued to.
 
 ## Alternatives
@@ -32,5 +33,5 @@ that the server offers its mail or calendars, and saves nothing when that fails.
 ## Consequences
 
 - Nightly and stable need one signing key for both apps. On Google Play that is chosen when an app is created.
-- The names in `LoginCalls` and the format of the login list are a contract between installed versions.
+- The names in `LoginCalls`, the format of the login list, and the format of a picture (`toShared` in `avatar`) are a contract between installed versions.
 - iOS shows no offer yet. It would need a shared Keychain group.

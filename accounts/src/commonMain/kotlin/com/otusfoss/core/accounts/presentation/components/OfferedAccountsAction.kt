@@ -24,7 +24,7 @@ public fun OfferedAccountsAction(
     state: AccountsState,
     appName: String,
     side: DockSide = DockSide.Bottom,
-    avatar: (OfferedAccount) -> ChipAvatar,
+    avatar: @Composable (OfferedAccount) -> ChipAvatar,
 ) {
     val accounts = state.offers.accounts
     val people = accounts.map { it to NamedAvatar(it.nameAmong(accounts), avatar(it)) }
