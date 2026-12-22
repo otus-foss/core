@@ -1,11 +1,11 @@
 package com.otusfoss.core.designsystem.shared.dates.components
 
+import com.otusfoss.core.designsystem.shared.dates.elements.startOfWeek
 import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
@@ -14,7 +14,7 @@ internal class CalendarWeeks(
     val last: LocalDate,
 ) {
     val first = LocalDate(CalendarTokens.MIN_YEAR, Month.JANUARY, 1)
-    private val firstMonday = first.minus(first.dayOfWeek.ordinal, DateTimeUnit.DAY)
+    private val firstMonday = first.startOfWeek()
     val count = firstMonday.daysUntil(last) / CalendarTokens.DAYS_PER_WEEK + 1
 
     fun indexOf(date: LocalDate): Int =
