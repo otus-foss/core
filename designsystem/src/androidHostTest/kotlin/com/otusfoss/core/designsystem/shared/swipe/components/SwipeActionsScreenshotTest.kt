@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.shared.swipe.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -93,7 +94,7 @@ class SwipeActionsScreenshotTest {
         SwipeAction(UiAction("Archive", Res.drawable.symbol_archive) {}),
         SwipeAction(UiAction("Delete", Res.drawable.symbol_delete) {}, dismisses = true),
         modifier,
-        edgeInset = InboxTokens.pageInset,
+        edgeInset = PaddingValues(horizontal = InboxTokens.pageInset),
         group = group,
     ) {
         Column(

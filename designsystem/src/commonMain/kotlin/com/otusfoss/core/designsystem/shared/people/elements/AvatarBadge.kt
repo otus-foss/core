@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
@@ -81,7 +82,12 @@ private fun BadgeInitials(
     initials: String,
     color: Color,
 ) {
-    val size = with(LocalDensity.current) { initialsSize(AvatarTokens.badgeInitialsSize, AvatarTokens.badgeSize) }
+    // They fill the badge at the default text size, so they have no room to grow.
+    val size =
+        with(LocalDensity.current) {
+            AvatarTokens.badgeInitialsSize.value.dp
+                .toSp()
+        }
     Text(
         initials,
         color = color,
