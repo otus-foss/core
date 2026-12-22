@@ -44,10 +44,13 @@ internal class BlockFace(
 
 /** How a card stands on what is beneath it. */
 internal enum class DayBlockLook {
-    /** Tinted over the card it is part of. */
+    /** Tinted over the card it is part of, with a title of two lines at most. */
     Flat,
 
-    /** Tinted over the page, with an edge in the page's color that parts blocks lying on each other. */
+    /**
+     * Tinted over the page, with an edge in the page's color that parts blocks lying on each other.
+     * Its title takes as many lines as the card has room for.
+     */
     Raised,
 }
 
@@ -70,7 +73,8 @@ internal fun DayBlockCard(
             .blockFrame(color, ground, edged = raised) { proposed },
     ) {
         ColorBar(face.color, Modifier.padding(DayTokens.blockInset).fillMaxHeight())
-        val lines = with(LocalDensity.current) { blockLines(height, face.detail != null) }
+        val most = if (raised) Int.MAX_VALUE else FLAT_TITLE_LINES
+        val lines = with(LocalDensity.current) { blockLines(height, face.detail != null, most) }
         Column(
             Modifier.padding(
                 start = DayTokens.blockTextStart,
@@ -86,6 +90,7 @@ internal fun DayBlockCard(
                 FontWeight.SemiBold,
                 DayTokens.blockTitleLine,
                 lines.title,
+                wholeWords = true,
             )
             if (lines.detail) {
                 FadingText(
@@ -110,13 +115,14 @@ private class BlockLines(
 private fun Density.blockLines(
     height: Dp,
     hasDetail: Boolean,
+    mostTitleLines: Int,
 ): BlockLines {
     val room = height - DayTokens.blockInset * 2
     val titleLine = DayTokens.blockTitleLine.toDp()
     val detailLine = DayTokens.blockDetailLine.toDp()
     val detail = hasDetail && room >= titleLine + detailLine
     val forTitle = if (detail) room - detailLine else room
-    return BlockLines((forTitle / titleLine).toInt().coerceIn(1, MAX_TITLE_LINES), detail)
+    return BlockLines((forTitle / titleLine).toInt().coerceIn(1, mostTitleLines), detail)
 }
 
 /**
@@ -154,4 +160,4 @@ private fun Modifier.blockFrame(
         }
     }
 
-private const val MAX_TITLE_LINES = 2
+private const val FLAT_TITLE_LINES = 2
