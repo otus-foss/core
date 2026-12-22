@@ -77,6 +77,8 @@ internal fun PrimaryShell(
     // Beside tabs the icon is the bar's resting shape, so it starts there instead of collapsing.
     val animation = rememberCollapse(context != null || iconOnly, startsCollapsed = iconOnly || entry.movesIn)
     val progress = { entry.blend(animation.value) { it.progress } }
+    // A bar that rests on its icon stays collapsed, so the context of the bar before it leaves with the move.
+    val contextProgress = { if (iconOnly && context == null) entry.blend(0f) { it.progress } else progress() }
     val fadeStart = ActionBarTokens.CONTEXT_FADE_START
     Box(
         modifier
@@ -96,7 +98,8 @@ internal fun PrimaryShell(
                     if (primary.action.enabled) OtusColors.text2 else OtusColors.text3,
                     Modifier
                         .align(Alignment.CenterStart)
-                        .graphicsLayer { alpha = ((progress() - fadeStart) / (1f - fadeStart)).coerceIn(0f, 1f) }
+                        .graphicsLayer { alpha = ((contextProgress() - fadeStart) / (1f - fadeStart)).coerceIn(0f, 1f) }
+                        .heightFollowing(contextProgress)
                         .padding(
                             start = ActionBarTokens.contextInset,
                             end = ActionBarTokens.collapsedActionWidth + ActionBarTokens.tokenGap,
@@ -107,7 +110,7 @@ internal fun PrimaryShell(
                 primary,
                 front.face,
                 shape,
-                Modifier.matchParentSize().collapsingWidth(entry, progress, animation::value),
+                Modifier.matchParentSize().collapsingWidth(entry, progress, contextProgress, animation::value),
             )
             PrimaryLabel(front.face, Modifier.align(Alignment.CenterStart)) { 1f - progress() / fadeStart }
         }
@@ -216,11 +219,13 @@ private fun Action(
 
 /**
  * Measures the action [collapse] of the way from the full shell to its collapsed width, blended
- * from where [entry] started, and places it at the shell's end. [progress] is the shown collapse.
+ * from where [entry] started, and places it at the shell's end. [progress] is the shown collapse, and
+ * [contextProgress] how far the context shows.
  */
 private fun Modifier.collapsingWidth(
     entry: BarEntry,
     progress: () -> Float,
+    contextProgress: () -> Float,
     collapse: () -> Float,
 ): Modifier =
     layout { measurable, constraints ->
@@ -228,9 +233,20 @@ private fun Modifier.collapsingWidth(
         val collapsed = ActionBarTokens.collapsedActionWidth.roundToPx().coerceAtMost(full)
         val own = full + (collapsed - full) * collapse()
         val width = entry.blend(own) { it.actionWidth.toFloat() }.roundToInt().coerceIn(0, full)
-        entry.record(full, width, progress())
+        entry.record(full, width, progress(), contextShows = contextProgress() > 0f)
         val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
         layout(full, placeable.height) { placeable.placeRelative(full - width, 0) }
+    }
+
+/**
+ * Takes [progress] of its height, around its middle. At large text a context makes the shell higher,
+ * so the shell grows as the context comes, and one that has left no longer counts.
+ */
+private fun Modifier.heightFollowing(progress: () -> Float): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val height = (placeable.height * progress()).roundToInt()
+        layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
     }
 
 @Composable

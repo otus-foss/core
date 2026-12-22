@@ -78,13 +78,17 @@ internal class BarEntry(
         return if (hosted && !inFront) FrontGeometry.last?.context ?: kept else kept
     }
 
-    /** Keeps where this bar is drawn while it is in front, for the next bar to start from. */
+    /**
+     * Keeps where this bar is drawn while it is in front, for the next bar to start from. A context
+     * that has faded out is not passed on, or it would flash up in the next bar.
+     */
     fun record(
         shellWidth: Int,
         actionWidth: Int,
         progress: Float,
+        contextShows: Boolean,
     ) {
-        val geometry = BarGeometry(shellWidth, actionWidth, progress, kept)
+        val geometry = BarGeometry(shellWidth, actionWidth, progress, kept.takeIf { contextShows })
         if (inFront && Snapshot.withoutReadObservation { FrontGeometry.last } != geometry) FrontGeometry.last = geometry
     }
 

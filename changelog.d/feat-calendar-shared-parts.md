@@ -9,3 +9,5 @@
 - Design system: `PageHeading`, the large heading over a part of a page, such as the day its rows are on.
 - Design system: `Modifier.ignoreSecondTap(page)` for `SlidingPages` keeps the second tap of a double tap
   from pressing what came under the finger with the next page.
+- Design system: at large text, an action bar that follows one with a context is as high as on its own.
+  It kept room for the context that had faded out, and beside tabs passed it on to the next bar.
