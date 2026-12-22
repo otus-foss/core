@@ -1,0 +1,1 @@
+- Design system: a drag that takes over a control panel while it resizes no longer makes its dates jump.
