@@ -76,6 +76,7 @@
 - JMAP: `JmapConnections.accounts` lists every account of a login with a capability, and
   `JmapLoginAccount.details` says what the session knows about it. `JmapCapability.PRINCIPALS` and
   `PRINCIPALS_AVAILABILITY` are new.
+- JMAP calendars: `CalendarsCapability` says whether the user may create a calendar in an account.
 - JMAP calendars: `Calendar` reads every right, the default alerts with and without a time, and
   `isShown`. `calendarPatch` creates, renames, recolors, shows, and hides a calendar, and
   `onSuccessSetIsDefault` makes it the default.

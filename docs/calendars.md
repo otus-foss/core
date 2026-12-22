@@ -12,6 +12,8 @@ client looks like this.
   visible. `defaultAlerts(allDay)` gives the alerts that events using the defaults get.
 - `calendarPatch { name(…); color(…); shown(…) }` is both a new calendar and a patch.
   `onSuccessSetIsDefault(id)`, passed as `extra`, makes it the default.
+- `CalendarsCapability`, an account's object for `JmapCapability.CALENDARS`, says whether the user may
+  create a calendar there. Read it with `accountCapability`; no right of a calendar says so.
 - `CalendarEvent` wraps the event's JSON and reads it by name, so what the module has no name for
   stays. `period(zone)` gives the days or instants it takes.
 - `EventParticipant`, `ParticipationStatus`, and `ParticipantIdentity`.
