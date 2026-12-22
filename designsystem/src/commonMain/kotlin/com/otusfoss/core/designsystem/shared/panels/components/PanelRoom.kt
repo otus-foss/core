@@ -34,7 +34,7 @@ internal fun PanelRoom(motion: PanelMotion) {
 @Composable
 private fun GrowingHandle(expansion: PanelExpansion?) {
     if (expansion == null) return
-    val share = { expansion.position.coerceIn(0f, 1f) }
+    val share = { expansion.heldPosition.coerceIn(0f, 1f) }
     Column(
         Modifier
             .fillMaxWidth()

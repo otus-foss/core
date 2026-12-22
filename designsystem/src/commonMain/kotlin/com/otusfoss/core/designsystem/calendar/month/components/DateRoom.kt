@@ -42,8 +42,8 @@ public fun DateRoom(
     val level by remember(expansion) {
         derivedStateOf {
             when {
-                expansion.position > YEAR_SHOWS -> DateStop.Year
-                expansion.position > 0f -> DateStop.Month
+                expansion.heldPosition > YEAR_SHOWS -> DateStop.Year
+                expansion.heldPosition > 0f -> DateStop.Month
                 else -> DateStop.Week
             }
         }
@@ -57,7 +57,7 @@ public fun DateRoom(
         onBackCompleted = expansion::collapse,
     )
     LaunchedEffect(shown, month) { if (shown != month) onShow(shown) }
-    val stage = remember(state) { DateStage({ expansion.position }, yearHeight = state.yearHeight) }
+    val stage = remember(state) { DateStage({ expansion.heldPosition }, yearHeight = state.yearHeight) }
     DateSlider(
         pageOf(shown, dates.selected, dates.weekStart),
         dateTurns(level, dates),

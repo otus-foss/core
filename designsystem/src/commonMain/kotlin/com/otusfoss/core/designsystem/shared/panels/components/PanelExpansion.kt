@@ -14,12 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.util.lerp
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
@@ -97,6 +94,16 @@ public class PanelExpansion internal constructor(
             return (next - 1) + ((height - start) / span).coerceIn(0f, 1f)
         }
 
+    /** Whether the panel only follows its stop to a new height, rather than move between stops. */
+    private var resizing by mutableStateOf(false)
+
+    /**
+     * [position], but the stop itself while the panel only follows it to a new height, such as a
+     * month with another number of weeks. What a resting room draws then holds still.
+     */
+    internal val heldPosition: Float
+        get() = if (resizing) stop.toFloat() else position
+
     /**
      * Whether the panel stands out past its first stop, so what is behind it should not take taps.
      * Derived, so a screen that reads it recomposes when it flips, not on every frame of a drag.
@@ -118,6 +125,7 @@ public class PanelExpansion internal constructor(
         skipping = jumps || direct
         stop = index
         dragging = false
+        resizing = false
         running?.cancel()
         val from = height
         rising = stops[index] >= from
@@ -139,7 +147,14 @@ public class PanelExpansion internal constructor(
                 if (index == 0) direct = false
                 skipping = direct
                 moving = false
+                resizing = false
             }
+    }
+
+    /** Moves to the height the current stop has now. */
+    private fun resize() {
+        moveTo(stop, Motion.tween(scale = motionScale))
+        resizing = true
     }
 
     /** A drag that ended right on a stop: nothing left to animate, but the panel is at that stop. */
@@ -152,7 +167,7 @@ public class PanelExpansion internal constructor(
     }
 
     /** Ends a drag: settles from between stops, or stays on the stop it ended on. */
-    private fun endDrag(velocity: Float) = if (height !in stops) release(velocity) else settled()
+    internal fun endDrag(velocity: Float) = if (height !in stops) release(velocity) else settled()
 
     /** Back to the panel as it always is. */
     public fun collapse(): Unit = expandTo(0)
@@ -160,6 +175,7 @@ public class PanelExpansion internal constructor(
     internal fun drag(delta: Float) {
         dragging = true
         moving = true
+        resizing = false
         skipping = direct
         running?.cancel()
         height = (height + delta).coerceIn(0f, stops.last())
@@ -182,48 +198,7 @@ public class PanelExpansion internal constructor(
         moveTo(target, TweenSpec(millis.roundToInt(), easing = MotionCurve.Enter.easing))
     }
 
-    /** Hands scrolling that content inside the panel leaves over to the panel, so it follows on. */
-    internal val connection: NestedScrollConnection =
-        object : NestedScrollConnection {
-            // Once the panel follows a drag, it keeps it: content shrinking with the panel could
-            // otherwise scroll again and take the rest of the drag.
-            override fun onPreScroll(
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                if (!dragging || source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
-                val before = height
-                drag(available.y)
-                return Offset(0f, height - before)
-            }
-
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                if (source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
-                val before = height
-                drag(available.y)
-                return Offset(0f, height - before)
-            }
-
-            // A drag the panel follows ends with the panel, so content inside does not fling on
-            // before it settles.
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                val held = dragging
-                if (held) endDrag(available.y)
-                return if (held) available else Velocity.Zero
-            }
-
-            override suspend fun onPostFling(
-                consumed: Velocity,
-                available: Velocity,
-            ): Velocity {
-                if (dragging) endDrag(available.y)
-                return Velocity.Zero
-            }
-        }
+    internal val connection: NestedScrollConnection = scrollConnection()
 
     internal fun configure(
         stops: List<Float>,
@@ -243,10 +218,13 @@ public class PanelExpansion internal constructor(
         val held = this.stops.getOrNull(stop) ?: 0f
         // A moving panel already heads for the stop wherever it is. A resting one moves on the motion
         // curve for new content, and else follows at once, as with the keyboard, rather than stand
-        // off its stop and read as dragged.
+        // off its stop and read as dragged. New content during such a move starts it again from here.
         val resting = !dragging && running?.isActive != true
-        if (resting && held != (before ?: held)) {
-            if (changed) moveTo(stop, Motion.tween(scale = motionScale)) else height = held
+        if (!dragging && held != (before ?: held)) {
+            when {
+                changed && (resting || resizing) -> resize()
+                resting -> height = held
+            }
         }
         // The animation reaches a moved stop only on its next frame; a panel rising to a stop that
         // shrank stops at it now, so it never reads as past it meanwhile.
