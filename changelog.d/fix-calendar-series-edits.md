@@ -2,3 +2,4 @@
   skips it.
 - JMAP calendars: `occurrences` builds a moved occurrence only when it can show, so an old series
   with many of them stays quick.
+- JMAP calendars: reminders chosen while leaving the default alerts are no longer lost on save.

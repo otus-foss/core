@@ -53,7 +53,8 @@ cannot double it.
 - `place` names the first named location, or removes it for a blank name. The others stay.
 - `repeat` sets or drops the rule. Dropping it drops the exceptions too.
 - `reminders` replaces the display alerts that have an offset with ones before the start. Email
-  alerts and other triggers stay. It switches the calendar's default alerts off.
+  alerts and other triggers stay. It switches the calendar's default alerts off, and then each alert
+  gets a new id.
 - `people` sets who is invited, by address, and adds the organizer when nobody leads. Participants
   without an address, such as rooms, stay.
 - `answer` sets the user's status. `askAgain` sets everyone but the organizer back to unanswered.
@@ -115,7 +116,8 @@ these builders. Changing the start of a series leaves `recurrenceOverrides` keye
 While `useDefaultAlerts` is true, `/get` shows the calendar's current defaults as `alerts` and hides
 the event's own, which return when the switch goes off. A change of the defaults shows in no event's
 `/changes`. So read the calendar's defaults, as `effectiveAlerts` does, and say `alerts` again when
-switching off, as `eventPatch` does.
+switching off, as `eventPatch` does. In that same patch, an alert under the id of a shown default is
+dropped without an error, so `reminders` gives each alert a new one.
 
 ### Queries and changes
 

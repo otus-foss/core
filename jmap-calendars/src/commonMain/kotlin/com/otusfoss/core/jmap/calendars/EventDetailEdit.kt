@@ -41,6 +41,9 @@ internal fun MutableMap<String, JsonElement>.remind(before: List<Duration>) {
                 ?.let { it.key to it.value.json }
                 ?: (unusedKey("r", taken) to reminderAlert(duration))
         }
-    putOrRemove("alerts", others + reminders)
+    val alerts = others + reminders
+    // While an event uses the defaults, its `alerts` are the calendar's. In the patch that switches
+    // them off, Stalwart drops an alert that comes back under such an id, so each takes a new one.
+    putOrRemove("alerts", if (event.useDefaultAlerts) alerts.mapKeys { unusedKey("r", taken) } else alerts)
     if (event.useDefaultAlerts) put("useDefaultAlerts", JsonPrimitive(false))
 }

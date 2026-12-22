@@ -134,15 +134,21 @@ class EventEditTest {
         assertEquals(parse("""{"alerts": null}"""), event.patchFor { reminders(emptyList()) })
     }
 
+    // Stalwart drops an alert that comes back, while switching off, under the id of a default it showed.
     @Test
-    fun leavingTheDefaultAlertsSaysTheAlertsAnew() {
+    fun leavingTheDefaultAlertsSaysTheAlertsAnewUnderNewIds() {
         // The read shows the calendar's default here, and hides what the event itself holds.
         val event =
             event("""{"useDefaultAlerts": true, "alerts": {"d1": {"trigger": {"offset": "-PT30M"}}}}""")
         assertEquals(
-            parse("""{"useDefaultAlerts": false, "alerts": {"d1": {"trigger": {"offset": "-PT30M"}}}}"""),
+            parse("""{"useDefaultAlerts": false, "alerts": {"r1": {"trigger": {"offset": "-PT30M"}}}}"""),
             event.patchFor { reminders(listOf(30.minutes)) },
         )
+        val mail = """{"action": "email", "trigger": {"offset": "-PT1H"}}"""
+        val two =
+            event("""{"useDefaultAlerts": true, "alerts": {"r1": {"trigger": {"offset": "-PT30M"}}, "m": $mail}}""")
+        val kept = two.edited { reminders(listOf(30.minutes)) }
+        assertEquals(setOf("r2", "r3"), kept.alerts.keys)
         val none = event("""{"useDefaultAlerts": true}""")
         assertEquals(
             parse("""{"useDefaultAlerts": false, "alerts": null}"""),
