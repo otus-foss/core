@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.shared.forms.elements
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
@@ -11,13 +12,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
+import androidx.compose.ui.test.hasImeAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.OnPage
@@ -101,6 +105,21 @@ class FormRowTest {
         }
         compose.onNodeWithContentDescription("All day").assertIsOff().performClick()
         compose.onNodeWithContentDescription("All day").assertIsOn()
+    }
+
+    @Test
+    fun aFieldsKeyboardKeyIsNextUnlessItSaysOtherwise() {
+        compose.setContent {
+            OtusTheme {
+                Column {
+                    FormField("Title", "", {})
+                    FormField("Location", "", {}, imeAction = ImeAction.Done)
+                }
+            }
+        }
+
+        compose.onNodeWithContentDescription("Title").assert(hasImeAction(ImeAction.Next))
+        compose.onNodeWithContentDescription("Location").assert(hasImeAction(ImeAction.Done))
     }
 
     @Composable

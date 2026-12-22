@@ -19,6 +19,7 @@ import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
 import com.otusfoss.core.designsystem.shared.rows.components.EntryCard
 import com.otusfoss.core.designsystem.shared.rows.components.EntryNeighbors
+import com.otusfoss.core.designsystem.shared.rows.components.EntrySize
 import com.otusfoss.core.designsystem.shared.rows.components.EntryTaps
 import com.otusfoss.core.designsystem.shared.rows.components.RowSelection
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -58,7 +59,8 @@ public fun ContactRow(
  * A person or group in a contact list, on an [EntryCard] as mail is in the inbox: the [avatar],
  * the [title] over a `text2` [subtitle], then its [end]: a detail such as "+1" for more
  * addresses and a pill, such as the shared address book the card comes from. [taps] says what a
- * tap and a hold do. While [selection] is not null the list is selecting, and a selected entry
+ * tap and a hold do; null for a list that only names people, such as an event's. [size] gives a
+ * short list a larger avatar and more room. While [selection] is not null the list is selecting, and a selected entry
  * turns accent with a check in place of the avatar. [neighbors] rounds the card less where other
  * entries of its run touch it.
  */
@@ -67,18 +69,20 @@ public fun ContactEntry(
     title: String,
     subtitle: String,
     avatar: ChipAvatar,
-    taps: EntryTaps,
+    taps: EntryTaps?,
     modifier: Modifier = Modifier,
     selection: RowSelection? = null,
     neighbors: EntryNeighbors = EntryNeighbors(),
     end: ContactEntryEnd = ContactEntryEnd(),
+    size: EntrySize = EntrySize.Compact,
 ) {
     EntryCard(
         taps,
-        { PersonAvatar(avatar, ContactTokens.avatarSize) },
+        { PersonAvatar(avatar, size.avatarSize) },
         modifier,
         selection = selection,
         neighbors = neighbors,
+        size = size,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ContactText(title, subtitle)
