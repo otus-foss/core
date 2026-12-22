@@ -134,16 +134,20 @@ internal fun InputBox(
     val text = rememberFieldText(value, onValueChange)
     val field = rememberFieldScroll(text.state, rememberScrollState(), ControlTokens.labelFade)
     val fieldModifier =
-        modifier.fillMaxWidth().onFocusChanged { field.focused = it.isFocused }.semantics {
-            contentDescription = description
-            val type = look.kind.contentType
-            if (type != null) contentType = type
-            when (look.valid) {
-                true -> stateDescription = "Valid"
-                false -> error("Not valid")
-                null -> Unit
+        modifier
+            .fillMaxWidth()
+            .reportingTouches(field)
+            .onFocusChanged { field.focused = it.isFocused }
+            .semantics {
+                contentDescription = description
+                val type = look.kind.contentType
+                if (type != null) contentType = type
+                when (look.valid) {
+                    true -> stateDescription = "Valid"
+                    false -> error("Not valid")
+                    null -> Unit
+                }
             }
-        }
     val decorator =
         TextFieldDecorator { input ->
             Row(Modifier.inputFrame(onRemove != null || password), verticalAlignment = Alignment.CenterVertically) {

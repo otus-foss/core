@@ -32,7 +32,8 @@
 - Design system: an `InfoStrip` that changes height, such as when its button leaves a line of its
   own, eases into it with its bottom edge in place, and a button that goes fades out.
 - Design system: an `InputBox`, and so an `InputField`, whose text does not fit fades on the side
-  where it is hidden. It follows its cursor, which the fade never covers.
+  where it is hidden. It follows its cursor, which the fade never covers, and a tap leaves the text
+  under the finger.
 - Design system: `GroupRow` takes a null `onClick` for a row that does nothing, which is then no button.
 - Design system: a sheet's title stays clear of its header actions, such as beside a worded Save at a
   large text size.

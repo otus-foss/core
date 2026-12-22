@@ -12,8 +12,10 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performKeyInput
@@ -182,6 +184,38 @@ class InputBoxCursorTest {
         assertCursor(0.75f..1f)
     }
 
+    @Test
+    fun aCursorMovedWhileAFingerDragsStillKeepsClearOfTheEdgeAfterwards() {
+        field()
+        select(0)
+        select(45)
+        val usual = cursorAt()
+        node().performTouchInput {
+            down(center)
+            moveBy(Offset(viewConfiguration.touchSlop + 16.dp.toPx(), 0f))
+        }
+        // Out of view under the drag, whose scroll refuses the field's own.
+        select(0)
+        node().performTouchInput { up() }
+        select(45)
+        assertEquals(usual, cursorAt(), absoluteTolerance = 0.01f)
+    }
+
+    @Test
+    fun tapsOnOneSpotNearAnEdgeLeaveTheTextUnderTheFinger() {
+        field()
+        press(Key.MoveHome)
+        val placed =
+            List(3) {
+                node().performTouchInput { click(Offset(right - 24.dp.toPx(), centerY)) }
+                compose.mainClock.advanceTimeBy(1_000)
+                node().fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]
+            }
+        assertEquals(1, placed.distinct().size, "one spot put the cursor at $placed")
+    }
+
+    private fun select(at: Int) = node().performTextInputSelection(TextRange(at))
+
     private fun field(
         kind: InputKind = InputKind.Text,
         direction: LayoutDirection = LayoutDirection.Ltr,
@@ -207,6 +241,12 @@ class InputBoxCursorTest {
 
     /** The cursor is drawn in its own color, unfaded, [within] that share of the field's width. */
     private fun assertCursor(within: ClosedFloatingPointRange<Float> = 0f..1f) {
+        val share = cursorAt()
+        assertTrue(share in within, "cursor at $share of the width, not in $within")
+    }
+
+    /** Where the cursor is drawn in its own color, as a share of the field's width. */
+    private fun cursorAt(): Float {
         val image = node().captureToImage().toPixelMap()
         val cursor = OtusPalette.Otus.accentLight
         val at =
@@ -219,7 +259,7 @@ class InputBoxCursorTest {
                 }
             }
         assertTrue(at != null, "no cursor in view")
-        assertTrue(at.toFloat() / image.width in within, "cursor at $at of ${image.width}, not in $within")
+        return at.toFloat() / image.width
     }
 
     private companion object {
