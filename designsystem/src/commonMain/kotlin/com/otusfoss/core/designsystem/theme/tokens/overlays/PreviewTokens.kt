@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 
 /** The card a held row opens over its list, and the menu that belongs to it; see PreviewOverlay. */
 internal object PreviewTokens {
@@ -24,6 +25,9 @@ internal object PreviewTokens {
 
     /** The fade over the card's bottom edge, where its content is cut. */
     val fade: Dp = Sizes.edgeFade
+
+    /** The fade under the card's header, no taller than the space a body leaves above its first line. */
+    val topFade: Dp = PageTokens.pageInset
 
     /** How far the card has opened, from 0 to 1, when it is solid; before that it fades in over its row. */
     const val SOLID: Float = 0.3f

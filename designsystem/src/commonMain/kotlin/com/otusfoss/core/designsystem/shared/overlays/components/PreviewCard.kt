@@ -74,22 +74,25 @@ internal fun <T> PreviewCardSurface(
                         onClick = onOpen,
                     ),
                 ) { card.header(item) }
-                Box(Modifier.weight(1f, fill = false).fillMaxWidth().fadeCutEdge()) { card.body(item) }
+                Box(Modifier.weight(1f, fill = false).fillMaxWidth().fadeCutEdges()) { card.body(item) }
             }
         }
     }
 }
 
-/** Fades the bottom edge into the card's color, by color since a web view cannot fade by its own opacity. */
-private fun Modifier.fadeCutEdge(): Modifier =
+/** Fades both edges into the card's color, by color since a web view cannot fade by its own opacity. */
+private fun Modifier.fadeCutEdges(): Modifier =
     drawWithContent {
         drawContent()
-        val fade = PreviewTokens.fade.toPx().coerceAtMost(size.height)
-        val color = OtusColors.bgRegular
-        val top = size.height - fade
+        val solid = OtusColors.bgRegular
+        val clear = solid.copy(alpha = 0f)
+        val top = PreviewTokens.topFade.toPx().coerceAtMost(size.height)
+        drawRect(Brush.verticalGradient(listOf(solid, clear), startY = 0f, endY = top), size = size.copy(height = top))
+        val bottom = PreviewTokens.fade.toPx().coerceAtMost(size.height)
+        val start = size.height - bottom
         drawRect(
-            Brush.verticalGradient(listOf(color.copy(alpha = 0f), color), startY = top, endY = size.height),
-            topLeft = Offset(0f, top),
+            Brush.verticalGradient(listOf(clear, solid), startY = start, endY = size.height),
+            topLeft = Offset(0f, start),
         )
     }
 
