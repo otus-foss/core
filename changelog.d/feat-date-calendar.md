@@ -1,0 +1,1 @@
+- Design system: an `InputBox`, and so an `InputField`, whose text does not fit fades on the side where it is hidden.

@@ -1,12 +1,14 @@
 package com.otusfoss.core.designsystem.shared.input.elements
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.LocalContentColor
@@ -33,10 +35,12 @@ import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_error
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
+import com.otusfoss.core.designsystem.shared.controls.elements.sidewaysFade
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.shapes.darkSurface
+import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
@@ -54,6 +58,18 @@ internal fun Modifier.inputFrame(endsWithButton: Boolean): Modifier {
         .heightIn(min = Sizes.touchTarget)
         .darkSurface(shape)
         .padding(start = SheetTokens.gap, end = if (endsWithButton) Spacing.iconGap else SheetTokens.gap)
+}
+
+/**
+ * A [field] as wide as its text inside a sideways scroll, which follows the cursor, so each side
+ * fades only while text is hidden past it.
+ */
+@Composable
+private fun FadingSides(field: @Composable () -> Unit) {
+    val scroll = rememberScrollState()
+    Box(Modifier.sidewaysFade(scroll, ControlTokens.labelFade), propagateMinConstraints = true) {
+        Box(Modifier.horizontalScroll(scroll), propagateMinConstraints = true) { field() }
+    }
 }
 
 /** A field's `text2` icon before its text, such as a note's. */
@@ -148,7 +164,7 @@ internal fun InputBox(
                 if (icon != null) InputIcon(icon)
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) Text(look.placeholder, style = style, color = OtusColors.text3, maxLines = 1)
-                    field()
+                    FadingSides(field)
                 }
                 val valid = look.valid
                 if (valid != null) ValidityMark(valid)

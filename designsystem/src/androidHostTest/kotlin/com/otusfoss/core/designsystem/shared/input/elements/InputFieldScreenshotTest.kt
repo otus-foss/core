@@ -1,14 +1,23 @@
 package com.otusfoss.core.designsystem.shared.input.elements
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher.Companion.keyIsDefined
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
+import com.otusfoss.core.designsystem.theme.OtusTheme
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class InputFieldScreenshotTest {
@@ -48,6 +57,16 @@ class InputFieldScreenshotTest {
         compose.screenshot("input_field_long_value") {
             InputField("Server", "https://jmap.mail.analytical-engine.example.com/.well-known/jmap", {}, WIDTH)
         }
+
+    @Test
+    fun typingPastTheEndScrollsToTheCursor() {
+        var value by mutableStateOf("")
+        compose.setContent { OtusTheme { InputField("Title", value, { value = it }, WIDTH) } }
+        compose.onNodeWithContentDescription("Title").performTextInput("Walkthrough of the autumn exhibition with Nina")
+        compose.waitForIdle()
+        val scroll = compose.onNode(keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
+        assertTrue(scroll.fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange].value() > 0f)
+    }
 
     @Test
     fun valid() =
