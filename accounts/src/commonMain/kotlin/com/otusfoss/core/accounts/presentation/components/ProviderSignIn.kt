@@ -24,6 +24,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
 import com.otusfoss.core.designsystem.shared.pages.components.PageNote
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
@@ -47,7 +48,8 @@ internal fun ProviderSignIn(
             is ConnectStatus.Failed -> "Try again"
             else -> "Sign in with ${provider.name}"
         }
-    Column {
+    // More room than between fields, so this reads as another way in and not as part of the form.
+    Column(Modifier.padding(bottom = Spacing.xl)) {
         ActionButton(label, { state.signIn(provider) }, Modifier.fillMaxWidth(), enabled = enabled) {
             // A server's name can be long enough to wrap, and a wrapped label must stay centered.
             Text(

@@ -9,6 +9,7 @@ import com.otusfoss.core.jmap.oauth.OAuthClient
 import com.otusfoss.core.storage.InMemoryStringMapStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -25,15 +26,22 @@ class SignInSetup(
         object : Clock {
             override fun now(): Instant = now
         }
+    private val background = Job()
     val accounts =
         JmapAccountRepository(
             server.client,
             JmapConnections(server.client, logins),
             logins,
             MailService,
-            background = CoroutineScope(Dispatchers.Unconfined),
+            background = CoroutineScope(Dispatchers.Unconfined + background),
         )
     val signIns = newProcess()
+
+    /** The tokens the server was asked to revoke, once every such request is done. */
+    suspend fun revoked(): List<String?> {
+        background.children.forEach { it.join() }
+        return server.revoked
+    }
 
     fun newProcess() =
         OAuthSignIns(

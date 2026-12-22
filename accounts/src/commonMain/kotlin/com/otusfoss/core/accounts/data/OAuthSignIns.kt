@@ -72,7 +72,7 @@ public class OAuthSignIns(
             if (pending == null) {
                 ConnectFailure.ClientRefused
             } else {
-                forget()
+                cancel()
                 lock.withLock { waiting.write(pending) }
                 ConnectFailure.SignInUnfinished.takeUnless { browser.open(pending.pageUrl()) }
             }
@@ -85,9 +85,7 @@ public class OAuthSignIns(
         val declared = app.declared.firstOrNull { it.provider == provider }
         val server = declared?.server ?: serverOf(provider.sessionUrl) ?: return null
         return PendingSignIn(
-            provider.id,
-            provider.name,
-            provider.sessionUrl,
+            provider,
             server,
             clientId = declared?.clientId ?: oauth.register(server, app.appName, redirectUri, server.scopes),
             redirectUri,
@@ -136,7 +134,7 @@ public class OAuthSignIns(
         try {
             val outcome =
                 accounts.connector.connect(
-                    pending.sessionUrl,
+                    pending.provider.sessionUrl,
                     username = null,
                     grant.auth(),
                     pending.trustedOrigins,
@@ -159,9 +157,7 @@ public class OAuthSignIns(
         return FinishedSignIn(pending.provider, connect(pending.trusting(origin), grant))
     }
 
-    override suspend fun cancel(): Unit = forget()
-
-    private suspend fun forget() {
+    override suspend fun cancel() {
         val unused =
             lock.withLock {
                 if (waiting.read() != null) waiting.write(null)

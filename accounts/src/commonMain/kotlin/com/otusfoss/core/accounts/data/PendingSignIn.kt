@@ -17,9 +17,7 @@ import kotlin.uuid.Uuid
 /** A sign-in that waits for the browser, with all it takes to check and finish it (RFC 8252). */
 @Serializable
 internal class PendingSignIn(
-    val providerId: String,
-    val providerName: String,
-    val sessionUrl: String,
+    val provider: SignInProvider,
     val server: OAuthServer,
     val clientId: String,
     val redirectUri: String,
@@ -29,8 +27,6 @@ internal class PendingSignIn(
     /** Proves to the token endpoint that this app started the sign-in (RFC 7636). */
     val verifier: String = secret() + secret(),
 ) {
-    val provider: SignInProvider get() = SignInProvider(providerId, providerName, sessionUrl)
-
     fun pageUrl(): String =
         URLBuilder()
             .takeFrom(server.authorizationEndpoint)
@@ -48,9 +44,7 @@ internal class PendingSignIn(
     /** The same sign-in, whose tokens may also go to [origin]. */
     fun trusting(origin: String): PendingSignIn =
         PendingSignIn(
-            providerId,
-            providerName,
-            sessionUrl,
+            provider,
             server,
             clientId,
             redirectUri,

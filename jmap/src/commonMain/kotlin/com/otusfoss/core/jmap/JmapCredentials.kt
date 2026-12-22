@@ -12,6 +12,19 @@ internal interface JmapCredentials {
     suspend fun renewed(rejected: JmapAuth): JmapAuth?
 }
 
+/**
+ * Runs [block] once more with renewed credentials after a 401. The server did nothing for the
+ * refused request, so even one that changes something is safe to send again.
+ */
+internal suspend fun <T> JmapCredentials.authorized(block: suspend (JmapAuth) -> T): T {
+    val auth = current()
+    return try {
+        block(auth)
+    } catch (error: JmapException.Unauthorized) {
+        block(renewed(auth) ?: throw error)
+    }
+}
+
 /** A password or a token that stays the same until the user signs in again. */
 internal class FixedCredentials(
     private val auth: JmapAuth,

@@ -19,7 +19,7 @@ internal class OAuthDiscovery(
     private val http: OAuthHttp,
 ) {
     suspend fun server(sessionUrl: String): OAuthServer? {
-        val session = client.addressOf(sessionUrl)
+        val session = client.getFollowingRedirects(client.urls.parse(sessionUrl)) { null }.first
         val resource = http.getJson(session.wellKnown("oauth-protected-resource"))?.takeIf { it.covers(session) }
         val issuer = resource?.texts("authorization_servers")?.firstOrNull() ?: session.issuer()
         val metadata = http.getJson(client.urls.parse(issuer).wellKnown("oauth-authorization-server"))

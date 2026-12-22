@@ -195,7 +195,7 @@ class OAuthSignInsTest {
             startAtServer()
             server.acceptsItsTokens = false
             assertEquals(failed(ConnectFailure.ClientRefused), finish(browser.redirect("code=${server.code}")))
-            assertEquals(listOf<String?>("refresh-secret"), server.revoked)
+            assertEquals(listOf<String?>("refresh-secret"), setup.revoked())
             assertEquals(emptyList(), setup.logins.logins())
         }
 
@@ -212,7 +212,7 @@ class OAuthSignInsTest {
             reached.await()
             finishing.cancel()
             finishing.join()
-            assertEquals(listOf<String?>("refresh-secret"), server.revoked)
+            assertEquals(listOf<String?>("refresh-secret"), setup.revoked())
         }
 
     @Test
@@ -238,7 +238,7 @@ class OAuthSignInsTest {
                     .single()
                     .id
             setup.accounts.remove(id)
-            assertEquals(listOf<String?>("refresh-secret"), server.revoked)
+            assertEquals(listOf<String?>("refresh-secret"), setup.revoked())
             startAtServer()
             finish(browser.redirect("code=${server.code}"))
             server.isOffline = true
@@ -254,6 +254,6 @@ class OAuthSignInsTest {
                 assertIs<ConnectOutcome.Connected>(finish(browser.redirect("code=${server.code}")))
             }
             assertEquals(1, setup.logins.logins().size)
-            assertEquals(listOf<String?>("refresh-secret"), server.revoked)
+            assertEquals(listOf<String?>("refresh-secret"), setup.revoked())
         }
 }

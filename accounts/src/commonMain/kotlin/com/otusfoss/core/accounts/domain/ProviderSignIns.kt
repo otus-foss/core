@@ -1,8 +1,10 @@
 package com.otusfoss.core.accounts.domain
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
 
 /** Where the user can sign in on the provider's own page instead of typing a password into the app. */
+@Serializable
 public data class SignInProvider(
     /** Names the provider in the redirect address, so each has its own. */
     val id: String,

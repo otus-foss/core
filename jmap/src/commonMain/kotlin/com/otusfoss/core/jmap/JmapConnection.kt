@@ -21,19 +21,12 @@ public class JmapConnection internal constructor(
         trustedOrigins: Set<String> = emptySet(),
     ) : this(client, sessionUrl, FixedCredentials(auth), trustedOrigins)
 
-    private val lock = Mutex()
-    private var cached: JmapSession? = null
+    private val cache = SessionCache()
 
-    public suspend fun session(): JmapSession = authorized(::session)
+    public suspend fun session(): JmapSession = credentials.authorized(::session)
 
     private suspend fun session(auth: JmapAuth): JmapSession =
-        lock.withLock {
-            val current = cached
-            if (current != null) return@withLock current
-            val fetched = client.session(sessionUrl, auth, trustedOrigins)
-            cached = fetched
-            fetched
-        }
+        cache.get { client.session(sessionUrl, auth, trustedOrigins) }
 
     /** One request; returns the result of the call [build] returns. */
     public suspend fun <T> request(build: JmapRequestBuilder.() -> JmapCall<T>): T {
@@ -53,10 +46,7 @@ public class JmapConnection internal constructor(
         maxBytes: Long,
         name: String = DEFAULT_DOWNLOAD_NAME,
     ): JmapBlob =
-        withSession {
-            session,
-            auth,
-            ->
+        withSession { session, auth ->
             client.download(session, auth, accountId, blobId, mediaType, maxBytes, name)
         }
 
@@ -73,45 +63,39 @@ public class JmapConnection internal constructor(
     private suspend fun exchange(calls: List<JmapCall<*>>): JmapResponse =
         withSession { session, auth ->
             val response = client.send(session, auth, calls)
-            if (response.isOutdated(session)) invalidate(session)
+            if (response.isOutdated(session)) cache.drop(session)
             response
         }
 
     internal suspend fun <T> withSession(block: suspend (JmapSession, JmapAuth) -> T): T =
-        authorized { auth -> withSession(auth, block) }
-
-    /**
-     * Runs [block] once more with renewed credentials after a 401. The server did nothing for the
-     * refused request, so even one that changes something is safe to send again.
-     */
-    private suspend fun <T> authorized(block: suspend (JmapAuth) -> T): T {
-        val auth = credentials.current()
-        return try {
-            block(auth)
-        } catch (error: JmapException.Unauthorized) {
-            block(credentials.renewed(auth) ?: throw error)
+        credentials.authorized { auth ->
+            val session = session(auth)
+            try {
+                block(session, auth)
+            } catch (error: JmapException) {
+                // Never replay a failed mutation; refresh discovery on the caller's next attempt.
+                if (error.mayMeanStaleSession()) cache.drop(session)
+                throw error
+            }
         }
-    }
 
-    private suspend fun <T> withSession(
-        auth: JmapAuth,
-        block: suspend (JmapSession, JmapAuth) -> T,
-    ): T {
-        val session = session(auth)
-        return try {
-            block(session, auth)
-        } catch (error: JmapException) {
-            // Never replay a failed mutation; refresh discovery on the caller's next attempt.
-            if (error.mayMeanStaleSession()) invalidate(session)
-            throw error
-        }
-    }
+    public suspend fun invalidate(): Unit = cache.clear()
+}
 
-    private suspend fun invalidate(session: JmapSession) {
+/** The last session a server gave, fetched once however many requests wait for it. */
+private class SessionCache {
+    private val lock = Mutex()
+    private var cached: JmapSession? = null
+
+    suspend fun get(fetch: suspend () -> JmapSession): JmapSession =
+        lock.withLock { cached ?: fetch().also { cached = it } }
+
+    /** Forgets [session], but not a newer one that took its place. */
+    suspend fun drop(session: JmapSession) {
         lock.withLock { if (cached === session) cached = null }
     }
 
-    public suspend fun invalidate() {
+    suspend fun clear() {
         lock.withLock { cached = null }
     }
 }

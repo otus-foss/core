@@ -59,19 +59,27 @@ internal class OAuthRenewals(
         secret: String,
         saved: OAuthGrant,
     ): OAuthGrant {
-        val refreshToken = saved.refreshToken
-        if (refreshToken == null || guard.withLock { refused[loginId] } == refreshToken) {
-            throw JmapException.Unauthorized()
-        }
+        val refreshToken =
+            saved.refreshToken?.takeUnless { it == guard.withLock { refused[loginId] } }
+                ?: throw JmapException.Unauthorized()
         val renewed =
             try {
                 oauth.refresh(saved)
             } catch (error: JmapException.OAuthRefused) {
-                if (!error.endsTheGrant) throw JmapException.Unreachable(error)
-                guard.withLock { refused[loginId] = refreshToken }
-                throw JmapException.Unauthorized()
+                throw failure(loginId, refreshToken, error)
             }
         return keep(loginId, secret, renewed)
+    }
+
+    /** What the refusal [error] means for the login. A final one is remembered. */
+    private suspend fun failure(
+        loginId: String,
+        refreshToken: String,
+        error: JmapException.OAuthRefused,
+    ): JmapException {
+        if (!error.endsTheGrant) return JmapException.Unreachable(error)
+        guard.withLock { refused[loginId] = refreshToken }
+        return JmapException.Unauthorized()
     }
 
     /**

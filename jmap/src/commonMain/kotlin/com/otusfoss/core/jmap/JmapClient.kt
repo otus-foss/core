@@ -99,11 +99,8 @@ public class JmapClient(
             .second
             .looksLikeSession()
 
-    /** Where [url] leads after its redirects, asked without credentials. */
-    internal suspend fun addressOf(url: String): Url = getFollowingRedirects(urls.parse(url)) { null }.first
-
     /** The URL that finally answered a GET of [start], and its answer; [auth] picks each hop's credentials. */
-    private suspend fun getFollowingRedirects(
+    internal suspend fun getFollowingRedirects(
         start: Url,
         auth: (Url) -> JmapAuth?,
     ): Pair<Url, RawResponse> {
