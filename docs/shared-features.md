@@ -139,8 +139,8 @@ installed app has its own store; sharing the library does not share credentials.
 `AccountsState.offers` asks for them, and `OfferedAccountsAction` shows those that are not connected yet: one as a
 "Continue as" button, several as a `DockedCard` to pick from, with all of them picked at first. The app passes the
 avatars, as for the account page. Connecting copies each login in turn, and one that fails does not stop the rest.
-The first that fails fills the form, so it is explained and can be corrected in the same place. Mail offers its
-logins and Calendar's first run shows them; see [decision 0023](decisions/0023-copy-mail-sign-in.md).
+The first that fails fills the form, so it is explained and can be corrected in the same place. Each app
+offers its logins, and `ConnectStep`, the sign-in step of both first runs, shows the other's; see [decision 0023](decisions/0023-copy-sign-in.md).
 
 Saved mail accounts discover sending addresses through `Identity/get`, following
 [RFC 8621, section 6](https://www.rfc-editor.org/rfc/rfc8621.html#section-6). Discovery checks

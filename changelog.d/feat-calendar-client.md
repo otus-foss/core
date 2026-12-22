@@ -120,7 +120,7 @@
 - JMAP: `LoginProvider` offers an app's logins to the other Otus app, and `AppLoginOffers` reads them. Each checks the
   other's app id and signing key. See decision 0023.
 - Accounts: `AccountsState` takes `OfferedAccounts`, and `OfferedAccountsAction` signs in to one of them on
-  a tap, or to several picked in a card.
+  a tap, or to several picked in a card. `ConnectStep` is the sign-in step of each app's first run, with them in it.
 - Design system: `DockedCard` is a card with a bar docked to its top or bottom edge, and `DockedCardButton` makes
   the bar a button.
 - Design system: `isShortWindow` says when tall parts that stay in place belong in the scrolling part of a page.
