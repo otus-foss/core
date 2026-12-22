@@ -6,17 +6,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.min
 import com.otusfoss.core.designsystem.theme.tokens.calendar.DateRoomTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
- * The heights the week and the month come to at the user's text size, from the [letter] and the
- * [number] lines' heights.
+ * The heights the week, the month, and the year come to at the user's text size, from the [letter],
+ * the [number], and the [miniTitle] lines' heights, and the least legible [miniDay] of the year.
  */
 @Immutable
 internal data class DateSizes(
     val letter: Dp,
     val number: Dp,
+    val miniTitle: Dp,
+    val miniDay: Dp,
 ) {
     /** A week strip day's fill, around its letter, number, and dots. */
     val stripFill: Dp =
@@ -32,12 +35,31 @@ internal data class DateSizes(
 
     /** The weekday letters and [rows] weeks. */
     fun grid(rows: Int): Dp = weekdays + DateRoomTokens.weekdaysGap + pitch * rows - DateRoomTokens.rowGap
+
+    /** The least the year takes: its rows of months with every day still legible. */
+    val year: Dp =
+        DateRoomTokens.yearTop +
+            (
+                DateRoomTokens.miniTitleTop + miniTitle + DateRoomTokens.miniTitleGap +
+                    miniDay * DateRoomTokens.MONTH_ROWS + DateRoomTokens.miniBottom
+            ) * DateRoomTokens.YEAR_ROWS
 }
 
 @Composable
 internal fun rememberDateSizes(): DateSizes {
     val density = LocalDensity.current
     return remember(density) {
-        with(density) { DateSizes(DateRoomTokens.letterLineHeight.toDp(), TypeScale.bodyLineHeight.toDp()) }
+        with(density) {
+            DateSizes(
+                letter = DateRoomTokens.letterLineHeight.toDp(),
+                number = TypeScale.bodyLineHeight.toDp(),
+                miniTitle = DateRoomTokens.miniTitleLineHeight.toDp(),
+                miniDay =
+                    min(
+                        max(DateRoomTokens.miniDayMinHeight, TypeScale.badge.toDp()),
+                        DateRoomTokens.miniDayHeight,
+                    ),
+            )
+        }
     }
 }

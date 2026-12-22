@@ -30,8 +30,8 @@ import kotlinx.datetime.LocalDateTime
  * above it, [today] in the accent color.
  *
  * Tapping a block runs [onBlock] with its id, and holding it opens its [blockActions]. Holding an
- * empty time runs [onHold] with it, rounded down to a quarter hour. [scroll] moves the hours;
- * [rememberTimeGridScroll] makes one.
+ * empty time runs [onHold] with it, rounded down to a quarter hour. [scroll] holds how far the hours
+ * are scrolled, so grids that share it keep the same hour in view; [rememberTimeGridScroll] makes one.
  * [contentPadding] keeps the last hour clear of what floats over it, such as the action bar.
  */
 @Composable
@@ -50,6 +50,7 @@ public fun TimeGrid(
     val gutter = gutterWidth()
     val wholeDays = remember(days, blocks) { blocks.wholeDaySpans(days) }
     val several = days.size > 1
+    val hours = rememberPageScroll(scroll)
     val card: @Composable (GridBlock, Dp, Int) -> Unit = { block, height, readAt ->
         GridBlockButton(block, height, readAt, blockActions(block.id)) { onBlock(block.id) }
     }
@@ -60,8 +61,8 @@ public fun TimeGrid(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .fadeEdges(scroll, TimeGridTokens.fade)
-                .verticalScroll(scroll),
+                .fadeEdges(hours, TimeGridTokens.fade)
+                .verticalScroll(hours),
         ) {
             Row(
                 Modifier

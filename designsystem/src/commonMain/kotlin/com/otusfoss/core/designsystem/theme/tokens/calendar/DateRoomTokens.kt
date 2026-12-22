@@ -65,6 +65,12 @@ public object DateRoomTokens {
     public val miniTitleTop: Dp = 9.dp
     public val miniTitleGap: Dp = 9.dp
     public val miniDayHeight: Dp = 18.dp
+
+    /** The least legible day of the year. A window too short for that scrolls. */
+    public val miniDayMinHeight: Dp = 12.dp
+
+    /** How far under the year's stop a month that does not fit rests, so a drag still tells them apart. */
+    public val shortStopStep: Dp = 32.dp
     public val miniBottom: Dp = 9.dp
     public val miniFillRadius: Dp = CornerTokens.tiny
 

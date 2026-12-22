@@ -22,17 +22,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.otusfoss.core.designsystem.shared.controls.elements.LocalControlVisualBounds
+import com.otusfoss.core.designsystem.shared.controls.elements.drawEdgeFade
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -146,23 +141,4 @@ internal fun PanelChipRail(
             horizontalArrangement = Arrangement.spacedBy(Spacing.inlineGap),
         ) { content() }
     }
-}
-
-internal fun DrawScope.drawEdgeFade(
-    strength: Float,
-    fade: Float,
-    atEnd: Boolean,
-) {
-    if (strength == 0f) return
-    val edge = Color.Black.copy(alpha = 1f - strength)
-    drawRect(
-        Brush.horizontalGradient(
-            if (atEnd) listOf(Color.Black, edge) else listOf(edge, Color.Black),
-            startX = if (atEnd) size.width - fade else 0f,
-            endX = if (atEnd) size.width else fade,
-        ),
-        topLeft = Offset(if (atEnd) size.width - fade else 0f, 0f),
-        size = Size(fade, size.height),
-        blendMode = BlendMode.DstIn,
-    )
 }

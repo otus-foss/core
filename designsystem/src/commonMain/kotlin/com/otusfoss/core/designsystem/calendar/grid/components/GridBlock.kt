@@ -8,7 +8,7 @@ import kotlinx.datetime.LocalDateTime
  * One event in a [TimeGrid] or an [AvailabilityGrid], from [start] until [end] in local time. A
  * [wholeDay] one runs to the midnight after its last day. [description] is all a screen reader says
  * of it, such as "Client call, 11:15 to 11:55, Work". A [proposed] one is not accepted yet, so only
- * its outline shows.
+ * its outline shows, and a screen reader hears "proposed" after the description.
  */
 @Immutable
 public data class GridBlock(
@@ -28,7 +28,10 @@ public enum class Overlap {
     /** Side by side, each as wide as the others. */
     Beside,
 
-    /** Each on top of the earlier one, moved in from it. Those that start together stand side by side. */
+    /**
+     * Each on top of the earlier one, moved in from it. Those that start together, or so close that
+     * one would cut through the other's title, stand side by side.
+     */
     Inset,
 }
 

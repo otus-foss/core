@@ -38,7 +38,10 @@ internal object TimeGridTokens {
     const val INSET: Float = 0.12f
     const val MOST_INSETS: Int = 4
 
-    /** Blocks that start closer than this stand side by side, since one on the other would hide a title. */
+    /**
+     * Blocks that start closer than this stand side by side, since one on the other would hide a
+     * title. Larger text takes more.
+     */
     const val SHARED_START_MINUTES: Int = 15
 
     /** A column's name above the grid, and the room below it. */

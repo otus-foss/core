@@ -24,6 +24,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.Test
 
+private const val LANDSCAPE_PHONE = "w800dp-h360dp-xhdpi"
+
 /** The panel with its room of days at every stop and in between, at the size of the design screens. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h892dp-xhdpi")
@@ -83,6 +85,14 @@ class DateRoomScreenshotTest {
 
     @Test
     fun black() = shot("date_room_black", palette = ThemeChoice(ThemeBase.Black).palette)
+
+    @Test
+    @Config(qualifiers = LANDSCAPE_PHONE)
+    fun landscapeMonth() = shot("date_room_landscape_month", open = { show(DateStop.Month) })
+
+    @Test
+    @Config(qualifiers = LANDSCAPE_PHONE)
+    fun landscapeYear() = shot("date_room_landscape_year", open = { show(DateStop.Year) })
 
     private fun shot(
         name: String,

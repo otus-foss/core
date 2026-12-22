@@ -19,12 +19,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
 import com.otusfoss.core.designsystem.calendar.month.elements.DateGeometry
+import com.otusfoss.core.designsystem.calendar.month.elements.DateGlyphs
 import com.otusfoss.core.designsystem.calendar.month.elements.DatePage
 import com.otusfoss.core.designsystem.calendar.month.elements.DatePose
 import com.otusfoss.core.designsystem.calendar.month.elements.DateScene
 import com.otusfoss.core.designsystem.calendar.month.elements.YearGeometry
 import com.otusfoss.core.designsystem.calendar.month.elements.drawDates
-import com.otusfoss.core.designsystem.calendar.month.elements.rememberDateGlyphs
 import com.otusfoss.core.designsystem.calendar.month.elements.rememberDateSizes
 import com.otusfoss.core.designsystem.shared.dates.elements.startOfWeek
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -53,17 +53,20 @@ internal class DateTaps(
     val turns: List<CustomAccessibilityAction> = emptyList(),
 )
 
-/** One drawn page of the week, month, or year, with its tappable days or months over it. */
+/**
+ * One drawn page of the week, month, or year, with its tappable days or months over it. The caller
+ * measures the [glyphs] above its pages, which change their keys as the panel opens.
+ */
 @Composable
 internal fun DatePageView(
     page: DatePage,
     dates: CalendarDates,
     stage: DateStage,
+    glyphs: DateGlyphs,
     taps: DateTaps,
     modifier: Modifier = Modifier,
 ) {
     val sizes = rememberDateSizes()
-    val glyphs = rememberDateGlyphs()
     val scene = remember(page, dates, sizes, glyphs) { DateScene(page, dates, sizes, glyphs) }
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -92,13 +95,11 @@ internal class DatePoses(
     ): DatePose {
         val position = stage.position()
         val grid = DateGeometry(density, scene.sizes, width, rtl, stage.side, stage.top, scene.focusRow)
-        val (year, titleLine) =
-            with(density) {
-                (stage.yearHeight?.toPx() ?: height) to DateRoomTokens.miniTitleLineHeight.toDp()
-            }
+        // Never less than legible months take: what does not fit is scrolled to.
+        val year = with(density) { maxOf(stage.yearHeight?.toPx() ?: height, scene.sizes.year.toPx()) }
         return DatePose(
             grid,
-            YearGeometry(density, grid, scene.monthIndex, year, titleLine),
+            YearGeometry(density, grid, scene.monthIndex, year, scene.sizes.miniTitle),
             open = position.coerceIn(0f, 1f),
             shrunk = (position - 1f).coerceIn(0f, 1f),
             selectionStart = selectionStart,

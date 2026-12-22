@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.otusfoss.core.dateformat.fullName
+import com.otusfoss.core.designsystem.calendar.month.elements.monthNumber
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_left
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
@@ -144,8 +145,7 @@ private fun PillLabel(
 ) {
     // The box keeps the name at the start: the rolling text centers itself in the room it is given.
     Box(modifier.padding(vertical = Spacing.xs)) {
-        val order = month.year * MONTHS + month.month.ordinal
-        AnimatedText(name, order, style = panelTextStyle(), textAlign = TextAlign.Start)
+        AnimatedText(name, month.monthNumber, style = panelTextStyle(), textAlign = TextAlign.Start)
     }
 }
 
@@ -166,5 +166,3 @@ private fun RowScope.TodayButton(onToday: (() -> Unit)?) {
         )
     }
 }
-
-private const val MONTHS = 12

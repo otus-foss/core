@@ -1,9 +1,11 @@
 package com.otusfoss.core.designsystem.calendar.month.components
 
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -12,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
 import com.otusfoss.core.designsystem.calendar.month.elements.monthWeeks
 import com.otusfoss.core.designsystem.calendar.month.elements.pageOf
+import com.otusfoss.core.designsystem.calendar.month.elements.rememberDateGlyphs
 import com.otusfoss.core.designsystem.calendar.month.elements.rememberDateSizes
 import com.otusfoss.core.designsystem.calendar.month.elements.selectionFrom
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -31,6 +34,7 @@ public fun WeekStrip(
 ) {
     val stage = remember { DateStage({ 0f }) }
     val height = rememberDateSizes().strip
+    val glyphs = rememberDateGlyphs()
     DateSlider(
         pageOf(dates.selected.start.yearMonth, dates.selected, dates.weekStart),
         dateTurns(DateStop.Week, dates),
@@ -38,7 +42,7 @@ public fun WeekStrip(
         modifier.fillMaxWidth().height(height),
     ) { page, turns ->
         val taps = DateTaps(onDay = { onSelect(dates.selectionFrom(it)) }, turns = turns)
-        DatePageView(page, dates.copy(selected = page.selected), stage, taps)
+        DatePageView(page, dates.copy(selected = page.selected), stage, glyphs, taps)
     }
 }
 
@@ -58,6 +62,7 @@ public fun MonthGrid(
     val sizes = rememberDateSizes()
     val stage = remember { DateStage({ 1f }, side = 0.dp, top = 0.dp) }
     val height by animateDpAsState(sizes.grid(monthWeeks(month, dates.weekStart).size), motionTween(), "Month height")
+    val glyphs = rememberDateGlyphs()
     DateSlider(
         pageOf(month, dates.selected, dates.weekStart),
         dateTurns(DateStop.Month, dates),
@@ -72,13 +77,14 @@ public fun MonthGrid(
                 },
                 turns = turns,
             )
-        DatePageView(page, dates, stage, taps)
+        DatePageView(page, dates, stage, glyphs, taps)
     }
 }
 
 /**
- * The twelve months of [month]'s year in the room it is given. A tap on a month gives [onShow] that
- * month, and a sideways swipe the same month a year on or back.
+ * The twelve months of [month]'s year in the room it is given, which scrolls them when they would
+ * not be legible in it. A tap on a month gives [onShow] that month, and a sideways swipe the same
+ * month a year on or back.
  */
 @Composable
 public fun YearGrid(
@@ -88,11 +94,17 @@ public fun YearGrid(
     modifier: Modifier = Modifier,
 ) {
     val stage = remember { DateStage({ 2f }, top = 0.dp) }
-    Box(modifier) {
+    val least = rememberDateSizes().year
+    val scroll = rememberScrollState()
+    val glyphs = rememberDateGlyphs()
+    BoxWithConstraints(modifier) {
         DateSlider(
             pageOf(month, dates.selected, dates.weekStart),
             dateTurns(DateStop.Year, dates),
             onTurn = { onShow(it.month) },
-        ) { page, turns -> DatePageView(page, dates, stage, DateTaps(onMonth = onShow, turns = turns)) }
+            if (maxHeight < least) Modifier.verticalScroll(scroll).height(least) else Modifier,
+        ) { page, turns ->
+            DatePageView(page, dates, stage, glyphs, DateTaps(onMonth = onShow, turns = turns))
+        }
     }
 }

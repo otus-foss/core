@@ -15,3 +15,5 @@
 - Design system: `ActionBar` takes `tabs`, a `BarTabs`, for labelled places such as a calendar's
   views in place of its icon group.
 - Design system: a `view_3_days` symbol.
+- Design system: a sidebar entry's label that does not fit fades out, also in Mail.
+- Design system: a `FormField` whose text does not fit fades on the side where it is hidden.

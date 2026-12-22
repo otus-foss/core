@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.calendar.month.components
 
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -12,7 +13,9 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
 import com.otusfoss.core.designsystem.calendar.month.elements.monthDays
 import com.otusfoss.core.designsystem.calendar.month.elements.pageOf
+import com.otusfoss.core.designsystem.calendar.month.elements.rememberDateGlyphs
 import com.otusfoss.core.designsystem.calendar.month.elements.selectionFrom
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.yearMonth
@@ -42,8 +45,8 @@ public fun DateRoom(
     val level by remember(expansion) {
         derivedStateOf {
             when {
-                expansion.position > YEAR_SHOWS -> DateStop.Year
-                expansion.position > 0f -> DateStop.Month
+                expansion.heldPosition > YEAR_SHOWS -> DateStop.Year
+                expansion.heldPosition > 0f -> DateStop.Month
                 else -> DateStop.Week
             }
         }
@@ -57,7 +60,12 @@ public fun DateRoom(
         onBackCompleted = expansion::collapse,
     )
     LaunchedEffect(shown, month) { if (shown != month) onShow(shown) }
-    val stage = remember(state) { DateStage({ expansion.position }, yearHeight = state.yearHeight) }
+    // Each stop of a room that scrolls starts at its top.
+    val scroll = rememberScrollState()
+    val toTop = motionTween<Float>()
+    LaunchedEffect(stop) { scroll.animateScrollTo(0, toTop) }
+    val stage = remember(state) { DateStage({ expansion.heldPosition }, yearHeight = state.yearHeight) }
+    val glyphs = rememberDateGlyphs()
     DateSlider(
         pageOf(shown, dates.selected, dates.weekStart),
         dateTurns(level, dates),
@@ -65,7 +73,7 @@ public fun DateRoom(
             if (level == DateStop.Week) onSelect(turned.selected)
             onShow(turned.month)
         },
-        modifier,
+        modifier.scrollWhenShort(scroll, state.scrolls) { state.short(expansion.heldPosition) },
     ) { page, turns ->
         val taps =
             DateTaps(
@@ -79,7 +87,7 @@ public fun DateRoom(
                 },
                 turns = turns,
             )
-        DatePageView(page, dates.copy(selected = page.selected), stage, taps)
+        DatePageView(page, dates.copy(selected = page.selected), stage, glyphs, taps)
     }
 }
 

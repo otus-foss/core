@@ -5,7 +5,9 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -21,8 +23,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.Density
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import kotlinx.datetime.LocalDate
@@ -43,6 +48,7 @@ class TimeGridTest {
 
     private val wednesday = DemoGrid.wednesday
     private val early = meeting("Night train", "02:00", "03:00")
+    private val late = meeting("Night owl", "22:00", "23:00")
     private val opened = mutableListOf<String>()
     private val held = mutableListOf<LocalDateTime>()
     private val scroll = ScrollState(0)
@@ -163,6 +169,69 @@ class TimeGridTest {
     }
 
     @Test
+    fun pagingAtTheEndOfTheDayKeepsTheHourPastAPageWithLessRoom() {
+        val before = pageFromTheEndOfADayWithAWholeDayRow()
+        compose.onRoot().performTouchInput { swipeRight() }
+        assertEquals(before, lateTop())
+    }
+
+    @Test
+    fun scrollingOnThePageWithLessRoomMovesTheOtherPagesToo() {
+        val before = pageFromTheEndOfADayWithAWholeDayRow()
+        compose.onRoot().performTouchInput { swipeDown(startY = centerY, endY = centerY + 300f) }
+        val chosen = compose.runOnIdle { scroll.value }
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.runOnIdle { assertEquals(chosen, scroll.value) }
+        assertTrue(lateTop() > before)
+    }
+
+    /**
+     * Shows Wednesday, which has a whole-day row, scrolls it to the end of the day, and pages on to
+     * Thursday, which has none. Gives where Wednesday's late event stood.
+     */
+    private fun pageFromTheEndOfADayWithAWholeDayRow(): Float {
+        val fair = DemoGrid.wholeDays("Fair", FolderColor.Teal, wednesday, until = LocalDate(2026, 10, 15))
+        lateinit var pager: PagerState
+        compose.setContent {
+            pager = rememberPagerState { 2 }
+            HorizontalPager(pager) { Grid(listOf(late, fair), listOf(DemoGrid.threeDays[it])) }
+        }
+        repeat(SWIPES_TO_THE_END) { compose.onRoot().performTouchInput { swipeUp() } }
+        val top = lateTop()
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.runOnIdle { assertEquals(1, pager.currentPage) }
+        return top
+    }
+
+    private fun lateTop(): Float {
+        compose.waitForIdle()
+        return compose
+            .onNodeWithContentDescription(late.description)
+            .fetchSemanticsNode()
+            .positionInRoot.y
+    }
+
+    @Test
+    fun aProposedBlockIsReadAsProposed() {
+        val offer = DemoGrid.event("Offer", null, FolderColor.Blue, wednesday, "09:00", "10:00", proposed = true)
+        show(listOf(offer))
+        compose.onNodeWithContentDescription("${offer.description}, proposed").assertHasClickAction()
+    }
+
+    @Test
+    fun atLargeTextBlocksThatWouldCutATitleStandSideBySide() {
+        val walk = meeting("Walkthrough", "11:00", "12:00")
+        val call = meeting("Call", "11:15", "11:55")
+        compose.setContent {
+            val large = Density(LocalDensity.current.density, fontScale = 2f)
+            CompositionLocalProvider(LocalDensity provides large) { Grid(listOf(walk, call), DemoGrid.threeDays) }
+        }
+        val first = compose.onNodeWithContentDescription(walk.description).fetchSemanticsNode()
+        val later = compose.onNodeWithContentDescription(call.description).fetchSemanticsNode()
+        assertTrue(later.positionInRoot.x >= first.positionInRoot.x + first.size.width)
+    }
+
+    @Test
     fun theScrollStateOpensWithTheGivenTimeAtTheTop() {
         lateinit var opening: ScrollState
         compose.setContent { opening = rememberTimeGridScroll(LocalTime(8, 0)) }
@@ -181,4 +250,9 @@ class TimeGridTest {
         days: List<LocalDate>,
         actions: (id: String) -> List<UiAction> = { emptyList() },
     ) = TimeGrid(days, blocks, wednesday, scroll, { opened += it }, { held += it }, blockActions = actions)
+
+    private companion object {
+        /** More than enough swipes to reach midnight from the start of the day. */
+        const val SWIPES_TO_THE_END = 6
+    }
 }

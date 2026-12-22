@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.controls.elements.sidewaysFade
 import com.otusfoss.core.designsystem.shared.day.components.fadeEdges
 import com.otusfoss.core.designsystem.theme.tokens.content.TimeGridTokens
 import kotlinx.datetime.LocalDate
@@ -53,7 +54,7 @@ public fun AvailabilityGrid(
         val beside = Modifier.padding(start = gutter, end = TimeGridTokens.end)
         Column {
             val names = beside.fillMaxWidth().padding(bottom = TimeGridTokens.columnLabelGap)
-            Row(names.sidewaysFade(across).horizontalScroll(across)) {
+            Row(names.sidewaysFade(across, TimeGridTokens.sideFade).horizontalScroll(across)) {
                 columns.forEach { ColumnLabel(it.name, Modifier.width(width)) }
             }
             Box(
@@ -70,7 +71,7 @@ public fun AvailabilityGrid(
                         .height(dayHeight)
                         .hourLines(gutter)
                         .then(beside)
-                        .sidewaysFade(across)
+                        .sidewaysFade(across, TimeGridTokens.sideFade)
                         .horizontalScroll(across),
                 ) {
                     Row(Modifier.height(dayHeight).columnLines(columns.size)) {
