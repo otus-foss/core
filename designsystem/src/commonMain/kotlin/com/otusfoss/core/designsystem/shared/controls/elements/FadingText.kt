@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
@@ -16,7 +17,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * [text] that fades out at its right edge while it does not fit into [maxLines]. With [wholeWords],
- * a text that would have to break inside a word takes one line and fades instead.
+ * a text that would have to break inside a word takes one line and fades instead. [style] sets what the
+ * other parameters leave open, for text that takes its look from its surroundings.
  */
 @Composable
 internal fun FadingText(
@@ -28,6 +30,7 @@ internal fun FadingText(
     lineHeight: TextUnit = TextUnit.Unspecified,
     maxLines: Int = 1,
     wholeWords: Boolean = false,
+    style: TextStyle = panelTextStyle(),
 ) {
     var clipped by remember(text) { mutableStateOf(false) }
     var broke by remember(text, maxLines) { mutableStateOf(false) }
@@ -39,7 +42,7 @@ internal fun FadingText(
         fontSize = fontSize,
         fontWeight = fontWeight,
         lineHeight = lineHeight,
-        style = panelTextStyle(),
+        style = style,
         maxLines = lines,
         softWrap = lines > 1,
         overflow = TextOverflow.Clip,

@@ -1,7 +1,7 @@
 package com.otusfoss.core.designsystem.shared.feedback.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,7 +18,10 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.feedback.EmptyStateTokens
 import org.jetbrains.compose.resources.DrawableResource
 
-/** Centered, scrollable empty content with an optional action. */
+/**
+ * Centered empty content with an optional action. It scrolls when its height is bounded; inside a
+ * page that already scrolls, it takes its own height and the page scrolls it.
+ */
 @Composable
 public fun EmptyState(
     title: String,
@@ -27,9 +30,9 @@ public fun EmptyState(
     actionLabel: String? = null,
     onAction: () -> Unit = {},
 ) {
-    Box(Modifier.fillMaxSize().padding(EmptyStateTokens.inset), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(EmptyStateTokens.inset), contentAlignment = Alignment.Center) {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()),
+            modifier = if (constraints.hasBoundedHeight) Modifier.verticalScroll(rememberScrollState()) else Modifier,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(EmptyStateTokens.itemGap),
         ) {

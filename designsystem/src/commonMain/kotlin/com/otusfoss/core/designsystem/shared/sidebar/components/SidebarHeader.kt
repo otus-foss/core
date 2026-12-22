@@ -11,21 +11,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_settings
 import com.otusfoss.core.designsystem.resources.symbol_unfold_more
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -37,21 +38,21 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * The [Sidebar]'s header: [avatars], [title], and an optional [subtitle], then an unfold button
  * and Settings. Tapping the title or the unfold button calls [onPick], which opens a picker such
  * as a [ListSheet][com.otusfoss.core.designsystem.shared.overlays.components.ListSheet]; [pickLabel] names
- * that action for screen readers. It shares the context panel's header height, so the title lines
- * up with the page title.
+ * that action for screen readers. With nothing to choose from, pass null for [onPick]: the title is
+ * then plain text and the unfold button is gone. It shares the context panel's header height, so the
+ * title lines up with the page title.
  */
 @Composable
 public fun SidebarHeader(
     title: String,
     avatars: List<ChipAvatar>,
     pickLabel: String,
-    onPick: () -> Unit,
+    onPick: (() -> Unit)?,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
@@ -65,7 +66,9 @@ public fun SidebarHeader(
     ) {
         HeaderTitle(title, subtitle, avatars, pickLabel, onPick, Modifier.weight(1f))
         CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
-            IconButton(pickLabel, onPick, look = IconButtonLook.Plain) { Symbol(Res.drawable.symbol_unfold_more) }
+            if (onPick != null) {
+                IconButton(pickLabel, onPick, look = IconButtonLook.Plain) { Symbol(Res.drawable.symbol_unfold_more) }
+            }
             IconButton("Settings", onSettings, look = IconButtonLook.Plain) { Symbol(Res.drawable.symbol_settings) }
         }
     }
@@ -77,22 +80,32 @@ private fun HeaderTitle(
     subtitle: String?,
     avatars: List<ChipAvatar>,
     pickLabel: String,
-    onPick: () -> Unit,
+    onPick: (() -> Unit)?,
     modifier: Modifier,
 ) {
-    val interactions = remember { MutableInteractionSource() }
-    val shape = SmoothCornerShape(SidebarTokens.entryRadius)
     Row(
         modifier
             .fillMaxHeight()
             .padding(vertical = SidebarTokens.inset)
-            .clickable(interactions, indication = null, onClickLabel = pickLabel, role = Role.Button, onClick = onPick)
-            .clip(shape)
-            .controlPressFeedback(interactions, shape)
+            .pickButton(pickLabel, onPick)
             .padding(horizontal = SidebarTokens.entryPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SidebarTokens.entryPadding),
     ) { ScopeTitle(title, subtitle, avatars) }
+}
+
+/** Makes the title a button that opens the picker, unless there is nothing to pick. */
+@Composable
+private fun Modifier.pickButton(
+    pickLabel: String,
+    onPick: (() -> Unit)?,
+): Modifier {
+    if (onPick == null) return this
+    val interactions = remember { MutableInteractionSource() }
+    val shape = SmoothCornerShape(SidebarTokens.entryRadius)
+    return clickable(interactions, indication = null, onClickLabel = pickLabel, role = Role.Button, onClick = onPick)
+        .clip(shape)
+        .controlPressFeedback(interactions, shape)
 }
 
 /**
@@ -107,13 +120,12 @@ internal fun RowScope.ScopeTitle(
 ) {
     if (avatars.isNotEmpty()) SilentAvatarStack(avatars, SidebarTokens.headerAvatar)
     Column(Modifier.weight(1f)) {
-        Text(
+        FadingText(
             title,
             Modifier.semantics { heading() },
-            style = panelTextStyle(),
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            Color.Unspecified,
+            TextUnit.Unspecified,
+            FontWeight.SemiBold,
         )
         if (subtitle != null) SidebarDetail(subtitle)
     }
