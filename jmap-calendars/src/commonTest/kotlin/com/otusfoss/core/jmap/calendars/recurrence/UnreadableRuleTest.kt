@@ -79,5 +79,18 @@ class UnreadableRuleTest {
         assertEquals("2026-10-14T10:59:59", event.applying(patch).json["recurrenceRule"].untilText())
     }
 
+    @Test
+    fun anExcludedFirstEventDoesNotEmptyARuleThatRepeatsWithinADay() {
+        val event =
+            event(
+                """
+                {"start": "2026-10-14T09:00:00", "recurrenceRule": {"frequency": "hourly"},
+                 "recurrenceOverrides": {"2026-10-14T09:00:00": {"excluded": true}, "2026-10-14T11:00:00": {}}}
+                """,
+            )
+        val patch = checkNotNull(event.endedBefore(at("2026-10-14T11:00:00")))
+        assertEquals("2026-10-14T10:59:59", event.applying(patch).json["recurrenceRule"].untilText())
+    }
+
     private fun JsonElement?.untilText() = (this as? JsonObject)?.text("until")
 }

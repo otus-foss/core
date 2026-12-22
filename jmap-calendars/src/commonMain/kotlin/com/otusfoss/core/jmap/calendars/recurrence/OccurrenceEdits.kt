@@ -66,7 +66,8 @@ public fun CalendarEvent.excludedOccurrence(recurrenceId: LocalDateTime): JsonOb
  * would be left, so the event is destroyed instead.
  *
  * A rule this module does not expand keeps its parts and ends one second before the split, or
- * earlier if it already did.
+ * earlier if it already did. It may give more than is listed here, so a split after the start always
+ * leaves something.
  *
  * Throws [IllegalArgumentException] when the series has no occurrence at [recurrenceId], and when a
  * rule this module does not expand has a `count`, since what is left of it cannot be counted. The
@@ -77,7 +78,8 @@ public fun CalendarEvent.endedBefore(recurrenceId: LocalDateTime): JsonObject? {
     require(series.has(recurrenceId)) { "no occurrence at $recurrenceId" }
     val ruled = series.expansion.before(recurrenceId).toList()
     val kept = series.overrides.filterKeys { it < recurrenceId }
-    val shows = kept.values.any { !it.excluded } || ruled.any { it !in series.overrides }
+    val unlisted = series.ruleJson != null && !series.expansion.expands && recurrenceId > series.start
+    val shows = unlisted || kept.values.any { !it.excluded } || ruled.any { it !in series.overrides }
     return if (shows) series.endPatch(recurrenceId, ruled.lastOrNull(), kept) else null
 }
 

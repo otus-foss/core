@@ -9,3 +9,5 @@
   removes what others wrote for earlier dates.
 - JMAP calendars: moving a series keeps moved, excluded, and edited occurrences on their dates, keeps
   the count, starts a new rule on its own first date, and saves overrides one by one.
+- JMAP calendars: deleting this and later events of a series that repeats within a day keeps the
+  earlier ones when its first event was already removed.
