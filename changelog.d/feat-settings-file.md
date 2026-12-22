@@ -1,0 +1,2 @@
+- Settings: `ActionRowSpec`, a settings row that runs an action at once and that search finds.
+- Settings: `StoredChoiceState.text` and `parse`, which give a choice as stored text and read it back.
