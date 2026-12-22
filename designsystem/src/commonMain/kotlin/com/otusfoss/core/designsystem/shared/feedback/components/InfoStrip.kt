@@ -15,25 +15,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.constrainHeight
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.rows.components.StripCard
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import org.jetbrains.compose.resources.DrawableResource
-import kotlin.math.max
 
 /**
  * A strip that says what a message is and offers one step, such as a newsletter's name and
@@ -46,7 +40,9 @@ import kotlin.math.max
  *
  * The button changes in place. A press runs only the action it began on, and an action that took
  * another's place takes none for the time of a double tap, so a finger held across the change or a
- * quick second tap never runs what was not there to see.
+ * quick second tap never runs what was not there to see. An [action] that goes fades out, and where
+ * the strip changes height, such as when the button leaves a line of its own, it does so on the
+ * layout-change motion, its bottom edge staying put.
  */
 @Composable
 public fun InfoStrip(
@@ -62,7 +58,8 @@ public fun InfoStrip(
     val frame by animateFloatAsState(if (framed) 1f else 0f, motionTween())
     val calm by animateFloatAsState(if (quiet) 1f else 0f, motionTween())
     val iconColor = lerp(OtusColors.text2, OtusColors.text3, calm)
-    StripCard(modifier, frame) {
+    val button = rememberStripButton(action)
+    StripCard(modifier, frame, resizes = false) {
         StripParts(
             symbol = {
                 CompositionLocalProvider(LocalContentColor provides iconColor) {
@@ -74,9 +71,8 @@ public fun InfoStrip(
                 val spoken = if (frame > 0f) Modifier else Modifier.clearAndSetSemantics {}
                 StripText(title, subtitle, calm, spoken.alpha(frame))
             },
-            button = {
-                if (action != null) StripActionButton(action)
-            },
+            button = button,
+            leaving = action == null,
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -84,50 +80,6 @@ public fun InfoStrip(
                     .opens(open.takeIf { framed })
                     .padding(start = StripTokens.start + StripTokens.gap / 2, end = StripTokens.end),
         )
-    }
-}
-
-/**
- * The [symbol] and [text] with the [button] at their end. Where they do not fit, the button gets as
- * narrow as its label before the text is cut. Where the text and button share less than
- * [StripTokens.besideWidth], measured at the user's text size, the button takes a line of its own
- * instead.
- */
-@Composable
-private fun StripParts(
-    symbol: @Composable () -> Unit,
-    text: @Composable () -> Unit,
-    button: @Composable () -> Unit,
-    modifier: Modifier,
-) {
-    Layout(contents = listOf(symbol, text, button), modifier = modifier) { (symbols, texts, buttons), constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val gap = StripTokens.gap.roundToPx()
-        val inset = Spacing.s.roundToPx()
-        val mark = symbols.single().measure(loose)
-        val start = mark.width + gap
-        val width = (constraints.maxWidth - start).coerceAtLeast(0)
-        val words = texts.single()
-        val end = buttons.singleOrNull()
-        val room = width - gap - words.maxIntrinsicWidth(Constraints.Infinity)
-        val least = end?.minIntrinsicWidth(Constraints.Infinity)?.coerceAtMost(width) ?: 0
-        val narrow = width.toDp() / fontScale.coerceAtLeast(1f) < StripTokens.besideWidth
-        val stacked = end != null && room < least && narrow
-        val pill = end?.measure(loose.copy(maxWidth = if (stacked) width else room.coerceIn(least, width)))
-        val taken = if (stacked || pill == null) 0 else pill.width + gap
-        val placed = words.measure(loose.copy(maxWidth = (width - taken).coerceAtLeast(0)))
-        val lines = placed.height + inset * 2
-        val content = if (stacked) lines + (pill?.height ?: 0) else max(lines, pill?.height ?: 0)
-        val height = constraints.constrainHeight(content)
-        val textHeight = if (stacked) lines else height
-        layout(constraints.maxWidth, height) {
-            mark.placeRelative(0, Alignment.CenterVertically.align(mark.height, textHeight))
-            placed.placeRelative(start, Alignment.CenterVertically.align(placed.height, textHeight))
-            pill?.placeRelative(
-                constraints.maxWidth - pill.width,
-                if (stacked) lines - inset else Alignment.CenterVertically.align(pill.height, height),
-            )
-        }
     }
 }
 

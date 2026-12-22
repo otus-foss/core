@@ -12,8 +12,11 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
@@ -110,6 +113,22 @@ class InfoStripSwapTest {
         compose.waitForIdle()
 
         assertEquals(listOf("Delete"), ran)
+    }
+
+    @Test
+    fun aLeavingButtonTakesNoTapAndIsNotRead() {
+        show()
+        val at = button("Copy").fetchSemanticsNode().boundsInRoot.center
+        compose.mainClock.autoAdvance = false
+        label = null
+        compose.mainClock.advanceTimeByFrame()
+        compose.onRoot().performTouchInput { click(at) }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNode(hasClickAction()).assertDoesNotExist()
+        compose.onNodeWithText("Copy").assertDoesNotExist()
+        compose.mainClock.autoAdvance = true
+
+        assertEquals(emptyList(), ran)
     }
 
     private fun show(then: (String) -> Unit = {}) =
