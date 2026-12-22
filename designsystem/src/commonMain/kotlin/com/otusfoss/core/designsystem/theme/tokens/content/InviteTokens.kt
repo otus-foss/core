@@ -21,8 +21,7 @@ internal object InviteTokens {
     val barWidth: Dp = 3.dp
     val barHeight: Dp = 16.dp
 
-    /** The calendar's dot and the widest its name gets before it fades out. */
-    val calendarDot: Dp = 8.dp
+    /** The widest the calendar's name gets before it fades out. */
     val calendarNameMaxWidth: Dp = 120.dp
 
     /** The answers: their inset from the card, the gap between them, and the padding in each. */

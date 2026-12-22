@@ -94,7 +94,7 @@ token objects, never a token object named after another screen.
   `iconGap` (4 dp), and `inlineGap` (6 dp, between chips or an avatar and a name). A feature
   token that means one of these roles is defined as it, such as `SheetTokens.inset = Spacing.gutter`.
 - **Sizes.** `theme/tokens/core/Sizes.kt` has the touch target (48 dp), icon (20 dp), border
-  (1 dp), chip (36 dp), compact row (36 dp), and edge fade (24 dp).
+  (1 dp), chip (36 dp), compact row (36 dp), color dot (8 dp), and edge fade (24 dp).
 - **Type.** `theme/typography/TypeScale.kt` has five roles: `title` (20 sp), `body` (16 sp, the
   size of `panelTextStyle`), `label` (14 sp), `detail` (12 sp), and `badge` (11 sp). A secondary
   line under a title is `detail` on every surface.

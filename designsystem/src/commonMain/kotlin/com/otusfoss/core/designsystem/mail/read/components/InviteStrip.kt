@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -23,6 +22,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import com.otusfoss.core.designsystem.shared.controls.components.StripChevron
+import com.otusfoss.core.designsystem.shared.controls.elements.DotLabel
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.rows.components.StripCard
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
@@ -139,16 +139,14 @@ private fun InviteText(
 @Composable
 private fun CalendarLabel(calendar: InviteCalendarLabel) {
     val pick = calendar.onPick
-    Row(
+    DotLabel(
+        calendar.color.solid,
         if (pick == null) {
             Modifier
         } else {
             Modifier.clickable(onClickLabel = "Choose a calendar", role = Role.Button, onClick = pick)
         },
-        horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(InviteTokens.calendarDot).background(calendar.color.solid, CircleShape))
         FadingText(
             calendar.name,
             Modifier.widthIn(max = InviteTokens.calendarNameMaxWidth),
