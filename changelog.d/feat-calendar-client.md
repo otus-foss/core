@@ -125,6 +125,7 @@
   `rememberOfferedAvatar` in `avatar-ui` shows it.
 - Design system: `DockedCard` is a card with a bar docked to its top or bottom edge, and `DockedCardButton` makes
   the bar a button.
-- Design system: `NotificationStack` draws an example notification on a stack, for a first run's notification step.
+- Design system: `NotificationStack` drops example notifications onto a stack, for a first run's notification step.
+- Design system: `CalendarAppIcon` shows Calendar's app icon, and `MailAppIcon` takes a `size`.
 - Design system: `isShortWindow` says when tall parts that stay in place belong in the scrolling part of a page.
 - Design system: `PersonActionButton` is an `ActionButton` with a person's avatar and name after its words.

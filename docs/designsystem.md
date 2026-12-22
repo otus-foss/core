@@ -262,8 +262,8 @@ them to `Symbol` as `DrawableResource` values.
 
 ## Brand
 
-`designsystem/brand/` keeps the source SVGs: the Otus logo, the owl on its own, the Mail app icon,
-and Mail's launch animation in a play-once and a looping version. `tools/brand_drawables.py`
+`designsystem/brand/` keeps the source SVGs: the Otus logo, the owl on its own, the Mail and
+Calendar app icons, and Mail's launch animation in a play-once and a looping version. `tools/brand_drawables.py`
 converts them into drawables. Change the SVG, or an `AccentPreset` color, and run it again.
 
 - `brand_otus_logo` and `brand_owl` are Compose drawables of the logo and the owl. Nothing uses
@@ -280,6 +280,8 @@ converts them into drawables. Change the SVG, or an `AccentPreset` color, and ru
   `tools/brand_drawables.py`. `otus_mail_icon_chrome` is the owl as polished metal on a white tile,
   with its foreground as WebP at each density, because a vector cannot shade metal; those chrome
   assets are committed as they are.
+- `brand_calendar_icon` is Calendar's icon without its background, from `otus-calendar-icon.svg`, which `CalendarAppIcon`
+  shows on its tile.
 - `brand_mail_icon_<name>` are Compose copies of the launcher icons' foregrounds. `MailAppIcon`
   draws one in a rounded square, as the App icon setting's grid shows them.
 - `SidebarOwl` stacks the animated beak, glancing eyes, glints, and happy smile arcs over one body
@@ -323,9 +325,11 @@ tried.
 
 ## Notification picture
 
-`NotificationStack` is the picture on the notification step of both first runs: one example notification on a stack of
-two empty ones. Each app passes its own icon and wording, in the order its real notifications use. It takes no taps, and
-screen readers skip it.
+`NotificationStack` is the picture on the notification step of both first runs. Two example notifications drop in from
+the top as it appears, then the next one every ten seconds, and the older ones step back. Each app passes at least four
+`ExampleNotification`s, worded in the order its real notifications use, and its own app icon, `MailAppIcon` or
+`CalendarAppIcon`. The first one in the list rests on top after the start. With animations off it stays there and
+nothing moves. The stack takes no taps, and screen readers skip it.
 
 ## Calendar client parts
 

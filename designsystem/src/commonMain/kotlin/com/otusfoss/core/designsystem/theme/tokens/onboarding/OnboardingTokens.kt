@@ -31,7 +31,7 @@ public object OnboardingTokens {
 
     /**
      * The picture of stacked notifications: the room around the stack, the widest it gets, the
-     * circle its icon sits in, and how far each card behind the front one sits in from its sides and
+     * app icon on each card, and how far each card behind the front one sits in from its sides and
      * out below it.
      */
     public val stackPadding: Dp = 24.dp
