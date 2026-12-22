@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import org.junit.Rule
@@ -57,9 +59,29 @@ class LeadingDateLineTest {
         assertFalse(layout(DATE).hasVisualOverflow)
     }
 
+    @Test
+    fun aWrappedDateEndsWhereTheOthersDo() {
+        show(248.dp, fontScale = 2f)
+
+        val wrapped = layout(DATE)
+        repeat(wrapped.lineCount) {
+            assertEquals(wrapped.size.width.toFloat(), wrapped.getLineRight(it), absoluteTolerance = 1f)
+        }
+    }
+
+    @Test
+    fun aWrappedDateEndsAtTheLeftInARightToLeftLayout() {
+        show(248.dp, fontScale = 2f, direction = LayoutDirection.Rtl)
+
+        val wrapped = layout(DATE)
+        assertTrue(wrapped.lineCount > 1)
+        repeat(wrapped.lineCount) { assertEquals(0f, wrapped.getLineLeft(it), absoluteTolerance = 1f) }
+    }
+
     private fun show(
         width: Dp,
         fontScale: Float = 1f,
+        direction: LayoutDirection = LayoutDirection.Ltr,
     ) = compose.setContent {
         val row =
             CompactRowText(
@@ -69,7 +91,10 @@ class LeadingDateLineTest {
                 trailingLeads = true,
             )
         OtusTheme {
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+            CompositionLocalProvider(
+                LocalDensity provides Density(LocalDensity.current.density, fontScale),
+                LocalLayoutDirection provides direction,
+            ) {
                 Box {
                     CompactContentRow(row, read = false, onClick = {}, modifier = Modifier.width(width)) {
                         Box(Modifier.width(40.dp))

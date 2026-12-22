@@ -10,13 +10,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.shared.controls.elements.CountPill
 import com.otusfoss.core.designsystem.shared.rows.components.EntryCard
 import com.otusfoss.core.designsystem.shared.rows.components.EntryNeighbors
@@ -112,11 +115,17 @@ private fun TrailingEnd(
         color = if (text.trailingLeads) OtusColors.text1 else tone.detail,
         fontSize = InboxTokens.compactDateSize,
         lineHeight = InboxTokens.compactLineHeight,
-        // A leading date on its own line may still be wider than it, and then wraps.
+        // A leading date on its own line may still be wider than it, and then wraps, with each line at the row's end.
+        textAlign = if (text.trailingLeads) rowEnd() else null,
         maxLines = if (text.trailingLeads) Int.MAX_VALUE else 1,
         style = dateStyle.copy(lineBreak = LineBreak.Heading),
     )
 }
+
+/** The side a row ends on. [TextAlign.End] would follow the date's own direction instead of the row's. */
+@Composable
+private fun rowEnd(): TextAlign =
+    if (LocalLayoutDirection.current == LayoutDirection.Ltr) TextAlign.Right else TextAlign.Left
 
 /** The second line with the count pill after it, then the marks and either the folders and "+N" or a quick use. */
 @Composable
