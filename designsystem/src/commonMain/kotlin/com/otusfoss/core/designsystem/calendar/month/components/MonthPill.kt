@@ -11,12 +11,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,19 +25,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.dateformat.fullName
+import com.otusfoss.core.dateformat.shortName
 import com.otusfoss.core.designsystem.calendar.month.elements.monthNumber
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_left
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.resources.symbol_expand_more
 import com.otusfoss.core.designsystem.shared.controls.elements.AnimatedText
-import com.otusfoss.core.designsystem.shared.controls.elements.ButtonPill
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrameStyle
+import com.otusfoss.core.designsystem.shared.controls.elements.FittingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -62,7 +69,7 @@ public fun MonthPill(
     onToday: (() -> Unit)? = null,
 ) {
     val yearly = room.stop == DateStop.Year
-    val name = if (yearly) "${month.year}" else "${month.month.fullName} ${month.year}"
+    val name = if (yearly) "${month.year}" else month.fullName
     val tap =
         when (room.stop) {
             DateStop.Week -> "Show month"
@@ -70,8 +77,9 @@ public fun MonthPill(
             DateStop.Year -> "Show week"
         }
     val turn by animateFloatAsState(if (yearly) DateRoomTokens.HALF_TURN else 0f, motionTween(), label = "Chevron")
-    PillSurface(modifier) {
+    PillSurface(modifier, onToday) { space ->
         val interactions = remember { MutableInteractionSource() }
+        val label = if (yearly) name else month.nameWithin(space - DateRoomTokens.pillGap - Sizes.iconSize)
         Row(
             Modifier
                 .weight(1f)
@@ -82,7 +90,7 @@ public fun MonthPill(
             horizontalArrangement = Arrangement.spacedBy(DateRoomTokens.pillGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PillLabel(name, month, Modifier.weight(1f, fill = false).padding(start = DateRoomTokens.pillStart))
+            PillLabel(label, month, Modifier.weight(1f, fill = false))
             Box(Modifier.rotate(turn)) { Symbol(Res.drawable.symbol_expand_more) }
         }
         TodayButton(onToday)
@@ -101,9 +109,9 @@ public fun MonthPill(
     modifier: Modifier = Modifier,
     onToday: (() -> Unit)? = null,
 ) {
-    PillSurface(modifier) {
-        val name = "${month.month.fullName} ${month.year}"
-        PillLabel(name, month, Modifier.weight(1f).padding(start = DateRoomTokens.pillStart))
+    PillSurface(modifier, onToday) { space ->
+        val described = Modifier.semantics(mergeDescendants = true) { contentDescription = month.fullName }
+        PillLabel(month.nameWithin(space - Sizes.touchTarget * 2), month, described.weight(1f))
         IconButton("Previous month", onPrevious, look = IconButtonLook.Bare) {
             Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true)
         }
@@ -114,16 +122,23 @@ public fun MonthPill(
     }
 }
 
-/** The pill's surface, in a full touch target, clear of what follows it in the header. */
+/**
+ * The pill's surface, in a full touch target, clear of what follows it in the header. [content] gets
+ * the width it has beside Today, which counts in full as soon as it starts to fade in, so the month's
+ * name changes only once.
+ */
 @Composable
 private fun PillSurface(
     modifier: Modifier,
-    content: @Composable RowScope.() -> Unit,
+    onToday: (() -> Unit)?,
+    content: @Composable RowScope.(space: Dp) -> Unit,
 ) {
-    Box(
+    BoxWithConstraints(
         modifier.fillMaxWidth().heightIn(min = Sizes.touchTarget).padding(end = Spacing.iconGap),
         contentAlignment = Alignment.CenterStart,
     ) {
+        val today = if (onToday == null) 0.dp else DateRoomTokens.todayWidth
+        val space = maxWidth - DateRoomTokens.pillStart - DateRoomTokens.pillEnd - today
         Row(
             Modifier
                 .fillMaxWidth()
@@ -131,9 +146,18 @@ private fun PillSurface(
                 .background(OtusColors.strokeBgDark, CircleShape)
                 .padding(end = DateRoomTokens.pillEnd),
             verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
+        ) { content(space) }
     }
+}
+
+private val YearMonth.fullName: String get() = "${month.fullName} $year"
+
+/** The month's full name, or a short one such as "Oct 2026" where the full one is wider than [space]. */
+@Composable
+private fun YearMonth.nameWithin(space: Dp): String {
+    val text = rememberTextMeasurer().measure(fullName, panelTextStyle(), softWrap = false, maxLines = 1)
+    val fits = text.size.width <= with(LocalDensity.current) { space.roundToPx() }
+    return if (fits) fullName else "${month.shortName} $year"
 }
 
 /** The month's name, which rolls up for a later one. */
@@ -143,11 +167,12 @@ private fun PillLabel(
     month: YearMonth,
     modifier: Modifier,
 ) {
-    Box(modifier) {
+    Box(modifier.padding(start = DateRoomTokens.pillStart)) {
         AnimatedText(name, month.monthNumber, style = panelTextStyle(), textAlign = TextAlign.Start)
     }
 }
 
+/** Today at its drawn width, so it leaves the month's name its room at large text too. */
 @Composable
 private fun RowScope.TodayButton(onToday: (() -> Unit)?) {
     AnimatedVisibility(
@@ -155,13 +180,13 @@ private fun RowScope.TodayButton(onToday: (() -> Unit)?) {
         enter = fadeIn(motionTween()) + expandHorizontally(motionTween()),
         exit = fadeOut(motionTween()) + shrinkHorizontally(motionTween()),
     ) {
-        // A tap while it fades out finds no action left, which is right.
-        ButtonPill(
-            "Today",
-            { onToday?.invoke() },
-            Modifier.widthIn(min = DateRoomTokens.todayWidth),
-            description = "Show today",
-            fill = OtusColors.bgDark,
-        )
+        ChipFrame(
+            // A tap while it fades out finds no action left, which is right.
+            onClick = { onToday?.invoke() },
+            modifier = Modifier.width(DateRoomTokens.todayWidth).semantics { contentDescription = "Show today" },
+            selected = null,
+            enabled = true,
+            style = ChipFrameStyle(OtusColors.bgDark),
+        ) { FittingText("Today", panelTextStyle()) }
     }
 }

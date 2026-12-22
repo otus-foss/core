@@ -104,15 +104,16 @@ private val DateFormatter.dayFirst: Boolean
 public val Month.fullName: String
     get() = name.lowercase().replaceFirstChar(Char::uppercase)
 
+/** This month's short English name, such as "Jan". */
+public val Month.shortName: String
+    get() = fullName.take(SHORT_NAME)
+
 /** This weekday's English name, such as "Monday". */
 public val DayOfWeek.fullName: String
     get() = name.lowercase().replaceFirstChar(Char::uppercase)
 
 private val LocalTime.paddedMinute: String
     get() = minute.toString().padStart(2, '0')
-
-private val Month.shortName: String
-    get() = fullName.take(SHORT_NAME)
 
 internal const val TODAY = "Today"
 internal const val YESTERDAY = "Yesterday"

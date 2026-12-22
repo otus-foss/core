@@ -54,6 +54,10 @@ class MonthCardScreenshotTest {
         }
 
     @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun narrowPhone() = compose.screenScreenshot("month_card_narrow_phone") { MonthView(TODAY, onToday = {}) }
+
+    @Test
     fun dateSheet() =
         compose.screenScreenshot("date_sheet") {
             WithBackDispatcher { DateSheet(sampleDates(), onDismiss = {}, onConfirm = {}) }

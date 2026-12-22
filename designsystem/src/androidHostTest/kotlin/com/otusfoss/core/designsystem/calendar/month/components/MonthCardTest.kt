@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
@@ -90,7 +91,7 @@ class MonthCardTest {
         assertEquals(OCTOBER, days.month)
         compose.onNodeWithText("Today").assertDoesNotExist()
         compose.tap("Previous month")
-        assertEquals(YearMonth(2026, 9), days.month)
+        assertEquals(SEPTEMBER, days.month)
     }
 
     @Test
@@ -115,6 +116,26 @@ class MonthCardTest {
     }
 
     @Test
+    fun theLongestMonthFitsBesideTodayInFull() {
+        days.month = SEPTEMBER
+        show()
+        compose.onNodeWithText("September 2026").assertIsDisplayed()
+        compose.onNodeWithText("Today").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = NARROW_PHONE)
+    fun theMonthIsShortWhereTodayLeavesNoRoomForAllOfIt() {
+        show()
+        compose.onNodeWithText("October 2026").assertIsDisplayed()
+        compose.tap("Previous month")
+        compose.onNodeWithText("Sep 2026").assertIsDisplayed()
+        compose.onNodeWithContentDescription("September 2026").assertIsDisplayed()
+        compose.tap("Show today")
+        compose.onNodeWithText("October 2026").assertIsDisplayed()
+    }
+
+    @Test
     @Config(qualifiers = NARROW_PHONE)
     fun everyDayAndArrowIsATouchTargetOnANarrowPhone() {
         show()
@@ -128,5 +149,6 @@ class MonthCardTest {
 
     private companion object {
         const val NARROW_PHONE = "w360dp-h640dp-mdpi"
+        val SEPTEMBER = YearMonth(2026, 9)
     }
 }

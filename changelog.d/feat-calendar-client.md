@@ -55,8 +55,9 @@
   `startsAt`. A drag that takes over a panel while it resizes no longer makes what it holds jump.
 - Design system: `Modifier.ignoreSecondTap(page)` for `SlidingPages` keeps the second tap of a double tap
   from pressing what came under the finger with the next page.
-- Design system: at large text, the month pill keeps its year. A label that rolls to a new one shrinks
-  down to the default text size before it fades, and what stands beside it slides along.
+- Design system: the month pill shortens the month, such as "Oct 2026", where the full name does not fit
+  beside Today, at large text or on a narrow phone. A label that rolls to a new one shrinks down to the
+  default text size before it fades, and what stands beside it slides along.
 - Design system: a `ChoiceSheet` that applies on Done keeps its pick when the options change while it is
   open, and a sheet opened over a page's keyboard no longer keeps the keyboard's space empty.
 - Design system: `EmptyState` works inside a page that scrolls, where it used to crash.
@@ -71,7 +72,7 @@
   shows.
 - Accounts: `JmapAccountRepository` takes the `io` context it reads and writes logins on, as
   `JmapConnections` does.
-- Date format: `formatLongDay`, `formatDays`, and `DayOfWeek.fullName` for headings,
+- Date format: `formatLongDay`, `formatDays`, `DayOfWeek.fullName`, and `Month.shortName` for headings,
   `paddedClockTime` for times in a column, and `firstDayOfWeek(localeIdentifier)`.
 - JMAP: `JmapConnections.accounts` lists every account of a login with a capability, and
   `JmapLoginAccount.details` says what the session knows about it. `JmapCapability.PRINCIPALS` and

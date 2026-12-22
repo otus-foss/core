@@ -413,7 +413,7 @@ per calendar with events on a day, and whether the selection is filled.
 | --- | --- |
 | `WeekStrip`, `MonthGrid` | One view each. A sideways swipe pages it |
 | `DateRoom` | Week, month, and year as the stops of a control panel, in one drawing that follows the drag |
-| `MonthPill` | The header pill, with a chevron over a `DateRoom` or with arrows over a month on a page |
+| `MonthPill` | The header pill, with a chevron over a `DateRoom` or with arrows over a month on a page. Where the full name has no room it says "Oct 2026" |
 | `MonthCard` | A `MonthGrid` in a card on a page |
 | `DateSheet` | A sheet that picks one day |
 
