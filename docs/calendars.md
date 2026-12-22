@@ -27,6 +27,45 @@ Reading and writing use the methods of `jmap`: `GetMethod`, `SetMethod`, `QueryM
 `PrincipalType`. `ParseEventsMethod` reads a calendar file. `JmapConnections.accounts` lists every
 account that holds calendars.
 
+## Editing
+
+An edit changes a copy, and `eventPatch` gives only what differs:
+
+```kotlin
+val moved =
+    event.edited {
+        time(start, end, zone)
+        place("Studio 3")
+        askAgain()
+    }
+val patch = eventPatch(event, moved)
+val save =
+    SetMethod(CalendarEventType, accountId, update = mapOf(id to patch), extra = SendSchedulingMessages)
+```
+
+A new event is `newEvent(calendarId) { uid(…); title(…); time(…) }`, and its `json` is the object to
+create. Set a `uid`: the server refuses a second event with the same one, so sending a creation again
+cannot double it.
+
+- `time` keeps the zone the event is in and writes the given times there. A floating event stays
+  floating. A new event, and one that was whole days, takes the given zone. Whole days have no zone.
+  The same period sends nothing.
+- `place` names the first named location, or removes it for a blank name. The others stay.
+- `repeat` sets or drops the rule. Dropping it drops the exceptions too.
+- `reminders` replaces the display alerts that have an offset with ones before the start. Email
+  alerts and other triggers stay. It switches the calendar's default alerts off.
+- `people` sets who is invited, by address, and adds the organizer when nobody leads. Participants
+  without an address, such as rooms, stay.
+- `answer` sets the user's status. `askAgain` sets everyone but the organizer back to unanswered.
+  Both drop the answers those people gave for single occurrences.
+
+A patch replaces whole properties. Only `participants` is written per person and per field, so that
+an answer does not overwrite what others sent meanwhile. Whole properties are also what servers
+accept (see below).
+
+Edits of one occurrence, of this and following ones, and the expansion of rules are not part of
+these builders. Changing the start of a series leaves `recurrenceOverrides` keyed by the old times.
+
 ## What Stalwart 1.2.2 does
 
 ### Accounts, calendars, and rights

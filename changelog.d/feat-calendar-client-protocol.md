@@ -7,7 +7,8 @@
   address when a participant has no `email` property.
 - JMAP calendars: `Principal`, `principalEmailFilter`, and `GetAvailabilityMethod` with `BusyPeriod`
   find other people and ask when they are busy.
-- JMAP calendars: `SendSchedulingMessages` tells the people of a change to an event.
+- JMAP calendars: `newEvent`, `CalendarEvent.edited`, and `eventPatch` make events and patches of
+  only what changed. `SendSchedulingMessages` tells the people.
 - JMAP: `JmapConnections.accounts` lists every account of a login with a capability, and
   `JmapLoginAccount.details` says what the session knows about it.
   `JmapCapability.PRINCIPALS` and `PRINCIPALS_AVAILABILITY` are new.
