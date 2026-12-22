@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.OtusTheme
+import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -137,6 +139,24 @@ class HtmlViewLoadsTest {
         // The document's room is now drawn at the zoomed scale, and the view reaches down by that much less.
         val room = documentRoomBelow * ZOOMED_OUT - STRIP * compose.density.density
         assertEquals("Reach of a zoomed page", room.toInt(), reach())
+    }
+
+    @Test
+    fun aNewBodyImageSettingOrThemeStillLoadsThePageAgain() {
+        var html by mutableStateOf("<p>Hello</p>")
+        var loadRemote by mutableStateOf(false)
+        var palette by mutableStateOf(OtusPalette.Otus)
+        compose.setContent { OtusTheme(palette) { HtmlView(html, loadRemote, {}, Modifier.fillMaxSize()) } }
+        compose.waitUntil(WAIT_MILLIS) { RecordingWebView.loads.isNotEmpty() }
+        settle()
+
+        val changes =
+            listOf({ html = "<p>Bye</p>" }, { loadRemote = true }, { palette = palette.copy(isLight = true) })
+        changes.forEachIndexed { index, change ->
+            compose.runOnUiThread(change)
+            settle()
+            assertEquals("Loads after change ${index + 1}", index + 2, RecordingWebView.loads.size)
+        }
     }
 
     @Test
