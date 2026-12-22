@@ -43,10 +43,19 @@ class SeriesGuestsTest {
     private fun CalendarEvent.inviteAll(
         vararg names: String,
         from: String = first,
-    ): CalendarEvent {
-        val shown = found(from.take(10), from.take(10)).single().event
-        val changed = shown.edited { people(me, names.associate { "$it@cal.test" to null }) }
-        return applying(patchedSeries(at(from), eventPatch(shown, changed)))
+    ): CalendarEvent = applying(patchedSeries(at(from), inviting(from, names)))
+
+    private fun CalendarEvent.inviteOn(
+        date: String,
+        vararg names: String,
+    ): CalendarEvent = applying(patchedOccurrence(at(date), inviting(date, names)))
+
+    private fun CalendarEvent.inviting(
+        date: String,
+        names: Array<out String>,
+    ): JsonObject {
+        val shown = found(date.take(10), date.take(10)).single().event
+        return eventPatch(shown, shown.edited { people(me, names.associate { "$it@cal.test" to null }) })
     }
 
     private fun CalendarEvent.guests(date: String): List<String> =
@@ -74,6 +83,16 @@ class SeriesGuestsTest {
     fun someoneADateAlreadyHasIsOneGuestThereAfterJoiningEveryDate() {
         assertEquals(listOf("alex", "eli"), byPath.inviteAll("eli").guests(second))
         assertEquals(listOf("alex", "eli"), whole.inviteAll("eli").guests(second))
+    }
+
+    // A server drops what a date only repeats, so a later change must not count on it.
+    @Test
+    fun aDateWithTheSeriesOwnGuestsSaysNothingAboutThem() {
+        val nothing = json("""{"$second": {}}""")
+        val joined = weekly("{}").inviteOn(second, "eli").inviteAll("eli")
+        assertEquals(nothing, joined.json["recurrenceOverrides"])
+        val left = joined.inviteOn(second, "eli", "nina").inviteOn(second, "eli")
+        assertEquals(nothing, left.json["recurrenceOverrides"])
     }
 
     @Test

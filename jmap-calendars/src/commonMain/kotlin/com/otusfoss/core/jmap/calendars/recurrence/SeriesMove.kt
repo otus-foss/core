@@ -121,9 +121,13 @@ internal class SeriesMove(
 
     /**
      * The overrides after the move, without the properties of [changed], which now hold for every
-     * occurrence. Those on dates the rule no longer gives are dropped. Null when the repeating ends.
+     * occurrence, and without what the series says by itself [after] it. Those on dates the rule no
+     * longer gives are dropped. Null when the repeating ends.
      */
-    fun overrides(changed: Map<String, JsonElement>): JsonObject? {
+    fun overrides(
+        changed: Map<String, JsonElement>,
+        after: Series,
+    ): JsonObject? {
         if (newRule is JsonNull) return null
         val written = (rule as? JsonObject)?.let { RecurrenceRule.fromJson(it) }
         val next = newRule?.let { RuleExpansion(written, newStart) }
@@ -133,7 +137,7 @@ internal class SeriesMove(
             .filter { (id, moved, _) -> next == null || !series.expansion.includes(id) || next.includes(moved) }
             .associate { (id, moved, override) ->
                 val key = if (moved == id) override.key else moved.toJsonText()
-                key to JsonObject(override.patch.overlaid(changed) - changed.keys)
+                key to after.ownOf(moved, override.patch.overlaid(changed) - changed.keys)
             }.let { JsonObject(it + listOfNotNull(gone)) }
     }
 }

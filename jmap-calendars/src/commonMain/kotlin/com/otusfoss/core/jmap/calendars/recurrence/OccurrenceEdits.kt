@@ -1,7 +1,6 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
-import com.otusfoss.core.jmap.calendars.flag
 import com.otusfoss.core.jmap.calendars.text
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -30,19 +29,12 @@ public fun CalendarEvent.patchedOccurrence(
     val series = series()
     require(series.has(recurrenceId)) { "no occurrence at $recurrenceId" }
     require(changes.keys.none(::isFixed)) { "one occurrence cannot change these: ${changes.keys.filter(::isFixed)}" }
-    val instance = series.instance(recurrenceId)
     val written = series.overrides[recurrenceId]?.patch.orEmpty()
-    val merged = (written - EXCLUDED).overlaid(changes)
-    // While the series uses the default alerts, its `alerts` are the calendar's. An occurrence that
-    // leaves the defaults says its own, also when they read the same.
-    val leaves = merged["useDefaultAlerts"] == JsonPrimitive(false) && instance.flag("useDefaultAlerts") == true
-    val override =
-        merged.filterNot { (key, value) ->
-            key in changes && !(leaves && key == "alerts") && instance.holds(key, value)
-        }
-    require(instance.patched(override) != null) { "a path of the changes does not fit the occurrence" }
-    if (override == written) return JsonObject(emptyMap())
-    return series.patchFor(mapOf(recurrenceId to JsonObject(override)))
+    val override = series.ownOf(recurrenceId, (written - EXCLUDED).overlaid(changes))
+    val fits = series.instance(recurrenceId).patched(override) != null
+    require(fits) { "a path of the changes does not fit the occurrence" }
+    if (override == series.ownOf(recurrenceId, written)) return JsonObject(emptyMap())
+    return series.patchFor(mapOf(recurrenceId to override))
 }
 
 /**
@@ -117,9 +109,3 @@ private fun JsonObject.endingBefore(split: LocalDateTime): JsonObject {
 }
 
 private val excludedDate = JsonObject(mapOf(EXCLUDED to JsonPrimitive(true)))
-
-// Whether the object already is as the patch entry would leave it.
-private fun JsonObject.holds(
-    key: String,
-    value: JsonElement,
-): Boolean = valueAt(tokensOf(key)) == value.takeUnless { it is JsonNull }

@@ -1,9 +1,11 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
+import com.otusfoss.core.jmap.calendars.flag
 import com.otusfoss.core.jmap.calendars.text
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -67,6 +69,24 @@ internal class Series(
     /** When the occurrence at [id] starts, after its override. */
     fun startOf(id: LocalDateTime): LocalDateTime = occurrence(id).text(START)?.toLocalDateTimeOrNull() ?: id
 
+    /**
+     * What [override] says of the occurrence at [id] that the series does not say by itself, since a
+     * server keeps no more. While the series uses the default alerts, its `alerts` are the calendar's,
+     * so an occurrence that leaves the defaults says its own, also when they read the same.
+     */
+    fun ownOf(
+        id: LocalDateTime,
+        override: Map<String, JsonElement>,
+    ): JsonObject {
+        val instance = instance(id)
+        val leaves = override["useDefaultAlerts"] == JsonPrimitive(false) && instance.flag("useDefaultAlerts") == true
+        return JsonObject(
+            override.filter { (key, value) ->
+                (leaves && key == "alerts") || !instance.holds(key, value)
+            },
+        )
+    }
+
     /** The `/set` patch that gives each date in [changes] this override, or none when null. */
     fun patchFor(changes: Map<LocalDateTime, JsonObject?>): JsonObject {
         val stored = event.json[OVERRIDES] as? JsonObject
@@ -86,6 +106,12 @@ internal class Series(
                 ?.let { Series(event, it) }
     }
 }
+
+// Whether the object already is as the patch entry would leave it.
+private fun JsonObject.holds(
+    key: String,
+    value: JsonElement,
+): Boolean = valueAt(tokensOf(key)) == value.takeUnless { it is JsonNull }
 
 internal fun CalendarEvent.series(): Series {
     require(isRecurring) { "not a recurring event" }

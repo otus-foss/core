@@ -38,8 +38,10 @@ internal fun Series.rewritten(
     val patch = peopled.basePatch(recurrenceId, JsonObject(if (move.newStart == start) others else others + newStart))
     patch += patchEntries(PARTICIPANTS, event.json[PARTICIPANTS], peopled.event.json[PARTICIPANTS], PARTICIPANT_DEPTH)
     move.rule?.let { patch[RULE] = it }
+    val after = CalendarEvent(requireNotNull(event.json.patched(patch)) { "the changes do not fit" })
     // Only a start the user set takes moved occurrences back to the series' time.
-    patch += overrideEntries(event.json[OVERRIDES], move.overrides(if (asked == null) others else others + newStart))
+    val changed = if (asked == null) others else others + newStart
+    patch += overrideEntries(event.json[OVERRIDES], move.overrides(changed, Series(after, move.newStart)))
     return JsonObject(patch)
 }
 
