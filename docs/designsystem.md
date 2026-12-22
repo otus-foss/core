@@ -305,7 +305,7 @@ The parts the Calendar screens are built from; see
 - **Forms.** `FormRow`, `FormField`, `FormSwitchRow`, and `RecipientLine` take a `FormRowStyle`:
   `Compact` for a message's header lines, `Regular` for a form such as an event's. A line that
   opens and closes is a row inside `Collapsible`. A value that opens a picker is a `ValueButton`
-  with a description.
+  with a description. `DetailRows(density = RowDensity.Regular)` leaves room for such buttons.
 
 ## Behavior guides
 
