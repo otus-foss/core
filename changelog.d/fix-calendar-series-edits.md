@@ -1,2 +1,4 @@
 - JMAP calendars: whole-day events and occurrences start and end at midnight also in zones whose clock
   skips it.
+- JMAP calendars: `occurrences` builds a moved occurrence only when it can show, so an old series
+  with many of them stays quick.

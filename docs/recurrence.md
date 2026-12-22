@@ -41,6 +41,9 @@ A far range costs no more than a near one. The expansion jumps to it, except for
 whose periods hold a varying number of dates, such as a monthly one, which it counts from the start.
 A test expands 500 series over six weeks, and a warm desktop JVM takes about 30 ms for that.
 
+An override is read from its patch first, and its event is built only when it can show in the range,
+so a series whose occurrences were moved for years costs little more than one that never was.
+
 ## Editing
 
 The edits are pure functions. They return a `/set` patch of the stored event, and `splitAt` also
