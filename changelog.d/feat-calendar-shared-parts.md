@@ -11,3 +11,5 @@
   from pressing what came under the finger with the next page.
 - Design system: at large text, an action bar that follows one with a context is as high as on its own.
   It kept room for the context that had faded out, and beside tabs passed it on to the next bar.
+- Design system: a `SearchField` whose text does not fit fades on the side where it is hidden, as a
+  `FormField` does.
