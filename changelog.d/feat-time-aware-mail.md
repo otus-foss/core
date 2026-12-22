@@ -10,7 +10,8 @@
 - Design system: `CompactRowText.trailingLeads` draws the trailing date in `text1`, also on a read
   row, for a list ordered by that date.
 - Design system: `GroupRow` takes `valueTint`, a dot of that color before the value. A value that does
-  not fit beside the label goes under it, so large text no longer breaks words or cuts a time.
+  not fit beside the label goes under it, onto a second line when it needs one, so large text no
+  longer breaks words or cuts a time.
 - Design system: `Sizes.colorDot`, the size of a calendar's color dot.
 - Design system: a text that fades out reads the way its own first letters do, so a Hebrew one shows
   its start and fades at the left, and it is right from its first frame. A last line in one script

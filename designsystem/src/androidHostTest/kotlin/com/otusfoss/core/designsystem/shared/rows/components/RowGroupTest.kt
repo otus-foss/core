@@ -75,11 +75,19 @@ class RowGroupTest {
         assertFalse(layout(date).hasVisualOverflow)
     }
 
+    @Test
+    fun aDateThatIsWiderThanTheRowTakesASecondLine() {
+        show("Date and time", date, tint = null, fontScale = 2f, width = 240)
+        assertEquals(2, layout(date).lineCount)
+        assertFalse(layout(date).hasVisualOverflow)
+    }
+
     private fun show(
         label: String,
         value: String,
         tint: Color? = FolderColor.Blue.tint,
         fontScale: Float = 1f,
+        width: Int = WIDTH,
     ) = compose.setContent {
         OtusTheme {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
@@ -89,7 +97,7 @@ class RowGroupTest {
                         Res.drawable.symbol_event,
                         label,
                         onClick = {},
-                        Modifier.width(WIDTH.dp),
+                        Modifier.width(width.dp),
                         value = value,
                         opens = true,
                         valueTint = tint,

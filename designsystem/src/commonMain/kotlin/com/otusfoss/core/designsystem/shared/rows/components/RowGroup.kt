@@ -111,7 +111,8 @@ public fun GroupRow(
 
 /**
  * [label] at the start and [value] at the end. Where they do not fit on one line, the value takes a
- * line of its own under the label, so neither a word nor a date gets cut apart.
+ * line of its own under the label, and a second one when it does not fit that either, so neither a
+ * word nor a date gets cut apart.
  */
 @Composable
 private fun LabelAndValue(
@@ -154,7 +155,7 @@ private fun RowValue(
     value: String,
     tint: Color?,
 ) {
-    val name = @Composable { FadingText(value, Modifier, OtusColors.text2, TypeScale.body) }
+    val name = @Composable { FadingText(value, Modifier, OtusColors.text2, TypeScale.body, maxLines = 2) }
     if (tint == null) name() else DotLabel(tint, content = name)
 }
 

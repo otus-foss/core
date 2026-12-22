@@ -1,31 +1,47 @@
 package com.otusfoss.core.designsystem.shared.controls.elements
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.offset
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 
-/** A dot of [color] before the name in [content], such as a calendar's color before its name. */
+/**
+ * A dot of [color] before the name in [content], such as a calendar's color before its name. The
+ * dot stands by the name's first line, also when the name wraps.
+ */
 @Composable
 internal fun DotLabel(
     color: Color,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    Row(
-        modifier,
-        horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(Sizes.colorDot).background(color, CircleShape))
-        content()
+    Layout(
+        content = {
+            Box(Modifier.size(Sizes.colorDot).background(color, CircleShape))
+            content()
+        },
+        modifier = modifier,
+    ) { (mark, name), constraints ->
+        val dot = mark.measure(Constraints())
+        val start = dot.width + StripTokens.glyphGap.roundToPx()
+        val text = name.measure(constraints.copy(minWidth = 0).offset(horizontal = -start))
+        // The last baseline sits as far below the first as the lines after the first are tall.
+        val firstLine = text.height - (text[LastBaseline] - text[FirstBaseline])
+        val height = maxOf(text.height, dot.height)
+        layout(start + text.width, height) {
+            dot.placeRelative(0, Alignment.CenterVertically.align(dot.height, maxOf(firstLine, dot.height)))
+            text.placeRelative(start, Alignment.CenterVertically.align(text.height, height))
+        }
     }
 }
