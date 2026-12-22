@@ -310,6 +310,9 @@ The parts the Calendar screens are built from; see
   sits. The primary keeps its label while there is room. On a narrow bar, or at large text, it
   shows only its icon and the tabs share the width. Labels grow with the text size as far as they
   fit, and never go below their default size. A bar with tabs takes no secondary actions.
+- **Words in the bar.** A secondary `BarAction` without a symbol shows its label as a word, such as
+  Decline and Maybe beside Accept; `on` marks the chosen one with a pill. When the words leave the
+  primary no room for its label, as at large text, the group moves to a row above it.
 - **Events.** `EventRow` is one event of a list, with a bar in its calendar's color, hollow while
   the event is only proposed. `EventGroup` joins the rows of one day. `HoldMenu` gives a row its
   actions when it is held; a `TimeGrid` takes them as `blockActions`.
