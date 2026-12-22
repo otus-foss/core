@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.otusfoss.core.designsystem.shared.overlays.elements.Scrim
@@ -69,7 +70,12 @@ private fun DialogSurface(
             .semantics { paneTitle = title },
         SmoothCornerShape(SheetTokens.radius),
     ) {
-        Text(title, Modifier.semantics { heading() }, fontSize = SheetTokens.titleSize)
+        Text(
+            title,
+            Modifier.semantics { heading() },
+            fontSize = SheetTokens.titleSize,
+            fontWeight = FontWeight.SemiBold,
+        )
         content()
     }
 }

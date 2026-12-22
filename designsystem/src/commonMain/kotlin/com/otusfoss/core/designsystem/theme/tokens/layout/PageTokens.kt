@@ -21,7 +21,7 @@ public object PageTokens {
 
     /** A text link is one touch target tall. */
     public val linkHeight: Dp = 48.dp
-    public val dialogMaxWidth: Dp = 420.dp
+    public val dialogMaxWidth: Dp = 340.dp
 
     /** Each nesting level of a tree row moves its icon this far toward the trailing edge. */
     public val nestIndent: Dp = Spacing.indent
