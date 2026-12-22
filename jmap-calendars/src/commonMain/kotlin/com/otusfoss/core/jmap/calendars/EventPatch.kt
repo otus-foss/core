@@ -43,11 +43,12 @@ internal fun patchEntries(
     old: JsonElement?,
     new: JsonElement?,
     depth: Int,
-): List<Pair<String, JsonElement>> {
-    if (old == new) return emptyList()
-    if (depth == 0 || old !is JsonObject || new !is JsonObject) return listOf(path to (new ?: JsonNull))
-    return (old.keys + new.keys).flatMap { patchEntries("$path/${patchPath(it)}", old[it], new[it], depth - 1) }
-}
+): List<Pair<String, JsonElement>> =
+    when {
+        old == new -> emptyList()
+        depth == 0 || old !is JsonObject || new !is JsonObject -> listOf(path to (new ?: JsonNull))
+        else -> (old.keys + new.keys).flatMap { patchEntries("$path/${patchPath(it)}", old[it], new[it], depth - 1) }
+    }
 
 /** `participants`, the participant, and its property. */
 internal const val PARTICIPANT_DEPTH = 2
