@@ -4,3 +4,4 @@
   one-line `PanelTitle` fade out instead of ending in an ellipsis.
 - Design system: add `ToggleSwitchButton`, a switch with a touch target and label of its own for a
   row that opens a page when tapped.
+- Design system: `EmptyState` works inside a page that scrolls, where it used to crash.
