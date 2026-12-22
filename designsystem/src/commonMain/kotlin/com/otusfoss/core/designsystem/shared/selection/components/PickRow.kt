@@ -184,7 +184,8 @@ private fun selectionFill(mark: PickMark): Color {
     val target =
         when {
             mark.style == PickStyle.Card && !mark.selected -> OtusColors.bgDark
-            mark.style == PickStyle.CheckCircle || !mark.selected -> Color.Transparent
+            mark.style == PickStyle.CheckCircle || mark.style == PickStyle.Check -> Color.Transparent
+            !mark.selected -> Color.Transparent
             else -> OtusColors.selectedFill
         }
     return animateColorAsState(target, motionTween(MotionSpeed.Fast)).value
@@ -193,6 +194,6 @@ private fun selectionFill(mark: PickMark): Color {
 /** A row's least height for its style: a [PickStyle.Card] row is a touch target tall until it has a subtitle. */
 internal fun PickStyle.rowHeight(hasSubtitle: Boolean): Dp =
     when (this) {
-        PickStyle.CheckCircle, PickStyle.Fill -> PickTokens.optionHeight
+        PickStyle.CheckCircle, PickStyle.Fill, PickStyle.Check -> PickTokens.optionHeight
         PickStyle.Card -> if (hasSubtitle) SheetTokens.rowHeight else Sizes.touchTarget
     }

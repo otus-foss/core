@@ -10,4 +10,9 @@ internal object DetailsTableTokens {
     public val labelWidth: Dp = 56.dp
     public val labelSize: TextUnit = 13.sp
     public val padding: Dp = 8.dp
+
+    /** A regular row, and its padding, which still leaves a button its whole touch target. */
+    public val regularHeight: Dp = 60.dp
+    public val regularPadding: Dp = 6.dp
+    public val regularInset: Dp = 4.dp
 }

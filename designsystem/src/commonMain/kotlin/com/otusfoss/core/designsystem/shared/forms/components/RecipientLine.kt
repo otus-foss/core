@@ -1,4 +1,4 @@
-package com.otusfoss.core.designsystem.mail.compose.components
+package com.otusfoss.core.designsystem.shared.forms.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,22 +34,23 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import com.otusfoss.core.designsystem.mail.compose.elements.ComposeLine
+import com.otusfoss.core.designsystem.shared.forms.elements.FormRow
+import com.otusfoss.core.designsystem.shared.forms.elements.FormRowStyle
 import com.otusfoss.core.designsystem.shared.people.components.Recipient
 import com.otusfoss.core.designsystem.shared.people.components.RecipientChip
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.editing.ComposeTokens
+import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.PersonPillTokens
+import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * A line of people a message goes to, such as To: [label] in its column, then a chip for each of
- * [recipients], wrapping as needed, and the [input] field for the next address. Tapping a chip runs
- * [onChipClick] with its index. Past [collapsedAfter] people, only that many show, then a
- * "+3 more" chip that shows the rest.
+ * A [FormRow] of people, such as To: a chip for each of [recipients], wrapping as needed, and the
+ * [input] field for the next address. Tapping a chip runs [onChipClick] with its index. Past
+ * [collapsedAfter] people, only that many show, then a "+3 more" chip that shows the rest.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -60,17 +61,19 @@ public fun RecipientLine(
     onChipClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     collapsedAfter: Int = Int.MAX_VALUE,
+    style: FormRowStyle = FormRowStyle.Compact,
+    divided: Boolean = true,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     // One more person fits in place of a "+1 more" chip. Subtracting keeps Int.MAX_VALUE from overflowing.
     val folded = !expanded && recipients.size - 1 > collapsedAfter
     val shown = if (folded) recipients.take(collapsedAfter) else recipients
-    ComposeLine(label, modifier, topAligned = true) {
+    FormRow(label, modifier, style, divided, topAligned = true) {
         FlowRow(
-            // Centers a single row of chips in the 48 dp line, beside the label.
-            Modifier.weight(1f).padding(vertical = (Sizes.touchTarget - PersonPillTokens.recipientHeight) / 2),
-            horizontalArrangement = Arrangement.spacedBy(ComposeTokens.recipientGap),
-            verticalArrangement = Arrangement.spacedBy(ComposeTokens.recipientGap),
+            // Centers a single row of chips in the line, beside the label.
+            Modifier.weight(1f).padding(vertical = (style.minHeight - PersonPillTokens.recipientHeight) / 2),
+            horizontalArrangement = Arrangement.spacedBy(FormTokens.recipientGap),
+            verticalArrangement = Arrangement.spacedBy(FormTokens.recipientGap),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             shown.forEachIndexed { index, recipient -> RecipientChip(recipient, { onChipClick(index) }) }
@@ -98,7 +101,7 @@ private fun MoreChip(
             .clickable(onClickLabel = "Show everyone", role = Role.Button, onClick = onClick)
             .padding(horizontal = ControlTokens.chipPadding),
         contentAlignment = Alignment.Center,
-    ) { Text("+$hidden more", style = panelTextStyle(), color = OtusColors.text2, fontSize = ComposeTokens.detailSize) }
+    ) { Text("+$hidden more", style = panelTextStyle(), color = OtusColors.text2, fontSize = TypeScale.detail) }
 }
 
 @Composable
@@ -113,7 +116,7 @@ private fun AddressField(
         onValueChange = input.onTextChange,
         modifier =
             modifier
-                .widthIn(min = ComposeTokens.labelWidth)
+                .widthIn(min = FormTokens.minAddressWidth)
                 .heightIn(min = PersonPillTokens.recipientHeight)
                 .semantics { contentDescription = label }
                 .onFocusChanged { if (!it.isFocused) input.onCommit() }

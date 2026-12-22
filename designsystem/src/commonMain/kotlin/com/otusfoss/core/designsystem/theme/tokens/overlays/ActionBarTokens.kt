@@ -30,6 +30,15 @@ public object ActionBarTokens {
     public val slotGap: Dp = 2.dp
     public val symbolSize: Dp = 24.dp
 
+    /** Labelled tabs in place of the icon group: the inset around them, and each tab's size. */
+    public val tabPadding: Dp = 6.dp
+    public val tabWidth: Dp = 52.dp
+    public val tabHeight: Dp = 50.dp
+    public val tabSymbolSize: Dp = 22.dp
+    public val tabGap: Dp = 2.dp
+    public val tabLabelInset: Dp = 2.dp
+    public val tabVerticalInset: Dp = 4.dp
+
     /** The round `selectedFill` behind a toggle's icon while it is on, inside its 48 dp target. */
     public val onFillSize: Dp = 40.dp
 

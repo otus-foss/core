@@ -1,4 +1,4 @@
-package com.otusfoss.core.designsystem.mail.compose.components
+package com.otusfoss.core.designsystem.shared.forms.components
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule

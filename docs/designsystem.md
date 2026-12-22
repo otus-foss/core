@@ -43,7 +43,7 @@ theme. The Otus theme with Otus blue is the palette recorded in [mail design fou
 ## Packages
 
 Elements and components live in `shared/<group>` when any app may use them and in
-`mail/<feature>` when they draw something only Mail has. Each group has an `elements` layer, the
+`mail/<feature>` or `calendar/<feature>` when they draw something only one app has. Each group has an `elements` layer, the
 smallest pieces, and a `components` layer, which combines elements. `theme.OtusTheme` and the
 generated `resources.Res` sit at the module root. The KDoc on each declaration is the inventory;
 this page holds the rules. See [decision 0018](decisions/0018-ui-domain-packages.md) for the
@@ -58,6 +58,7 @@ dependency rules.
 | `shared/feedback` | Empty states, info strips and tips, pull to refresh, and toasts |
 | `shared/filters` | The filter panel and its rows |
 | `shared/folders` | Folder glyphs, paths, stacks, and color swatches |
+| `shared/forms` | Form lines: a label column with a slot, and text field, switch, and recipient lines |
 | `shared/input` | Text fields and search fields |
 | `shared/overlays` | Sheets (`SheetFrame`, `ListSheet`, `InputSheet`), dialogs, menus, and popup placement |
 | `shared/pages` | Page scaffolds, slides, insets, and pinned chrome |
@@ -72,7 +73,7 @@ dependency rules.
 | `calendar/month` | Otus Calendar's week strip, month and year grids, month pill, and date sheet |
 | `mail/attachments` | Attachment chips and strips |
 | `mail/brand` | Mail's app icon |
-| `mail/compose` | Compose fields, rich text, the formatting and image bars, and the From pill |
+| `mail/compose` | Rich text, the formatting and image bars, and the From pill |
 | `mail/folders` | Folder rows, rules, hints, destination pills, and folder symbols |
 | `mail/inbox` | The compact conversation row |
 | `mail/launch` | Mail's launch animation and its art |
@@ -80,6 +81,8 @@ dependency rules.
 | `mail/read` | Read view strips, quotes, threads, and `HtmlView` |
 | `mail/read/html` | Plain Kotlin: the HTML scanner, sanitizer, quote folds, and CSP pieces `HtmlView` uses |
 | `mail/sidebar` | Mailbox tiles and the Pinned tile editor |
+| `calendar/controls` | The calendar chip, calendar choices, and the weekday picker |
+| `calendar/events` | Event rows and their groups |
 | `theme` | `OtusTheme`; `colors`, `motion`, `brand`, `shapes`, `typography`, and `tokens.<family>` |
 
 A part moves from `mail/` to `shared/` when a second app needs it, not before. Shared code never
@@ -297,6 +300,30 @@ tap, the mark shrinks to `BrandTokens.LAUNCH_EXIT_SCALE` and the whole screen fa
 of `Motion.LAUNCH_MILLIS` (3 s) and `Motion.LAUNCH_LOOP_MILLIS` (4.2 s), and `KeyframeTrack` eases
 between them like a CSS keyframes rule. The tilt and the blink use `Standard` where the SVGs use
 ease-in-out and linear timing. `LocalMotionScale` scales all of it.
+
+## Calendar client parts
+
+The parts the Calendar screens are built from; see
+[decision 0022](decisions/0022-calendar-client.md). The KDoc on each one is the reference.
+
+- **Views.** `ActionBar(tabs = BarTabs(tabs, selected))` puts labelled tabs where the icon group
+  sits. The primary keeps its label while there is room. On a narrow bar, or at large text, it
+  shows only its icon and the tabs share the width. Labels grow with the text size as far as they
+  fit, and never go below their default size. A bar with tabs takes no secondary actions.
+- **Events.** `EventRow` is one event of a list, with a bar in its calendar's color, hollow while
+  the event is only proposed. `EventGroup` joins the rows of one day.
+- **Calendars.** `CalendarChip` names a calendar across the panel's edge: a label, or with
+  `onClick` a button that picks another. `CalendarPickRow` is one choice of a calendar in a
+  `RowGroup`. A calendar's color is a `FolderColor`; draw bars and dots in its `mark`, which is
+  `text2` for `Default`.
+- **Repeat.** `WeekdayPicker` picks the days of a weekly repeat, in the order of the week start,
+  and keeps the event's own day.
+- **Forms.** `FormRow`, `FormField`, `FormSwitchRow`, and `RecipientLine` take a `FormRowStyle`:
+  `Compact` for a message's header lines, `Regular` for a form such as an event's. A line that
+  opens and closes is a row inside `Collapsible`. A value that opens a picker is a `ValueButton`
+  with a description. `DetailRows(density = RowDensity.Regular)` leaves room for such buttons.
+- **Sidebar.** `SidebarCardEntry` is a destination that stands out as a card, with a `badge` when
+  something in it waits for the user. `SidebarCalendarEntry` shows or hides a calendar.
 
 ## Behavior guides
 

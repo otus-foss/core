@@ -19,6 +19,9 @@ public enum class PickStyle {
     /** No mark: the whole row fills with `selectedFill` while selected, edge to edge, for rows in a grouped list. */
     Fill,
 
+    /** A check at the end of the selected row and no fill, for a short list of rows in a card. */
+    Check,
+
     /**
      * A rounded card that fills with `selectedFill` while selected, with a checkbox when
      * [PickMark.multiple] and no mark otherwise, for rows in a menu or a padded list.

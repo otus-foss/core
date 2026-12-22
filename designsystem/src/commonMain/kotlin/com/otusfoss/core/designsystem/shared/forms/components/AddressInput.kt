@@ -1,4 +1,4 @@
-package com.otusfoss.core.designsystem.mail.compose.components
+package com.otusfoss.core.designsystem.shared.forms.components
 
 /**
  * The address being typed on a [RecipientLine]. [text] is the caller's; [onCommit] runs on Next

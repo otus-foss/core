@@ -1,4 +1,4 @@
-package com.otusfoss.core.designsystem.mail.compose.elements
+package com.otusfoss.core.designsystem.shared.forms.elements
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
@@ -11,23 +11,23 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 
 @RunWith(RobolectricTestRunner::class)
-class ComposeFieldScreenshotTest {
+class FormFieldScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
     @Test
-    fun empty() = compose.screenshot("compose_field_empty") { ComposeField("To", "", {}, WIDTH) }
+    fun empty() = compose.screenshot("form_field_empty") { FormField("To", "", {}, WIDTH) }
 
     @Test
     fun placeholder() =
-        compose.screenshot("compose_field_placeholder") {
-            ComposeField("Subject", "", {}, WIDTH, placeholder = "Subject")
+        compose.screenshot("form_field_placeholder") {
+            FormField("Subject", "", {}, WIDTH, placeholder = "Subject")
         }
 
     @Test
     fun filled() =
-        compose.screenshot("compose_field_filled") {
-            ComposeField("Subject", "Receipts for October", {}, WIDTH)
+        compose.screenshot("form_field_filled") {
+            FormField("Subject", "Receipts for October", {}, WIDTH)
         }
 
     private companion object {

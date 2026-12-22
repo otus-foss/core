@@ -2,20 +2,30 @@ package com.otusfoss.core.designsystem.shared.settings.elements
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
+import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.colors.readableOn
@@ -24,6 +34,7 @@ import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
+import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
  * The current value of a setting in an outlined chip, such as a choice or the word "Edit". A
@@ -38,12 +49,61 @@ public fun ValueButton(
     modifier: Modifier = Modifier,
     swatch: Color? = null,
     fill: Color? = null,
-    outline: Color = if (LocalOnSelectedFill.current) OtusColors.text3 else OtusColors.bgLight,
+    outline: Color = defaultOutline(),
+) {
+    ValueFrame(modifier.widthIn(max = SettingTokens.valueMaxWidth), swatch, fill, outline) {
+        Text(
+            value,
+            Modifier.weight(1f, fill = false),
+            color = fill?.let(::readableOn) ?: Color.Unspecified,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/**
+ * A [ValueButton] that is a button of its own, for where no row acts for it, such as the start
+ * time in a form. It takes the width its [value] needs and fades a value that has less. Screen
+ * readers hear [description], which also says what the value is, such as "Start time, 17:00".
+ */
+@Composable
+public fun ValueButton(
+    value: String,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interactions = remember { MutableInteractionSource() }
+    Box(
+        modifier
+            .sizeIn(minWidth = Sizes.touchTarget, minHeight = Sizes.touchTarget)
+            .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        val shape = SmoothCornerShape(SettingTokens.valueRadius)
+        ValueFrame(Modifier.controlPressFeedback(interactions, shape), null, null, defaultOutline()) {
+            FadingText(value, Modifier.weight(1f, fill = false), OtusColors.text1, TypeScale.body)
+        }
+    }
+}
+
+@Composable
+private fun defaultOutline(): Color = if (LocalOnSelectedFill.current) OtusColors.text3 else OtusColors.bgLight
+
+/** The outlined chip of a [ValueButton], with its swatch before [content]. */
+@Composable
+private fun ValueFrame(
+    modifier: Modifier,
+    swatch: Color?,
+    fill: Color?,
+    outline: Color,
+    content: @Composable RowScope.() -> Unit,
 ) {
     val shape = SmoothCornerShape(SettingTokens.valueRadius)
     Row(
         modifier
-            .widthIn(max = SettingTokens.valueMaxWidth)
             .valueBackground(fill, shape)
             .strokeBorder(Sizes.borderWidth, outline, shape)
             .padding(
@@ -63,13 +123,7 @@ public fun ValueButton(
                     .border(Sizes.borderWidth, OtusColors.text2, CircleShape),
             )
         }
-        Text(
-            value,
-            Modifier.weight(1f, fill = false),
-            color = fill?.let(::readableOn) ?: Color.Unspecified,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        content()
     }
 }
 
