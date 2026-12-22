@@ -17,7 +17,8 @@ import kotlinx.coroutines.delay
  * Which action a press on a button means, when the button's action changes in place, such as Copy
  * turning into Delete. Actions are told apart by their labels. A press runs one only if it began on
  * it, and one that took another's place takes no press until [take] has waited its time. A click
- * with no press before it, such as a screen reader's, goes to the action shown then.
+ * with no press before it, such as a screen reader's, goes to the action shown then. So does a
+ * click after a key's press whose release has not come by the time a new action settled.
  */
 internal class SwapPresses(
     first: String?,
@@ -40,31 +41,49 @@ internal class SwapPresses(
             delay(millis)
         }
         settled = label
+        // A key's release can go missing, and its press must not take the next click with it.
+        press?.takeIf { it.byKey && it.label != label }?.stale = true
     }
 
-    fun begin(label: String?) {
-        press = Press(label.takeIf { it == settled })
+    fun begin(
+        label: String?,
+        byKey: Boolean = false,
+    ) {
+        press = Press(label.takeIf { it == settled }, byKey)
     }
 
     /** A held key repeats its press, which still means what it meant first. */
     fun hold(label: String?) {
-        if (press == null) begin(label)
+        if (press == null) begin(label, byKey = true)
+    }
+
+    /** The key came up, so the click that follows is its press's own. */
+    fun release() {
+        press?.stale = false
     }
 
     fun end() {
         press = null
     }
 
+    /** Ends a key's press only. A finger stays on the button whatever happens to the focus. */
+    fun endKey() {
+        if (press?.byKey == true) end()
+    }
+
     /** Whether a click runs the action labeled [label], which ends the press that made it. */
     fun runs(label: String): Boolean {
-        val meant = press.let { if (it == null) settled else it.label }
+        val meant = press.let { if (it == null || it.stale) settled else it.label }
         end()
         return meant == label
     }
 
     private class Press(
         val label: String?,
-    )
+        val byKey: Boolean,
+    ) {
+        var stale = false
+    }
 }
 
 /**
@@ -75,9 +94,14 @@ internal fun Modifier.guardsSwaps(
     presses: SwapPresses,
     label: () -> String?,
 ): Modifier =
-    onFocusChanged { if (!it.hasFocus) presses.end() }
+    onFocusChanged { if (!it.hasFocus) presses.endKey() }
         .onPreviewKeyEvent {
-            if (it.type == KeyEventType.KeyDown && it.key in CLICK_KEYS) presses.hold(label())
+            if (it.key in CLICK_KEYS) {
+                when (it.type) {
+                    KeyEventType.KeyDown -> presses.hold(label())
+                    KeyEventType.KeyUp -> presses.release()
+                }
+            }
             false
         }.pointerInput(presses) {
             awaitEachGesture {
