@@ -10,14 +10,32 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.viewinterop.AndroidView
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import kotlin.math.roundToInt
+
+/**
+ * More than anything floating under a page takes. This web view has no inset of its own, so the
+ * document keeps this much room under itself, and the view reaches below its box by what is not needed.
+ */
+private const val DOCUMENT_ROOM_BELOW = 480
+
+internal actual val documentRoomBelow: Int = DOCUMENT_ROOM_BELOW
 
 @Composable
 internal actual fun SandboxedWebView(
@@ -25,6 +43,7 @@ internal actual fun SandboxedWebView(
     html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
+    insets: PaddingValues,
     modifier: Modifier,
 ) {
     val palette = OtusColors.palette
@@ -32,7 +51,7 @@ internal actual fun SandboxedWebView(
     // image it waited for arrives; another document starts at the top.
     val scroll = remember(html) { ScrollMemory() }
     key(page) {
-        val session = remember { PageSession(restoreY = scroll.y) }
+        val session = remember { PageSession(scroll) }
         AndroidView(
             factory = { context ->
                 val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
@@ -42,7 +61,12 @@ internal actual fun SandboxedWebView(
                     loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
                 }
             },
-            modifier = modifier,
+            modifier =
+                modifier.reachingBelow {
+                    // The document's room as the page is zoomed, less the room something floats in.
+                    val room = documentRoomBelow * (scroll.scale ?: density)
+                    (room - insets.calculateBottomPadding().toPx()).roundToInt()
+                },
             onRelease = { view ->
                 session.released = true
                 view.setOnScrollChangeListener(null)
@@ -51,6 +75,17 @@ internal actual fun SandboxedWebView(
         )
     }
 }
+
+/**
+ * Measures the content [reach] pixels taller than its box and cuts off what hangs below, so a web
+ * view can scroll the end of its page that much higher without the page changing.
+ */
+private fun Modifier.reachingBelow(reach: Density.() -> Int): Modifier =
+    clipToBounds().layout { measurable, constraints ->
+        val extra = reach().coerceAtLeast(0)
+        val content = measurable.measure(constraints.offset(vertical = extra))
+        layout(content.width, constraints.constrainHeight(content.height - extra)) { content.place(0, 0) }
+    }
 
 /**
  * Sets scripts and file access off even where that is the default, so a platform change cannot
@@ -104,19 +139,24 @@ internal fun genericUserAgent(default: String): String =
 private val DEVICE = Regex("""\(Linux; Android[^)]*\)""")
 private val CHROME_VERSION = Regex("""Chrome/(\d+)[\d.]*""")
 
-/** Where an [HtmlView]'s last page of a document was scrolled to, so the next one opens there. */
+/**
+ * Where an [HtmlView]'s last page of a document was scrolled to, so the next one opens there, and its
+ * [scale] in view pixels per CSS pixel, which is null until it zooms from the screen's density.
+ */
 private class ScrollMemory {
     var y: Int = 0
+    var scale: Float? by mutableStateOf(null)
 }
 
 /**
- * One web view's page: the scroll position it opens at, [restoreY], used once; whether it is
- * [ready], laid out and scrolled there, so earlier scroll events do not overwrite the position;
- * and whether its view was [released], after which nothing touches it.
+ * One web view's page of the document that [memory] remembers: the scroll position it opens at,
+ * [restoreY], used once; whether it is [ready], laid out and scrolled there, so earlier scroll events
+ * do not overwrite the position; and whether its view was [released], after which nothing touches it.
  */
 private class PageSession(
-    var restoreY: Int,
+    val memory: ScrollMemory,
 ) {
+    var restoreY: Int = memory.y
     var ready: Boolean = false
     var released: Boolean = false
 }
@@ -132,6 +172,15 @@ private class LinkClient(
     private val images: LocalImageResponses?,
     private val session: PageSession,
 ) : WebViewClient() {
+    /** How far the page is zoomed sets how far its view reaches below its box. */
+    override fun onScaleChanged(
+        view: WebView,
+        oldScale: Float,
+        newScale: Float,
+    ) {
+        session.memory.scale = newScale
+    }
+
     override fun shouldInterceptRequest(
         view: WebView,
         request: WebResourceRequest,
