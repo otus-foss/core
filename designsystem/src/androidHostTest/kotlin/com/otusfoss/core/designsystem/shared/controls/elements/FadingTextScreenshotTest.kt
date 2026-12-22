@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.shared.controls.elements
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -18,9 +19,9 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 
 /**
- * A line that does not fit keeps its start and fades where it is cut: English on the right, Hebrew
- * on the left, in a left-to-right layout above and a right-to-left one below. Lines that fit, the
- * last two of each block, fade nowhere.
+ * A text that does not fit keeps its start and fades where it is cut: English on the right, Hebrew
+ * on the left, in a left-to-right layout above and a right-to-left one below. Its first letters
+ * decide, so words of the other script inside it change nothing. Lines that fit fade nowhere.
  */
 @RunWith(RobolectricTestRunner::class)
 class FadingTextScreenshotTest {
@@ -33,19 +34,37 @@ class FadingTextScreenshotTest {
             "תשלום החשבון השנתי של המים והחשמל לדירה",
             "Invoice 1042",
             "חשבון 1042",
+            "482 913",
+        )
+    private val mixed =
+        listOf(
+            "חשבון חדש Invoice 1042 from the water works",
+            "Invoice from Birken Energy and Water AG חשבון חדש",
+            "2 changes not synced yet since yesterday",
+            "\"Invoice for January\" from the water works",
         )
 
     @Test
-    fun cutEdge() =
-        compose.screenshot("fading_text") {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                listOf(LayoutDirection.Ltr, LayoutDirection.Rtl).forEach { direction ->
-                    CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                        Column(Modifier.width(200.dp)) {
-                            lines.forEach { FadingText(it, Modifier, OtusColors.text1, TypeScale.body) }
-                        }
-                    }
+    fun cutEdge() = compose.screenshot("fading_text") { Lines(lines) }
+
+    @Test
+    fun mixedScripts() = compose.screenshot("fading_text_mixed") { Lines(mixed) }
+
+    /** Only the last line fades, at the end of its words. */
+    @Test
+    fun twoLines() = compose.screenshot("fading_text_two_lines") { Lines(lines.take(2) + mixed, maxLines = 2) }
+
+    @Composable
+    private fun Lines(
+        texts: List<String>,
+        maxLines: Int = 1,
+    ) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        listOf(LayoutDirection.Ltr, LayoutDirection.Rtl).forEach { direction ->
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                Column(Modifier.width(if (maxLines == 1) 200.dp else 120.dp)) {
+                    texts.forEach { FadingText(it, Modifier, OtusColors.text1, TypeScale.body, maxLines = maxLines) }
                 }
             }
         }
+    }
 }
