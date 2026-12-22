@@ -142,6 +142,7 @@ parameter only when a caller needs it.
   `OptionsItem.Action` whether the entry opens a page.
 - **Popups.** Menus, dropdowns, tooltips, and the quick action bar place themselves through
   `PopupPlacement.kt`, which keeps them inside the window.
+- **Holding.** `HoldMenu` opens an element's actions where the finger is when it is held.
 - **Dismissing.** Sheets, panel sheets, and toasts close by one `DismissRule`: past a distance or
   faster than a fling.
 - **Chips.** `Chip` is the one selectable chip. Its `ChipStyle` sets how it toggles (`ChipRole`)
