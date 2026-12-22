@@ -24,7 +24,7 @@ public data class GridBlock(
 )
 
 /** How events that overlap share a day's column. */
-public enum class Overlap {
+internal enum class Overlap {
     /** Side by side, each as wide as the others. */
     Beside,
 

@@ -31,12 +31,11 @@ public fun FormField(
     kind: InputKind = InputKind.Text,
     placeholder: String? = null,
     style: FormRowStyle = FormRowStyle.Compact,
-    divided: Boolean = true,
     imeAction: ImeAction = ImeAction.Next,
 ) {
     val textStyle = panelTextStyle()
     val text = kind == InputKind.Text
-    FormRow(label, modifier, style, divided) {
+    FormRow(label, modifier, style) {
         BasicTextField(
             value = value,
             onValueChange = onValueChange,

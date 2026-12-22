@@ -1,7 +1,7 @@
 - Design system, breaking: `DayBlock` and `InviteDay` moved from `mail.read.components` to
   `shared.day.components`. Change the imports.
 - Design system, breaking: `ComposeField` is `FormField` in `shared.forms.elements`. `RecipientLine` and
-  `AddressInput` move to `shared.forms.components`, and `RecipientLine` takes `style` and `divided`.
+  `AddressInput` move to `shared.forms.components`, and `RecipientLine` takes a `style`.
 - Design system, breaking: `ComposeTokens` drops `labelWidth`, `labelGap`, `hairlineWidth`, and
   `recipientGap`.
 - Design system, breaking: `PickStyle` gains `Check`, a check at the end of the selected row, and
@@ -13,13 +13,13 @@
   `InboxPhonePanel`, which draw what both drew before.
 - Settings, breaking: `ThemeSettingsScreen` takes a `phoneScreen` slot and an optional `phonePanel` slot.
   Without a `phonePanel` the page keeps its own panel while the phone grows.
-- Design system: `calendar/month`, with `CalendarDates`, `WeekStrip`, `MonthGrid`, `YearGrid`,
-  `MonthCard`, `MonthPill`, and `DateSheet`.
+- Design system: `calendar/month`, with `CalendarDates`, `WeekStrip`, `MonthGrid`, `MonthCard`,
+  `MonthPill`, and `DateSheet`.
 - Design system: `DateRoom` with `rememberDateRoomState`, which opens a week into its month and year in
   the control panel. `startsAt` is the stop a screen comes back to.
 - Design system: `pageTurn`, the date slider's rule for where a released sideways swipe goes.
-- Design system: `TimeGrid`, the hours of one or more days with their `GridBlock`s, whole-day row,
-  and `Overlap` of blocks, with `rememberTimeGridScroll` to open it at a time.
+- Design system: `TimeGrid`, the hours of one or more days with their `GridBlock`s and whole-day row,
+  with `rememberTimeGridScroll` to open it at a time.
 - Design system: `AvailabilityGrid`, one day with an `AvailabilityColumn` per person and an outline
   around a proposed time.
 - Design system: `Modifier.pinchSteps`, one step per two-finger spread or pinch.

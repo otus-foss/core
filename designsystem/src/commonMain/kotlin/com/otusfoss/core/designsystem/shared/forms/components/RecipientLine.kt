@@ -62,13 +62,12 @@ public fun RecipientLine(
     modifier: Modifier = Modifier,
     collapsedAfter: Int = Int.MAX_VALUE,
     style: FormRowStyle = FormRowStyle.Compact,
-    divided: Boolean = true,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     // One more person fits in place of a "+1 more" chip. Subtracting keeps Int.MAX_VALUE from overflowing.
     val folded = !expanded && recipients.size - 1 > collapsedAfter
     val shown = if (folded) recipients.take(collapsedAfter) else recipients
-    FormRow(label, modifier, style, divided, topAligned = true) {
+    FormRow(label, modifier, style, topAligned = true) {
         FlowRow(
             // Centers a single row of chips in the line, beside the label.
             Modifier.weight(1f).padding(vertical = (style.minHeight - PersonPillTokens.recipientHeight) / 2),

@@ -390,10 +390,10 @@ leaves the offset for the next one. Each `TimeGrid` lays out with a scroll of it
 shared state's `value`, not its `maxValue`.
 
 `GridBlock` carries local date-times. A column always has 24 hours, also on the days the clocks
-change. A block is cut at midnight and drawn at least 30 minutes tall. With `Overlap.Beside`,
-blocks that touch share the column's width. With `Overlap.Inset`, a later block lies indented on
-an earlier one, and blocks that start within 15 minutes of each other stand side by side so both
-titles show. Larger text takes a taller title, so more minutes.
+change. A block is cut at midnight and drawn at least 30 minutes tall. On one day and in an
+`AvailabilityGrid`, blocks that touch share the column's width. With several days a later block
+lies indented on an earlier one, and blocks that start within 15 minutes of each other stand side
+by side so both titles show. Larger text takes a taller title, so more minutes.
 
 A screen reader hears a block's `description` and nothing else of it, so put the title, the times,
 and the calendar's name there, such as "Client call, 11:15 to 11:55, Work". Blocks are read in the
@@ -411,8 +411,8 @@ per calendar with events on a day, and whether the selection is filled.
 
 | Component | What it is |
 | --- | --- |
-| `WeekStrip`, `MonthGrid`, `YearGrid` | One view each. A sideways swipe pages it |
-| `DateRoom` | The three as the stops of a control panel, in one drawing that follows the drag |
+| `WeekStrip`, `MonthGrid` | One view each. A sideways swipe pages it |
+| `DateRoom` | Week, month, and year as the stops of a control panel, in one drawing that follows the drag |
 | `MonthPill` | The header pill, with a chevron over a `DateRoom` or with arrows over a month on a page |
 | `MonthCard` | A `MonthGrid` in a card on a page |
 | `DateSheet` | A sheet that picks one day |

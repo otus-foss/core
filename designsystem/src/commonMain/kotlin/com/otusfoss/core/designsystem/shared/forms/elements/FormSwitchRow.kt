@@ -24,7 +24,6 @@ public fun FormSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     style: FormRowStyle = FormRowStyle.Compact,
-    divided: Boolean = true,
 ) {
     val interactions = remember { MutableInteractionSource() }
     FormRow(
@@ -35,7 +34,6 @@ public fun FormSwitchRow(
             .controlPressFeedback(interactions, SmoothCornerShape(SettingTokens.valueRadius)),
         // A switch fits beside its label at any text size.
         style.copy(followsTextSize = false),
-        divided,
     ) {
         Spacer(Modifier.weight(1f))
         ToggleSwitch(checked, Modifier.padding(end = FormTokens.switchInset))

@@ -74,23 +74,23 @@ public class DateRoomState internal constructor(
 
 /**
  * The state of a [DateRoom] that shows [month] in weeks starting on [weekStart]. The month stop
- * fits the month's weeks, and the year stop fills the window down to [bottomClearance], the room
- * the action bar takes. In a window too short for either, such as a phone on its side, its days
- * keep their height and scroll, and a drag past the last one moves the panel. The room stands at
- * [startsAt] from its first frame, such as one a screen comes back to.
+ * fits the month's weeks, and the year stop fills the window down to the action bar. In a window too
+ * short for either, such as a phone on its side, its days keep their height and scroll, and a drag
+ * past the last one moves the panel. The room stands at [startsAt] from its first frame, such as one
+ * a screen comes back to.
  */
 @Composable
 public fun rememberDateRoomState(
     month: YearMonth,
     weekStart: DayOfWeek,
-    bottomClearance: Dp = ActionBarTokens.height + ActionBarTokens.barInset * 2,
     startsAt: DateStop = DateStop.Week,
 ): DateRoomState {
     val sizes = rememberDateSizes()
     val rows = remember(month, weekStart) { monthWeeks(month, weekStart).size }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val full = grownPanelHeight(above = top + PanelTokens.headerRowHeight, below = bottom + bottomClearance)
+    val bar = ActionBarTokens.height + ActionBarTokens.barInset * 2
+    val full = grownPanelHeight(above = top + PanelTokens.headerRowHeight, below = bottom + bar)
     // A month that does not fit stops under the year, so a drag still moves between the two.
     val natural = monthRoom(sizes, rows)
     val monthRoom = natural.coerceAtMost(full - DateRoomTokens.shortStopStep)

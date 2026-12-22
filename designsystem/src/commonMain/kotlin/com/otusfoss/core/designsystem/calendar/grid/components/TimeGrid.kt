@@ -26,8 +26,8 @@ import kotlinx.datetime.LocalDateTime
 /**
  * The hours of [days] side by side, one column each, with their [blocks]. Whole-day ones stand in a
  * row above the hours, which is there only when one of the days has any. The rest stand at their
- * time, cut at midnight, and share a column as [overlap] says. With several days each column is named
- * above it, [today] in the accent color.
+ * time, cut at midnight. On one day those that overlap stand side by side. With several days they lie
+ * inset on each other, and each column is named above it, [today] in the accent color.
  *
  * Tapping a block runs [onBlock] with its id, and holding it opens its [blockActions]. Holding an
  * empty time runs [onHold] with it, rounded down to a quarter hour. [scroll] holds how far the hours
@@ -44,12 +44,12 @@ public fun TimeGrid(
     onHold: (LocalDateTime) -> Unit,
     modifier: Modifier = Modifier,
     blockActions: (id: String) -> List<UiAction> = { emptyList() },
-    overlap: Overlap = if (days.size == 1) Overlap.Beside else Overlap.Inset,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val gutter = gutterWidth()
     val wholeDays = remember(days, blocks) { blocks.wholeDaySpans(days) }
     val several = days.size > 1
+    val overlap = if (several) Overlap.Inset else Overlap.Beside
     val hours = rememberPageScroll(scroll)
     val card: @Composable (GridBlock, Dp, Int) -> Unit = { block, height, readAt ->
         GridBlockButton(block, height, readAt, blockActions(block.id)) { onBlock(block.id) }
