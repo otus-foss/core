@@ -44,7 +44,7 @@ internal class BlockFace(
 
 /** How a card stands on what is beneath it. */
 internal enum class DayBlockLook {
-    /** Tinted over the card it is part of, with a title of two lines at most. */
+    /** Tinted over the card it is part of, with a title of two lines at most that may break a word. */
     Flat,
 
     /**
@@ -90,7 +90,7 @@ internal fun DayBlockCard(
                 FontWeight.SemiBold,
                 DayTokens.blockTitleLine,
                 lines.title,
-                wholeWords = true,
+                wholeWords = raised,
             )
             if (lines.detail) {
                 FadingText(
