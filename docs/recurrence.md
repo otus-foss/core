@@ -89,8 +89,9 @@ changes set `recurrenceRule` as a whole, not a path into it.
 - A new `start` moves the series by as many days as the occurrence moved, to the new time of day.
   Choosing another day or time for one occurrence does this to all of them, and that occurrence's own
   zone, kind of day, and length come along.
-- Every changed property leaves the overrides, so it holds everywhere. They keep the rest. A moved
-  occurrence returns to the series' time when `start` changes. Excluded dates stay excluded.
+- Every changed property leaves the overrides, so it holds everywhere. They keep the rest, but not what
+  they now only repeat, such as a guest list that is the series' own. A moved occurrence returns to
+  the series' time when `start` changes. Excluded dates stay excluded.
 - People are the exception. An override names a participant by key alone, and one key can be two
   people on two dates, so what the changes do to people goes by person. A person is an address. A
   participant without one, such as a room, is its key.
