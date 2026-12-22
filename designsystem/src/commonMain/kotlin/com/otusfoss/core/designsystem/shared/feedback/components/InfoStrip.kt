@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
-import com.otusfoss.core.designsystem.shared.controls.elements.StripButton
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.rows.components.StripCard
@@ -44,6 +43,10 @@ import kotlin.math.max
  * over, such as an expired code: its symbol and title step back and its subtitle comes forward.
  * Without [framed], the card, symbol and text fade away and only the button stays, in the same
  * place, until the strip is gone, and the strip takes no taps.
+ *
+ * The button changes in place. A press runs only the action it began on, and an action that took
+ * another's place takes none for the time of a double tap, so a finger held across the change or a
+ * quick second tap never runs what was not there to see.
  */
 @Composable
 public fun InfoStrip(
@@ -72,16 +75,7 @@ public fun InfoStrip(
                 StripText(title, subtitle, calm, spoken.alpha(frame))
             },
             button = {
-                if (action != null) {
-                    StripButton(
-                        action.label,
-                        action.symbol,
-                        StripTokens.buttonHeight,
-                        action.onClick,
-                        minWidth = StripTokens.buttonMinWidth,
-                        maxLabelWidth = Dp.Unspecified,
-                    )
-                }
+                if (action != null) StripActionButton(action)
             },
             modifier =
                 Modifier
