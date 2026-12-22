@@ -1,10 +1,15 @@
 package com.otusfoss.core.designsystem.shared.actionbar.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_send
+import com.otusfoss.core.designsystem.screenshot.OnPage
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
 import org.junit.Rule
@@ -30,5 +35,24 @@ class BarContextScreenshotTest {
         }
         compose.onNodeWithContentDescription("Send, Ada Lovelace").performClick()
         assertEquals(1, sent)
+    }
+
+    @Test
+    fun theDateInItsSquareKeepsItsSizeWithLargeText() {
+        var textScale by mutableFloatStateOf(1f)
+        compose.setContent {
+            OnPage(textScale = textScale) {
+                ActionBar(
+                    BarAction(UiAction("Save", Res.drawable.symbol_send) {}),
+                    context = BarContext("17:00 to 17:30", BarToken.Date("Oct", "14")),
+                )
+            }
+        }
+        val daySize = { compose.onNodeWithText("14", useUnmergedTree = true).fetchSemanticsNode().size }
+        val normal = daySize()
+
+        textScale = 2f
+
+        assertEquals(normal, daySize())
     }
 }
