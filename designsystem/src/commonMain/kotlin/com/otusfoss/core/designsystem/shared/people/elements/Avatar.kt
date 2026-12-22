@@ -18,7 +18,10 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.SymbolTone
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -65,16 +68,32 @@ internal fun avatarFill(colorIndex: Int): Color =
         else -> lerp(OtusColors.bgLight, OtusColors.bgDark, AvatarTokens.FILL_STEP)
     }
 
-/** Smaller avatars scale their initials with the circle so they stay inside the shape. */
+/**
+ * A third of the circle at the default text size, which at [AvatarTokens.size] is the panel's own
+ * style. They grow with the user's text size as far as the circle holds them.
+ */
 @Composable
 private fun initialsStyle(size: Dp): TextStyle {
     val style = panelTextStyle()
-    if (size == AvatarTokens.size) return style
-    val fontSize = with(LocalDensity.current) { (size * INITIALS_SCALE).toSp() }
-    return style.copy(fontSize = fontSize, lineHeight = fontSize)
+    val default = size == AvatarTokens.size
+    val wanted = if (default) style.fontSize else (size.value * INITIALS_SCALE).sp
+    val held = with(LocalDensity.current) { initialsSize(wanted, size) }
+    return if (default && held == wanted) style else style.copy(fontSize = held, lineHeight = held)
+}
+
+/** [wanted] as the size of initials, cut to what a circle of [size] holds. */
+internal fun Density.initialsSize(
+    wanted: TextUnit,
+    size: Dp,
+): TextUnit {
+    val most = size * MAX_INITIALS_SCALE
+    return if (wanted.toDp() <= most) wanted else most.toSp()
 }
 
 private const val INITIALS_SCALE = 1f / 3
+
+/** The largest font size, as a share of the circle, at which two wide letters such as "WW" stay inside. */
+private const val MAX_INITIALS_SCALE = 0.45f
 
 @Composable
 internal fun AvatarPhoto(

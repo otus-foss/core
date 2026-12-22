@@ -2,17 +2,25 @@ package com.otusfoss.core.designsystem.shared.people.elements
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import com.otusfoss.core.designsystem.screenshot.pngBytes
-import com.otusfoss.core.designsystem.shared.people.elements.Avatar
-import com.otusfoss.core.designsystem.shared.people.elements.decodeAvatarImage
 import com.otusfoss.core.designsystem.theme.OtusTheme
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -85,6 +93,54 @@ class AvatarTest {
         assertNull(image)
         compose.setContent { OtusTheme { Avatar("AL", image = image) } }
         compose.onNodeWithText("AL").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun initialsStayInsideTheirCircleAtLargeText() {
+        compose.setContent { OtusTheme { Avatar("MW") } }
+        val initials = textLayout("MW")
+
+        assertEquals(1, initials.lineCount)
+        // A line this wide still has the circle around its corners.
+        val circle = with(compose.density) { AvatarTokens.size.toPx() }
+        assertTrue(initials.getLineRight(0) - initials.getLineLeft(0) <= circle * 0.8f)
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun aSmallAvatarsInitialsGrowWithTheTextSize() {
+        compose.setContent {
+            OtusTheme {
+                Column {
+                    val density = LocalDensity.current.density
+                    CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 1f)) {
+                        Avatar("AL", size = AvatarTokens.menuSize)
+                    }
+                    Avatar("MH", size = AvatarTokens.menuSize)
+                }
+            }
+        }
+
+        assertTrue(textLayout("MH").size.height > textLayout("AL").size.height)
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun aBadgesInitialsStayInsideItAtLargeText() {
+        compose.setContent { OtusTheme { AvatarBadge("AB", colorIndex = 0) } }
+
+        val initials = textLayout("AB")
+
+        val inner = AvatarTokens.badgeSize - (AvatarTokens.badgeRing + Sizes.borderWidth) * 2
+        assertEquals(2, initials.getLineEnd(0))
+        assertTrue(initials.getLineRight(0) <= with(compose.density) { inner.toPx() })
+    }
+
+    private fun textLayout(text: String): TextLayoutResult {
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        return layouts.single()
     }
 
     /** An ICO file of one [side]-pixel square image of [imageBytes] bytes, filled up to where that image starts. */

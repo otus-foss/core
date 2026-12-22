@@ -16,6 +16,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.resources.Res
@@ -26,6 +27,7 @@ import com.otusfoss.core.designsystem.resources.symbol_mark_email_read
 import com.otusfoss.core.designsystem.resources.symbol_person
 import com.otusfoss.core.designsystem.resources.symbol_search
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.people.elements.initialsSize
 import com.otusfoss.core.designsystem.shared.settings.components.PhoneExpansion
 import com.otusfoss.core.designsystem.shared.settings.components.growingRows
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
@@ -134,7 +136,9 @@ private fun SketchMessage(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(ThemeTokens.previewAvatar).background(palette.bgDark, CircleShape), Alignment.Center) {
-            Text(message.initials, fontSize = ThemeTokens.previewDetailSize)
+            val avatar = ThemeTokens.previewAvatar
+            val size = with(LocalDensity.current) { initialsSize(ThemeTokens.previewDetailSize, avatar) }
+            Text(message.initials, fontSize = size)
         }
         Column(Modifier.weight(1f)) {
             Row {

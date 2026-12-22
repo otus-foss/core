@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -98,7 +97,7 @@ private fun MoreChip(
     val shape = CircleShape
     Box(
         Modifier
-            .height(PersonPillTokens.recipientHeight)
+            .heightIn(min = PersonPillTokens.recipientHeight)
             .strokeBorder(Sizes.borderWidth, OtusColors.bgLight, shape)
             .clickable(onClickLabel = "Show everyone", role = Role.Button, onClick = onClick)
             .padding(horizontal = ControlTokens.chipPadding),

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -80,11 +81,12 @@ private fun BadgeInitials(
     initials: String,
     color: Color,
 ) {
+    val size = with(LocalDensity.current) { initialsSize(AvatarTokens.badgeInitialsSize, AvatarTokens.badgeSize) }
     Text(
         initials,
         color = color,
-        fontSize = AvatarTokens.badgeInitialsSize,
-        lineHeight = AvatarTokens.badgeInitialsSize,
+        fontSize = size,
+        lineHeight = size,
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
     )
