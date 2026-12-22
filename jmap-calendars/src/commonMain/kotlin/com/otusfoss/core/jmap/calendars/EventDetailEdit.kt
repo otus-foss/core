@@ -18,7 +18,7 @@ internal fun MutableMap<String, JsonElement>.namePlace(name: String) {
 
         name.isNotBlank() -> {
             val added = JsonObject(mapOf("@type" to JsonPrimitive("Location"), "name" to named))
-            putOrRemove("locations", locations + (unusedKey("l", locations.keys.toMutableSet()) to added))
+            putOrRemove("locations", locations + (unusedKey("l", takenKeys("locations")) to added))
         }
 
         shown != null -> {
@@ -33,7 +33,7 @@ internal fun MutableMap<String, JsonElement>.remind(before: List<Duration>) {
     val event = CalendarEvent(JsonObject(this))
     val current = event.alerts
     val others = current.filterValues { !it.isReminder }.mapValues { it.value.json }
-    val taken = current.keys.toMutableSet()
+    val taken = takenKeys("alerts")
     val reminders =
         before.distinct().associate { duration ->
             current.entries

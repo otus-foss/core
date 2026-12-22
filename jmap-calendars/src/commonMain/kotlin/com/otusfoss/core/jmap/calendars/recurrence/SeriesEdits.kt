@@ -16,6 +16,7 @@ import kotlinx.serialization.json.putJsonObject
  * the occurrence at [recurrenceId], so a new `start` moves the series by as many days as it moves
  * that occurrence, to its new time of day. Overrides lose what [changes] sets and keep the rest.
  * `{"recurrenceRule": null}` ends the repeating and leaves one event at the series' start.
+ * Participants it adds join those an override has of its own, under keys that hold on every date.
  */
 public fun CalendarEvent.patchedSeries(
     recurrenceId: LocalDateTime,

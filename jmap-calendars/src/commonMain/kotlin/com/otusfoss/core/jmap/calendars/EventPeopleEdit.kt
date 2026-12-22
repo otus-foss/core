@@ -28,18 +28,18 @@ internal fun MutableMap<String, JsonElement>.invite(
                     wanted.none { participant.hasAddress(it.key) }
             }.keys
     val staying = current - leaving
-    val taken = current.keys.toMutableSet()
+    val keys = ParticipantKeys(this)
     // The organizer address of an event says who leads, also before they are one of its participants.
     val leading = event.organizer
     val added =
         wanted
             .filter { (address) -> leading?.isSameAddress(address) != true }
             .filter { (address) -> staying.values.none { it.hasAddress(address) } }
-            .associate { (address, name) -> unusedKey("p", taken) to invitee(address, name) }
+            .associate { (address, name) -> keys.of(address) to invitee(address, name) }
     if (leaving.isEmpty() && added.isEmpty()) return
     val led = staying.values.any { event.isOrganizer(it) || (leading == null && it.isSameAs(organizer)) }
     val address = leading ?: organizer.calendarAddress
-    val leader = if (led) emptyMap() else mapOf(unusedKey("p", taken) to organizing(address, organizer))
+    val leader = if (led) emptyMap() else mapOf(keys.of(address) to organizing(address, organizer))
     putOrRemove("participants", staying.mapValues { it.value.json } + leader + added)
 }
 

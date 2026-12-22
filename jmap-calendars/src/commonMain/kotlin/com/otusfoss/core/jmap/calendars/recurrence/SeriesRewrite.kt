@@ -31,13 +31,13 @@ internal fun Series.rewritten(
         SeriesMove(this, recurrenceId, movedFrom, asked, (asked ?: shown).date, changes[RULE], wholeSeries)
     // A new start is written in the occurrence's own zone and kind of day, so those hold for all too.
     val own = if (asked == null) emptyMap() else timingOf(recurrenceId)
-    val others = own + changes - RULE - START
+    val others = own + changes.keyedForEveryDate(this, recurrenceId) - RULE - START
     val newStart = START to JsonPrimitive(move.newStart.toJsonText())
     val patch = basePatch(recurrenceId, JsonObject(if (move.newStart == start) others else others + newStart))
     move.rule?.let { patch[RULE] = it }
     val stored = event.json[OVERRIDES]
     // Only a start the user set takes moved occurrences back to the series' time.
-    val moved = move.overrides(if (asked == null) others else others + newStart)
+    val moved = move.overrides((if (asked == null) others else others + newStart).personByPerson())
     val kept = moved?.takeIf { it.isNotEmpty() || stored is JsonObject }
     patch += patchEntries(OVERRIDES, stored, kept, OVERRIDE_DEPTH)
     return JsonObject(patch)

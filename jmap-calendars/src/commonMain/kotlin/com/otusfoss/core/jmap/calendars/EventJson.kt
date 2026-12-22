@@ -49,6 +49,30 @@ internal fun MutableMap<String, JsonElement>.editOverrides(edit: (JsonObject) ->
     if (edited != overrides) put(OVERRIDES, JsonObject(edited))
 }
 
+/**
+ * What the event and each date of it have at [name], by key. A date's override names an entry by a
+ * path, such as `participants/p1`, or holds the whole object. The entry is null where the override
+ * takes it away or says only a part of it.
+ */
+internal fun Map<String, JsonElement>.entriesOnEveryDate(name: String): List<Pair<String, JsonObject?>> {
+    val dates = child(OVERRIDES).values.filterIsInstance<JsonObject>()
+    return objects(name).toList() + dates.flatMap { it.entriesAt(name) }
+}
+
+private fun JsonObject.entriesAt(name: String): List<Pair<String, JsonObject?>> =
+    flatMap { (path, value) ->
+        val tokens = tokensOf(path)
+        when {
+            tokens.firstOrNull() != name -> emptyList()
+            tokens.size == 1 -> (value as? JsonObject).orEmpty().map { (key, entry) -> key to entry as? JsonObject }
+            else -> listOf(tokens[1] to (value as? JsonObject).takeIf { tokens.size == 2 })
+        }
+    }
+
+/** The keys a new entry at [name] must leave alone: under one it would be one with a date's own. */
+internal fun Map<String, JsonElement>.takenKeys(name: String): MutableSet<String> =
+    (child(name).keys + entriesOnEveryDate(name).map { it.first }).toMutableSet()
+
 /** A new map key such as `p2`, added to [taken]. */
 internal fun unusedKey(
     prefix: String,

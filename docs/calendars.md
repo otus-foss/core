@@ -62,6 +62,8 @@ cannot double it.
 - `people` sets who is invited, by address, and adds the organizer when nobody leads. Participants
   without an address, such as rooms, stay. The event's `organizerCalendarAddress`, when it has one,
   says who leads.
+- On a series, a new participant, location, or alert takes no key that an override uses. Someone an
+  override already invites keeps the key it gives them.
 - `answer` sets the user's status, also in the occurrences that only an override invites them to.
   `askAgain` sets everyone but the organizer back to unanswered. Both also change the answers those
   people gave for single occurrences. Removing a participant or
