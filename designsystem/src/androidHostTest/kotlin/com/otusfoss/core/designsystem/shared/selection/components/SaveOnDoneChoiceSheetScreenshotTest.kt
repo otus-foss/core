@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.shared.selection.components
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,6 +11,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
+import com.otusfoss.core.designsystem.theme.colors.FolderColor
+import com.otusfoss.core.designsystem.theme.colors.ThemeBase
+import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -37,6 +41,30 @@ class SaveOnDoneChoiceSheetScreenshotTest {
                 saveOnDone = SaveOnDone(),
             )
         }
+
+    @Test
+    fun withAnEndCheck() = compose.screenScreenshot("choice_sheet_check") { Calendars() }
+
+    @Test
+    fun withAnEndCheckLight() =
+        compose.screenScreenshot("choice_sheet_check_light", palette = ThemeChoice(ThemeBase.Light).palette) {
+            Calendars()
+        }
+
+    @Composable
+    private fun Calendars() {
+        val calendars =
+            mapOf("Work" to FolderColor.Blue, "Gallery" to FolderColor.Teal, "Personal" to FolderColor.Orange)
+        ChoiceSheet(
+            "Default calendar",
+            ChoiceOptions(calendars.keys.toList(), selected = "Gallery"),
+            row = { ChoiceRow(it, swatch = calendars[it]) },
+            onSelect = {},
+            onDismiss = {},
+            saveOnDone = SaveOnDone(),
+            style = PickStyle.Check,
+        )
+    }
 
     @Test
     fun doneSavesThePickedOptionAndNothingBefore() {

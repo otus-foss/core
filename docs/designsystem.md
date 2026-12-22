@@ -311,11 +311,12 @@ The parts the Calendar screens are built from; see
   shows only its icon and the tabs share the width. Labels grow with the text size as far as they
   fit, and never go below their default size. A bar with tabs takes no secondary actions.
 - **Events.** `EventRow` is one event of a list, with a bar in its calendar's color, hollow while
-  the event is only proposed. `EventGroup` joins the rows of one day.
+  the event is only proposed. `EventGroup` joins the rows of one day. `HoldMenu` gives a row its
+  actions when it is held; a `TimeGrid` takes them as `blockActions`.
 - **Calendars.** `CalendarChip` names a calendar across the panel's edge: a label, or with
-  `onClick` a button that picks another. `CalendarPickRow` is one choice of a calendar in a
-  `RowGroup`. A calendar's color is a `FolderColor`; draw bars and dots in its `mark`, which is
-  `text2` for `Default`.
+  `onClick` a button that picks another. A `ChoiceSheet` with `PickStyle.Check` picks a calendar or
+  its color, each `swatch` as a dot. A calendar's color is a `FolderColor`; draw bars and dots in
+  its `mark`, which is `text2` for `Default`.
 - **Repeat.** `WeekdayPicker` picks the days of a weekly repeat, in the order of the week start,
   and keeps the event's own day.
 - **Forms.** `FormRow`, `FormField`, `FormSwitchRow`, and `RecipientLine` take a `FormRowStyle`:

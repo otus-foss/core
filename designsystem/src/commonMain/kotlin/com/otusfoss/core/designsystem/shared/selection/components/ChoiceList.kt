@@ -43,13 +43,14 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
  * The rows of a [ChoiceSheet], each group a rounded card. When the options change, new rows grow
  * in downward, removed rows shrink away, and a row that starts or ends a group eases its corners
  * and the gap above it, so groups split and merge in place. Indented rows step the card in.
- * Every animation follows the Animations speed.
+ * [style] marks the selected row. Every animation follows the Animations speed.
  */
 @Composable
 internal fun <T> ChoiceList(
     placed: List<PlacedChoice<T>>,
     selected: T,
     row: (T) -> ChoiceRow,
+    style: PickStyle = PickStyle.Fill,
     onSelect: (T) -> Unit,
 ) {
     val shown = rememberShownChoices(placed)
@@ -83,11 +84,11 @@ internal fun <T> ChoiceList(
                         above = indents.getOrNull(index - 1)?.takeIf { sameGroup(index - 1) },
                         below = indents.getOrNull(index + 1)?.takeIf { sameGroup(index + 1) },
                         gapAbove = index > 0,
-                        selected = option == selected,
+                        filled = option == selected && style == PickStyle.Fill,
                     ) {
                         ChoiceOption(
                             rows[index],
-                            option == selected,
+                            PickMark(option == selected, style = style),
                             first = !sameGroup(index - 1),
                         ) { onSelect(option) }
                     }
@@ -101,7 +102,7 @@ internal fun <T> ChoiceList(
  * One row's piece of its group's card, stepped in by [indent]. [above] and [below] are the
  * indents of the rows next to it in the same group, or null at the group's ends. Outer corners are
  * rounded; where the row next to it reaches further out, the corner curves the other way, so a
- * nested run reads as one stepped card. A [selected] row fills its curves too.
+ * nested run reads as one stepped card. A [filled] row fills its curves too.
  */
 @Composable
 private fun ChoiceSlot(
@@ -109,7 +110,7 @@ private fun ChoiceSlot(
     above: Dp?,
     below: Dp?,
     gapAbove: Boolean,
-    selected: Boolean,
+    filled: Boolean,
     content: @Composable () -> Unit,
 ) {
     val spec = motionTween<Dp>()
@@ -123,7 +124,7 @@ private fun ChoiceSlot(
     val gap by animateDpAsState(if (above == null && gapAbove) ChoiceSheetTokens.groupGap else 0.dp, spec)
     val fill = OtusColors.bgRegular
     // The inverted corners are part of the row, so they take its selected fill too.
-    val curveFill by animateColorAsState(if (selected) OtusColors.selectedFill else fill, motionTween(MotionSpeed.Fast))
+    val curveFill by animateColorAsState(if (filled) OtusColors.selectedFill else fill, motionTween(MotionSpeed.Fast))
     Column {
         Spacer(Modifier.height(gap))
         Box(

@@ -95,7 +95,7 @@ private fun CalendarLabel(
     FolderColorSwatch(
         color,
         Modifier.padding(end = CalendarControlTokens.dotGap),
-        size = CalendarControlTokens.dotSize,
+        size = Sizes.calendarDot,
     )
     FadingText(name, Modifier.widthIn(max = ControlTokens.chipNameMaxWidth), Color.Unspecified, TextUnit.Unspecified)
 }
