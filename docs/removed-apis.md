@@ -7,6 +7,8 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `CompactRowText.marks`, `folders`, `moreFolders`, `quickUse`, `quickUseDescription`, `RowTextPart`, `RowMark.Answered`, `InboxTokens.moreFoldersSize` | `designsystem` | 2026-12-23 | `159badd4` on `v1-launch` | Several marks, two folder icons with "+N", and a shortcut at once in a mail's row, and an arrow before "You"; `CompactRowText.end` is the one mark a row shows. |
+| `EventGroup`, `EntryNeighbors`, `entryNeighbors`, `EntryTokens.outline`, `EntrySize.avatarSize`, `EntryTokens.comfortableAvatarSize`, `paddingStart`, `paddingEnd`, `selectionRadius`, `CompactDateSize` | `designsystem` | 2026-12-23 | `159badd4` on `v1-launch` | The cards that entries of a list sat on, joined in groups, and their sizes; an entry's avatar is now `EntryTokens.avatarSize` in both sizes. |
 | `BarContext.lead` | `designsystem` | 2026-12-23 | `3da08eca` on `v1-launch` | A small line in the label's place, such as "Send to" above "Grace"; the label is now always the bold first line. |
 | `ShipmentStrip`, `InviteStrip`, `AlsoInStrip`, `ImageBanner` | `designsystem` | 2026-12-22 | `d500efba` | Cards above the action bar for a parcel, an invitation, a mail's other folders, and its images; `ShipmentLine`, `InviteLine`, and `ContextLine` say the same in a line above the text. |
 | `AttachmentStrip`, `FilesPill`, `QuickFiles` | `designsystem` | 2026-12-22 | `d500efba` | A mail's files as a strip above the bar, a pill in the header, and cards in the quick view; `AttachmentsLine` is the one place outside the full details. |

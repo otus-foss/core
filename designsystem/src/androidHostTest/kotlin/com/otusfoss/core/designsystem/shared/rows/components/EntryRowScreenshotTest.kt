@@ -24,7 +24,7 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 
 @RunWith(RobolectricTestRunner::class)
-class EntryCardScreenshotTest {
+class EntryRowScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
@@ -32,20 +32,20 @@ class EntryCardScreenshotTest {
 
     @Test
     fun sizes() =
-        compose.screenshot("entry_card_sizes") {
+        compose.screenshot("entry_row_sizes") {
             Page {
                 Entry(DemoPeople.mira, EntrySize.Compact)
                 Entry(DemoPeople.tomas, EntrySize.Comfortable)
             }
         }
 
-    // The middle two are selected and joined: square inner corners, one block across the gap.
+    // The middle two are selected and joined: small corners where they meet.
     @Test
-    fun selectedRun() = compose.screenshot("entry_card_selected_run") { Run() }
+    fun selectedRun() = compose.screenshot("entry_row_selected_run") { Run() }
 
     @Test
     fun selectedRunLight() =
-        compose.screenshot("entry_card_selected_run_light", palette = ThemeChoice(ThemeBase.Light).palette) { Run() }
+        compose.screenshot("entry_row_selected_run_light", palette = ThemeChoice(ThemeBase.Light).palette) { Run() }
 
     @Composable
     private fun Run() =
@@ -56,7 +56,6 @@ class EntryCardScreenshotTest {
                     people[index],
                     EntrySize.Compact,
                     rowSelection(people.indices.toList(), index, selected),
-                    entryNeighbors(index, people.size),
                 )
             }
         }
@@ -73,12 +72,10 @@ class EntryCardScreenshotTest {
         person: NamedAvatar,
         size: EntrySize,
         selection: RowSelection? = null,
-        neighbors: EntryNeighbors = EntryNeighbors(),
-    ) = EntryCard(
+    ) = EntryRow(
         EntryTaps({}),
-        leading = { PersonAvatar(person.avatar, size.avatarSize) },
+        leading = { PersonAvatar(person.avatar, EntryTokens.avatarSize) },
         selection = selection,
-        neighbors = neighbors,
         size = size,
     ) {
         Column {
