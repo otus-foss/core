@@ -76,7 +76,7 @@ private fun VisibleMonthHeading(
     onDate: (LocalDate, Boolean) -> Unit,
 ) {
     val visibleMonth by remember(state, weeks) { derivedStateOf { weeks.visibleMonth(state.firstVisibleItemIndex) } }
-    CalendarHeading(visibleMonth, weeks.first..weeks.last, onMonth, onDate = onDate)
+    CalendarHeading(visibleMonth, weeks.selectable, onMonth, onDate = onDate)
 }
 
 @Composable
