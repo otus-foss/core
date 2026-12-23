@@ -20,3 +20,8 @@
   which `JmapSession` now reads. The others wait their turn instead of being refused.
 - Storage: `KeystoreTextCipher` keeps one cipher per thread for text, so opening a list of saved
   texts no longer looks the cipher up for each one.
+- JMAP: requests are written and answers decoded on the HTTP engine's threads, not the caller's, so a
+  long list or message no longer holds up the UI thread.
+- Accounts: `AccountsState` shows saved accounts before their servers answer, through the new
+  `AccountRepository.savedAccounts`. Such an account has `addressesMissing` until its addresses come.
+- Avatar: `AvatarService.saved` returns whether the avatar changed, and writes nothing when it did not.

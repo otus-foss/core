@@ -161,6 +161,27 @@ class AccountsStateTest {
             runCurrent()
             assertEquals(listOf(found), state.accounts)
         }
+
+    @Test
+    fun savedAccountsShowWhileTheirServersAreAsked() =
+        runTest {
+            val repository = AccountStateRepository()
+            val asked = CompletableDeferred<Unit>()
+            repository.pendingRead = asked
+            repository.known = listOf(repository.account.copy(addressesMissing = true))
+            val state = AccountsState(repository, backgroundScope)
+            runCurrent()
+            assertEquals(repository.known, state.accounts)
+            assertFalse(state.loading)
+            repository.saved = listOf(repository.account.copy(emailAddresses = listOf("ada@example.org")))
+            asked.complete(Unit)
+            runCurrent()
+            assertEquals(repository.saved, state.accounts)
+            repository.pendingRead = CompletableDeferred()
+            state.reload()
+            runCurrent()
+            assertEquals(repository.saved, state.accounts, "A reload keeps the addresses the server told")
+        }
 }
 
 private class AccountStateRepository : AccountRepository {
@@ -172,6 +193,11 @@ private class AccountStateRepository : AccountRepository {
     var pendingSave: CompletableDeferred<ConnectOutcome>? = null
     var pendingRead: CompletableDeferred<Unit>? = null
     var saved = listOf(account)
+
+    /** What the device tells without a server. */
+    var known = emptyList<ConnectedAccount>()
+
+    override suspend fun savedAccounts(): List<ConnectedAccount> = known
 
     override suspend fun accounts(): List<ConnectedAccount> {
         pendingRead?.await()

@@ -69,13 +69,16 @@ internal class AvatarLookupCache(
 
     /**
      * Stores [entry] for [key] as current, such as an avatar the user just saved. Lookups that
-     * started earlier can no longer overwrite it.
+     * started earlier can no longer overwrite it. False, with nothing written, when lookups already
+     * find the same avatar.
      */
     suspend fun put(
         key: AvatarCacheKey,
         entry: StoredAvatar,
-    ) {
+    ): Boolean =
         storageLock.withLock {
+            val known = peekStored(key)
+            if (known != null && known.shows(entry) && known.isFresh(now(), lifetime, lifetime)) return false
             val current = entry.copy(created = now())
             lock.withLock {
                 generation++
@@ -83,8 +86,8 @@ internal class AvatarLookupCache(
                 remember(key, current)
             }
             store.write(key, current)
+            true
         }
-    }
 
     /**
      * Makes the next lookup of [key] fetch again, and stops lookups that started earlier from
@@ -174,6 +177,10 @@ internal class AvatarLookupCache(
         const val EXPIRED = 0L
     }
 }
+
+/** Whether this entry and [other] draw the same avatar. */
+private fun StoredAvatar.shows(other: StoredAvatar): Boolean =
+    style == other.style && image?.bytes.contentEquals(other.image?.bytes)
 
 /** Whether this entry is younger than [lifetime] at [now], or than [missLifetime] too for a miss. */
 private fun StoredAvatar.isFresh(

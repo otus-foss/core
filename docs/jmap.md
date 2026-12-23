@@ -41,7 +41,9 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   account id for that capability) and throws `Unsupported` when no account offers it;
   `account(loginId, capability)` does the same for a saved login, or returns null once it was
   removed. `savedLogins()` reads the logins off the main thread.
-- `JmapResponse[call]` decodes the explicit response and validates its method name.
+- `JmapResponse[call]` gives the explicit response, decoded, and validates its method name. A request
+  is written, and its answer parsed and decoded, on the HTTP engine's threads, so a caller on the UI
+  thread only reads the finished result.
   `responses(call)` exposes every response in wire order, including implicit calls and errors;
   an implicit failure does not replace the explicit method's result.
 - Typed methods for any data type (RFC 8620, section 5): `GetMethod`, `QueryMethod`, `ChangesMethod`,

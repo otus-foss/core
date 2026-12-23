@@ -111,6 +111,7 @@ public class AccountsState(
     private suspend fun loadAccounts(generation: Int) {
         loading = true
         try {
+            showSaved()
             readAccounts()
         } finally {
             // A cancelled load finishes after its replacement started; only the latest load ends loading.
@@ -129,6 +130,23 @@ public class AccountsState(
             delay(wait)
             readAccounts()
         }
+    }
+
+    /**
+     * Shows the saved accounts while their servers are asked, which ends [loading]: a slow server must
+     * not hold back the app. An account already shown keeps the addresses its server told.
+     */
+    private suspend fun showSaved() {
+        val saved =
+            try {
+                repository.savedAccounts()
+            } catch (expected: AccountStorageException) {
+                // Reading the accounts reports it.
+                emptyList()
+            }
+        if (saved.isEmpty()) return
+        accounts = saved.map { account -> accounts.firstOrNull { it.id == account.id } ?: account }
+        loading = false
     }
 
     private suspend fun readAccounts() {

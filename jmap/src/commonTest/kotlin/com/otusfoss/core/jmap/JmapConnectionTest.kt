@@ -10,6 +10,9 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -70,6 +73,35 @@ class JmapConnectionTest {
         }
 
     @Test
+    fun answersAreDecodedBeforeTheCallerReadsThem() =
+        runTest {
+            val busy = JmapConnection(JmapClient(server { ECHOES }.first), "https://mail.example.org/jmap/session", ADA)
+            var decodes = 0
+            val echo =
+                object : JmapMethod<Int>("Core/echo", JmapCapability.CORE, null) {
+                    override fun arguments() = JsonObject(emptyMap())
+
+                    override fun decode(arguments: JsonObject) =
+                        arguments
+                            .getValue("n")
+                            .jsonPrimitive.int
+                            .also { decodes++ }
+                }
+            lateinit var good: JmapCall<Int>
+            lateinit var bad: JmapCall<Int>
+            val response =
+                busy.send {
+                    good = call(echo)
+                    bad = call(echo)
+                }
+            assertEquals(1, decodes)
+            assertEquals(7, response[good])
+            assertEquals(7, response[good])
+            assertEquals(1, decodes, "Reading a result again costs nothing")
+            assertFailsWith<JmapException.NotJmap> { response[bad] }
+        }
+
+    @Test
     fun aFailedRequestDropsTheSession() =
         runTest {
             connection.send {}
@@ -93,4 +125,9 @@ class JmapConnectionTest {
             connections.forget(login.id)
             assertEquals(false, first === connections.connection(login), "A replaced login gets a new connection")
         }
+
+    private companion object {
+        const val ECHOES =
+            """{"methodResponses": [["Core/echo", {"n": 7}, "c0"], ["Core/echo", {}, "c1"]], "sessionState": "s1"}"""
+    }
 }

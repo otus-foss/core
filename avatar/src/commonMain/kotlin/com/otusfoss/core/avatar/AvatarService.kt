@@ -122,18 +122,19 @@ public class AvatarService(
      * Makes [avatar], just saved on a card for [request], what lookups find, so it shows at once.
      * Reading it back would search the server, whose index may not have the card yet. A null
      * [avatar], such as for a removed or linked photo, makes the next lookup ask the server again
-     * instead of keeping the old result for up to a month.
+     * instead of keeping the old result for up to a month. False when lookups already found this
+     * [avatar], so lists that show it need no new look.
      */
     public suspend fun saved(
         request: AvatarRequest,
         avatar: ContactAvatar?,
-    ) {
-        val normalized = request.normalized() ?: return
+    ): Boolean {
+        val normalized = request.normalized() ?: return false
         val entry = avatar?.toStored()
-        listOf(false, true).forEach { external ->
-            val key = contactKey(normalized, AvatarOptions(externalContactImages = external))
-            if (entry == null) cache.expire(key) else cache.put(key, entry)
-        }
+        return listOf(false, true)
+            .map { contactKey(normalized, AvatarOptions(externalContactImages = it)) }
+            .map { key -> if (entry == null) cache.expire(key).let { true } else cache.put(key, entry) }
+            .any { it }
     }
 
     /** Logout/reconnect purges private photos while retaining public website icons. */

@@ -18,7 +18,9 @@ public class JmapResponse internal constructor(
     public val sessionState: String?,
 ) {
     /** The call's result, or [JmapException.MethodError] when the server rejected that call. */
-    public operator fun <T> get(call: JmapCall<T>): T {
+    public operator fun <T> get(call: JmapCall<T>): T = call.resultIn(this)
+
+    internal fun <T> decoded(call: JmapCall<T>): T {
         val result = responses(call).first()
         if (result.name == ERROR) {
             throw JmapException.MethodError(

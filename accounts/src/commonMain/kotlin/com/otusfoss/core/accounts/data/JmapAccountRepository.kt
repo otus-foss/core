@@ -47,6 +47,9 @@ public class JmapAccountRepository(
     override suspend fun accounts(): List<ConnectedAccount> =
         coroutineScope { storage { logins.logins() }.map { async { connected(it) } }.awaitAll() }
 
+    override suspend fun savedAccounts(): List<ConnectedAccount> =
+        storage { logins.logins() }.map { it.toConnected().copy(addressesMissing = true) }
+
     private suspend fun connected(login: JmapLogin): ConnectedAccount {
         val addresses = identityAddresses(login, service, connections)
         return login.toConnected().copy(emailAddresses = addresses.orEmpty(), addressesMissing = addresses == null)
@@ -58,7 +61,7 @@ public class JmapAccountRepository(
             val auth = JmapAuth.Basic(draft.username, draft.password)
             // Ask for every host that would receive credentials, blob hosts included, before saving.
             val session = client.session(draft.sessionUrl, auth, draft.trustedOrigins, requireTrustedBlobOrigins = true)
-            if (verifyService(session, auth)) {
+            if (client.verifies(service, session, auth)) {
                 save(draft, session)
             } else {
                 ConnectOutcome.Failed(ConnectFailure.MissingService)
@@ -124,17 +127,6 @@ public class JmapAccountRepository(
             }
         }
 
-    /** A readable session can still deny the service; confirm its API answers before saving. */
-    private suspend fun verifyService(
-        session: JmapSession,
-        auth: JmapAuth,
-    ): Boolean {
-        val accountId = session.accountFor(service.capability) ?: return false
-        val probe = JmapType(service.probeType, service.capability, JsonObject.serializer())
-        client.request(session, auth) { call(GetMethod(probe, accountId, properties = listOf("id"))) }
-        return true
-    }
-
     /**
      * A started save always finishes with its follow-ups, so a cancel cannot leave a stored password
      * behind a stale connection. The caller still sees the cancellation.
@@ -170,6 +162,18 @@ public class JmapAccountRepository(
         logins.save(login, draft.password)
         return login
     }
+}
+
+/** A readable session can still deny [service]; confirm its API answers before saving. */
+private suspend fun JmapClient.verifies(
+    service: AccountService,
+    session: JmapSession,
+    auth: JmapAuth,
+): Boolean {
+    val accountId = session.accountFor(service.capability) ?: return false
+    val probe = JmapType(service.probeType, service.capability, JsonObject.serializer())
+    request(session, auth) { call(GetMethod(probe, accountId, properties = listOf("id"))) }
+    return true
 }
 
 /** The name [session] gives the account that offers [service], unless it is blank. */
