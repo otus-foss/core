@@ -20,6 +20,7 @@ import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
+import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -77,7 +78,7 @@ class RowGroupTest {
 
     @Test
     fun aDateThatIsWiderThanTheRowTakesASecondLine() {
-        show("Date and time", date, tint = null, fontScale = 2f, width = 240)
+        show("Date and time", date, tint = null, fontScale = 2f, width = 288)
         assertEquals(2, layout(date).lineCount)
         assertFalse(layout(date).hasVisualOverflow)
     }
@@ -117,7 +118,7 @@ class RowGroupTest {
                 .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(this) }
         }.single()
 
-    private fun gap() = with(compose.density) { SheetTokens.inset.toPx() }
+    private fun gap() = with(compose.density) { SettingTokens.rowGap.toPx() }
 
     private fun chevronStart() = with(compose.density) { (WIDTH.dp - SheetTokens.inset - Sizes.iconSize).toPx() }
 

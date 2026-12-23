@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
@@ -25,22 +26,78 @@ public object ReadTokens {
     /** Between a parcel update and its date. */
     internal val dotsGap: Dp = 8.dp
 
-    internal val shipmentCopySize: Dp = 14.dp
+    internal val shipmentCopySize: Dp = 18.dp
 
     /** The earlier updates of a parcel the card lists before it folds the rest into one row. */
     internal const val SHIPMENT_UPDATE_ROWS: Int = 3
     internal val shipmentUpdateHeight: Dp = 32.dp
 
-    /** A row of the message history, which fits two lines of text. */
-    public val historyRowHeight: Dp = 56.dp
+    /**
+     * A row of the message history, which fits two lines of text, the inset it adds to a message row's
+     * own, its avatar, and the space under the last row.
+     */
+    internal val historyRowHeight: Dp = 64.dp
+    internal val historyInset: Dp = Spacing.xs
+    internal val historyAvatarSize: Dp = 36.dp
+    internal val historyBottom: Dp = 8.dp
 
-    /** A file row in the opened attachment strip, and its thumbnail tile. */
+    /** A file row in the open card of files, its insets, its thumbnail tile, and the row with Save all. */
     public val fileRowHeight: Dp = 60.dp
     public val fileTileSize: Dp = 40.dp
+    internal val fileStart: Dp = 14.dp
+    internal val fileEnd: Dp = 4.dp
+    internal val fileGap: Dp = 12.dp
+    internal val fileDetailSize: TextUnit = 13.sp
+    internal val fileDetailLineHeight: TextUnit = 18.sp
+    public val saveAllHeight: Dp = 52.dp
+
+    /** From the count of files to their size, in the heading of a panel's file list. */
+    internal val summaryGap: Dp = 8.dp
 
     /**
-     * A line about the mail above its text: its height, the corner and inset of the surface it sits
-     * on, and its text. A button at its end sits [lineEnd] in, so its corners stay concentric with the
+     * The card above a mail's text: its margins, which also keep it from the header, its corner, and
+     * the height, insets, symbol, and title of the item in it. A button sits closer to the card's end
+     * than a chevron does.
+     */
+    public val itemMargin: Dp = Spacing.l
+    internal val itemRadius: Dp = 24.dp
+    public val itemHeight: Dp = 60.dp
+    internal val itemStart: Dp = 16.dp
+    internal val itemEnd: Dp = 18.dp
+    internal val itemButtonEnd: Dp = 12.dp
+    internal val itemGap: Dp = 14.dp
+
+    /** From the words to a button, whose own shape sets it apart. */
+    internal val itemButtonGap: Dp = Spacing.s
+
+    /** The least room over and under an item's words, which large text makes taller than the item. */
+    internal val itemTextMargin: Dp = 8.dp
+    internal val itemIconSize: Dp = 22.dp
+    internal val itemTitleSize: TextUnit = TypeScale.body
+    internal val itemTitleLineHeight: TextUnit = 22.sp
+
+    /**
+     * The row of words under the card: the gap between two, the inset that puts the first one's symbol
+     * over the text, its symbol, and the width of an action at a word's end. A long name keeps
+     * [wordYieldWidth] of its label before the row wraps.
+     */
+    internal val wordGap: Dp = 20.dp
+    internal val wordRowInset: Dp = PageTokens.pageInset + PageTokens.textInset - wordGap / 2
+    internal val wordIconSize: Dp = 18.dp
+    internal val wordIconGap: Dp = 6.dp
+    internal val wordActionWidth: Dp = 44.dp
+    internal val wordYieldWidth: TextUnit = 96.sp
+
+    /** The least room a card grown over the page gets. Where a short screen has less under it, it moves up. */
+    public val grownRoom: Dp = 240.dp
+
+    /** From the row of words to the mail's text, and from a card, or the header, to it. */
+    public val textGapUnderWords: Dp = Spacing.xs
+    public val textGapUnderCard: Dp = Spacing.xl
+
+    /**
+     * A banner, or the heading of a card: its height, the corner and inset of the surface it sits on,
+     * and its text. A button at its end sits [lineEnd] in, so its corners stay concentric with the
      * surface's.
      */
     public val lineHeight: Dp = 48.dp
@@ -49,22 +106,11 @@ public object ReadTokens {
     public val lineEnd: Dp = 6.dp
     public val lineGap: Dp = 12.dp
     public val lineTextSize: TextUnit = 14.sp
+    internal val lineTextLineHeight: TextUnit = 20.sp
     public val lineButtonHeight: Dp = 36.dp
 
     /** The text of a banner above a list, which shares the size and insets of a line. */
     public val bannerTextSize: TextUnit = 13.sp
-
-    /** Of a line's title and of a detail under it: two fit the height of a line at the normal text size. */
-    internal val lineTextHeight: TextUnit = 18.sp
-
-    /** The narrowest line, at normal text size, whose text and button always share a row. */
-    internal val lineBesideWidth: Dp = 260.dp
-
-    /** The widest a line's detail gets, so its title keeps most of the room. */
-    internal val lineDetailMaxWidth: Dp = 180.dp
-
-    /** From an opened file row's save target to the surface's end, which puts its symbol under the chevron. */
-    internal val lineSaveEnd: Dp = 4.dp
 
     /** The quote fold: its start border, the inset after it, and its text. */
     public val quoteBorder: Dp = 2.dp

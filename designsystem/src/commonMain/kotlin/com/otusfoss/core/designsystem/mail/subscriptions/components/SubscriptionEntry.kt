@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.StripButton
 import com.otusfoss.core.designsystem.shared.controls.elements.textEnterSpec
 import com.otusfoss.core.designsystem.shared.controls.elements.textExitSpec
@@ -28,14 +27,15 @@ import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
 import com.otusfoss.core.designsystem.shared.people.components.PersonBadge
 import com.otusfoss.core.designsystem.shared.people.elements.BadgedAvatar
-import com.otusfoss.core.designsystem.shared.rows.components.EntryCard
-import com.otusfoss.core.designsystem.shared.rows.components.EntryNeighbors
+import com.otusfoss.core.designsystem.shared.rows.components.EntryDetail
+import com.otusfoss.core.designsystem.shared.rows.components.EntryLines
+import com.otusfoss.core.designsystem.shared.rows.components.EntryRow
 import com.otusfoss.core.designsystem.shared.rows.components.EntryTaps
+import com.otusfoss.core.designsystem.shared.rows.components.EntryTitle
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
-import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.SubscriptionTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -69,11 +69,11 @@ private fun SubscriptionText.description(status: SubscriptionStatus): String =
 private const val UNSUBSCRIBED = "Unsubscribed"
 
 /**
- * One newsletter on an [EntryCard], as mail is in the inbox: the [avatar], the [text]'s name over
+ * One newsletter on an [EntryRow], as mail is in the inbox: the [avatar], the [text]'s name over
  * its `text2` detail, then Unsubscribe, or a quiet Unsubscribed once [status] says so. A row too
  * narrow for both, as with large text, puts the button under the text. A tap on the row is
- * [onOpen]. [neighbors] rounds the card less where other rows touch it. [badge] on the avatar is the
- * account the newsletter comes to, for a list that mixes accounts.
+ * [onOpen]. [badge] on the avatar is the account the newsletter comes to, for a list that mixes
+ * accounts.
  */
 @Composable
 public fun SubscriptionEntry(
@@ -83,7 +83,6 @@ public fun SubscriptionEntry(
     onOpen: () -> Unit,
     onUnsubscribe: () -> Unit,
     modifier: Modifier = Modifier,
-    neighbors: EntryNeighbors = EntryNeighbors(),
     badge: ChipAvatar? = null,
 ) {
     BoxWithConstraints(modifier) {
@@ -92,11 +91,10 @@ public fun SubscriptionEntry(
         val action: @Composable (Alignment) -> Unit = { alignment ->
             SubscriptionAction(text.name, status, alignment, onUnsubscribe)
         }
-        EntryCard(
+        EntryRow(
             EntryTaps(onOpen),
             { BadgedAvatar(badge?.let { { PersonBadge(it) } }) { PersonAvatar(avatar, EntryTokens.avatarSize) } },
             Modifier.semantics(mergeDescendants = true) { contentDescription = text.description(status) },
-            neighbors = neighbors,
             verticalAlignment = if (stacked) Alignment.Top else Alignment.CenterVertically,
         ) {
             if (stacked) {
@@ -117,21 +115,9 @@ private fun NameAndDetail(
     text: SubscriptionText,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, Arrangement.spacedBy(InboxTokens.lineGap)) {
-        FadingText(
-            text.name,
-            Modifier,
-            OtusColors.text1,
-            InboxTokens.compactTitleSize,
-            lineHeight = InboxTokens.compactTitleLineHeight,
-        )
-        FadingText(
-            text.detail,
-            Modifier,
-            OtusColors.text2,
-            InboxTokens.compactLineSize,
-            lineHeight = InboxTokens.compactLineHeight,
-        )
+    EntryLines(modifier) {
+        EntryTitle(text.name)
+        EntryDetail(text.detail)
     }
 }
 

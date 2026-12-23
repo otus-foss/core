@@ -6,7 +6,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
-import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 
 /** The blocks of a day, and the day an invite unfolds into. */
 internal object DayTokens {
@@ -23,6 +22,13 @@ internal object DayTokens {
     /** The room after the text of a block that stands on the page rather than in a card. */
     val raisedTextEnd: Dp = 6.dp
 
+    /** The same insets and lines of a block in a card, which has more room. */
+    val flatInset: Dp = Spacing.s
+    val flatBarStart: Dp = 7.dp
+    val flatTextStart: Dp = 18.dp
+    val flatTitleLine: TextUnit = 20.sp
+    val flatDetailLine: TextUnit = 18.sp
+
     /** How much of the calendar's color a block's fill takes. */
     const val BLOCK_TINT: Float = 0.2f
 
@@ -33,12 +39,12 @@ internal object DayTokens {
 
     /** The unfolding day: one hour, and how much of it shows at once, less on a short screen. */
     val hourHeight: Dp = 62.dp
-    val dayMaxHeight: Dp = 396.dp
+    val dayMaxHeight: Dp = 340.dp
 
     /** Where its blocks start after the hour labels, their end inset, and the gap between two. */
-    val blockStart: Dp = 62.dp
-    val hourLabelStart: Dp = StripTokens.start + StripTokens.glyphGap
-    val blockEnd: Dp = 10.dp
+    val blockStart: Dp = 76.dp
+    val hourLabelStart: Dp = 20.dp
+    val blockEnd: Dp = Spacing.xl
     val blockGap: Dp = Spacing.xs
 
     /** The least height of one of its blocks that still fits a title. */
