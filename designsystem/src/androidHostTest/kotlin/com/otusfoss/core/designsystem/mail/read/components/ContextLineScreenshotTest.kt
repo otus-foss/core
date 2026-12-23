@@ -19,6 +19,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.test.Test
 
 /** Lines with a whole title: ones that take taps, one for something that is over, and ones with little room. */
@@ -46,6 +47,7 @@ class ContextLineScreenshotTest {
     fun statesLargeText() = compose.screenshot("context_line_states_large_text") { LargeText { States() } }
 
     @Test
+    @Config(qualifiers = "+h800dp")
     fun datesLargeText() = compose.screenshot("context_line_dates_large_text") { LargeText { Dates() } }
 
     /** English cut at its end on the right, and Hebrew cut at its end on the left. */
@@ -95,6 +97,7 @@ class ContextLineScreenshotTest {
             Line(Res.drawable.symbol_event, "Trial ends Mon 1 Feb", "In 8 days", "Remind me")
             Line(Res.drawable.symbol_event, "Due Fri 29 Jan", "In 5 days", "Remind me")
             Line(Res.drawable.symbol_event, "Due Fri 29 Jan", "Reminds you Thu 28 Jan, 8:00", "Change")
+            Line(Res.drawable.symbol_event, "Due Fri 29 Jan", "Reminds you Wed 26 Jan 2028, 23:55", "Change")
         }
 
     @Composable

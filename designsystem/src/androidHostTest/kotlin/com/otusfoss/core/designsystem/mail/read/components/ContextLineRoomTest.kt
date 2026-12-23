@@ -65,11 +65,11 @@ class ContextLineRoomTest {
     }
 
     @Test
-    fun aDetailTooLongEvenThereFadesRatherThanMoveTheButton() {
+    fun aDetailTooLongEvenThereMovesTheButtonRatherThanFade() {
         detail = "Reminds you Thu 28 Jan 2028, 18:00"
         show()
-        assertTrue(detail().width < natural(detail))
-        assertTrue(detail().right <= button().left)
+        assertTrue(button().top >= detail().bottom)
+        assertTrue(detail().width >= natural(detail))
         assertTrue(title().width >= natural(title))
     }
 

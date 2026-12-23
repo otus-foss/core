@@ -27,8 +27,8 @@ internal class LineEnd(
 /**
  * The [symbol], [title], and [detail] of a line, and its [end]. The title gives way where they do not
  * fit, unless [wholeTitle]: then the detail goes under it, and the button takes a row of its own
- * rather than cut it. On a line of less than [ReadTokens.lineBesideWidth], measured at the user's text
- * size, a button takes one before any text is cut.
+ * rather than cut either. On a line of less than [ReadTokens.lineBesideWidth], measured at the user's
+ * text size, a button takes one before any text is cut.
  *
  * Text that finds a new place moves there, and a detail that goes under the title or comes back
  * fades in. A new height is eased into, with the bottom row staying put over the bottom edge.
@@ -54,7 +54,7 @@ internal fun LineParts(
         val width = constraints.maxWidth - start
         val beside = tail?.let { it.width + words.gap + inset } ?: ReadTokens.lineStart.roundToPx()
         val narrow = (width - inset).toDp() / fontScale.coerceAtLeast(1f) < ReadTokens.lineBesideWidth
-        val stacked = tail != null && end.button && width - beside < if (narrow) words.need else words.least
+        val stacked = tail != null && end.button && (narrow || wholeTitle) && width - beside < words.need
         val room = if (stacked || end.leaving) ReadTokens.lineStart.roundToPx() else beside
         val row = LineRow(mark, words.measured(this, width - room), start, tail.takeUnless { stacked })
         placeLine(constraints, motion, row, below = tail.takeIf { stacked }, end.leaving, inset)
@@ -114,9 +114,6 @@ private class LineWords(
 
     /** The least width that shows both in full. */
     val need: Int = if (wholeTitle) max(titleWidth, detailWidth) else besideWidth
-
-    /** The least width that cuts nothing that must stay whole. */
-    val least: Int = if (wholeTitle) titleWidth else 0
 
     fun measured(
         scope: MeasureScope,

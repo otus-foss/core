@@ -1,6 +1,6 @@
 - Design system: `ContextLine` takes `wholeTitle`, for a title such as a code or a day, which is never
   cut while there is room under it: a detail that does not fit beside it goes under it, within the same
-  height, and the button takes a row of its own rather than cut the title. On a narrow line or at a
+  height, and the button takes a row of its own rather than cut either. On a narrow line or at a
   large text size any line's button does, so large text no longer hides a code or ends "Copy" in an
   ellipsis.
 - Design system: `ContextLine` takes `quiet`, for something that is over, such as an expired code: the
