@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.shared.people.elements
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -10,13 +9,11 @@ import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -26,10 +23,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.SymbolTone
-import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
-import com.otusfoss.core.designsystem.theme.motion.motionTween
+import com.otusfoss.core.designsystem.theme.colors.quietFill
 import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
@@ -61,16 +56,9 @@ public fun Avatar(
     }
 }
 
-/**
- * The fill of a generated avatar: `bgLight`, or the page's color where [LocalOnSelectedFill] says it
- * sits on that same gray, such as in a chip or a selected row. It eases between the two as a row
- * becomes selected.
- */
+/** The fill of a generated avatar. */
 @Composable
-internal fun avatarFill(): Color {
-    val onGray by animateFloatAsState(if (LocalOnSelectedFill.current) 1f else 0f, motionTween(MotionSpeed.Fast))
-    return lerp(OtusColors.bgLight, OtusColors.bgRegular, onGray)
-}
+internal fun avatarFill(): Color = quietFill()
 
 /**
  * A third of the circle at the default text size, which at [AvatarTokens.size] is the panel's own

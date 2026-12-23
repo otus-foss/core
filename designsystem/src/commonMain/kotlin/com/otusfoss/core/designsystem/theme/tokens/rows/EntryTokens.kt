@@ -1,34 +1,35 @@
 package com.otusfoss.core.designsystem.theme.tokens.rows
 
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
-import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 
-/** Sizes of an entry card, the card behind each mail or person in a list; see EntryCard. */
+/** Sizes of an entry, one mail or person in a list; see EntryRow. */
 public object EntryTokens {
-    /** Rounding of an entry card where no other entry touches it, matching the panels. */
-    public val radius: Dp = PanelTokens.panelRadius
+    /** Rounding of a selected entry where no other selected one touches it. */
+    public val radius: Dp = CornerTokens.row
 
-    /** Rounding where another entry of the same run sits right above or below. */
+    /** Rounding where another selected entry sits right above or below. */
     public val innerRadius: Dp = CornerTokens.tiny
 
-    /** The space between entry cards, small enough that a run reads as one group. */
+    /** The space between entries, small enough that selected ones read as one group. */
     public val gap: Dp = 2.dp
 
-    /** The outline that marks a card on a theme whose raised color is its page color, such as Black. */
-    public val outline: Dp = 1.dp
-
-    public val avatarSize: Dp = 40.dp
-    public val contentGap: Dp = 12.dp
-    public val paddingStart: Dp = 14.dp
-    public val paddingEnd: Dp = 12.dp
+    public val avatarSize: Dp = 44.dp
+    public val contentGap: Dp = 14.dp
+    public val paddingHorizontal: Dp = 12.dp
     public val paddingVertical: Dp = 10.dp
 
-    // The taller EntrySize.Comfortable.
-    public val comfortableAvatarSize: Dp = 48.dp
-    public val comfortablePaddingVertical: Dp = 16.dp
+    /** Above and below an entry in the taller EntrySize.Comfortable. */
+    public val comfortablePaddingVertical: Dp = 14.dp
 
-    /** Rounding of a selected flat row's tint, matching the panels. */
-    public val selectionRadius: Dp = PanelTokens.panelRadius
+    public val titleSize: TextUnit = 16.sp
+    public val titleLineHeight: TextUnit = 22.sp
+    public val detailSize: TextUnit = 14.sp
+    public val detailLineHeight: TextUnit = 20.sp
+
+    /** Between the lines of an entry. */
+    public val lineGap: Dp = 2.dp
 }

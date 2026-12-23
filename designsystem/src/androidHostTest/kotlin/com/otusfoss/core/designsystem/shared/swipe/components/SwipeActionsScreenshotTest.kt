@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -17,7 +16,6 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_archive
 import com.otusfoss.core.designsystem.resources.symbol_delete
@@ -74,7 +72,7 @@ class SwipeActionsScreenshotTest {
 
     @Composable
     private fun Rows(group: SwipeGroup? = null) =
-        // The list's own surface and spacing, which show around the cards; rows inset themselves.
+        // The list's own surface and spacing, which show around the rows; rows inset themselves.
         Column(
             Modifier.background(OtusColors.bgRegular).padding(vertical = InboxTokens.pageInset),
             verticalArrangement = Arrangement.spacedBy(EntryTokens.gap),
@@ -97,12 +95,7 @@ class SwipeActionsScreenshotTest {
         edgeInset = PaddingValues(horizontal = InboxTokens.pageInset),
         group = group,
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .background(OtusColors.bgDark, RoundedCornerShape(EntryTokens.radius))
-                .padding(16.dp, 12.dp),
-        ) {
+        Column(Modifier.fillMaxWidth().padding(EntryTokens.paddingHorizontal)) {
             Text(sender)
             Text(subject, color = OtusColors.text2)
         }

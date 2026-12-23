@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.mail.inbox.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -12,28 +11,27 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import com.otusfoss.core.designsystem.mail.inbox.elements.MailboxQuickUse
 import com.otusfoss.core.designsystem.shared.controls.elements.CountPill
-import com.otusfoss.core.designsystem.shared.rows.components.EntryCard
-import com.otusfoss.core.designsystem.shared.rows.components.EntryNeighbors
+import com.otusfoss.core.designsystem.shared.rows.components.EntryDetail
+import com.otusfoss.core.designsystem.shared.rows.components.EntryLines
+import com.otusfoss.core.designsystem.shared.rows.components.EntryRow
 import com.otusfoss.core.designsystem.shared.rows.components.EntrySize
 import com.otusfoss.core.designsystem.shared.rows.components.EntryTaps
+import com.otusfoss.core.designsystem.shared.rows.components.EntryTitle
 import com.otusfoss.core.designsystem.shared.rows.components.RowSelection
+import com.otusfoss.core.designsystem.shared.rows.components.entryDetailStyle
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
 
 /**
- * A two-line [EntryCard]: [CompactRowText.first] and the date, then [CompactRowText.second] with
- * its marks and folders, or a [MailboxQuickUse] for [CompactRowText.quickUse] in their place, and
- * an optional preview. Accessibility services read
- * [CompactRowText.description] instead of the visible text, because the marks and pills are icons.
+ * A two-line [EntryRow]: [CompactRowText.first] and the date, then [CompactRowText.second] and the
+ * one thing that ends it, and an optional preview. Accessibility services read
+ * [CompactRowText.description] instead of the visible text, because the marks are icons.
  *
- * A [read] row steps back through weight and color, its text, icons, and count all in text3, never
- * opacity, so its avatar stays as bright as an unread one. While selected it keeps its weight but takes the unread
- * colors, so the text reads on the accent fill. Give [leading] an avatar of [size]'s
- * [EntrySize.avatarSize]. [neighbors] rounds the card less where other rows touch it. Screen
- * readers name what holding the row does by [onLongClickLabel].
+ * A [read] row steps back through weight and color, never opacity, so its avatar stays as bright as
+ * an unread one. While selected it keeps its weight but takes the unread colors, so the text reads on
+ * the selected fill. Give [leading] an avatar of `EntryTokens.avatarSize`. Screen readers name what
+ * holding the row does by [onLongClickLabel].
  */
 @Composable
 public fun CompactContentRow(
@@ -42,13 +40,12 @@ public fun CompactContentRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     selection: RowSelection? = null,
-    neighbors: EntryNeighbors = EntryNeighbors(),
     size: EntrySize = EntrySize.Compact,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     leading: @Composable () -> Unit,
 ) {
-    EntryCard(
+    EntryRow(
         EntryTaps(onClick, onLongClick, onLongClickLabel),
         leading,
         modifier.semantics(mergeDescendants = true) {
@@ -56,21 +53,18 @@ public fun CompactContentRow(
             stateDescription = text.stateLabel
         },
         selection = selection,
-        neighbors = neighbors,
         size = size,
     ) {
-        val tone = RowTone(read, quiet = read && selection?.selected != true)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(InboxTokens.lineGap)) {
+        val selected = selection?.selected == true
+        val tone = RowTone(read, quiet = read && !selected)
+        EntryLines(Modifier.weight(1f)) {
             FirstLine(text, tone)
             SecondLine(text, tone)
             if (text.previewLines > 0 && text.preview.isNotEmpty()) {
-                Text(
+                EntryDetail(
                     text.preview,
-                    color = OtusColors.text3,
-                    fontSize = InboxTokens.compactLineSize,
-                    lineHeight = InboxTokens.compactLineHeight,
+                    color = if (selected) OtusColors.text2 else OtusColors.text3,
                     maxLines = text.previewLines,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -83,44 +77,42 @@ private fun FirstLine(
     text: CompactRowText,
     tone: RowTone,
 ) {
-    CountedLine(text.first, tone.first, tone, text.countIn(CountPlacement.AfterFirst)) {
-        val count = text.countIn(CountPlacement.BeforeTrailing)
-        if (count != null) CountPill(count, color = tone.detail)
-        Text(
-            text.trailing,
-            color = tone.detail,
-            fontSize = InboxTokens.compactDateSize,
-            lineHeight = InboxTokens.compactLineHeight,
-            maxLines = 1,
-        )
+    CountedLine(
+        line = { modifier ->
+            RowLineText(text.first, tone.title, modifier) { EntryTitle(text.first.text, it, tone.title, tone.weight) }
+        },
+        text.countIn(CountPlacement.AfterFirst),
+    ) {
+        text.countIn(CountPlacement.BeforeTrailing)?.let { CountPill(it) }
+        Text(text.trailing, color = tone.date, maxLines = 1, style = entryDetailStyle())
     }
 }
 
-/** The second line with the count pill after it, then the marks, folder glyphs, and "+N", or the quick use. */
+/** The second line with the count pill after it, then what ends the row. */
 @Composable
 private fun SecondLine(
     text: CompactRowText,
     tone: RowTone,
 ) {
-    CountedLine(text.second, tone.second, tone, text.countIn(CountPlacement.AfterSecond)) {
-        val quickUse = text.quickUse ?: return@CountedLine RowEndIcons(text, tone.detail)
-        val description = text.quickUseDescription
-        val modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description }
-        MailboxQuickUse(quickUse, modifier)
+    CountedLine(
+        line = { modifier ->
+            RowLineText(text.second, tone.detail, modifier) { EntryDetail(text.second.text, it, tone.detail) }
+        },
+        text.countIn(CountPlacement.AfterSecond),
+    ) {
+        text.end?.let { RowEndSlot(it, tone.detail) }
     }
 }
 
 /** [line] with the [count] pill right after it, shrinking first, then [end], which never shrinks. */
 @Composable
 private fun CountedLine(
-    line: RowLine,
-    style: LineStyle,
-    tone: RowTone,
+    line: @Composable (Modifier) -> Unit,
     count: String?,
     end: @Composable () -> Unit,
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(InboxTokens.markGap),
+        horizontalArrangement = Arrangement.spacedBy(InboxTokens.endGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
@@ -128,8 +120,8 @@ private fun CountedLine(
             horizontalArrangement = Arrangement.spacedBy(InboxTokens.markGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RowLineText(line, style, tone.detail, Modifier.weight(1f, fill = false))
-            if (count != null) CountPill(count, color = tone.detail)
+            line(Modifier.weight(1f, fill = false))
+            if (count != null) CountPill(count)
         }
         end()
     }
@@ -137,26 +129,13 @@ private fun CountedLine(
 
 private fun CompactRowText.countIn(placement: CountPlacement): String? = count?.takeIf { countPlacement == placement }
 
-/**
- * How a row's text and small parts draw. A [quiet] row, one read and not selected, draws in text3
- * throughout; [detail] is the color of the date, the count pill, and the plain icons and marks.
- */
+/** How a row's lines and date draw. A [quiet] row is one that is read and not selected. */
 private class RowTone(
     read: Boolean,
     quiet: Boolean,
 ) {
-    val first: LineStyle =
-        LineStyle(
-            if (quiet) OtusColors.text3 else OtusColors.text1,
-            InboxTokens.compactTitleSize,
-            InboxTokens.compactTitleLineHeight,
-            if (read) FontWeight.Normal else FontWeight.SemiBold,
-        )
-    val second: LineStyle =
-        LineStyle(
-            if (quiet) OtusColors.text3 else OtusColors.text2,
-            InboxTokens.compactLineSize,
-            InboxTokens.compactLineHeight,
-        )
+    val title: Color = if (quiet) OtusColors.text2 else OtusColors.text1
+    val weight: FontWeight = if (read) FontWeight.Normal else FontWeight.SemiBold
     val detail: Color = if (quiet) OtusColors.text3 else OtusColors.text2
+    val date: Color = if (quiet) OtusColors.text3 else OtusColors.text1
 }

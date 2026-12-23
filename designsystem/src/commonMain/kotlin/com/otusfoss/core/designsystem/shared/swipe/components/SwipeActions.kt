@@ -11,9 +11,6 @@ import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -31,12 +28,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
@@ -46,14 +40,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /**
  * Hosts a row that reveals [startToEnd] when dragged toward the end edge and [endToStart] when
  * dragged toward the start edge. An accent band the row's height waits behind it, so the row slides
- * off it; give [content] an opaque background, such as a card. The band fills the whole width, so
- * with [edgeInset] between the row and the screen edges it reaches the edges while the row stays
- * inset. The
+ * off it. The row slides as one sheet of the page's color as wide as the band, with [content] inside
+ * [edgeInset], so [content] needs no background of its own. The
  * action's icon grows in beside its label until the fixed threshold, where a haptic marks that
  * release will act.
  * Releasing past it flashes and runs the action once; shorter drags spring back. The row stops
@@ -262,22 +254,6 @@ private suspend fun AnchoredDragScope.slideTo(
 internal fun ThresholdHaptic(armed: Boolean) {
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(armed) { if (armed) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) }
-}
-
-/** The row itself, [inset] from the edges and moved by [offset]; opaque so the revealed area never shows through it. */
-@Composable
-private fun SwipeForeground(
-    offset: Float,
-    inset: PaddingValues,
-    content: @Composable () -> Unit,
-) {
-    val sign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(inset)
-            .offset { IntOffset((offset * sign).roundToInt(), 0) },
-    ) { content() }
 }
 
 /** Offers the row's swipes as custom actions, so they work without the gesture. */

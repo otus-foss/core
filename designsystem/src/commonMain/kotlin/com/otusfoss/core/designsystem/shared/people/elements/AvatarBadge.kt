@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.theme.colors.LocalEntriesOnRaised
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
@@ -45,9 +46,10 @@ public fun BadgedAvatar(
 }
 
 /**
- * A small avatar for a [BadgedAvatar]'s badge, such as the account a mail arrived in. A `bgRegular` ring
- * cuts it out of the avatar under it, and its `bgDark` fill sets it apart from that avatar. It is
- * decoration: the row's description names the account.
+ * A small avatar for a [BadgedAvatar]'s badge, such as the account a mail arrived in. A ring in the
+ * color of the page, or of a raised surface under [LocalEntriesOnRaised], cuts it out of the avatar
+ * under it, and its `bgDark` fill sets it apart from that avatar. It has room for the first of its
+ * [initials]. It is decoration: the row's description names the account.
  */
 @Composable
 internal fun AvatarBadge(
@@ -61,7 +63,7 @@ internal fun AvatarBadge(
     Box(
         modifier
             .size(AvatarTokens.badgeSize)
-            .background(OtusColors.bgRegular, CircleShape)
+            .background(if (LocalEntriesOnRaised.current) OtusColors.bgDark else OtusColors.bgRegular, CircleShape)
             .padding(AvatarTokens.badgeRing)
             .border(Sizes.borderWidth, OtusColors.surfaceEdge, CircleShape)
             .padding(Sizes.borderWidth)
@@ -72,24 +74,24 @@ internal fun AvatarBadge(
         when {
             image != null -> AvatarPhoto(image, Modifier.matchParentSize())
             symbol != null -> AvatarSymbol(symbol, AvatarTokens.badgeSize, content)
-            else -> BadgeInitials(initials, content)
+            else -> BadgeInitial(initials.take(1), content)
         }
     }
 }
 
 @Composable
-private fun BadgeInitials(
-    initials: String,
+private fun BadgeInitial(
+    initial: String,
     color: Color,
 ) {
-    // They fill the badge at the default text size, so they have no room to grow.
+    // It fills the badge at the default text size, so it has no room to grow.
     val size =
         with(LocalDensity.current) {
             AvatarTokens.badgeInitialsSize.value.dp
                 .toSp()
         }
     Text(
-        initials,
+        initial,
         color = color,
         fontSize = size,
         lineHeight = size,
