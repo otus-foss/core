@@ -4,12 +4,14 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -22,7 +24,7 @@ import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
  * that changed slides up when the number grew and down when it shrank, and a digit gained or lost
  * at the front rolls in or out while the words after it ease to their new place. A sign before a
  * number, as in "+5", stays put while its digits roll. A changed word rolls whole. Unchanged digits
- * and words stay still. A label wider than its room fades out at its right edge.
+ * and words stay still. A label wider than its room fades out where its text is cut, at its end.
  */
 @Composable
 internal fun RollingWords(
@@ -34,9 +36,11 @@ internal fun RollingWords(
     val words = text.split(' ')
     // The words follow the text's own direction, not the layout's, as one Text would lay them out:
     // English under a right-to-left locale still reads left to right.
-    Box(modifier.fadeRightWhenCut().clipToBounds()) {
-        CompositionLocalProvider(LocalLayoutDirection provides text.direction()) {
-            Row { RollingRow(words, direction, style) }
+    val reading = text.direction()
+    Box(modifier.fadeEndWhenCut(reading).clipToBounds()) {
+        CompositionLocalProvider(LocalLayoutDirection provides reading) {
+            // Every word keeps its full width, so a label that does not fit runs out past its end.
+            Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true)) { RollingRow(words, direction, style) }
         }
     }
 }
