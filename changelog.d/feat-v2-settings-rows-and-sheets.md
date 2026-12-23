@@ -10,3 +10,5 @@
   20 sp. Form rows are 54 dp tall with 14 sp labels, and text fields are 56 dp tall.
 - Design system: the toggle switch is 50 by 30 dp, and the top corners of sheets and dialogs are 26 dp.
 - Design system: sheets keep their content 20 dp from the sides, in line with the text of a page.
+- Calendar range: a drag that scrolls the calendar ends on the day under the finger, also when a week scrolled in
+  during the last frame.
