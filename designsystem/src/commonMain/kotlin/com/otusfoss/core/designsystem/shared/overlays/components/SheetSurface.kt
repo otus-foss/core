@@ -182,6 +182,9 @@ internal class HeldHeight {
 /** Android's window-inset option is absent from the iOS dialog API. */
 internal expect fun sheetDialogProperties(): DialogProperties
 
-/** Leaves the dimming to the dialog's own [Scrim], which Android would otherwise darken a second time. Call it inside. */
+/**
+ * Leaves the dimming to the dialog's own [Scrim], which Android would otherwise darken a second
+ * time. Call it inside the dialog.
+ */
 @Composable
 internal expect fun UndimmedWindow()

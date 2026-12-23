@@ -102,7 +102,7 @@ private fun ToggleOption(item: OptionsItem.Toggle) {
     ) { ToggleSwitch(item.checked) }
 }
 
-/** The current choice: a `bgDark` fill, which shows on the menu's `bgLight`, rounded inside the menu, read as selected. */
+/** The current choice: read as selected, on a rounded `bgDark` fill, which shows on the menu's `bgLight`. */
 private fun Modifier.currentChoice(current: Boolean): Modifier =
     if (current) {
         clip(SmoothCornerShape(MenuTokens.radius - MenuTokens.inset))
