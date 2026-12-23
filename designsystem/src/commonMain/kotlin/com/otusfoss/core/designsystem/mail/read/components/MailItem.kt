@@ -25,13 +25,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.controls.components.StripChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -60,8 +60,8 @@ public fun MailCard(
 /**
  * The one thing about a mail that matters most, such as a parcel or a code: an [icon], a [title] over
  * a short [detail], and at its end an [action], or a chevron while [open] says it has more under it.
- * Text that does not fit fades out. Of a [whole] item, such as a code or a day, nothing does while its
- * button can go under the text. A [quiet] item is over, such as an expired code, so its symbol and
+ * Text that does not fit fades out. Before that, a [whole] item, such as a code or a day, moves its
+ * button under the text, and gives the title and the detail a second row. A [quiet] item is over, such as an expired code, so its symbol and
  * title step back. Tapping the item runs [onClick], which screen readers announce as [onClickLabel];
  * they also hear when the title changes.
  *
@@ -84,8 +84,7 @@ public fun MailItem(
 ) {
     val calm by animateFloatAsState(if (quiet) 1f else 0f, motionTween())
     val titleColor = lerp(OtusColors.text1, OtusColors.text3, calm)
-    // Someone who picked a larger text size gets a second row of text before anything fades out.
-    val rows = if (whole && LocalDensity.current.fontScale > 1f) 2 else 1
+    val rows = if (whole) 2 else 1
     ItemParts(
         symbol = {
             CompositionLocalProvider(LocalContentColor provides titleColor) {
@@ -99,6 +98,7 @@ public fun MailItem(
             }
         },
         end = { if (open == null) ItemButton(action) else StripChevron(up = open) },
+        endGap = if (action == null) ReadTokens.itemGap else ReadTokens.itemButtonGap,
         whole,
         modifier
             .fillMaxWidth()
@@ -127,7 +127,7 @@ private fun ItemTitle(
 )
 
 /**
- * An item's [symbol], its [words], and what stands at its [end]. Where the words of a [whole] item do
+ * An item's [symbol], its [words], and what stands at its [end], [endGap] after them. Where the words of a [whole] item do
  * not fit beside the end, it takes a row of its own under them.
  */
 @Composable
@@ -135,17 +135,17 @@ private fun ItemParts(
     symbol: @Composable () -> Unit,
     words: @Composable () -> Unit,
     end: @Composable () -> Unit,
+    endGap: Dp,
     whole: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Layout(listOf(symbol, words, end), modifier) { (symbols, texts, ends), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val gap = ReadTokens.itemGap.roundToPx()
         val mark = symbols.single().measure(loose)
         val tail = ends.singleOrNull()?.measure(loose)
-        val start = mark.width + gap
+        val start = mark.width + ReadTokens.itemGap.roundToPx()
         val full = constraints.maxWidth - start
-        val beside = if (tail == null) full else full - gap - tail.width
+        val beside = if (tail == null) full else full - endGap.roundToPx() - tail.width
         val under = whole && tail != null && texts.single().maxIntrinsicWidth(Constraints.Infinity) > beside
         val room = (if (under) full else beside).coerceAtLeast(0)
         val text = texts.single().measure(Constraints.fixedWidth(room))

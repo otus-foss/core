@@ -1,6 +1,6 @@
 - Design system: `MailItem` takes `whole`, for an item such as a code or a day. Its button goes under
-  the words where both do not fit side by side, as on a narrow screen, and at a large text size its
-  title and detail each take a second row before they fade out.
+  the words where both do not fit side by side, as on a narrow screen or at a large text size, and
+  its title and detail each take a second row before they fade out.
 - Design system: a `MailItem` keeps room over and under its words at a large text size.
 - Design system: `MailItem` takes `quiet`, for something that is over, such as an expired code: the
   symbol and title draw in `text3`.

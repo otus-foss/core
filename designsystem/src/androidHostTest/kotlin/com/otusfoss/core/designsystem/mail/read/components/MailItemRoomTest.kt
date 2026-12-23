@@ -70,6 +70,15 @@ class MailItemRoomTest {
     }
 
     @Test
+    fun aDetailWiderThanTheItemTakesASecondRow() {
+        detail = "Reminds you Wed 26 Jan 2028, 23:55, two days before it is due"
+        width = NARROW
+        show()
+        assertTrue(detail().height > title().height * 3 / 2, "One row of ${detail().height}")
+        assertTrue(button().top >= detail().bottom)
+    }
+
+    @Test
     fun anyOtherItemKeepsItsButtonBesideTheWords() {
         whole = false
         title = "A newsletter with a name that never seems to come to its end"
