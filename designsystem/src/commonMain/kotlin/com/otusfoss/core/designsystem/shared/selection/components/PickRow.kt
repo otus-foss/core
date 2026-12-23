@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -28,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusAlpha
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
@@ -38,7 +41,7 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.selection.PickTokens
-import com.otusfoss.core.designsystem.theme.typography.TypeScale
+import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 
 /**
  * A choice in a list, sheet, or menu: an optional [leading] avatar or icon, the one-line [title], a
@@ -61,7 +64,7 @@ public fun PickRow(
 }
 
 /**
- * A person to pick: the [avatar], the [name], and a one-line `text3` [address] at the end when it
+ * A person to pick: the [avatar], the [name], and a one-line `text2` [address] at the end when it
  * adds to the name.
  */
 @Composable
@@ -95,13 +98,13 @@ private fun PickRowText(
     FadingText(title, Modifier)
     if (subtitle != null) {
         val lines = if (density == RowDensity.Compact) 1 else Int.MAX_VALUE
-        FadingText(subtitle, Modifier, OtusColors.text2, TypeScale.detail, maxLines = lines)
+        FadingText(subtitle, Modifier, OtusColors.text2, SheetTokens.detailSize, maxLines = lines)
     }
 }
 
 @Composable
 private fun PickDetail(text: String) {
-    FadingText(text, Modifier.widthIn(max = MenuTokens.detailMaxWidth), OtusColors.text3, TypeScale.detail)
+    FadingText(text, Modifier.widthIn(max = MenuTokens.detailMaxWidth), OtusColors.text2, SheetTokens.detailSize)
 }
 
 /**
@@ -131,13 +134,16 @@ internal fun PickRowFrame(
             .background(selectionFill(mark))
             .controlPressFeedback(interactions, shape)
             .padding(horizontal = if (card) SheetTokens.gap else SheetTokens.inset, vertical = verticalPadding),
-        horizontalArrangement = Arrangement.spacedBy(SheetTokens.gap),
+        horizontalArrangement =
+            Arrangement.spacedBy(if (mark.style == PickStyle.Check) SettingTokens.rowGap else SheetTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        leading?.invoke()
-        Column(Modifier.weight(1f), content = content)
-        trailing?.invoke()
-        PickMarkView(mark)
+        CompositionLocalProvider(LocalOnSelectedFill provides mark.fillsRow) {
+            leading?.invoke()
+            Column(Modifier.weight(1f), content = content)
+            trailing?.invoke()
+            PickMarkView(mark)
+        }
     }
 }
 
@@ -157,20 +163,23 @@ private fun Modifier.pick(
     }
 
 /**
- * The shape of a [PickStyle.Fill] or [PickStyle.CheckCircle] row's fill: square where a card
- * clips the rows, as in a [ChoiceSheet], and rounded where rows stand alone, as in a [Dropdown].
+ * The shape of a row's fill: square where the row runs edge to edge, as in a [ChoiceSheet], and rounded
+ * where rows stand alone, as in a [Dropdown].
  */
 internal val LocalPickRowShape = staticCompositionLocalOf<Shape> { RectangleShape }
+
+/** Whether the selected row turns gray, rather than only showing a check. */
+private val PickMark.fillsRow: Boolean
+    get() = selected && (style == PickStyle.Card || style == PickStyle.Fill)
 
 /** The row's fill for [mark], easing to the new one when the choice moves. */
 @Composable
 private fun selectionFill(mark: PickMark): Color {
     val target =
         when {
-            mark.style == PickStyle.Card && !mark.selected -> OtusColors.bgDark
-            mark.style == PickStyle.CheckCircle || mark.style == PickStyle.Check -> Color.Transparent
-            !mark.selected -> Color.Transparent
-            else -> OtusColors.selectedFill
+            mark.fillsRow -> OtusColors.selectedFill
+            mark.style == PickStyle.Card -> OtusColors.bgDark
+            else -> Color.Transparent
         }
     return animateColorAsState(target, motionTween(MotionSpeed.Fast)).value
 }
@@ -178,6 +187,7 @@ private fun selectionFill(mark: PickMark): Color {
 /** A row's least height for its style: a [PickStyle.Card] row is a touch target tall until it has a subtitle. */
 internal fun PickStyle.rowHeight(hasSubtitle: Boolean): Dp =
     when (this) {
-        PickStyle.CheckCircle, PickStyle.Fill, PickStyle.Check -> PickTokens.optionHeight
+        PickStyle.Check -> PickTokens.optionHeight
+        PickStyle.CheckCircle, PickStyle.Fill -> PickTokens.rowHeight
         PickStyle.Card -> if (hasSubtitle) SheetTokens.rowHeight else Sizes.touchTarget
     }

@@ -1,13 +1,12 @@
 package com.otusfoss.core.designsystem.shared.people.components
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -20,9 +19,10 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * Up to [ControlTokens.CHIP_AVATAR_LIMIT] overlapping avatars, each outlined in [ring] so the one
- * below shows where it starts, then an optional 14 sp `text2` [label], such as a first name or
- * "+3". Larger avatars of [size] overlap in proportion.
+ * Up to [ControlTokens.CHIP_AVATAR_LIMIT] overlapping avatars, then an optional 14 sp `text2`
+ * [label], such as a first name or "+3". Larger avatars of [size] overlap in proportion.
+ * Every avatar that covers another has a [ring] in the color of the surface under the stack, which
+ * keeps two gray ones apart.
  */
 @Composable
 internal fun AvatarStack(
@@ -39,8 +39,8 @@ internal fun AvatarStack(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(-overlap)) {
-            avatars.take(ControlTokens.CHIP_AVATAR_LIMIT).forEach { avatar ->
-                PersonAvatar(avatar, size, Modifier.border(Sizes.borderWidth, ring, CircleShape))
+            avatars.take(ControlTokens.CHIP_AVATAR_LIMIT).forEachIndexed { index, avatar ->
+                PersonAvatar(avatar, size, if (index > 0) Modifier.stackRing(ring) else Modifier)
             }
         }
         if (label != null) {
@@ -56,14 +56,19 @@ internal fun AvatarStack(
     }
 }
 
+/** A ring around the avatar rather than over its edge, so every avatar of the stack keeps its size. */
+private fun Modifier.stackRing(color: Color): Modifier =
+    drawBehind { drawCircle(color, size.minDimension / 2 + Sizes.borderWidth.toPx()) }
+
 /**
- * [avatars] in a `bgLight` ring beside a title that names them, hidden from screen readers, since
+ * [avatars] on a surface of color [ring] beside a title that names them, hidden from screen readers, since
  * their initials would only repeat the title.
  */
 @Composable
 internal fun SilentAvatarStack(
     avatars: List<ChipAvatar>,
     size: Dp,
+    ring: Color = OtusColors.bgDark,
 ) {
-    AvatarStack(avatars, Modifier.clearAndSetSemantics {}, ring = OtusColors.bgLight, size = size)
+    AvatarStack(avatars, Modifier.clearAndSetSemantics {}, ring = ring, size = size)
 }

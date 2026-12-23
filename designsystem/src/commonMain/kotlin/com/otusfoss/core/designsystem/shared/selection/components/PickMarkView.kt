@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.shared.selection.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -44,7 +45,11 @@ public fun PickMarkView(mark: PickMark) {
 @Composable
 private fun EndCheck(selected: Boolean) {
     Box(Modifier.size(Sizes.iconSize)) {
-        if (selected) Symbol(Res.drawable.symbol_check)
+        if (selected) {
+            CompositionLocalProvider(LocalContentColor provides OtusColors.accentLight) {
+                Symbol(Res.drawable.symbol_check)
+            }
+        }
     }
 }
 

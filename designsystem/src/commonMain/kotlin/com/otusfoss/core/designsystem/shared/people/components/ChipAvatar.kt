@@ -14,9 +14,10 @@ import com.otusfoss.core.designsystem.theme.colors.readableOn
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * One person's avatar: generated [initials] on a [colorIndex] fill, optional encoded image bytes,
- * or a color the person picked, with [symbol] or [initials] on it. The picked color is a [color]
- * that follows the theme, or a [customColor] that stays the same in every theme.
+ * One person's avatar: generated [initials] on gray, optional encoded image bytes, or a color the
+ * person picked, with [symbol] or [initials] on it. The picked color is a [color] that follows the
+ * theme, or a [customColor] that stays the same in every theme. [colorIndex] comes from the address
+ * and tells people with the same initials apart, such as when an action bar's person changes.
  */
 public class ChipAvatar(
     public val initials: String,
@@ -39,7 +40,7 @@ public fun PersonAvatar(
         modifier,
         image = rememberAvatarImage(avatar.imageBytes),
         size = size,
-        fill = avatar.fill,
+        fill = avatar.picked ?: avatarFill(),
         symbol = avatar.symbol,
         content = avatar.content,
     )
@@ -56,10 +57,9 @@ public fun PersonBadge(
 ) {
     AvatarBadge(
         avatar.initials,
-        avatar.colorIndex,
         modifier,
         image = rememberAvatarImage(avatar.imageBytes),
-        fill = avatar.fill,
+        fill = avatar.picked ?: OtusColors.bgDark,
         symbol = avatar.symbol,
         content = avatar.content,
     )
@@ -68,9 +68,6 @@ public fun PersonBadge(
 private val ChipAvatar.picked: Color?
     get() = customColor ?: color?.tint
 
-private val ChipAvatar.fill: Color
-    get() = picked ?: avatarFill(colorIndex)
-
 /** Letters and symbols on a picked color use `text1` or `bgDark`, whichever contrasts more. */
 private val ChipAvatar.content: Color
-    get() = picked?.let(::readableOn) ?: OtusColors.text1
+    get() = picked?.let(::readableOn) ?: OtusColors.text2

@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -79,7 +81,7 @@ public fun MonthPill(
     val turn by animateFloatAsState(if (yearly) DateRoomTokens.HALF_TURN else 0f, motionTween(), label = "Chevron")
     PillSurface(modifier, onToday) { space ->
         val interactions = remember { MutableInteractionSource() }
-        val label = if (yearly) name else month.nameWithin(space - DateRoomTokens.pillGap - Sizes.iconSize)
+        val label = if (yearly) name else month.nameWithin(space - DateRoomTokens.pillGap - DateRoomTokens.pillChevron)
         Row(
             Modifier
                 .weight(1f)
@@ -91,7 +93,11 @@ public fun MonthPill(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PillLabel(label, month, Modifier.weight(1f, fill = false))
-            Box(Modifier.rotate(turn)) { Symbol(Res.drawable.symbol_expand_more) }
+            CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
+                Box(
+                    Modifier.rotate(turn),
+                ) { Symbol(Res.drawable.symbol_expand_more, size = DateRoomTokens.pillChevron) }
+            }
         }
         TodayButton(onToday)
     }
@@ -113,11 +119,11 @@ public fun MonthPill(
         val described = Modifier.semantics(mergeDescendants = true) { contentDescription = month.fullName }
         PillLabel(month.nameWithin(space - Sizes.touchTarget * 2), month, described.weight(1f))
         IconButton("Previous month", onPrevious, look = IconButtonLook.Bare) {
-            Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true)
+            Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true, size = DateRoomTokens.pillArrow)
         }
         TodayButton(onToday)
         IconButton("Next month", onNext, look = IconButtonLook.Bare) {
-            Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true)
+            Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true, size = DateRoomTokens.pillArrow)
         }
     }
 }

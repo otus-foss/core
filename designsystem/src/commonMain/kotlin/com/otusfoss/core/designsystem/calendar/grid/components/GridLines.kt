@@ -28,7 +28,7 @@ internal fun Modifier.hourLines(gutter: Dp): Modifier {
         panelTextStyle().copy(
             fontSize = TypeScale.detail,
             lineHeight = TextUnit.Unspecified,
-            color = OtusColors.text2,
+            color = OtusColors.text3,
         )
     val line = OtusColors.bgLight
     return drawWithCache {

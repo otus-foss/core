@@ -153,5 +153,5 @@ public fun FolderOwnerLine(
     owner: ChipAvatar,
     text: String,
 ) {
-    AvatarStack(listOf(owner), label = text, ring = OtusColors.bgLight, size = RuleChipTokens.compactAvatar)
+    AvatarStack(listOf(owner), label = text, size = RuleChipTokens.compactAvatar)
 }

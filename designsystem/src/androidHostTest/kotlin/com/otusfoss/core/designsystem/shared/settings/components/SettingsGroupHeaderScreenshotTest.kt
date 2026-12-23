@@ -19,16 +19,15 @@ class SettingsGroupHeaderScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    // The first group has no hairline above it; the next is divided from it.
     @Test
     fun groups() =
         compose.screenshot("settings_group_header") {
             Column(Modifier.width(340.dp)) {
-                SettingsGroupHeader("Appearance › Theme", Res.drawable.symbol_palette, {}, divided = false)
+                SettingsGroupHeader("Appearance › Theme", Res.drawable.symbol_palette, {})
                 SettingToggleRow("Match the system", checked = true, {})
-                SettingsGroupHeader("Inbox › Swipe actions", Res.drawable.symbol_swipe_left, {}, divided = true)
+                SettingsGroupHeader("Inbox › Swipe actions", Res.drawable.symbol_swipe_left, {})
                 SettingToggleRow("Swipe to archive", checked = false, {})
-                SettingsGroupHeader("Accounts › Work › Signatures and identities", null, {}, divided = true)
+                SettingsGroupHeader("Accounts › Work › Signatures and identities", null, {})
             }
         }
 }
