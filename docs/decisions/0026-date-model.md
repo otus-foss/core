@@ -22,13 +22,16 @@ A wrong date is still worse than none, and mail still must not leave the device.
    It cannot write a date, so it cannot make one up, and the user still sees the sentence it came
    from.
 2. **The user turns it on.** The switch is off by default. On downloads the model, off deletes it
-   and hides what it found. Nobody else pays for it in size, time or traffic.
+   and hides what it found, and so does turning off dates in mail as a whole. Nobody else pays for it
+   in size, time or traffic.
 3. **It runs on the device.** The download is the only thing that goes over the network, and it
-   carries nothing about the user. The app accepts only the file whose SHA-256 it was built with.
+   carries nothing about the user. The app keeps and reads only the file whose SHA-256 it was built
+   with.
 4. **The rules go first.** The model gets only mail in which the finder found nothing, and none from
    mailing lists, unverified senders, or with booking data. Its answer stands in for the known phrase
    of decision 0023, point 2. A day must still read only one way, and points 3 to 8 hold for its
-   dates too.
+   dates too. One thing differs: in a conversation, a date the user set stays when the model finds
+   another in a newer mail.
 5. **Nobody waits for it.** It runs in quiet moments while the app is on screen, never while a mail
    opens.
 6. **No runtime is added.** The model is an encoder of 13 million weights, one byte each, and plain
