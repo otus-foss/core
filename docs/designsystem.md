@@ -100,6 +100,7 @@ dependency rules.
 | `mail/read` | Read view strips, quotes, threads, and `HtmlView` |
 | `mail/read/html` | Plain Kotlin: the HTML scanner, sanitizer, quote folds, and CSP pieces `HtmlView` uses |
 | `mail/sidebar` | Mailbox tiles and the Pinned tile editor |
+| `mail/subscriptions` | A mailing list's row on the Subscriptions page |
 | `theme` | `OtusTheme`; `colors`, `motion`, `brand`, `shapes`, `typography`, and `tokens.<family>` |
 
 A part moves from `mail/` to `shared/` when a second app needs it, not before. Shared code never
