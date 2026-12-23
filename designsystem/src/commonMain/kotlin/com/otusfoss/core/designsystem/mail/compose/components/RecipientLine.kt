@@ -18,10 +18,13 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
@@ -32,8 +35,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import com.otusfoss.core.designsystem.mail.compose.elements.ComposeLine
 import com.otusfoss.core.designsystem.shared.people.components.Recipient
 import com.otusfoss.core.designsystem.shared.people.components.RecipientChip
@@ -49,7 +54,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
  * A line of people a message goes to, such as To: [label] in its column, then a chip for each of
  * [recipients], wrapping as needed, and the [input] field for the next address. Tapping a chip runs
  * [onChipClick] with its index. Past [collapsedAfter] people, only that many show, then a
- * "+3 more" chip that shows the rest.
+ * "+3 more" chip that shows the rest. A line that holds text, or that the user has typed in, stays
+ * open, so it never folds away its field. [focus] moves the cursor to that field.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -60,10 +66,11 @@ public fun RecipientLine(
     onChipClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     collapsedAfter: Int = Int.MAX_VALUE,
+    focus: FocusRequester = remember { FocusRequester() },
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     // One more person fits in place of a "+1 more" chip. Subtracting keeps Int.MAX_VALUE from overflowing.
-    val folded = !expanded && recipients.size - 1 > collapsedAfter
+    val folded = !expanded && input.text.isEmpty() && recipients.size - 1 > collapsedAfter
     val shown = if (folded) recipients.take(collapsedAfter) else recipients
     ComposeLine(label, modifier, topAligned = true) {
         FlowRow(
@@ -78,7 +85,7 @@ public fun RecipientLine(
             if (folded) {
                 MoreChip(recipients.size - shown.size) { expanded = true }
             } else {
-                AddressField(label, input, Modifier.weight(1f))
+                AddressField(label, input, onFocus = { expanded = true }, Modifier.weight(1f).focusRequester(focus))
             }
         }
     }
@@ -105,19 +112,30 @@ private fun MoreChip(
 private fun AddressField(
     label: String,
     input: AddressInput,
+    onFocus: () -> Unit,
     modifier: Modifier,
 ) {
     val text = input.text
+    var typed by remember { mutableStateOf(text.withCursorAtEnd()) }
+    var focused by remember { mutableStateOf(false) }
     BasicTextField(
-        value = text,
-        onValueChange = input.onTextChange,
+        // Text the caller puts in, such as an address taken back to edit, is edited from its end.
+        value = typed.takeIf { it.text == text } ?: text.withCursorAtEnd(),
+        onValueChange = {
+            typed = it
+            if (it.text != text) input.onTextChange(it.text)
+        },
         modifier =
             modifier
                 .widthIn(min = ComposeTokens.labelWidth)
                 .heightIn(min = PersonPillTokens.recipientHeight)
                 .semantics { contentDescription = label }
-                .onFocusChanged { if (!it.isFocused) input.onCommit() }
-                .onPreviewKeyEvent { event ->
+                .onFocusChanged {
+                    // A field that just appeared reports no focus either, and has nothing to commit.
+                    if (focused && !it.isFocused) input.onCommit()
+                    if (it.isFocused) onFocus()
+                    focused = it.isFocused
+                }.onPreviewKeyEvent { event ->
                     val backspace = event.key == Key.Backspace && event.type == KeyEventType.KeyDown
                     val removesLast = backspace && text.isEmpty()
                     if (removesLast) input.onRemoveLast()
@@ -135,3 +153,5 @@ private fun AddressField(
         decorationBox = { field -> Row(verticalAlignment = Alignment.CenterVertically) { field() } },
     )
 }
+
+private fun String.withCursorAtEnd() = TextFieldValue(this, TextRange(length))
