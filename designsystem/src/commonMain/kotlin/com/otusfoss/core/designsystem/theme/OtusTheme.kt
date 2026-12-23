@@ -29,14 +29,16 @@ public fun OtusTheme(
     val colors = remember(palette) { palette.materialColors() }
     val family = fontFamily(font)
     val typography = remember(family) { Typography(defaultFontFamily = family) }
+    val menuDim = remember { MenuDim() }
     MaterialTheme(colors = colors, typography = typography) {
         CompositionLocalProvider(
             LocalAppFont provides font,
             LocalContentColor provides palette.text1,
             LocalContentAlpha provides 1f,
+            LocalMenuDim provides menuDim,
         ) {
             Surface(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().dimmedBy(menuDim),
                 color = palette.bgRegular,
                 contentColor = palette.text1,
                 content = content,
@@ -47,14 +49,14 @@ public fun OtusTheme(
 
 private fun OtusPalette.materialColors(): Colors =
     Colors(
-        primary = accentRegular,
+        primary = accentDark,
         primaryVariant = accentDark,
         secondary = accentLight,
         secondaryVariant = accentDark,
         background = bgRegular,
         surface = bgRegular,
         error = accentLight,
-        onPrimary = text1,
+        onPrimary = onAccent,
         onSecondary = text1,
         onBackground = text1,
         onSurface = text1,

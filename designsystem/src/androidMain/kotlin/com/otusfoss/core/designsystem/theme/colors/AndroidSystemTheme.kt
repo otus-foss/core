@@ -9,9 +9,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
 /**
- * The device's Material You colors from the wallpaper, in its current light or dark mode, laid out
- * like the built-in themes: in the dark, raised surfaces sit below the page; in the light, above
- * it. Null before Android 12, which has no Material You colors.
+ * The device's Material You colors from the wallpaper, in its current light or dark mode. In
+ * the dark, raised surfaces sit below the page; in the light, above it. Null before Android 12,
+ * which has no Material You colors.
  */
 public fun Context.systemTheme(): SystemTheme? =
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {

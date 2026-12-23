@@ -21,12 +21,20 @@ public class BarAction(
     internal val symbol: DrawableResource? = action.symbol
 }
 
+/** The two lines of a shell: the bold [title] and the small [subtitle] under it. */
+public class BarWords(
+    public val title: String,
+    public val subtitle: String,
+)
+
 /**
- * What the primary action applies to, shown in the shell beside it: a [token] and a [subtitle]
- * under the primary's label, such as "5 people". Accessibility services read [description] after
- * the label; pass it when the subtitle leaves out what the token shows, such as a count. A [lead]
- * takes the label's place as a small line above the subtitle, which then reads larger, as in
- * "Send to" above "Grace". Non-empty [choices] make the context its own button, which opens
+ * What the primary action applies to, shown in the shell beside it: a [token] at the start, and a
+ * [subtitle] as the small line under the primary's label, such as "5 people" under "Reply all".
+ * Accessibility services read [description] after the label; pass it when the subtitle leaves out
+ * what the token shows, such as a date. Where the primary's label is too long for its line, the shell
+ * shows [whenTight] instead, such as "Send invites" over "Move to 10:15".
+ *
+ * Non-empty [choices] make the context its own button, which opens
  * them in a [ContextMenu][com.otusfoss.core.designsystem.shared.overlays.components.ContextMenu] above the
  * shell, such as other address books to save to, while the action keeps running the primary.
  */
@@ -34,6 +42,6 @@ public class BarContext(
     public val subtitle: String,
     public val token: BarToken,
     public val description: String = subtitle,
-    public val lead: String? = null,
     public val choices: List<UiAction> = emptyList(),
+    public val whenTight: BarWords? = null,
 )

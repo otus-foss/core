@@ -40,7 +40,7 @@ class HtmlViewTest {
     @Test
     fun aPlainDocumentTakesThePickedThemesColors() {
         val dark = renderHtml("<p>Hi</p>", loadRemote = false)
-        assertContains(dark, ":root{color-scheme:dark}body{color:#ebeced}a{color:#7099c4}")
+        assertContains(dark, ":root{color-scheme:dark}body{color:#f4f4f5}a{color:#83b4f3}")
         val light = OtusPalette.Otus.copy(text1 = Color(0xFF151515), isLight = true)
         assertContains(
             renderHtml("<p>Hi</p>", loadRemote = false, palette = light),
@@ -68,7 +68,7 @@ class HtmlViewTest {
     @Test
     fun aDarkThemeGivesADesignedMailThePagesBackground() {
         val newsletter = "<body style=\"background:#f4f4f4\"><table bgcolor=\"#fff\"><td>Hi</td></table>"
-        assertContains(renderHtml(newsletter, loadRemote = false), "html,body{background:#161617!important}")
+        assertContains(renderHtml(newsletter, loadRemote = false), "html,body{background:#0e0e10!important}")
         val light = OtusPalette.Otus.copy(isLight = true)
         assertFalse("html,body{" in renderHtml(newsletter, loadRemote = false, palette = light))
     }

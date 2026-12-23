@@ -11,6 +11,13 @@ class AccentPresetTest {
     }
 
     @Test
+    fun theHandTunedOtusBluesStandForThePreset() {
+        listOf(ThemeBase.Otus, ThemeBase.Light).forEach {
+            assertEquals(AccentPreset.OtusBlue, AccentPreset.closest(ThemeChoice(it).palette.accentRegular), it.name)
+        }
+    }
+
+    @Test
     fun aCustomColorPicksTheNearestPreset() {
         assertEquals(AccentPreset.Orange, AccentPreset.closest(Color(0xFFC75E38)))
         assertEquals(AccentPreset.Green, AccentPreset.closest(Color(0xFF2E9E5B)))

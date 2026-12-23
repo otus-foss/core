@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -129,7 +131,7 @@ private fun SketchMessage(
         Modifier
             .fillMaxWidth()
             .background(
-                if (selected) palette.accentDark else palette.bgRegular,
+                if (selected) palette.selectedFill else palette.bgRegular,
                 SmoothCornerShape(ThemeTokens.previewRowRadius),
             ).padding(ThemeTokens.previewRowPadding),
         horizontalArrangement = Arrangement.spacedBy(ThemeTokens.previewRowGap),
@@ -169,7 +171,7 @@ private fun SketchBar(palette: OtusPalette) {
             Modifier
                 .fillMaxHeight()
                 .background(palette.bgDark, CircleShape)
-                .strokeBorder(Sizes.borderWidth, palette.strokeBgDark, CircleShape)
+                .strokeBorder(Sizes.borderWidth, palette.surfaceEdge, CircleShape)
                 .padding(horizontal = ThemeTokens.previewBarPadding),
             horizontalArrangement = Arrangement.spacedBy(ThemeTokens.previewBarPadding),
             verticalAlignment = Alignment.CenterVertically,
@@ -182,17 +184,19 @@ private fun SketchBar(palette: OtusPalette) {
                 .weight(1f)
                 .fillMaxHeight()
                 .background(palette.accentDark, CircleShape)
-                .strokeBorder(Sizes.borderWidth, palette.accentRegular, CircleShape)
                 .padding(horizontal = ThemeTokens.previewBarPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 "New mail",
                 Modifier.weight(1f),
+                color = palette.onAccent,
                 fontSize = ThemeTokens.previewSubjectSize,
                 fontWeight = FontWeight.SemiBold,
             )
-            Symbol(Res.drawable.symbol_edit, size = ThemeTokens.previewIcon)
+            CompositionLocalProvider(LocalContentColor provides palette.onAccent) {
+                Symbol(Res.drawable.symbol_edit, size = ThemeTokens.previewIcon)
+            }
         }
     }
 }

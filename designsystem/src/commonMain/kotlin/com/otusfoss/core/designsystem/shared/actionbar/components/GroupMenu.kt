@@ -45,11 +45,12 @@ import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.MenuRows
 import com.otusfoss.core.designsystem.shared.overlays.elements.PopupAlign
 import com.otusfoss.core.designsystem.shared.overlays.elements.popupStart
+import com.otusfoss.core.designsystem.theme.DimsApp
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import kotlinx.coroutines.CoroutineScope
@@ -185,11 +186,12 @@ internal fun Modifier.pullsUp(
  * Draws the open menu over its group in a popup, with the group's [icons] drawn again in their
  * place, so the two read as one surface. The panel widens past the group to fit its rows, and
  * only when that leaves room for the curve between them. A drag on it moves it like a drag on the
- * group, and a tap beside the group or Back closes it.
+ * group, and a tap beside the group or Back closes it. The app dims behind it in step.
  */
 @Composable
 internal fun GroupMenu.Shown(icons: @Composable () -> Unit) {
     if (actions.isEmpty()) return
+    DimsApp { progress.value }
     val density = LocalDensity.current
     val limit = LocalWindowInfo.current.containerSize.width - with(density) { ActionBarTokens.barInset.roundToPx() } * 2
     val fillet = ActionBarTokens.radius + ActionBarTokens.gap
@@ -221,7 +223,7 @@ internal fun GroupMenu.Shown(icons: @Composable () -> Unit) {
                         .align(Alignment.BottomStart)
                         .size(width.toDp(), (cutHeight + panel.height * shown).toDp())
                         .clip(shape)
-                        .darkSurface(shape),
+                        .raisedSurface(shape),
                 ) {
                     // Like an expanding group's panel, the rows unroll from the bottom edge, never
                     // over the group, and fade out faster than they fold.

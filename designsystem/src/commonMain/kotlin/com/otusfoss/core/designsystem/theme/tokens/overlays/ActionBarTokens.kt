@@ -53,8 +53,8 @@ public object ActionBarTokens {
     public val tokenGap: Dp = 10.dp
     public val tokenOverlap: Dp = 12.dp
 
-    /** How far two people's avatars overlap, closer than an avatar and a count so the names keep room. */
-    public val pairOverlap: Dp = 20.dp
+    /** How far two people's avatars overlap, less than an avatar and a count, so both faces show. */
+    public val pairOverlap: Dp = 6.dp
     public val tokenRing: Dp = 2.dp
     public val dateRadius: Dp = CornerTokens.chip
     public val titleSize: TextUnit = 18.sp

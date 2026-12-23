@@ -32,7 +32,7 @@ public fun FilterPanelFooter(
         modifier.fillMaxWidth().padding(FilterTokens.footerPadding),
         primary = true,
         enabled = applyEnabled,
-        labelContent = { PrimaryLabel(applyLabel, applyEnabled) },
+        labelContent = { PrimaryLabel(applyLabel) },
     )
 }
 

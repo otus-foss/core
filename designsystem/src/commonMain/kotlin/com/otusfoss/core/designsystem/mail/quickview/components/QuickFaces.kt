@@ -183,7 +183,7 @@ private fun FaceMark(
                     .size(QuickViewTokens.dotSize + QuickViewTokens.dotRing * 2)
                     .background(OtusColors.bgDark, CircleShape)
                     .padding(QuickViewTokens.dotRing)
-                    .background(OtusColors.accentRegular, CircleShape),
+                    .background(OtusColors.accentDark, CircleShape),
             )
         }
     }

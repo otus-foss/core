@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.LocalContentColor
 import androidx.compose.material.LocalTextStyle
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,7 +22,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.resources.Res
-import com.otusfoss.core.designsystem.resources.symbol_check_circle
 import com.otusfoss.core.designsystem.resources.symbol_more_horiz
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
@@ -41,10 +39,10 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 
 /**
- * A theme to pick: [sketch]'s colors as rings above [title]. The
- * selected card has an accent ring and a check; the card is one radio button.
- * With [actions], a long press opens them in a [HoldMenu], and the selected
- * card shows a more button that opens them in place of the check.
+ * A theme to pick: [sketch]'s colors as rings above [title]. A thicker, brighter outline marks the
+ * selected card; the card is one radio button, so a screen reader says which one is selected.
+ * With [actions], a long press opens them in a [HoldMenu] that leaves the page undimmed, and the selected
+ * card shows a more button that opens them.
  */
 @Composable
 public fun ThemeCard(
@@ -57,7 +55,7 @@ public fun ThemeCard(
 ) {
     val shape = SmoothCornerShape(ThemeTokens.cardRadius)
     val interactions = remember { MutableInteractionSource() }
-    HoldMenu(actions, modifier) { openMenu ->
+    HoldMenu(actions, modifier, dimsApp = false) { openMenu ->
         Column(
             Modifier
                 .semantics { this.selected = selected }
@@ -78,16 +76,15 @@ public fun ThemeCard(
             verticalArrangement = Arrangement.spacedBy(ThemeTokens.cardGap),
         ) {
             ThemeRings(sketch)
-            CardLabel(title, selected, openMenu)
+            CardLabel(title, openMenu.takeIf { selected })
         }
     }
 }
 
-/** The title, then the check or, with [onMenu], the more button on a selected card. */
+/** The title, then with [onMenu] the more button. */
 @Composable
 private fun CardLabel(
     title: String,
-    selected: Boolean,
     onMenu: (() -> Unit)?,
 ) {
     Row(
@@ -104,19 +101,11 @@ private fun CardLabel(
             ThemeTokens.cardTitleLineHeight,
             style = LocalTextStyle.current,
         )
-        when {
-            selected && onMenu != null -> MoreButton(title, onMenu)
-            selected -> SelectedCheck()
-        }
+        if (onMenu != null) MoreButton(title, onMenu)
     }
 }
 
-@Composable
-private fun SelectedCheck() {
-    CompositionLocalProvider(LocalContentColor provides OtusColors.text1) { Symbol(Res.drawable.symbol_check_circle) }
-}
-
-/** A more button the size of the check it replaces, so the card keeps its height; its touch target overflows. */
+/** A more button no taller than the title, so the card keeps its height; its touch target overflows. */
 @Composable
 private fun MoreButton(
     title: String,

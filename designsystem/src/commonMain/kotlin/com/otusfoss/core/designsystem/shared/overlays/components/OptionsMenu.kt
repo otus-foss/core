@@ -27,6 +27,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.ToggleSwitch
 import com.otusfoss.core.designsystem.shared.rows.elements.Caption
 import com.otusfoss.core.designsystem.shared.rows.elements.listCaptionInset
 import com.otusfoss.core.designsystem.shared.selection.components.Dropdown
+import com.otusfoss.core.designsystem.theme.DimsApp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -38,13 +39,14 @@ import org.jetbrains.compose.resources.DrawableResource
 /**
  * The menu under a ⋯ button, aligned with its end: icon rows that act, open more, or switch an
  * option. Call it inside the button's layout, so it opens there. It shows at once, without
- * unrolling, so a tap on ⋯ answers in the same frame.
+ * unrolling, so a tap on ⋯ answers in the same frame, and the app dims behind it.
  */
 @Composable
 public fun OptionsMenu(
     items: List<OptionsItem>,
     onDismiss: () -> Unit,
 ) {
+    DimsApp()
     Dropdown(onDismiss, alignEnd = true, width = MenuTokens.optionsMenuWidth, unrolls = false) {
         OptionsList(items, onDismiss)
     }

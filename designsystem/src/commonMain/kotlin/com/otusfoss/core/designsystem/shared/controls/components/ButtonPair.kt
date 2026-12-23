@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -54,7 +55,7 @@ public fun ButtonPair(
         {
             SecondaryHalf(secondary)
             ActionButton(primary.label, primary.onClick, primary = true, enabled = primary.enabled) {
-                PrimaryLabel(primary.label, primary.enabled)
+                PrimaryLabel(primary.label)
             }
         },
         modifier
@@ -108,17 +109,14 @@ private fun Modifier.pairTrack(): Modifier =
         )
     }
 
-/** A primary button's label, greyed out while not [enabled]. */
+/** A primary button's label, in the color its [ActionButton] gives its content. */
 @Composable
-internal fun PrimaryLabel(
-    label: String,
-    enabled: Boolean,
-) {
+internal fun PrimaryLabel(label: String) {
     Text(
         label,
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = panelTextStyle(),
-        color = if (enabled) OtusColors.text1 else OtusColors.text3,
+        color = LocalContentColor.current,
         fontWeight = FontWeight.SemiBold,
         textAlign = TextAlign.Center,
     )

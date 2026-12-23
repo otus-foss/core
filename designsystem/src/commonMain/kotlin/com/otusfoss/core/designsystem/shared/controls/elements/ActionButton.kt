@@ -30,6 +30,12 @@ public fun ActionButton(
     labelContent: (@Composable () -> Unit)? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
+    val content =
+        when {
+            !enabled -> OtusColors.text3
+            primary -> OtusColors.onAccent
+            else -> OtusColors.text1
+        }
     Surface(
         modifier
             .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
@@ -44,11 +50,8 @@ public fun ActionButton(
                 // Grey, so a primary button that waits for input still reads as a button.
                 else -> OtusColors.bgLight
             },
-        border =
-            BorderStroke(
-                Sizes.borderWidth,
-                if (primary && enabled) OtusColors.accentRegular else OtusColors.strokeBgDark,
-            ),
+        contentColor = content,
+        border = if (primary && enabled) null else BorderStroke(Sizes.borderWidth, OtusColors.strokeBgDark),
     ) {
         Box(
             Modifier
@@ -57,7 +60,7 @@ public fun ActionButton(
             contentAlignment = Alignment.Center,
         ) {
             if (labelContent == null) {
-                Text(label, style = panelTextStyle(), color = if (enabled) OtusColors.text1 else OtusColors.text3)
+                Text(label, style = panelTextStyle(), color = content)
             } else {
                 labelContent()
             }

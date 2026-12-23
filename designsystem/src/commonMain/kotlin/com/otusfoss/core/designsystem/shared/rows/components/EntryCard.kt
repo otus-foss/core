@@ -100,7 +100,7 @@ private fun Modifier.entryTaps(taps: EntryTaps?): Modifier =
     }
 
 /**
- * The card on the theme's raised color, filled with the accent while selected. It rounds less
+ * The card on the theme's raised color, filled with `selectedFill` while selected. It rounds less
  * toward its [neighbors], and not at all toward a joined selected one. On a theme whose raised
  * color is its page color, such as Black, an outline marks the card. Under [LocalEntriesOnRaised]
  * the two colors trade places, so the card stands out from a raised surface.
@@ -112,7 +112,7 @@ internal fun Modifier.entryCard(
 ): Modifier {
     val selected = selection?.selected == true
     val raised = if (LocalEntriesOnRaised.current) OtusColors.bgRegular else OtusColors.bgDark
-    val fill = animateColorAsState(if (selected) OtusColors.accentDark else raised, motionTween()).value
+    val fill = animateColorAsState(if (selected) OtusColors.selectedFill else raised, motionTween()).value
     val top = entryCorner(selection?.joinedAbove == true, neighbors.above)
     val bottom = entryCorner(selection?.joinedBelow == true, neighbors.below)
     // spacedBy rounds the gap to whole pixels, so the reach does too and leaves no seam.
