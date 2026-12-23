@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import com.otusfoss.core.designsystem.mail.read.html.HtmlLink
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.HtmlScan
 import com.otusfoss.core.designsystem.mail.read.html.LocalImage
@@ -25,7 +26,9 @@ import kotlinx.coroutines.withContext
 /**
  * Shows an HTML document, such as a message body, and scrolls it inside its own bounds. Scripts
  * never run, and frames, forms, and plugins stay blocked. A tapped web, mail, or phone link goes
- * to [onOpenLink] instead of opening in the view; other links do nothing. Remote images, styles,
+ * to [onOpenLink] instead of opening in the view; other links do nothing. A held web link goes to
+ * [onHoldLink], and holding anything else selects text as usual. Both get the text the link shows
+ * with its address. Remote images, styles,
  * and fonts load only while [loadRemote] is true, and no DNS prefetch or preconnect hint is
  * followed without it, so a message cannot report that it was read.
  * Colors follow the theme the user picked, not the platform's dark mode.
@@ -46,8 +49,9 @@ import kotlinx.coroutines.withContext
 public fun HtmlView(
     html: String,
     loadRemote: Boolean,
-    onOpenLink: (String) -> Unit,
+    onOpenLink: (HtmlLink) -> Unit,
     modifier: Modifier = Modifier,
+    onHoldLink: (HtmlLink) -> Unit = {},
     onShowRemote: (() -> Unit)? = null,
     quote: HtmlQuote? = null,
     insets: PaddingValues = PaddingValues(),
@@ -57,6 +61,7 @@ public fun HtmlView(
     val callbacks =
         HtmlViewCallbacks(
             rememberUpdatedState(onOpenLink),
+            rememberUpdatedState(onHoldLink),
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
         )
@@ -84,11 +89,14 @@ internal expect fun SandboxedWebView(
 
 /** [HtmlView]'s latest callbacks, which a web view made for an earlier composition still reaches. */
 internal class HtmlViewCallbacks(
-    private val openLink: State<(String) -> Unit>,
+    private val openLink: State<(HtmlLink) -> Unit>,
+    private val holdLink: State<(HtmlLink) -> Unit>,
     private val showRemote: State<(() -> Unit)?>,
     private val readImage: State<(suspend (String) -> LocalImage?)?>,
 ) {
-    fun openLink(url: String) = openLink.value(url)
+    fun openLink(link: HtmlLink) = openLink.value(link)
+
+    fun holdLink(link: HtmlLink) = holdLink.value(link)
 
     fun showRemote() {
         showRemote.value?.invoke()

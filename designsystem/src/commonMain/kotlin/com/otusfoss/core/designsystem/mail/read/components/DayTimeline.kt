@@ -122,8 +122,8 @@ private fun Hours(
     }
 }
 
-/** Fades the rows at an edge while there is more of the day past it. */
-private fun Modifier.fadeEdges(scroll: ScrollState): Modifier =
+/** Fades the content at the top or bottom edge while [scroll] has more past it. */
+internal fun Modifier.fadeEdges(scroll: ScrollState): Modifier =
     graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
         drawContent()
         val fade = Sizes.edgeFade.toPx()
