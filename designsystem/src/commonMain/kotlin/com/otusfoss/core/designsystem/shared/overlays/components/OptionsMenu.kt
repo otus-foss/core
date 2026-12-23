@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,9 +12,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,11 +31,16 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.ToggleSwitch
+import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.shared.rows.elements.Caption
 import com.otusfoss.core.designsystem.shared.rows.elements.listCaptionInset
-import com.otusfoss.core.designsystem.shared.selection.components.Dropdown
+import com.otusfoss.core.designsystem.shared.selection.components.DropdownPanel
+import com.otusfoss.core.designsystem.shared.selection.components.maxHeight
+import com.otusfoss.core.designsystem.shared.selection.components.rememberBelowAnchor
 import com.otusfoss.core.designsystem.theme.DimsApp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.motion.MotionCurve
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
@@ -38,16 +50,33 @@ import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * The menu under a ⋯ button, aligned with its end: icon rows that act, open more, or switch an
- * option. Call it inside the button's layout, so it grows out of it. The app dims behind it.
+ * option. Call it inside the button's layout, whether it is [open] or not, so it grows out of the
+ * button and shrinks back into it. The app dims behind it in step. A picked row or a tap outside
+ * runs [onDismiss], and a menu on its way out takes no touches.
  */
 @Composable
 public fun OptionsMenu(
     items: List<OptionsItem>,
+    open: Boolean,
     onDismiss: () -> Unit,
 ) {
-    DimsApp()
-    Dropdown(onDismiss, alignEnd = true, width = MenuTokens.optionsMenuWidth) {
-        OptionsList(items, onDismiss)
+    val curve = if (open) MotionCurve.Standard else MotionCurve.Reverse
+    val progress = animateFloatAsState(if (open) 1f else 0f, motionTween(curve = curve), label = "Options menu")
+    val visible by remember { derivedStateOf { progress.value > 0f } }
+    // A picked row can change the items, such as Flag to Unflag. The menu leaves with the ones it had.
+    var shown by remember { mutableStateOf(items) }
+    if (open) shown = items
+    if (!open && !visible) return
+    DimsApp { progress.value }
+    val position = rememberBelowAnchor(alignEnd = true)
+    MenuPopup(position, onDismiss, focusable = open, { progress.value }, { position.origin }) {
+        DropdownPanel(
+            buttonMenuLook(),
+            Modifier
+                .width(MenuTokens.optionsMenuWidth)
+                .heightIn(max = position.maxHeight())
+                .ignoreTouches(!open),
+        ) { OptionsList(shown, onDismiss) }
     }
 }
 
