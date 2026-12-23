@@ -35,6 +35,7 @@ import com.otusfoss.core.designsystem.theme.colors.parseHexColor
 import com.otusfoss.core.designsystem.theme.colors.toHex
 import com.otusfoss.core.designsystem.theme.colors.toHsl
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 
@@ -84,7 +85,7 @@ public fun ColorSheet(
                 .verticalScroll(rememberScrollState())
                 .sheetInset()
                 .padding(bottom = SheetTokens.inset),
-            verticalArrangement = Arrangement.spacedBy(SheetTokens.inset),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
             HexRow(color, hex) { text ->
                 hex = text
@@ -116,7 +117,7 @@ private fun HexRow(
     hex: String,
     onHexChange: (String) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(SheetTokens.inset), verticalAlignment = Alignment.Bottom) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xl), verticalAlignment = Alignment.Bottom) {
         Box(
             Modifier
                 .size(ThemeTokens.customColorSize)

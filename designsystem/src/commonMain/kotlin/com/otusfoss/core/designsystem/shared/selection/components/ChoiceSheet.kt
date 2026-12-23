@@ -2,7 +2,6 @@ package com.otusfoss.core.designsystem.shared.selection.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -24,10 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import com.otusfoss.core.designsystem.resources.Res
-import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.LeadingSymbol
@@ -36,36 +32,32 @@ import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderColorSwatch
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
-import com.otusfoss.core.designsystem.shared.overlays.elements.sheetBodyInset
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.shared.people.components.NamedAvatar
 import com.otusfoss.core.designsystem.shared.people.components.PersonText
-import com.otusfoss.core.designsystem.shared.rows.components.topHairline
+import com.otusfoss.core.designsystem.shared.rows.elements.nestIndent
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
-import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ChoiceSheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.SummaryTokens
 import com.otusfoss.core.designsystem.theme.tokens.selection.PickTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
-import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 import com.otusfoss.core.designsystem.theme.typography.AppFont
 import com.otusfoss.core.designsystem.theme.typography.LocalAppFont
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * A bottom sheet that picks one of [choices], in rounded groups where the selected row fills with
- * `selectedFill`. Choosing an option applies it through [onSelect] at once and moves the fill;
- * Done, the scrim, Back, or dragging the sheet down closes it. With [saveOnDone], choosing only
- * moves the fill, and Done applies the picked option. [row] says how each option reads, and [footnote]
- * explains the choice in `text2` below the groups.
- *
- * With [PickStyle.Check] as [style], a check ends the selected row in place of the fill, a swatch is
- * a calendar's dot, and Done is a word, so the only check on the sheet is the picked one.
+ * A bottom sheet that picks one of [choices], in rows across the sheet with a check at the end of the
+ * selected one. Choosing an option applies it through [onSelect] at once and moves the check; Done,
+ * the scrim, Back, or dragging the sheet down closes it. With [saveOnDone], choosing only moves the
+ * check, and Done applies the picked option. [row] says how each option reads, and [footnote] explains
+ * the choice in `text2` below the options.
  */
 @Composable
 public fun <T> ChoiceSheet(
@@ -76,7 +68,6 @@ public fun <T> ChoiceSheet(
     onDismiss: () -> Unit,
     footnote: String? = null,
     saveOnDone: SaveOnDone<T>? = null,
-    style: PickStyle = PickStyle.Fill,
 ) {
     // Held as the option, so options that change while the sheet is open never move the pick to another row.
     var held by rememberSaveable(stateSaver = positionSaver(choices)) { mutableStateOf(choices.selected) }
@@ -94,27 +85,32 @@ public fun <T> ChoiceSheet(
                 },
             )
         }
-    val doneIcon = Res.drawable.symbol_check.takeIf { style != PickStyle.Check }
-    SheetFrame(title, onDismiss, done = done, doneIcon = doneIcon) {
+    SheetFrame(title, onDismiss, done = done) {
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
-                .sheetBodyInset()
-                // One radio group across the default's group and the rest.
+                .padding(bottom = SheetTokens.inset)
                 .selectableGroup(),
-            verticalArrangement = Arrangement.spacedBy(ChoiceSheetTokens.groupGap),
         ) {
-            ChoiceList(choices.placed, picked, row, style) { option ->
+            ChoiceList(choices.ordered, picked, row) { option ->
                 if (saveOnDone == null) onSelect(option) else held = option
             }
-            saveOnDone?.below?.invoke(this, picked)
-            if (footnote != null) {
-                Text(
-                    footnote,
-                    Modifier.padding(horizontal = ChoiceSheetTokens.optionPadding),
-                    color = OtusColors.text2,
-                    fontSize = SheetTokens.detailSize,
-                )
+            val below = saveOnDone?.below
+            if (below != null || footnote != null) {
+                Column(
+                    Modifier.sheetInset().padding(top = ChoiceSheetTokens.belowGap),
+                    verticalArrangement = Arrangement.spacedBy(ChoiceSheetTokens.belowGap),
+                ) {
+                    below?.invoke(this, picked)
+                    if (footnote != null) {
+                        Text(
+                            footnote,
+                            color = OtusColors.text2,
+                            fontSize = SettingTokens.descriptionSize,
+                            lineHeight = SettingTokens.descriptionLineHeight,
+                        )
+                    }
+                }
             }
         }
     }
@@ -129,20 +125,20 @@ private fun <T> positionSaver(choices: ChoiceOptions<T>): Saver<T, Int> =
 
 /**
  * A [ChoiceSheet] that applies on Done: Done is [enabled] for the picked option, and [below] shows
- * under the groups for it, such as a field the option needs.
+ * under the options for it, such as a field the option needs.
  */
 public class SaveOnDone<T>(
     public val enabled: (T) -> Boolean = { true },
-    public val below: @Composable ColumnScope.(T) -> Unit = {},
+    public val below: (@Composable ColumnScope.(T) -> Unit)? = null,
 )
 
 /**
  * How one [ChoiceSheet] option reads: [label] over an optional `text2` [detail], after [icon]. A
  * [person] named in the label gets their avatar before the name, as in [PersonText]. With a
  * [keyword], the label is a [ValueToken] instead, such as "From" before an address. [iconTint]
- * colors the icon, such as a folder's color. A [swatch] shows a folder color before the label;
- * screen readers hear only the label. A [font] draws the row's text in that font, so a font
- * picker shows each option as it looks. [indent] steps the row and its card in by that many
+ * colors the icon, such as a folder's color. A [swatch] is a dot of that color before the
+ * label; screen readers hear only the label. A [font] draws the row's text in that font, so a font
+ * picker shows each option as it looks. [indent] steps the row in by that many
  * levels, under the option it belongs to, and [action] adds a button at the end.
  */
 public data class ChoiceRow(
@@ -154,7 +150,7 @@ public data class ChoiceRow(
     val iconTint: Color? = null,
     val swatch: FolderColor? = null,
     val font: AppFont? = null,
-    val indent: Float = 0f,
+    val indent: Int = 0,
     val action: ChoiceAction? = null,
 )
 
@@ -173,22 +169,23 @@ public data class ChoiceAction(
 @Composable
 internal fun ChoiceOption(
     row: ChoiceRow,
-    mark: PickMark,
-    first: Boolean,
+    selected: Boolean,
     onClick: () -> Unit,
 ) {
     PickRowFrame(
-        mark,
+        PickMark(selected, style = PickStyle.Check),
         onClick,
-        Modifier.heightIn(min = PickTokens.optionHeight).choiceDivider(first),
+        Modifier
+            .heightIn(min = PickTokens.optionHeight)
+            .nestIndent(PageTokens.nestIndent, row.indent),
         leading =
             if (row.icon != null || row.swatch != null) {
-                { ChoiceLeading(row, mark.style) }
+                { ChoiceLeading(row) }
             } else {
                 null
             },
         trailing = row.action?.let { { ChoiceActionButton(it) } },
-        verticalPadding = ChoiceSheetTokens.optionGap,
+        verticalPadding = ChoiceSheetTokens.optionPadding,
     ) {
         if (row.font == null) {
             ChoiceText(row)
@@ -201,20 +198,17 @@ internal fun ChoiceOption(
 }
 
 @Composable
-private fun ChoiceLeading(
-    row: ChoiceRow,
-    style: PickStyle,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(ChoiceSheetTokens.optionGap)) {
+private fun ChoiceLeading(row: ChoiceRow) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(SettingTokens.rowGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         if (row.icon != null) {
-            CompositionLocalProvider(LocalIconTint provides row.iconTint) { LeadingSymbol(row.icon) }
-        }
-        if (row.swatch != null) {
-            Box(Modifier.size(ThemeTokens.folderSwatch), contentAlignment = Alignment.Center) {
-                val dot = style == PickStyle.Check
-                FolderColorSwatch(row.swatch, size = if (dot) Sizes.calendarDot else ThemeTokens.folderSwatch)
+            CompositionLocalProvider(LocalIconTint provides row.iconTint) {
+                LeadingSymbol(row.icon, SettingTokens.iconSize)
             }
         }
+        if (row.swatch != null) FolderColorSwatch(row.swatch, size = Sizes.calendarDot)
     }
 }
 
@@ -253,6 +247,3 @@ private fun ChoiceActionButton(action: ChoiceAction) {
         CompositionLocalProvider(LocalContentColor provides tint) { Symbol(action.icon) }
     }
 }
-
-internal fun Modifier.choiceDivider(first: Boolean): Modifier =
-    if (first) this else topHairline(OtusColors.strokeBgDark)

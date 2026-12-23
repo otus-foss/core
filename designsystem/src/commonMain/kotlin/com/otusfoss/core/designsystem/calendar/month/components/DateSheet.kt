@@ -50,7 +50,7 @@ public fun DateSheet(
     val day = LocalDate.fromEpochDays(picked)
     val month = YearMonth(months.floorDiv(MONTHS_IN_YEAR), months.mod(MONTHS_IN_YEAR) + 1)
     val show = { shown: YearMonth -> months = shown.monthNumber }
-    SheetFrame(title, onDismiss, done = UiAction("Done") { onConfirm(day) }, doneIcon = null) {
+    SheetFrame(title, onDismiss, done = UiAction("Done") { onConfirm(day) }) {
         MonthHeading(month, show)
         MonthGrid(
             month,

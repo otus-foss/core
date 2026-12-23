@@ -30,7 +30,7 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * Shows where a held link goes: its whole [address], with [onCopy] and [onOpen]. A long address
- * wraps, and scrolls once the sheet is full. The ✕, the scrim, Back, and swiping down close it.
+ * wraps, and scrolls once the sheet is full. Done, the scrim, Back, and swiping down close it.
  */
 @Composable
 public fun LinkSheet(
@@ -39,7 +39,7 @@ public fun LinkSheet(
     onOpen: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    SheetFrame("Link", onDismiss, done = null, closeButton = true) {
+    SheetFrame("Link", onDismiss) {
         Addresses(top = SheetTokens.gap) { AddressCard(address) }
         ButtonPair(
             UiAction("Copy", onClick = onCopy),
@@ -51,7 +51,7 @@ public fun LinkSheet(
 
 /**
  * Warns that a link's text [says] one site while the link [opens] another. Not opening it is the
- * main button, so the sheet has no ✕; [onOpen] opens the link all the same.
+ * main button, so the sheet has no Done; [onOpen] opens the link all the same.
  */
 @Composable
 public fun LinkWarningSheet(

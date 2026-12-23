@@ -42,7 +42,7 @@ class ThemeSettingsScreenTest {
     fun doneAppliesTheColorAndClosesTheSheet() {
         openPageColor()
         compose.onNode(hasSetTextAction()).performTextReplacement("#101828")
-        compose.onNodeWithContentDescription("Done").performClick()
+        compose.onNodeWithText("Done").performClick()
         compose.onNodeWithContentDescription("Hue").assertDoesNotExist()
         assertEquals(Color(0xFF101828), state.choice.customColors[ThemeColor.Page])
         compose.onNodeWithText("Custom").assertExists()
@@ -75,7 +75,7 @@ class ThemeSettingsScreenTest {
         openCustomActions()
         compose.onNodeWithText("Rename").performClick()
         compose.onNode(hasSetTextAction()).performTextReplacement("Night")
-        compose.onNodeWithContentDescription("Rename").performClick()
+        compose.onNodeWithText("Rename").performClick()
         // The sheet slides away before it applies the name.
         compose.waitUntil { state.choice.customTheme?.name == "Night" }
         compose.onNodeWithText("Night").assertExists()

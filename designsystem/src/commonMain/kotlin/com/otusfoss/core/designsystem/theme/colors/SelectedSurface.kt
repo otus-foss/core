@@ -29,3 +29,9 @@ internal fun quietFill(): Color {
 
 /** Whether entries sit on a raised surface, such as a grown control panel, rather than on the page. */
 public val LocalEntriesOnRaised: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
+
+/**
+ * Whether the content sits on a `bgDark` surface, such as a sheet, a dialog, or a raised card, and not
+ * on the page. Value buttons and text fields are `bgDark` on a page, so on a surface they take `bgLight`.
+ */
+internal val LocalOnSurface: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }

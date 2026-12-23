@@ -9,9 +9,9 @@ import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.mail.compose.elements.RichText
 import com.otusfoss.core.designsystem.shared.input.elements.FieldLabel
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
+import com.otusfoss.core.designsystem.theme.shapes.controlSurface
 import com.otusfoss.core.designsystem.theme.tokens.editing.ComposeTokens
+import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 
 /**
@@ -24,13 +24,13 @@ public fun RichTextField(
     text: RichText,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.iconGap)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FormTokens.fieldGap)) {
         FieldLabel(label)
         RichTextBody(
             text,
             placeholder = "",
             Modifier
-                .darkSurface(SmoothCornerShape(SheetTokens.rowRadius))
+                .controlSurface(SmoothCornerShape(SheetTokens.rowRadius))
                 .heightIn(min = ComposeTokens.textFieldMinHeight),
             label = label,
         )

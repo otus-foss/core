@@ -44,7 +44,6 @@ class InputSheetScreenshotTest {
                 onConfirm = {},
                 onDismiss = {},
                 initial = "Opening hours",
-                confirmIcon = null,
                 beforeConfirm = { "Couldn't save the template." },
             )
         }

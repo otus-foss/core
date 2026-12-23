@@ -13,17 +13,15 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
+import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * One line of a form: [label] in `text2` in its column, the [content] beside it, and a hairline
- * below while [divided], which a form's last row turns off. A [topAligned] row, one that wraps,
+ * One line of a form: [label] in `text2` in its column and the [content] beside it. A [topAligned] row, one that wraps,
  * keeps its label beside its first line. [style] sets the sizes; see [FormRowStyle].
  *
  * Screen readers skip the label, so whatever is in [content] names itself, such as a field or a
@@ -35,7 +33,6 @@ public fun FormRow(
     label: String,
     modifier: Modifier = Modifier,
     style: FormRowStyle = FormRowStyle.Compact,
-    divided: Boolean = true,
     topAligned: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -44,7 +41,6 @@ public fun FormRow(
         modifier
             .fillMaxWidth()
             .heightIn(min = style.minHeight)
-            .bottomHairline(divided)
             .padding(horizontal = style.inset)
     val values = Arrangement.spacedBy(style.labelGap)
     if (style.followsTextSize && fontScale >= FormTokens.STACK_FONT_SCALE) {
@@ -76,14 +72,6 @@ private fun FormLabel(
 ) {
     // The value names itself, so the label is not read twice.
     Box(modifier.clearAndSetSemantics {}, contentAlignment = Alignment.CenterStart) {
-        Text(label, style = panelTextStyle(), color = OtusColors.text2)
+        Text(label, style = panelTextStyle(), color = OtusColors.text2, fontSize = TypeScale.label)
     }
 }
-
-private fun Modifier.bottomHairline(shown: Boolean): Modifier =
-    drawBehind {
-        if (!shown) return@drawBehind
-        val width = FormTokens.hairlineWidth.toPx()
-        val y = size.height - width / 2
-        drawLine(OtusColors.bgLight, Offset(0f, y), Offset(size.width, y), width)
-    }

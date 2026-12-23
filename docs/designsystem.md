@@ -119,7 +119,7 @@ token objects, never a token object named after another screen.
 - **Spacing.** `theme/tokens/core/Spacing.kt` has the steps `xs` (4 dp), `s` (6 dp), `l` (12 dp), and `xl` (16 dp), the ones a token uses, and the
   roles `gutter` (16 dp, the inset from a screen or card edge), `indent` (16 dp, one tree level),
   `iconGap` (4 dp), and `inlineGap` (6 dp, between chips or an avatar and a name). A feature
-  token that means one of these roles is defined as it, such as `SheetTokens.inset = Spacing.gutter`.
+  token that means one of these roles is defined as it, such as `PageTokens.contentInset = Spacing.gutter`.
 - **Sizes.** `theme/tokens/core/Sizes.kt` has the touch target (48 dp), icon (20 dp), border
   (1 dp), chip (36 dp), compact row (36 dp), and edge fade (24 dp). `Modifier.fadeEdges` applies
   the edge fade to a column that scrolls between fixed parts, such as a sheet's title and button.
@@ -150,8 +150,8 @@ down for that, and code that draws its own rounded rectangles caps the radius it
 | `panel` | 16 dp | The control panel and the panels that grow out of it |
 | `row` | 18 dp | Rows and cards inside pages, menus, and sheets |
 | `large` | 20 dp | Nudge cards |
-| `surface` | 22 dp | Menus, dropdowns, and the top corners of sheets and dialogs |
-| `page` | 26 dp | The lower corners of the control panel |
+| `surface` | 22 dp | Menus and dropdowns |
+| `page` | 26 dp | The lower corners of the control panel, and sheets and dialogs |
 
 Where a pill cuts into the control panel's edge, the points left between them round by
 `PanelTokens.tipRadius`, 6 dp.
@@ -169,6 +169,11 @@ An open control panel dims the page and leaves the action bar bright and usable.
 fades out after the menu has gone. Cards that open over the page dim the bar too. A theme card's menu
 is the exception: it leaves the page undimmed, as ADR 0014 says.
 
+Rows lie flat on the page or the sheet: no card, outline, or line between them, and only a selected row
+has a fill. A control that holds a value, such as a `ValueButton` or an `InputField`, is filled one step
+up from what it lies on: `bgDark` on a page and `bgLight` on a sheet, a dialog, or a card. The parts do
+this themselves, through `Modifier.controlSurface`.
+
 ## One component per job
 
 When two components do the same job, keep one and give it the parameter the other needed. Add a
@@ -176,10 +181,11 @@ parameter only when a caller needs it.
 
 - **Sheet or popup.** Tasks and choices open a sheet. A popup is only for a warning or an
   irreversible confirmation (`ConfirmDialog`, `Confirmation`).
-- **Sheets.** `SheetFrame` is the one sheet chrome: a title with a check for Done (or its label
-  with `doneIcon = null`, such as Undo), or with `closeButton` a ✕
-  and the confirm button at the bottom. `ListSheet` adds a search slot and Clear for sheets that
-  list things, whose list may end with a `SheetFootnote`. `ChoiceSheet` picks one option, at once or on Done with `saveOnDone`.
+- **Sheets.** `SheetFrame` is the one sheet chrome: a grab handle over a centered title, with the word
+  that finishes the sheet at the end, such as Done, Save, or Add 2, in the accent. A sheet has no ✕. One
+  whose answer is a pair of buttons, such as a warning, passes `done = null`. `ListSheet` adds a search slot and Clear for sheets that
+  list things, whose list may end with a `SheetFootnote`. `ChoiceSheet`
+  picks one option, at once or on Done with `saveOnDone`, and marks it with a check at the row's end.
 - **Rows that pick.** `PickRow` with a `PickMark` (radio, checkbox, check, check circle, or card) is
   the one choice row; `PersonPickRow` is its form for a person, with the address at the end.
 - **Cards with a bar.** `DockedCard` docks a bar to the top or bottom edge of a card, with a slot for each. A
@@ -392,8 +398,8 @@ The parts the Calendar screens are built from; see
   `TimeGrid` takes them as `blockActions`. `InvitationEntry` is one invitation of a list, with its
   organizer's avatar.
 - **Calendars.** `CalendarChip` names a calendar across the panel's edge: a label, or with
-  `onClick` a button that picks another. A `ChoiceSheet` with `PickStyle.Check` picks a calendar or
-  its color, each `swatch` as a dot. A calendar's color is a `FolderColor`; draw bars and dots in
+  `onClick` a button that picks another. A `ChoiceSheet` picks a calendar or its color, each
+  `swatch` as a dot. A calendar's color is a `FolderColor`; draw bars and dots in
   its `mark`, which is `text2` for `Default`.
 - **Repeat.** `WeekdayPicker` picks the days of a weekly repeat, in the order of the week start,
   and keeps the event's own day.

@@ -56,7 +56,6 @@ class SheetHeaderTest {
                 onDismiss = {},
                 done = UiAction(action, onClick = {}),
                 leadingAction = leading?.let { label -> { done -> SheetHeaderAction(label, done) } },
-                doneIcon = null,
             ) {}
         }
     }

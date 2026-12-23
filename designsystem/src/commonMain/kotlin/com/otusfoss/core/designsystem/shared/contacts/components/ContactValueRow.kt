@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.optionalButton
 import com.otusfoss.core.designsystem.shared.settings.elements.ValueButton
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.ContactTokens
@@ -26,8 +27,8 @@ import org.jetbrains.compose.resources.DrawableResource
  * One value of a contact in a raised [RowGroup][com.otusfoss.core.designsystem.shared.rows.components.RowGroup]:
  * an optional `text2` [icon], the [value] over a `text2` [caption] such as "Primary", then a
  * [label] in a value chip such as "Work" on the right. A [highlighted] row fills with
- * `selectedFill`, such as a contact's primary address among the others, and its chip takes a
- * `text3` outline to stand out on it. [onClick] acts on the value, as writing to an address does.
+ * `selectedFill`, such as a contact's primary address among the others, and its chip takes `bgDark` to
+ * stand out on it. [onClick] acts on the value, as writing to an address does.
  */
 @Composable
 public fun ContactValueRow(
@@ -58,7 +59,7 @@ public fun ContactValueRow(
                 Text(caption, style = panelTextStyle(), color = OtusColors.text2, fontSize = ContactTokens.detailSize)
             }
         }
-        if (label != null) ValueButton(label, outline = if (highlighted) OtusColors.text3 else OtusColors.bgLight)
+        if (label != null) CompositionLocalProvider(LocalOnSelectedFill provides highlighted) { ValueButton(label) }
     }
 }
 

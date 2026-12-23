@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
@@ -22,6 +23,6 @@ public fun SettingPageRow(
     fadesDescription: Boolean = false,
 ) {
     SettingRow(title, onOpen, modifier, description, icon, fadesDescription = fadesDescription) {
-        Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true)
+        Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true, size = SettingTokens.chevronSize)
     }
 }
