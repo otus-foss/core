@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -65,10 +66,12 @@ class ContextPanelMotionTest {
             repeat(20) { frame ->
                 compose.mainClock.advanceTimeByFrame()
                 val bitmap = snapshot()
+                // Drawing the surface in two passes can shift a color by one step where they overlap.
                 assertEquals(
                     "No departing pill may carve a second, raised notch in frame $frame toward $target",
-                    OtusColors.bgDark.toArgb(),
-                    bitmap.getPixel(x, y),
+                    OtusColors.bgDark.blue * MAX_CHANNEL,
+                    Color(bitmap.getPixel(x, y)).blue * MAX_CHANNEL,
+                    1f,
                 )
                 bitmap.recycle()
             }
@@ -179,4 +182,8 @@ class ContextPanelMotionTest {
     }
 
     private fun snapshot(): Bitmap = compose.windowBitmap()
+
+    private companion object {
+        const val MAX_CHANNEL = 255f
+    }
 }

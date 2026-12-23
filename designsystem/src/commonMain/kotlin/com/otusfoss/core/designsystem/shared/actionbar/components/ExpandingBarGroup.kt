@@ -40,7 +40,7 @@ import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
@@ -66,7 +66,7 @@ internal fun ExpandingBarGroup(
         onBackCompleted = close,
     )
     // The bar sits at the bottom, so growing the group taller grows it upward.
-    Column(modifier.darkSurface(SmoothCornerShape(ActionBarTokens.radius))) {
+    Column(modifier.raisedSurface(SmoothCornerShape(ActionBarTokens.radius))) {
         AnimatedVisibility(
             open,
             enter =

@@ -80,9 +80,15 @@ access setting; see [landing](landing.md#setup).
 - `screenshot-comment` comments the screenshots a pull request adds or changes.
 
 Every app job checks core out with its full history and first switches it to the branch with
-the app's branch name when there is one, so every action it then runs comes from that branch. An
-action change is therefore tested by its partner app pull request, and an app pull request runs
-before its Core partner merges.
+the app's branch name. Without one it uses the branch named after the pull request's base, and
+without that Core's `main`. A pull request into `v1-launch` therefore builds against Core's
+`v1-launch`. Every action the job then runs comes from the chosen branch, so an action change is
+tested by its partner app pull request, and an app pull request runs before its Core partner merges.
+A run by hand has no base, so it uses the branch of the same name or `main`; only `coverage` with a
+pull request number looks the base up.
+
+The step that picks the branch is repeated in each job. It cannot be a shared action, because it
+decides which checkout the actions come from.
 
 An app's build jobs check the app out to `otus-<app>` and Core to `core`, side by side as on
 a development machine, so Gradle finds Core at `../core` and Spotless never sees Core's

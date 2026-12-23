@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.theme.OnAccent
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
@@ -38,7 +39,7 @@ internal fun joinedCorner(
 @Composable
 private fun SelectedMark(size: Dp) {
     Box(
-        Modifier.size(size).background(OtusColors.accentRegular, CircleShape),
+        Modifier.size(size).background(OtusColors.accentDark, CircleShape),
         contentAlignment = Alignment.Center,
-    ) { Symbol(Res.drawable.symbol_check, size = ActionBarTokens.symbolSize) }
+    ) { OnAccent { Symbol(Res.drawable.symbol_check, size = ActionBarTokens.symbolSize) } }
 }

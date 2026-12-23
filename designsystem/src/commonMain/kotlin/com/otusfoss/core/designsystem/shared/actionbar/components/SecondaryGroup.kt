@@ -21,7 +21,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 
 /**
@@ -50,7 +50,7 @@ internal fun SecondaryGroup(
             .onSizeChanged { menu.group = it }
             .pullsUp(menu, allActions)
             .clip(shape)
-            .darkSurface(shape),
+            .raisedSurface(shape),
     ) {
         GroupIcons(actions, onAdd, Modifier.align(Alignment.CenterStart).graphicsLayer { alpha = hidden }) {
             if (it.menu.isEmpty()) it.action.onClick() else menu.open(it.menu)

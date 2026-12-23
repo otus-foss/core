@@ -1,12 +1,13 @@
 # Removed APIs
 
 Public APIs that no code in Mail or Calendar called, outside their own tests, were removed on
-2026-11-06 and 2026-11-07 (decision 3 of the untangle refactor), on 2026-11-29, and on
-2026-12-22. Each entry names the last commit that has it, on `origin/main` of core unless the entry names another branch. To bring one back, restore its files from that commit with
+2026-11-06 and 2026-11-07 (decision 3 of the untangle refactor), on 2026-11-29,
+2026-12-22, and 2026-12-23. Each entry names the last commit that has it, on `origin/main` of core unless the entry names another branch. To bring one back, restore its files from that commit with
 `git checkout 2b8a290b -- <path>` and its tests with them.
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `BarContext.lead` | `designsystem` | 2026-12-23 | `3da08eca` on `v1-launch` | A small line in the label's place, such as "Send to" above "Grace"; the label is now always the bold first line. |
 | `ShipmentStrip`, `InviteStrip`, `AlsoInStrip`, `ImageBanner` | `designsystem` | 2026-12-22 | `d500efba` | Cards above the action bar for a parcel, an invitation, a mail's other folders, and its images; `ShipmentLine`, `InviteLine`, and `ContextLine` say the same in a line above the text. |
 | `AttachmentStrip`, `FilesPill`, `QuickFiles` | `designsystem` | 2026-12-22 | `d500efba` | A mail's files as a strip above the bar, a pill in the header, and cards in the quick view; `AttachmentsLine` is the one place outside the full details. |
 | `TurningPositionStrip`, `TurnDotsPill`, `PositionPage`, `StripPosition`, `PageDots`, `visibleDots`, `TurnProgress.shown`, `PageTokens.dotSize`, `dotGap`, `currentDotWidth`, `swollenDotWidth`, `nearEdgeDot`, `edgeDot`, `DOT_WINDOW` | `designsystem` | 2026-12-22 | `d500efba` | Where a page sits in its conversation, as dots in a strip that followed a swipe; a `ContextLine` says "5 of 6 messages". |

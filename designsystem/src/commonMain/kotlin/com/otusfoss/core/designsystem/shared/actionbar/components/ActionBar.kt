@@ -26,8 +26,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -143,13 +141,8 @@ private fun BarRow(
 
 /** How wide the shell must be to show the primary's [label] beside its symbol. */
 @Composable
-private fun labelledWidth(label: String): Dp {
-    val style = panelTextStyle().copy(fontSize = ActionBarTokens.titleSize, fontWeight = FontWeight.SemiBold)
-    val measurer = rememberTextMeasurer()
-    val text = measurer.measure(label, style, softWrap = false, maxLines = 1).size.width
-    return ActionBarTokens.labelInset + with(LocalDensity.current) { text.toDp() } +
-        ActionBarTokens.collapsedActionWidth
-}
+private fun labelledWidth(label: String): Dp =
+    ActionBarTokens.labelInset + titleWidth(label) + ActionBarTokens.collapsedActionWidth
 
 /** Most secondary actions an [ActionBar] shows. */
 public const val MAX_SECONDARY: Int = 3

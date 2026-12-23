@@ -24,8 +24,14 @@ public object OtusColors {
     public val text3: Color get() = palette.text3
     public val strokeBgDark: Color get() = palette.strokeBgDark
 
+    /** See [OtusPalette.onAccent]. */
+    public val onAccent: Color get() = palette.onAccent
+
     /** See [OtusPalette.selectedFill]. */
     public val selectedFill: Color get() = palette.selectedFill
+
+    /** See [OtusPalette.surfaceEdge]. */
+    public val surfaceEdge: Color get() = palette.surfaceEdge
 
     /** Dims the page behind sheets and the sidebar; apply the caller's alpha. */
     public val scrim: Color get() = palette.scrim

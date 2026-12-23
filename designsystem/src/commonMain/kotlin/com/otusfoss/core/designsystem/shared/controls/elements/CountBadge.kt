@@ -33,7 +33,7 @@ public fun CountBadge(
         Text(
             text,
             style = panelTextStyle().copy(fontSize = LabelTokens.badgeTextSize, lineHeight = LabelTokens.badgeTextSize),
-            color = OtusColors.text1,
+            color = OtusColors.onAccent,
             maxLines = 1,
         )
     }

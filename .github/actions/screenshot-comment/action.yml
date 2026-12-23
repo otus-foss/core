@@ -34,7 +34,7 @@ runs:
           echo
           echo "| Screen | Before | After |"
           echo "| --- | --- | --- |"
-          echo "$shots" | head -40 | while read -r status file previous; do
+          head -40 <<< "$shots" | while read -r status file previous; do
             name=$(basename "$file" .png)
             case "$status" in
               added) echo "| $name, new | | ![]($url/$HEAD/$file?raw=true) |" ;;

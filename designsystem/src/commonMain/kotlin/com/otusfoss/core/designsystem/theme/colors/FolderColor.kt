@@ -16,7 +16,7 @@ import kotlin.math.pow
  * is a little less vivid than the one before, so a parent folder shows the strongest version of its
  * color and each level below a calmer one.
  *
- * Every color reaches 3:1 contrast on `bgDark`, `bgRegular`, `selectedFill`, and `accentDark`.
+ * Every color reaches 3:1 contrast on `bgDark`, `bgRegular`, and `selectedFill`.
  * The hand-tuned bases do so for every built-in theme and accent preset; a step that would fall
  * short moves away from the page until it does.
  */
@@ -153,7 +153,7 @@ public class FolderColor private constructor(
 
 /** Whether a folder icon in [color] stands out at 3:1 on every surface a folder row sits on. */
 private fun OtusPalette.reads(color: Color): Boolean =
-    listOf(bgDark, bgRegular, accentDark, selectedFill).all { contrast(color, it) >= FOLDER_CONTRAST }
+    listOf(bgDark, bgRegular, selectedFill).all { contrast(color, it) >= FOLDER_CONTRAST }
 
 private const val FOLDER_CONTRAST = 3f
 
