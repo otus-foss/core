@@ -1,6 +1,6 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import com.otusfoss.core.designsystem.mail.read.html.HtmlLink
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.HtmlScan
 import com.otusfoss.core.designsystem.mail.read.html.LocalImage
@@ -25,7 +26,9 @@ import kotlinx.coroutines.withContext
 /**
  * Shows an HTML document, such as a message body, and scrolls it inside its own bounds. Scripts
  * never run, and frames, forms, and plugins stay blocked. A tapped web, mail, or phone link goes
- * to [onOpenLink] instead of opening in the view; other links do nothing. Remote images, styles,
+ * to [onOpenLink] instead of opening in the view; other links do nothing. A held web link goes to
+ * [onHoldLink], and holding anything else selects text as usual. Both get the text the link shows
+ * with its address. Remote images, styles,
  * and fonts load only while [loadRemote] is true, and no DNS prefetch or preconnect hint is
  * followed without it, so a message cannot report that it was read.
  * Colors follow the theme the user picked, not the platform's dark mode.
@@ -44,15 +47,16 @@ import kotlinx.coroutines.withContext
  * without loading the page again.
  *
  * As a [preview], such as in a card over a list, the view only scrolls: it is as tall as its page
- * up to the height it may take, holding it selects no text, and a downward drag that starts at its
- * top goes to the scrolling parent, which can close the card.
+ * up to the height it may take, holding it selects no text and opens no link, and a downward drag
+ * that starts at its top goes to the scrolling parent, which can close the card.
  */
 @Composable
 public fun HtmlView(
     html: String,
     loadRemote: Boolean,
-    onOpenLink: (String) -> Unit,
+    onOpenLink: (HtmlLink) -> Unit,
     modifier: Modifier = Modifier,
+    onHoldLink: (HtmlLink) -> Unit = {},
     onShowRemote: (() -> Unit)? = null,
     quote: HtmlQuote? = null,
     insets: PaddingValues = PaddingValues(),
@@ -60,25 +64,23 @@ public fun HtmlView(
     preview: Boolean = false,
 ) {
     val renderKey = remember { newRenderKey() }
-    // The room under the page stays out of the document, so what floats there can change without loading it again.
-    val spacers = insets.spacers().copy(bottom = documentRoomBelow)
-    val page =
-        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
     val scroll = remember(preview) { if (preview) HtmlScroll() else null }
     val callbacks =
         HtmlViewCallbacks(
             rememberUpdatedState(onOpenLink),
+            rememberUpdatedState(onHoldLink),
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
             scroll,
         )
-    if (page == null) {
-        // The view keeps its place while the first page is built.
-        Box(modifier)
-        return
-    }
     val pulls = if (scroll == null) modifier else modifier.pullsParentAtTop(scroll)
-    SandboxedWebView(page, html, renderKey, callbacks, insets, pulls)
+    // The view keeps its place while the first page is built.
+    BoxWithConstraints(pulls, propagateMinConstraints = true) {
+        // The room under the page stays out of the document, so what floats there can change without loading it again.
+        val spacers = insets.spacers(maxWidth).copy(bottom = documentRoomBelow)
+        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
+            ?.let { SandboxedWebView(it, html, renderKey, callbacks, insets, Modifier) }
+    }
 }
 
 /**
@@ -105,12 +107,15 @@ internal expect val documentRoomBelow: Int
  * preview's view reports to [scroll], which is null for any other.
  */
 internal class HtmlViewCallbacks(
-    private val openLink: State<(String) -> Unit>,
+    private val openLink: State<(HtmlLink) -> Unit>,
+    private val holdLink: State<(HtmlLink) -> Unit>,
     private val showRemote: State<(() -> Unit)?>,
     private val readImage: State<(suspend (String) -> LocalImage?)?>,
     val scroll: HtmlScroll?,
 ) {
-    fun openLink(url: String) = openLink.value(url)
+    fun openLink(link: HtmlLink) = openLink.value(link)
+
+    fun holdLink(link: HtmlLink) = holdLink.value(link)
 
     fun showRemote() {
         showRemote.value?.invoke()

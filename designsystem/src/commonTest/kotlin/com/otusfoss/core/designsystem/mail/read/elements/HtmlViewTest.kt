@@ -34,6 +34,7 @@ class HtmlViewTest {
         val allowed = policyOf(renderHtml("", loadRemote = true))
         assertContains(allowed, "img-src data: http: https:")
         assertContains(allowed, "default-src 'none'")
+        assertContains(allowed, "upgrade-insecure-requests")
     }
 
     @Test
@@ -272,6 +273,18 @@ class HtmlViewTest {
         assertEquals("<p>Hi</p>", sealedHtml("<p>Hi</p><img src=\"x"))
         assertEquals("<a><b>x</b></a>", sealedHtml("<a><b>x</b>"))
         assertEquals("<STYLE>a{}</style>", sealedHtml("<STYLE>a{}"))
+    }
+
+    @Test
+    fun theRoomAroundAPageGrowsWithAPageWiderThanTheView() {
+        val wide = "<table width=\"600\"><tr><td>Hi</td></tr></table>"
+        val spacers = HtmlSpacers(top = 140, bottom = 60, left = 16, right = 16, pageWidth = 411)
+
+        fun page(html: String) = sandboxedHtml(html, loadRemote = false, OtusPalette.Otus, key, spacers = spacers)
+
+        assertContains(page(wide), "<div style=\"min-height:140px;aspect-ratio:411/140;max-height:467px\"></div>$wide")
+        assertContains(page(wide), "min-width:min-content!important")
+        assertContains(page("<p>Hi</p>"), "aspect-ratio:379/140")
     }
 
     private fun renderHtml(

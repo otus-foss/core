@@ -142,6 +142,28 @@ class HtmlViewLoadsTest {
     }
 
     @Test
+    fun aPageLoadedAgainAfterAZoomStartsAtItsOwnScale() {
+        var loadRemote by mutableStateOf(false)
+        compose.setContent { OtusTheme { HtmlView("<p>Hello</p>", loadRemote, {}, Modifier.fillMaxSize()) } }
+        compose.waitUntil(WAIT_MILLIS) { RecordingWebView.loads.isNotEmpty() }
+        settle()
+        val density = compose.density.density
+        val first = checkNotNull(compose.activity.findViewById<View>(android.R.id.content).webView())
+        compose.runOnUiThread { first.webViewClient.onScaleChanged(first, density, ZOOMED_OUT) }
+        settle()
+
+        compose.runOnUiThread { loadRemote = true }
+        settle()
+        assertEquals("Reach of the new page", (documentRoomBelow * density).toInt(), reach())
+    }
+
+    @Test
+    fun aWidePageZoomedOutToFitKeepsItsRoomAsTallOnScreen() {
+        assertEquals(documentRoomBelow * 3f, roomOnScreen(pageWidths = 1f, scale = 3f), 0.01f)
+        assertEquals(documentRoomBelow * 3f, roomOnScreen(pageWidths = 2f, scale = 1.5f), 0.01f)
+    }
+
+    @Test
     fun aNewBodyImageSettingOrThemeStillLoadsThePageAgain() {
         var html by mutableStateOf("<p>Hello</p>")
         var loadRemote by mutableStateOf(false)

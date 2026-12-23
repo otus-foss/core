@@ -4,7 +4,7 @@ The `designsystem` module (`com.otusfoss.core.designsystem`, artifact `com.otusf
 Otus theme, elements, and components. It moved here from mail in version 0.2.0. Elements and
 components take values and callbacks; they own no ViewModels, navigation, networking, or storage.
 `HtmlView` is the one exception: with `loadRemote`, its web view fetches the images, styles, and
-fonts the document names. Without it, the platform also blocks every web request beneath the
+fonts the document names, `http:` addresses over `https:` too. Without it, the platform also blocks every web request beneath the
 document's Content Security Policy: `blockNetworkLoads` on Android, a content rule list on iOS. On
 iOS each view keeps cookies and cache in memory only. Whatever the setting, the document's frames,
 plugins, and forms become inert elements, and its form controls are disabled, so a message opens
@@ -31,16 +31,32 @@ shows. Only a change of the images' states builds the page again; on Android the
 to the last scroll position of the same document. The bottom of `insets` is not part of the document,
 so what floats over the message's end can open, close, or grow without building the page. iOS sets
 it as the scroll view's content inset. Android's web view has no inset, so the document keeps 480
-CSS pixels of room under itself, and the view is measured taller than its bounds, and clipped, by
-the part of that room nothing floats in, at the scale the page is zoomed to. A document sized to
-the viewport's height therefore sees the taller view. A `HtmlQuote` folds under the body
-in a `<details>` element, so it unfolds without scripts; the body is sealed first, so an element
-it leaves open, such as `<style>` or `<a>`, cannot swallow or wrap the fold. `HtmlView` prepares
+CSS pixels of room under itself, more on a page wider than the view, which zooms out to fit. The
+view is measured taller than its bounds, and clipped, by the part of that room nothing floats in,
+at the scale the page is zoomed to. A document sized to the viewport's height therefore sees the
+taller view. A `HtmlQuote` folds under the body in a `<details>` element, so it unfolds without
+scripts; the body is sealed first, so an element it leaves open, such as `<style>` or `<a>`, cannot
+swallow or wrap the fold. `HtmlView` prepares
 the page on a background thread, and shows nothing in its place until the first page is ready.
 The preparation reads the sender's markup in one linear scan, as a browser tokenizes it, rather
 than with regular expressions that could backtrack, so no message can stall or crash it. Only real
 tags count: an `<img>` or a `color` attribute inside a comment, a style sheet, or an attribute
 value is left alone.
+
+Each link that leaves the page carries a mark of its render at the end of its address, after a `#`,
+since the web view reports a tapped or held link only by its address. `HtmlView` takes the mark off
+and hands over an `HtmlLink`: the address as the browser engine resolved it, and the text the link
+shows. A null text means the scan did not see the link, as in a `<style>` inside an `<svg>`, or that
+a part its inline style or `hidden` attribute hides may show after all, so the caller should treat it
+with care. A hold goes to `onHoldLink` for web links only. Android gives the
+platform's long-press haptic; on iOS the hold replaces WebKit's own menu, whose preview would open
+the link. `LinkSheet` and `LinkWarningSheet` show a link's address with its site in bold.
+
+A page wider than the screen shrinks to fit, down to `MIN_FIT_ZOOM`, and scrolls sideways below that.
+The room `HtmlView` leaves for the header and the bar grows by as much as the page shrinks, so
+both stay clear. Only a table that needs the width or fixed sizes make a page wide: a long word in a
+link breaks instead.
+
 The user picks one of four themes; the app can generate one from a hue. Changing any single color saves a custom
 theme. The Otus theme with Otus blue is the palette recorded in [mail design foundations](suite/mail-design.md). See
 [decision 0014](decisions/0014-user-themes.md).
@@ -84,6 +100,7 @@ dependency rules.
 | `mail/read` | Read view strips, quotes, threads, and `HtmlView` |
 | `mail/read/html` | Plain Kotlin: the HTML scanner, sanitizer, quote folds, and CSP pieces `HtmlView` uses |
 | `mail/sidebar` | Mailbox tiles and the Pinned tile editor |
+| `mail/subscriptions` | A mailing list's row on the Subscriptions page |
 | `theme` | `OtusTheme`; `colors`, `motion`, `brand`, `shapes`, `typography`, and `tokens.<family>` |
 
 A part moves from `mail/` to `shared/` when a second app needs it, not before. Shared code never
@@ -99,7 +116,8 @@ token objects, never a token object named after another screen.
   `iconGap` (4 dp), and `inlineGap` (6 dp, between chips or an avatar and a name). A feature
   token that means one of these roles is defined as it, such as `SheetTokens.inset = Spacing.gutter`.
 - **Sizes.** `theme/tokens/core/Sizes.kt` has the touch target (48 dp), icon (20 dp), border
-  (1 dp), chip (36 dp), compact row (36 dp), and edge fade (24 dp).
+  (1 dp), chip (36 dp), compact row (36 dp), and edge fade (24 dp). `Modifier.fadeEdges` applies
+  the edge fade to a column that scrolls between fixed parts, such as a sheet's title and button.
 - **Type.** `theme/typography/TypeScale.kt` has five roles: `title` (20 sp), `body` (16 sp, the
   size of `panelTextStyle`), `label` (14 sp), `detail` (12 sp), and `badge` (11 sp). A secondary
   line under a title is `detail` on every surface.
