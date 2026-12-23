@@ -9,3 +9,4 @@
 - Design system: the app dims behind `ContextMenu`, `OptionsMenu`, `HoldMenu`, and the action bar's menu.
 - Design system: place `PanelSheet` inside the content of an `ActionBarHost`, so the bar stays bright above its
   scrim.
+- Design system: the selected `ThemeCard` has no check. Its outline marks it, and screen readers still hear it as selected.
