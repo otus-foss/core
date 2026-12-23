@@ -86,5 +86,6 @@ More modules follow as code moves out of the apps. See
 - [0023: Each app can copy a sign-in from the other](decisions/0023-copy-sign-in.md)
 - [0024: Sign-in with a provider, and how its tokens are kept and renewed](decisions/0024-provider-sign-in.md)
 - [0025: Dates in mail are read on the device](decisions/0025-dates-in-mail.md)
+- [0026: An optional model finds more dates in mail](decisions/0026-date-model.md)
 
 Decisions 0001 to 0004 were made in the app repositories and apply to every Otus repository.

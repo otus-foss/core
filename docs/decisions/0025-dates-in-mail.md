@@ -4,6 +4,9 @@ Status: accepted on 2026-12-21. The user approved the scope, the wording, and th
 [mail#28](https://github.com/otus-foss/mail/issues/28) that day. Mail builds it; Core holds the
 shared visuals.
 
+Changed by [decision 0026](0026-date-model.md) on 2026-12-23: a model that the user can turn on
+judges the days in mail whose words the finder does not know. Everything else here stands.
+
 ## Problem
 
 Much mail matters until a date and not after it: a one-time code, a ticket, a bill, a renewal.

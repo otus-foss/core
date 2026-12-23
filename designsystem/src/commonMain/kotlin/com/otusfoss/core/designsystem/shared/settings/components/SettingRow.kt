@@ -1,5 +1,10 @@
 package com.otusfoss.core.designsystem.shared.settings.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -35,12 +40,15 @@ import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.LeadingSymbol
 import com.otusfoss.core.designsystem.shared.controls.elements.ToggleSwitch
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
+import com.otusfoss.core.designsystem.shared.controls.elements.textEnterSpec
+import com.otusfoss.core.designsystem.shared.controls.elements.textExitSpec
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoText
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoTip
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.designsystem.shared.rows.components.topHairline
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
@@ -202,7 +210,9 @@ private fun SettingRowLayout(
 
 /**
  * The row's [text], whose space opens and closes when it appears or goes, still showing the last one.
- * One that [fades] stays on one line and fades out where it does not fit.
+ * New words fade in while the row grows or shrinks to them, but a number that counts, as in
+ * "Downloading, 40%", changes in place. One that [fades] stays on one line and fades out where it
+ * does not fit.
  */
 @Composable
 private fun SettingDescription(
@@ -212,16 +222,33 @@ private fun SettingDescription(
     var last by remember { mutableStateOf(text) }
     SideEffect { if (text != null) last = text }
     Collapsible(text != null) {
-        val shown = text ?: last.orEmpty()
-        val place = Modifier.padding(top = SettingTokens.textGap)
-        val color = OtusColors.text2
-        val size = SettingTokens.descriptionSize
-        val lineHeight = SettingTokens.descriptionLineHeight
-        if (fades) {
-            FadingText(shown, place.fillMaxWidth(), color, size, lineHeight = lineHeight)
-        } else {
-            Text(shown, place, color = color, fontSize = size, lineHeight = lineHeight)
-        }
+        val scale = LocalMotionScale.current
+        AnimatedContent(
+            targetState = text ?: last.orEmpty(),
+            contentKey = { it.filterNot(Char::isDigit) },
+            modifier = Modifier.padding(top = SettingTokens.textGap).fillMaxWidth(),
+            transitionSpec = {
+                (fadeIn(textEnterSpec(scale)) togetherWith fadeOut(textExitSpec(scale))).using(
+                    SizeTransform { _, _ -> textEnterSpec(scale) },
+                )
+            },
+            label = "Setting description",
+        ) { shown -> DescriptionText(shown, fades) }
+    }
+}
+
+@Composable
+private fun DescriptionText(
+    text: String,
+    fades: Boolean,
+) {
+    val color = OtusColors.text2
+    val size = SettingTokens.descriptionSize
+    val lineHeight = SettingTokens.descriptionLineHeight
+    if (fades) {
+        FadingText(text, Modifier.fillMaxWidth(), color, size, lineHeight = lineHeight)
+    } else {
+        Text(text, color = color, fontSize = size, lineHeight = lineHeight)
     }
 }
 
