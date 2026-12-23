@@ -149,7 +149,7 @@ private fun ItemParts(
         val under = whole && tail != null && texts.single().maxIntrinsicWidth(Constraints.Infinity) > beside
         val room = (if (under) full else beside).coerceAtLeast(0)
         val text = texts.single().measure(Constraints.fixedWidth(room))
-        val row = max(text.height, ReadTokens.itemHeight.roundToPx())
+        val row = max(text.height + ReadTokens.itemTextMargin.roundToPx() * 2, ReadTokens.itemHeight.roundToPx())
         layout(constraints.maxWidth, if (under) row + tail.height else row) {
             mark.placeRelative(0, Alignment.CenterVertically.align(mark.height, row))
             text.placeRelative(start, Alignment.CenterVertically.align(text.height, row))

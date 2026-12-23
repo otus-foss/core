@@ -27,7 +27,6 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Where a leading date and a quick use stand, and that neither is cut nor leaves its line too little. */
@@ -51,7 +50,7 @@ class WrappingLineTest {
 
         assertTrue(bounds(DATE).top >= bounds(TITLE).bottom, "${bounds(DATE)} under ${bounds(TITLE)}")
         assertEquals(bounds(TITLE).right, bounds(DATE).right, absoluteTolerance = 1f)
-        assertFalse(layout(DATE).hasVisualOverflow)
+        assertUncut(DATE)
     }
 
     @Test
@@ -59,7 +58,7 @@ class WrappingLineTest {
         show(248.dp, fontScale = 2f)
 
         assertTrue(layout(DATE).lineCount > 1)
-        assertFalse(layout(DATE).hasVisualOverflow)
+        assertUncut(DATE)
     }
 
     @Test
@@ -93,7 +92,7 @@ class WrappingLineTest {
         show(328.dp, fontScale = 2f)
 
         assertTrue(quickUse().top >= bounds(SENDER).bottom, "${quickUse()} under ${bounds(SENDER)}")
-        assertFalse(layout(SENDER).hasVisualOverflow)
+        assertUncut(SENDER)
     }
 
     private fun show(
@@ -135,6 +134,18 @@ class WrappingLineTest {
             .onFirst()
             .fetchSemanticsNode()
             .boundsInRoot
+
+    /**
+     * The semantics lay the text out again at the most width it could have, and then report a
+     * narrower text as overflowing, so this measures its lines.
+     */
+    private fun assertUncut(text: String) =
+        with(layout(text)) {
+            repeat(
+                lineCount,
+            ) { assertTrue(getLineRight(it) - getLineLeft(it) <= size.width, "$text is cut in line $it") }
+            assertTrue(getLineBottom(lineCount - 1) <= size.height, "$text is cut at its foot")
+        }
 
     private fun layout(text: String): TextLayoutResult =
         buildList { node(text).config[SemanticsActions.GetTextLayoutResult].action?.invoke(this) }.single()
