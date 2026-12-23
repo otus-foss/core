@@ -9,12 +9,14 @@ import kotlinx.serialization.json.buildJsonObject
 
 /**
  * One method a request can call (RFC 8620, section 3.2). [capability] is added to `using` and
- * checked against the session; [accountId], when set, is checked against that account.
+ * checked against the session; [accountId], when set, is checked against that account. A method of
+ * a capability that extends others names those in [extends], as servers want them in `using` too.
  */
 public abstract class JmapMethod<out T>(
     public val name: String,
     public val capability: String,
     public val accountId: String?,
+    public val extends: Set<String> = emptySet(),
 ) {
     public abstract fun arguments(): JsonObject
 

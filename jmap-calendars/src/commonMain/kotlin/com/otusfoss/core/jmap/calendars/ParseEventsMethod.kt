@@ -16,7 +16,12 @@ import kotlinx.serialization.json.buildJsonObject
 public class ParseEventsMethod(
     accountId: String,
     private val blobId: String,
-) : JmapMethod<List<CalendarEvent>>("CalendarEvent/parse", JmapCapability.CALENDARS_PARSE, accountId) {
+) : JmapMethod<List<CalendarEvent>>(
+        "CalendarEvent/parse",
+        JmapCapability.CALENDARS_PARSE,
+        accountId,
+        extends = setOf(JmapCapability.CALENDARS),
+    ) {
     override fun arguments(): JsonObject =
         buildJsonObject {
             put("accountId", JsonPrimitive(accountId))
@@ -31,6 +36,12 @@ public class ParseEventsMethod(
             ?.get(blobId)
             .orEmpty()
 }
+
+/** The properties of a parsed event that `CalendarEvent/set` takes, without those only `/parse` gives. */
+public val CalendarEvent.storableProperties: JsonObject
+    get() = JsonObject(json - PARSED_ONLY)
+
+private val PARSED_ONLY = setOf("id", "baseEventId", "calendarIds", "isDraft", "isOrigin", "method")
 
 @Serializable
 private class ParsedDto(

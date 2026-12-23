@@ -104,4 +104,10 @@ class CalendarEventTest {
         val none = """{"accountId": "acc", "parsed": null, "notParsable": ["b1"]}"""
         assertEquals(emptyList(), method.decode(JmapJson.parseToJsonElement(none).jsonObject))
     }
+
+    @Test
+    fun onlyWhatAFileSaysOfAnEventIsStored() {
+        val parsed = event("""{"id": null, "method": "PUBLISH", "isDraft": false, "uid": "u1", "title": "Review"}""")
+        assertEquals(parse("""{"uid": "u1", "title": "Review"}"""), parsed.storableProperties)
+    }
 }
