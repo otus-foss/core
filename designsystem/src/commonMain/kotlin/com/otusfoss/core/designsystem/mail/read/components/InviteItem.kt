@@ -7,29 +7,31 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_event
+import com.otusfoss.core.designsystem.resources.symbol_expand_more
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
+import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.day.components.DayTimeline
 import com.otusfoss.core.designsystem.shared.day.components.InviteDay
-import com.otusfoss.core.designsystem.shared.day.elements.ColorBar
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.content.InviteTokens
 import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
-import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
@@ -43,7 +45,7 @@ public fun InviteItem(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth()) {
-        InviteTitle(content, open = false, onOpen)
+        InviteTitle(content, open = false, onOpen) { content.detail?.let { ItemText(it) } }
         InviteAnswerRow(content.footer)
     }
 }
@@ -64,7 +66,7 @@ public fun InviteCard(
     GrownCard(
         progress,
         modifier,
-        top = { InviteTitle(content, open = true, onFold) },
+        top = { InviteTitle(content, open = true, onFold) { GrownDetail(content, progress) } },
         footer = { InviteAnswerRow(content.footer) },
     ) {
         Column {
@@ -80,12 +82,13 @@ private fun InviteTitle(
     content: InviteContent,
     open: Boolean,
     onClick: () -> Unit,
+    detail: @Composable () -> Unit,
 ) {
     val step = content.footer as? InviteStep
     MailItem(
         Res.drawable.symbol_event,
         step?.note ?: content.title,
-        detail = content.detail,
+        detail = { content.calendar?.takeIf { it.asDetail }?.let { CalendarLabel(it) } ?: detail() },
         action = step?.action,
         open = open.takeIf { step == null },
         onClickLabel = if (open) "Hide the event" else "Show the event",
@@ -93,70 +96,93 @@ private fun InviteTitle(
     )
 }
 
+/** The short detail of the folded item, which gives way to how the invite fits into the day. */
+@Composable
+private fun GrownDetail(
+    content: InviteContent,
+    progress: () -> Float,
+) {
+    val fit = content.fit
+    Box {
+        content.detail?.let { detail ->
+            val leaving = if (fit == null) Modifier else Modifier.clearAndSetSemantics {}
+            ItemText(detail, leaving.graphicsLayer { alpha = if (fit == null) 1f else 1f - progress() })
+        }
+        fit?.let { ItemText(it, Modifier.graphicsLayer { alpha = progress() }) }
+    }
+}
+
 @Composable
 private fun InviteAnswerRow(footer: InviteFooter?) {
     if (footer is InviteAnswers) AnswerRow(footer.answers)
 }
 
-/** What the item has no room for: the time where a note took its place, the place, the calendar and the fit. */
+/** What the item has no room for: the time where a note took its place, the place, and the calendar. */
 @Composable
 private fun InviteDetails(content: InviteContent) {
-    val fit = content.fit
+    val calendar = content.calendar?.takeUnless { it.asDetail }
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(start = itemTextStart, end = ReadTokens.itemEnd, bottom = Spacing.s),
+            .padding(
+                start = itemTextStart,
+                end = ReadTokens.itemEnd,
+                bottom = if (calendar?.onPick == null) InviteTokens.linesBottom else 0.dp,
+            ),
         verticalArrangement = Arrangement.spacedBy(InviteTokens.lineGap),
     ) {
         if ((content.footer as? InviteStep)?.note != null) InviteText(content.title)
         content.lines.forEach { InviteText(it.text, decoration = if (it.struck) TextDecoration.LineThrough else null) }
-        if (fit != null) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ColorBar(fit.color, Modifier.height(InviteTokens.barHeight))
-                InviteText(fit.text, color = OtusColors.text1)
-            }
+        if (calendar != null) {
+            CalendarLabel(
+                calendar,
+                if (calendar.onPick == null) Modifier else Modifier.heightIn(min = InviteTokens.calendarHeight),
+            )
         }
-        content.calendar?.let { CalendarLabel(it) }
     }
 }
 
 @Composable
 private fun InviteText(
     text: String,
-    modifier: Modifier = Modifier,
-    color: Color = OtusColors.text2,
     decoration: TextDecoration? = null,
-) {
-    Text(
-        text,
-        modifier,
-        color = color,
-        fontSize = ReadTokens.lineTextSize,
-        lineHeight = InviteTokens.lineHeight,
-        style = panelTextStyle(),
-        textDecoration = decoration,
-    )
-}
+) = Text(
+    text,
+    color = OtusColors.text2,
+    fontSize = ReadTokens.lineTextSize,
+    lineHeight = ReadTokens.lineTextLineHeight,
+    style = panelTextStyle(),
+    textDecoration = decoration,
+)
 
 /** The calendar's dot and name, a button where another calendar can be picked. */
 @Composable
-private fun CalendarLabel(calendar: InviteCalendarLabel) {
+private fun CalendarLabel(
+    calendar: InviteCalendarLabel,
+    modifier: Modifier = Modifier,
+) {
     val pick = calendar.onPick
     Row(
         if (pick == null) {
-            Modifier
+            modifier
         } else {
-            Modifier
-                .clickable(onClickLabel = "Choose a calendar", role = Role.Button, onClick = pick)
-                .heightIn(min = Sizes.touchTarget)
+            Modifier.clickable(onClickLabel = "Choose a calendar", role = Role.Button, onClick = pick).then(modifier)
         },
-        horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap),
+        horizontalArrangement = Arrangement.spacedBy(InviteTokens.calendarGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(InviteTokens.calendarDot).background(calendar.color.mark, CircleShape))
-        InviteText(calendar.name)
+        FadingText(
+            calendar.name,
+            Modifier.weight(1f, fill = false),
+            OtusColors.text1,
+            ReadTokens.lineTextSize,
+            lineHeight = ReadTokens.lineTextLineHeight,
+        )
+        if (pick != null) {
+            CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
+                Symbol(Res.drawable.symbol_expand_more, size = InviteTokens.calendarChevron)
+            }
+        }
     }
 }

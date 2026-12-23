@@ -64,13 +64,13 @@ private fun Blocks(
             }
         placed.forEach { block ->
             val width = (maxWidth - DayTokens.blockGap * (block.columns - 1)) / block.columns
-            // A gap between back to back blocks, so each keeps its own corners.
-            val tall = minutesHigh(block.block.end - block.block.start) - BLOCK_SEAM
+            // The lines of the hours stay in view, and back to back blocks keep their own corners.
+            val tall = minutesHigh(block.block.end - block.block.start) - BLOCK_SEAM * 2
             DayBlockCard(
                 block.block.face,
                 tall.coerceAtLeast(DayTokens.blockMinHeight),
                 Modifier
-                    .offset((width + DayTokens.blockGap) * block.column, minutesHigh(block.block.start))
+                    .offset((width + DayTokens.blockGap) * block.column, minutesHigh(block.block.start) + BLOCK_SEAM)
                     .width(width),
             )
         }
@@ -86,7 +86,7 @@ private fun Hours(
     label: (Int) -> String,
     blockStart: Dp,
 ) {
-    val line = OtusColors.bgLight
+    val line = OtusColors.strokeBgDark
     Box(Modifier.fillMaxWidth().height(minutesHigh(DAY_MINUTES) + EDGE * 2).clearAndSetSemantics {}) {
         repeat(HOURS) { hour ->
             Box(
@@ -107,7 +107,7 @@ private fun Hours(
                 Text(
                     label(hour),
                     Modifier.padding(start = DayTokens.hourLabelStart),
-                    color = OtusColors.text2,
+                    color = OtusColors.text3,
                     fontSize = TypeScale.detail,
                     style = panelTextStyle(),
                     maxLines = 1,

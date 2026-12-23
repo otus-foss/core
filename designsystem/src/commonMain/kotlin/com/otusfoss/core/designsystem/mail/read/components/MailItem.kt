@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +62,19 @@ public fun MailItem(
     open: Boolean? = null,
     onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
+): Unit = MailItem(icon, title, { detail?.let { ItemText(it) } }, modifier, action, open, onClickLabel, onClick)
+
+/** A [MailItem] with any content as its [detail]. */
+@Composable
+internal fun MailItem(
+    icon: DrawableResource,
+    title: String,
+    detail: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    action: UiAction? = null,
+    open: Boolean? = null,
+    onClickLabel: String? = null,
+    onClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier
@@ -87,7 +98,7 @@ public fun MailItem(
                 FontWeight.SemiBold,
                 ReadTokens.itemTitleLineHeight,
             )
-            if (detail != null) ItemText(detail)
+            detail()
         }
         action?.let { StripButton(it.label, it.symbol, ReadTokens.lineButtonHeight, it.onClick, outlined = false) }
         if (open != null) StripChevron(up = open)

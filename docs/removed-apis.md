@@ -7,6 +7,7 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `InviteFit` | `designsystem` | 2026-12-23 | `159badd4` on `v1-launch` | How an invitation fits into the day, with the color of the event it names; `InviteContent.fit` is now the text alone. |
 | `ContextLines`, `ContextLine`, `ContextLineText`, `GrownLine` | `designsystem` | 2026-12-23 | `8f54f5c1` on `v1-launch` | One surface of 48 dp lines above a mail's text; `MailItem` on a `MailCard` shows the one that matters most, and `MailWords` the rest. |
 | `ShipmentLine`, `InviteLine` (the composable), `AttachmentsLine`, `ThreadList` | `designsystem` | 2026-12-23 | `8f54f5c1` on `v1-launch` | The parcel, invitation, files, and messages as such lines; now `ShipmentItem`, `InviteItem`, `attachmentWord` with `AttachmentCard`, and `ThreadCard`. |
 | `BarContext.lead` | `designsystem` | 2026-12-23 | `3da08eca` on `v1-launch` | A small line in the label's place, such as "Send to" above "Grace"; the label is now always the bold first line. |

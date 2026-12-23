@@ -47,7 +47,7 @@ class InviteItemTest {
     fun largeText() =
         compose.screenshot("invite_item_large_text") {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
-                MailCard { InviteItem(DemoInvite.content(chosen = "Accept"), onOpen = {}) }
+                MailCard { InviteItem(DemoInvite.content(chosen = "Accept", fit = null), onOpen = {}) }
             }
         }
 
@@ -64,7 +64,7 @@ class InviteItemTest {
     @Config(qualifiers = "w412dp-h892dp-xhdpi")
     fun acceptedLight() =
         compose.screenshot("invite_card_accepted_light", palette = ThemeChoice(ThemeBase.Light).palette) {
-            OpenCard(DemoInvite.content(chosen = "Accept"), DemoInvite.day(proposed = false))
+            OpenCard(DemoInvite.content(chosen = "Accept", fit = null), DemoInvite.day(proposed = false))
         }
 
     @Test
@@ -93,6 +93,19 @@ class InviteItemTest {
             click(Offset(centerX, -10.dp.toPx()))
         }
         assertTrue(picked)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h892dp-xhdpi")
+    fun anAnsweredInviteHasItsCalendarOnceUnderTheTime() {
+        val taps = mutableListOf<String>()
+        compose.screenshot("invite_card_accepted") {
+            val content = DemoInvite.content(chosen = "Accept", fit = null, onPick = { taps += "pick" })
+            InviteCard(content, DemoInvite.day(proposed = false), progress = { 1f }, onFold = { taps += "fold" })
+        }
+        compose.onNodeWithText("Work").performClick()
+        compose.onNodeWithText("Wed 14 Oct, 14:00 to 15:30").performClick()
+        assertEquals(listOf("pick", "fold"), taps)
     }
 
     @Test
