@@ -34,18 +34,18 @@ public fun Banner(
     modifier: Modifier = Modifier,
     iconColor: Color = OtusColors.text1,
 ) {
-    val shape = SmoothCornerShape(ReadTokens.bannerRadius)
+    val shape = SmoothCornerShape(ReadTokens.lineRadius)
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = ReadTokens.bannerHeight)
+            .heightIn(min = ReadTokens.lineHeight)
             .darkSurface(shape)
-            .padding(start = ReadTokens.bannerStart, end = ReadTokens.bannerEnd),
+            .padding(start = ReadTokens.lineStart, end = ReadTokens.lineEnd),
         horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalContentColor provides iconColor) { Symbol(icon) }
         FadingText(text, Modifier.weight(1f), OtusColors.text2, ReadTokens.bannerTextSize)
-        actions.forEach { StripButton(it.label, icon = null, ReadTokens.bannerButtonHeight, it.onClick) }
+        actions.forEach { StripButton(it.label, icon = null, ReadTokens.lineButtonHeight, it.onClick) }
     }
 }

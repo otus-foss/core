@@ -33,8 +33,7 @@ import org.jetbrains.compose.resources.DrawableResource
 /**
  * A strip that says what a message is and offers one step, such as a newsletter's name and
  * "Mailing list · about once a week" with Unsubscribe. The same strip confirms in place after the
- * step, with new text and the next [action]. Without [framed], the card, symbol and text fade
- * away and only the button stays, in the same place, until the strip is gone.
+ * step, with new text and the next [action].
  */
 @Composable
 public fun InfoStrip(
@@ -43,10 +42,8 @@ public fun InfoStrip(
     subtitle: String?,
     action: UiAction?,
     modifier: Modifier = Modifier,
-    framed: Boolean = true,
 ) {
-    val frame by animateFloatAsState(if (framed) 1f else 0f, motionTween())
-    StripCard(modifier, frame) {
+    StripCard(modifier) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -56,14 +53,9 @@ public fun InfoStrip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
-                Box(Modifier.alpha(frame)) { Symbol(icon, size = StripTokens.iconSize) }
+                Symbol(icon, size = StripTokens.iconSize)
             }
-            // Hidden text leaves the layout only once faded, so screen readers stop at the button.
-            if (frame > 0f) {
-                StripText(title, subtitle, Modifier.weight(1f).alpha(frame))
-            } else {
-                Spacer(Modifier.weight(1f))
-            }
+            StripText(title, subtitle, Modifier.weight(1f))
             if (action != null) {
                 StripButton(
                     action.label,

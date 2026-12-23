@@ -52,6 +52,9 @@ public class JmapAccountRepository(
     override suspend fun accounts(): List<ConnectedAccount> =
         coroutineScope { storage { logins.logins() }.map { async { connected(it) } }.awaitAll() }
 
+    override suspend fun savedAccounts(): List<ConnectedAccount> =
+        storage { logins.logins() }.map { it.toConnected().copy(addressesMissing = true) }
+
     private suspend fun connected(login: JmapLogin): ConnectedAccount {
         val addresses = identityAddresses(login, service, connections)
         return login.toConnected().copy(emailAddresses = addresses.orEmpty(), addressesMissing = addresses == null)

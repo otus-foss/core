@@ -64,7 +64,8 @@ memory, so a write deletes the oldest records without opening the others. Use on
 directory: records another store writes there are not counted until the next process.
 
 Concurrent lookups share a pending result for each contact or domain key. At most eight fetches run
-at once. Cancellation of the owner lets waiting callers retry. Cache invalidation also covers
+at once, and at most two of them look up contacts of the same account, since those requests go to the
+server that also loads its mail. Cancellation of the owner lets waiting callers retry. Cache invalidation also covers
 lookups waiting for a fetch permit and prevents old results from repopulating memory or disk.
 
 `HttpWebsiteIconSource` first reads a bounded portion of the website's HTML and tries advertised raster icon links,
@@ -185,7 +186,7 @@ card's extra vCard properties, where the style lives, only when `vCard` is asked
 server that rejects `vCard` with `invalidArguments` gets the query again without it. They search
 readable address books that are subscribed or writable, because Stalwart leaves the user's own
 books unsubscribed (a book without `isSubscribed` counts as subscribed), and fetch up to 32 candidates per
-page. Each candidate must contain the exact normalized email address; server searches may also
+page. The books are read once a minute at most, so the senders of a list share one read. Each candidate must contain the exact normalized email address; server searches may also
 match email labels. On each page, cards in the user's writable books come first, then cards whose
 avatar Otus wrote, so a shared card never hides the user's own. Lookup continues across pages until it finds a usable photo or reaches an empty
 page, including when the server returns fewer candidates than requested. It retains one page at a

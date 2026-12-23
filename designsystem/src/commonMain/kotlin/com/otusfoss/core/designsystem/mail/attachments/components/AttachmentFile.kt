@@ -95,7 +95,7 @@ public enum class AttachmentKind(
 }
 
 /**
- * A file attached to a message, as an [AttachmentStrip] shows it: its [name], a [detail] such as
+ * A file attached to a message, as an [AttachmentsLine] shows it: its [name], a [detail] such as
  * "PDF · 240 KB · 4 pages", its [kind], an optional decoded [thumbnail] for images, and the short
  * [label] of its type, such as "PDF", written on its page when it has no thumbnail.
  */
@@ -108,7 +108,7 @@ public data class AttachmentFile(
 )
 
 /**
- * What the files of an [AttachmentStrip] do: tapping a row runs [onOpen] and its download button
+ * What the files of an [AttachmentsLine] do: tapping a row runs [onOpen] and its download button
  * [onSave], both with the file's index; "Save all" runs [onSaveAll].
  */
 public class AttachmentActions(

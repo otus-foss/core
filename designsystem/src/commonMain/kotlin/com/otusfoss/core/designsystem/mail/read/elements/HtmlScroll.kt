@@ -1,84 +1,78 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.unit.Velocity
-import kotlinx.coroutines.launch
-import kotlin.math.abs
-
-/** Where a preview's web view is scrolled to, in pixels from its top; the platform's view sets [offset]. */
-internal class HtmlScroll {
-    var offset: () -> Float = { 0f }
-
-    val atTop: Boolean get() = offset() <= 0f
-}
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 
 /**
- * Hands a downward drag that starts while [scroll] is at the top to the scrolling parent. A web
- * view keeps every drag to itself, so a card around it would never know it was pulled.
+ * Where an [HtmlView]'s page is scrolled to. Parts drawn over the page follow its text with
+ * [offset], and a drag on them scrolls the page when they pass this to
+ * [scrollable][androidx.compose.foundation.gestures.scrollable].
  */
-@Composable
-internal fun Modifier.pullsParentAtTop(scroll: HtmlScroll): Modifier {
-    val dispatcher = remember { NestedScrollDispatcher() }
-    val scope = rememberCoroutineScope()
-    return nestedScroll(NoConnection, dispatcher).pointerInput(scroll) {
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            if (!scroll.atTop || !awaitPullDown(down)) return@awaitEachGesture
-            val velocity = pullParent(down, dispatcher)
-            scope.launch { dispatcher.dispatchPreFling(velocity) }
-        }
+@Stable
+public class HtmlScroll private constructor(
+    private val port: HtmlPort,
+) : ScrollableState by ScrollableState({ delta -> port.view?.scrollBy(delta) ?: 0f }) {
+    public constructor() : this(HtmlPort())
+
+    /** How many pixels the start of the text sits above its resting place; 0 with the page at its top. */
+    public var offset: Float by mutableFloatStateOf(0f)
+        private set
+
+    /** How far the view zoomed its page out to fit a layout wider than the screen; 1 when it did not. */
+    private var fit = 1f
+    private var spacer = 0f
+    private var y = 0f
+    private var zoom = 1f
+
+    /** Whether the page itself, with its room above the text, is at its top. */
+    internal val atTop: Boolean get() = y <= 0f
+
+    /** Follows a new [view], whose page starts with [spacer] pixels of room once it fits. */
+    internal fun follow(
+        view: HtmlScroller,
+        spacer: Float,
+    ) {
+        port.view = view
+        this.spacer = spacer
+        zoom = 1f
+        fit = 1f
+    }
+
+    /** Forgets [view], unless a newer one took its place. */
+    internal fun leave(view: HtmlScroller) {
+        if (port.view == view) port.view = null
+    }
+
+    /** Takes the current zoom as the one that fits the page into the view. */
+    internal fun fitted() {
+        fit = zoom
+        update()
+    }
+
+    internal fun zoomedTo(zoom: Float) {
+        this.zoom = zoom
+        update()
+    }
+
+    internal fun scrolledTo(y: Float) {
+        this.y = y
+        update()
+    }
+
+    /** The room grows with the zoom, and only zooming past the one that fits moves the text. */
+    private fun update() {
+        offset = y - spacer * (zoom / fit - 1f)
     }
 }
 
-/** Whether the finger of [down] first moves down, before it lifts; the web view gets any other drag. */
-private suspend fun AwaitPointerEventScope.awaitPullDown(down: PointerInputChange): Boolean {
-    while (true) {
-        val change = nextChange(down) ?: return false
-        val moved = change.position - down.position
-        if (moved.getDistance() <= viewConfiguration.touchSlop) continue
-        val pulls = moved.y > abs(moved.x)
-        if (pulls) change.consume()
-        return pulls
-    }
+/** The web view an [HtmlScroll] moves; [scrollBy] takes pixels, down when positive, and returns how far it went. */
+internal fun interface HtmlScroller {
+    fun scrollBy(delta: Float): Float
 }
 
-/** Scrolls the parent with the finger of [down] until it lifts, and returns the velocity it lifts at. */
-private suspend fun AwaitPointerEventScope.pullParent(
-    down: PointerInputChange,
-    dispatcher: NestedScrollDispatcher,
-): Velocity {
-    val tracker = VelocityTracker()
-    // Summed up, since the card moves with the finger and the finger's place inside it stays the same.
-    var pulled = Offset.Zero
-    while (true) {
-        val change = nextChange(down) ?: return tracker.calculateVelocity()
-        val delta = Offset(0f, change.positionChange().y)
-        pulled += delta
-        tracker.addPosition(change.uptimeMillis, pulled)
-        change.consume()
-        val used = dispatcher.dispatchPreScroll(delta, NestedScrollSource.UserInput)
-        dispatcher.dispatchPostScroll(used, delta - used, NestedScrollSource.UserInput)
-    }
+internal class HtmlPort {
+    var view: HtmlScroller? = null
 }
-
-/** The next event of the finger of [down], before the web view gets it; null once it lifts. */
-private suspend fun AwaitPointerEventScope.nextChange(down: PointerInputChange): PointerInputChange? =
-    awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id && it.pressed }
-
-private object NoConnection : NestedScrollConnection

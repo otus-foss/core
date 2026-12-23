@@ -13,6 +13,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitView
@@ -54,35 +55,37 @@ internal actual fun SandboxedWebView(
     html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
+    scroll: HtmlScroll,
     insets: PaddingValues,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current.density
     // WebKit keeps only a weak reference to its delegates.
     val delegate = remember(renderKey, page) { LinkDelegate(renderKey, page.linkTexts, callbacks) }
-    val scroll = callbacks.scroll
     // Points, which are dp.
     val bottom = insets.calculateBottomPadding()
     key(page) {
+        val follower = remember { ScrollFollower(scroll) }
         var loaded by remember { mutableStateOf<WKWebView?>(null) }
         SideEffect { delegate.onLoaded = { loaded = it } }
         UIKitView(
             factory = {
                 // WebKit keeps the handler for as long as the view lives.
                 val images = LocalImageHandler(page, renderKey, scope, callbacks::readImage).takeIf { page.localImages }
-                htmlWebView(page.document, page.loadRemote, delegate, images, selectsText = scroll == null)
-                    .apply { scroll?.let(::tellOffset) }
+                htmlWebView(page.document, page.loadRemote, delegate, images, selectsText = !callbacks.preview).apply {
+                    follower.view = scrollView
+                    scrollView.delegate = follower
+                    // A UIKit point is one dp, as the room at the top is measured once the page fits.
+                    scroll.follow(follower.scroller, page.topSpacer * density)
+                    scroll.scrolledTo(0f)
+                }
             },
-            modifier = if (scroll == null) modifier else modifier.height(pageHeight(loaded, bottom)),
+            modifier = if (callbacks.preview) modifier.height(pageHeight(loaded, bottom)) else modifier,
             update = { it.scrollView.contentInset = UIEdgeInsetsMake(0.0, 0.0, bottom.value.toDouble(), 0.0) },
+            onRelease = { scroll.leave(follower.scroller) },
         )
     }
-}
-
-/** Tells [scroll] where this view is scrolled to. */
-@OptIn(ExperimentalForeignApi::class)
-private fun WKWebView.tellOffset(scroll: HtmlScroll) {
-    scroll.offset = { scrollView.contentOffset.useContents { y.toFloat() } }
 }
 
 /**
@@ -195,7 +198,7 @@ private class LinkDelegate(
         contextMenuConfigurationForElement: WKContextMenuElementInfo,
         completionHandler: (UIContextMenuConfiguration?) -> Unit,
     ) {
-        if (callbacks.scroll != null) return completionHandler(null)
+        if (callbacks.preview) return completionHandler(null)
         val url = contextMenuConfigurationForElement.linkURL?.absoluteString
         val link = url?.let { linkOf(it, linkTexts, key) }?.takeIf { it.isWeb }
         if (link != null) callbacks.holdLink(link)

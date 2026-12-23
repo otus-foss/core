@@ -38,6 +38,29 @@ class AvatarServiceConcurrencyTest {
         }
 
     @Test
+    fun contactLookupsLeaveRoomForTheAccountsMail() =
+        runTest {
+            val release = CompletableDeferred<Unit>()
+            val running = mutableListOf<String>()
+            val service =
+                AvatarService(
+                    photoSource { request, _ ->
+                        running += request.accountKey
+                        release.await()
+                        image
+                    },
+                )
+            val lookups =
+                listOf("work", "home").flatMap { account ->
+                    List(SENDERS) { async { service.resolve(AvatarRequest(account, "person$it@company.com")) } }
+                }
+            yield()
+            assertEquals(mapOf("work" to 2, "home" to 2), running.groupingBy { it }.eachCount())
+            release.complete(Unit)
+            lookups.forEach { assertSame(image, it.await().image) }
+        }
+
+    @Test
     fun waiterRetriesWhenTheSharedLookupIsCancelled() =
         runTest {
             val entered = CompletableDeferred<Unit>()

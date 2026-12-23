@@ -57,24 +57,31 @@ internal actual fun SandboxedWebView(
     html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
+    scroll: HtmlScroll,
     insets: PaddingValues,
     modifier: Modifier,
 ) {
     val palette = OtusColors.palette
     // A new page of the same document opens where the last one was scrolled to, such as when an
     // image it waited for arrives; another document starts at the top.
-    val scroll = remember(html) { ScrollMemory() }
+    val memory = remember(html) { ScrollMemory() }
     key(page) {
-        val session = remember { PageSession(scroll) }
+        val session = remember { PageSession(memory) }
         AndroidView(
             factory = { context ->
                 val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
-                val links = LinkClient(renderKey, page.linkTexts, callbacks, images, session)
+                val links = LinkClient(renderKey, page.linkTexts, callbacks, images, session, scroll)
                 sandboxedWebView(context, page, darken = !palette.isLight, links).apply {
-                    callbacks.scroll?.let(::tellOffset)
-                    setOnScrollChangeListener { _, _, y, _, _ -> if (session.ready) scroll.y = y }
+                    scroll.follow(this, page.topSpacer * resources.displayMetrics.density)
+                    if (memory.y == 0) scroll.scrolledTo(0f)
+                    setOnScrollChangeListener { _, _, y, _, _ ->
+                        if (session.ready) {
+                            memory.y = y
+                            scroll.scrolledTo(y.toFloat())
+                        }
+                    }
                     // Holding a preview selects nothing and opens nothing.
-                    setOnLongClickListener { callbacks.scroll != null || links.hold(this) }
+                    setOnLongClickListener { callbacks.preview || links.hold(this) }
                     loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
                 }
             },
@@ -87,15 +94,11 @@ internal actual fun SandboxedWebView(
             onRelease = { view ->
                 session.released = true
                 view.setOnScrollChangeListener(null)
+                scroll.leave(view)
                 view.destroy()
             },
         )
     }
-}
-
-/** Tells [scroll] where this view is scrolled to. */
-private fun WebView.tellOffset(scroll: HtmlScroll) {
-    scroll.offset = { scrollY.toFloat() }
 }
 
 /**
@@ -123,7 +126,7 @@ private fun sandboxedWebView(
     page: SandboxedPage,
     darken: Boolean,
     links: LinkClient,
-): WebView =
+): FittingWebView =
     FittingWebView(ContextThemeWrapper(context, if (darken) THEME_DARK else THEME_LIGHT)).apply {
         setBackgroundColor(Color.TRANSPARENT)
         // A message can draw a sign-in form, which must not get the user's saved logins.
@@ -187,7 +190,7 @@ private class PageSession(
  * Keeps every navigation out of the view; a tapped openable link goes to the [callbacks]' link
  * opener with its text from [linkTexts], a held web link to their hold, and a tapped image
  * placeholder to their show remote. With [images], the page's requests go to them. Once the page
- * lays out, it scrolls as its [session] says.
+ * lays out, it scrolls as its [session] says. [scroll] hears of each zoom.
  */
 private class LinkClient(
     private val key: RenderKey,
@@ -195,6 +198,7 @@ private class LinkClient(
     private val callbacks: HtmlViewCallbacks,
     private val images: LocalImageResponses?,
     private val session: PageSession,
+    private val scroll: HtmlScroll,
 ) : WebViewClient() {
     /** How far the page is zoomed sets how far its view reaches below its box. */
     override fun onScaleChanged(
@@ -202,7 +206,11 @@ private class LinkClient(
         oldScale: Float,
         newScale: Float,
     ) {
-        if (!session.released) session.scale = newScale
+        if (session.released) return
+        session.scale = newScale
+        scroll.zoomedTo(newScale / view.resources.displayMetrics.density)
+        // WebView fits a wide page itself or as fitWidth asks, and may report it after the page is ready.
+        if (!session.ready || (view as? FittingWebView)?.touched != true) scroll.fitted()
     }
 
     override fun shouldInterceptRequest(
@@ -267,29 +275,10 @@ private class LinkClient(
         if (session.released) return
         session.pageWidths = view.pageWidths(session.scale)
         view.fitWidth()
+        view.touched = false
         if (session.restoreY > 0) view.scrollTo(0, session.restoreY)
         session.restoreY = 0
         session.ready = true
-    }
-}
-
-/**
- * A view that zooms a page wider than itself out until it fits. Mail laid out at a fixed width,
- * such as a 600 px newsletter, would otherwise need sideways scrolling, since the page's viewport
- * is the view's width.
- */
-private class FittingWebView(
-    context: Context,
-) : WebView(context) {
-    /** How many times as wide as this view the page is without zoom, at [scale] or else the screen's density. */
-    fun pageWidths(scale: Float?): Float {
-        val zoom = (scale ?: resources.displayMetrics.density) / resources.displayMetrics.density
-        return if (width > 0) computeHorizontalScrollRange() / (width * zoom) else 1f
-    }
-
-    fun fitWidth() {
-        val content = computeHorizontalScrollRange()
-        if (width > 0 && content > width) zoomBy((width.toFloat() / content).coerceAtLeast(MIN_FIT_ZOOM))
     }
 }
 

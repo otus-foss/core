@@ -41,7 +41,9 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   account id for that capability) and throws `Unsupported` when no account offers it;
   `account(loginId, capability)` does the same for a saved login, or returns null once it was
   removed. `savedLogins()` reads the logins off the main thread.
-- `JmapResponse[call]` decodes the explicit response and validates its method name.
+- `JmapResponse[call]` gives the explicit response, decoded, and validates its method name. A request
+  is written, and its answer parsed and decoded, on the HTTP engine's threads, so a caller on the UI
+  thread only reads the finished result.
   `responses(call)` exposes every response in wire order, including implicit calls and errors;
   an implicit failure does not replace the explicit method's result.
 - Typed methods for any data type (RFC 8620, section 5): `GetMethod`, `QueryMethod`, `ChangesMethod`,
@@ -69,10 +71,14 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   `QueryResult.limit` holds the limit the server applied when it set or changed one, and callers
   page by that size. Paging arguments such as `position`, `anchor`, and `calculateTotal` go in
   `extra`, as [decision 0016](decisions/0016-contacts-modules.md) explains.
-- `JmapSession.maxObjectsInGet`, `maxObjectsInSet`, and `maxCallsInRequest` read the core limits
+- `JmapSession.maxObjectsInGet`, `maxObjectsInSet`, `maxCallsInRequest`, and
+  `maxConcurrentRequests` read the core limits
   (section 2). Each is null when the server does not say or sends a malformed value.
   `getBatch`, `setBatch`, and `callBatch` are the sizes to send: the limit, at most 256 objects or
   16 calls, which is also the default without one.
+- `JmapConnection` keeps to `maxConcurrentRequests`: API requests past it wait their turn, since the
+  server refuses them (section 3.6.1). Uploads and downloads do not count. The limit holds for each
+  connection, so another device or app on the same login can still use up the server's turns.
 - `UtcDateSerializer` (in `json-types`) reads and writes a UTCDate (section 1.4) as a
   `kotlin.time.Instant`. It writes the `Z` form with a fraction of a second only when it is not
   zero, without trailing zeros, such as `2014-10-30T06:12:00.5Z`. It reads any RFC 3339 offset.
@@ -180,11 +186,12 @@ only), and sharing logins between the two installed apps.
 | 1.3, 5.5 | Query counters support the full unsigned 53-bit range | `JmapDecodingTest` |
 | 1.4 | UTCDate written in its `Z` form without trailing fraction zeros; any RFC 3339 offset, a leap second, and a fraction longer than nine digits read; a three-digit seconds field and years outside 0000 to 9999 refused | `UtcDateSerializerTest` in `json-types` |
 | 2 | `maxObjectsInGet` from the core capability | `JmapSessionLimitsTest` |
+| 2, 3.6.1 | Requests past `maxConcurrentRequests` wait their turn | `JmapConnectionTest` |
 | 7.1, 7.2 | `StateChange` and `PushVerification` messages; `PushSubscription/get` and `/set` without an account or state; https push URLs | `JmapPushTest` |
 | RFC 9749 | The VAPID public key from the session | `JmapPushTest` |
 Not implemented: `/copy` and the RFC 9670 sharing types, removed on 2026-11-06 for having no
 caller (see [removed APIs](removed-apis.md)), `Blob/copy` (section 6.3), Blob/upload (RFC 9404),
-and the EventSource stream (section 7.3). The client does not enforce the core limits; callers
+and the EventSource stream (section 7.3). The client enforces only `maxConcurrentRequests`; callers
 size their calls with `getBatch`, `setBatch`, and `callBatch`.
 
 ## Use in the apps
