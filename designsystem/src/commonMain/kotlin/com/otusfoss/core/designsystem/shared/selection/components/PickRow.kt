@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusAlpha
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
@@ -136,10 +138,12 @@ internal fun PickRowFrame(
             Arrangement.spacedBy(if (mark.style == PickStyle.Check) SettingTokens.rowGap else SheetTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        leading?.invoke()
-        Column(Modifier.weight(1f), content = content)
-        trailing?.invoke()
-        PickMarkView(mark)
+        CompositionLocalProvider(LocalOnSelectedFill provides mark.fillsRow) {
+            leading?.invoke()
+            Column(Modifier.weight(1f), content = content)
+            trailing?.invoke()
+            PickMarkView(mark)
+        }
     }
 }
 
@@ -164,15 +168,18 @@ private fun Modifier.pick(
  */
 internal val LocalPickRowShape = staticCompositionLocalOf<Shape> { RectangleShape }
 
+/** Whether the selected row turns gray, rather than only showing a check. */
+private val PickMark.fillsRow: Boolean
+    get() = selected && (style == PickStyle.Card || style == PickStyle.Fill)
+
 /** The row's fill for [mark], easing to the new one when the choice moves. */
 @Composable
 private fun selectionFill(mark: PickMark): Color {
     val target =
         when {
-            mark.style == PickStyle.Card && !mark.selected -> OtusColors.bgDark
-            mark.style == PickStyle.CheckCircle || mark.style == PickStyle.Check -> Color.Transparent
-            !mark.selected -> Color.Transparent
-            else -> OtusColors.selectedFill
+            mark.fillsRow -> OtusColors.selectedFill
+            mark.style == PickStyle.Card -> OtusColors.bgDark
+            else -> Color.Transparent
         }
     return animateColorAsState(target, motionTween(MotionSpeed.Fast)).value
 }
