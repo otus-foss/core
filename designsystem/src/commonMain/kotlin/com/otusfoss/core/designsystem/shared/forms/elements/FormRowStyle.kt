@@ -2,7 +2,6 @@ package com.otusfoss.core.designsystem.shared.forms.elements
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 
@@ -22,17 +21,17 @@ public data class FormRowStyle(
     public val followsTextSize: Boolean,
 ) {
     public companion object {
-        /** The header lines of a message being written, one touch target tall. */
+        /** The header lines of a message being written. */
         public val Compact: FormRowStyle =
             FormRowStyle(
-                minHeight = Sizes.touchTarget,
+                minHeight = FormTokens.rowHeight,
                 labelWidth = FormTokens.compactLabelWidth,
-                labelGap = FormTokens.compactLabelGap,
+                labelGap = FormTokens.labelGap,
                 inset = PageTokens.textInset,
                 followsTextSize = false,
             )
 
-        /** A form of its own, such as an event's, with taller rows and a wider label column. */
+        /** A form of its own, such as an event's, with a wider label column that follows the text size. */
         public val Regular: FormRowStyle =
             FormRowStyle(
                 minHeight = FormTokens.rowHeight,

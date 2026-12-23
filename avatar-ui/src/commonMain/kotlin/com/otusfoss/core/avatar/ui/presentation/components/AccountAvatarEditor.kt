@@ -81,9 +81,8 @@ private fun ReplaceSheet(
                 edit.saveAll(edit.emails - kept, choice.avatar)
                 onDismiss()
             }),
-        closeButton = true,
     ) {
-        // Many addresses scroll, so the confirm button below them stays on the sheet.
+        // Many addresses scroll, so the header above them stays on the sheet.
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             choice.replaced.forEach { email ->
                 val avatar = edit.avatarOf(email)

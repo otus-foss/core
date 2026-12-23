@@ -20,6 +20,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
+import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 
 /**
  * A row that opens a person's or an address's page: the [leading] avatar, the [title], a
@@ -41,7 +42,7 @@ public fun PersonRow(
             .heightIn(min = SheetTokens.rowHeight)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = PageTokens.textInset, vertical = PageTokens.rowGap),
-        horizontalArrangement = Arrangement.spacedBy(SheetTokens.inset),
+        horizontalArrangement = Arrangement.spacedBy(SettingTokens.rowGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading()

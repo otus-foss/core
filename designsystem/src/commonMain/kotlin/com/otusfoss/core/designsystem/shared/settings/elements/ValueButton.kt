@@ -26,10 +26,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
-import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.colors.readableOn
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
+import com.otusfoss.core.designsystem.theme.shapes.controlSurface
 import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
@@ -37,12 +37,11 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
- * The current value of a setting in an outlined chip, such as a choice or the word "Edit"; a
+ * The current value of a setting in a filled chip, such as a choice or the word "Edit"; a
  * [value] that does not fit fades out. A [swatch] puts a dot of that color before it, such as the
  * current accent. A [fill] colors the whole chip, such as a color shown by its hex code, and the
- * text takes whichever of `text1` and `bgDark` reads better on it. [outline] strokes it, such as
- * `text3` on a `selectedFill` row. It only shows the value; the enclosing row acts and supplies
- * the accessible name.
+ * text takes whichever of `text1` and `bgDark` reads better on it. It only shows the value; the
+ * enclosing row acts and supplies the accessible name.
  */
 @Composable
 public fun ValueButton(
@@ -50,9 +49,8 @@ public fun ValueButton(
     modifier: Modifier = Modifier,
     swatch: Color? = null,
     fill: Color? = null,
-    outline: Color = defaultOutline(),
 ) {
-    ValueFrame(modifier.widthIn(max = SettingTokens.valueMaxWidth), swatch, fill, outline) {
+    ValueFrame(modifier.widthIn(max = SettingTokens.valueMaxWidth), swatch, fill) {
         val color = fill?.let(::readableOn) ?: Color.Unspecified
         FadingText(
             value,
@@ -85,29 +83,24 @@ public fun ValueButton(
         contentAlignment = Alignment.Center,
     ) {
         val shape = SmoothCornerShape(SettingTokens.valueRadius)
-        ValueFrame(Modifier.controlPressFeedback(interactions, shape), null, null, defaultOutline()) {
+        ValueFrame(Modifier.controlPressFeedback(interactions, shape), null, null) {
             FadingText(value, Modifier.weight(1f, fill = false), OtusColors.text1, TypeScale.body)
         }
     }
 }
 
-@Composable
-private fun defaultOutline(): Color = if (LocalOnSelectedFill.current) OtusColors.text3 else OtusColors.bgLight
-
-/** The outlined chip of a [ValueButton], with its swatch before [content]. */
+/** The filled chip of a [ValueButton], with its swatch before [content]. */
 @Composable
 private fun ValueFrame(
     modifier: Modifier,
     swatch: Color?,
     fill: Color?,
-    outline: Color,
     content: @Composable RowScope.() -> Unit,
 ) {
     val shape = SmoothCornerShape(SettingTokens.valueRadius)
     Row(
         modifier
-            .valueBackground(fill, shape)
-            .strokeBorder(Sizes.borderWidth, outline, shape)
+            .then(if (fill == null) Modifier.controlSurface(shape) else Modifier.colorChip(fill, shape))
             .padding(
                 start = if (swatch == null) SettingTokens.valuePaddingHorizontal else SettingTokens.valuePaddingSwatch,
                 end = SettingTokens.valuePaddingHorizontal,
@@ -129,7 +122,8 @@ private fun ValueFrame(
     }
 }
 
-private fun Modifier.valueBackground(
-    fill: Color?,
+/** [fill] in [shape] with an outline, since the color may be the page's own. */
+private fun Modifier.colorChip(
+    fill: Color,
     shape: Shape,
-): Modifier = fill?.let { background(it, shape) } ?: this
+): Modifier = background(fill, shape).strokeBorder(Sizes.borderWidth, OtusColors.bgLight, shape)

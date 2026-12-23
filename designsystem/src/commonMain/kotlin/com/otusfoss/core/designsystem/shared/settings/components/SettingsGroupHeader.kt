@@ -24,7 +24,6 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
-import com.otusfoss.core.designsystem.shared.rows.components.topHairline
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
@@ -34,15 +33,13 @@ import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * The heading above a group of settings search results: the [path] of the page they live on, with
- * its [icon], which [onOpen] opens. A [divided] heading has a hairline above it, separating its
- * group from the one before.
+ * its [icon], which [onOpen] opens.
  */
 @Composable
 public fun SettingsGroupHeader(
     path: String,
     icon: DrawableResource?,
     onOpen: () -> Unit,
-    divided: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val interactions = remember { MutableInteractionSource() }
@@ -50,7 +47,6 @@ public fun SettingsGroupHeader(
         Row(
             modifier
                 .fillMaxWidth()
-                .topHairline(OtusColors.bgLight, PageTokens.textInset) { divided }
                 .padding(top = SettingTokens.groupGap)
                 .heightIn(min = Sizes.touchTarget)
                 .clickable(interactions, indication = null, role = Role.Button, onClick = onOpen)

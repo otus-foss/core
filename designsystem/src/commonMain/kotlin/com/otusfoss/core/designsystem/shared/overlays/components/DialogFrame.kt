@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.ProvideTextStyle
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +28,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.otusfoss.core.designsystem.shared.overlays.elements.Scrim
 import com.otusfoss.core.designsystem.theme.LocalMenuDim
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -82,7 +83,7 @@ private fun DialogSurface(
 }
 
 /**
- * The `bgDark` panel of a popup, cut to [shape] and ringed in `strokeBgDark`, with [content] in a
+ * The `bgDark` panel of a popup, cut to [shape] with [content] in a
  * column inset and spaced as in a sheet.
  */
 @Composable
@@ -96,9 +97,9 @@ internal fun DialogPanel(
         shape = shape,
         color = OtusColors.bgDark,
         contentColor = OtusColors.text1,
-        border = BorderStroke(Sizes.borderWidth, OtusColors.strokeBgDark),
+        border = BorderStroke(Sizes.borderWidth, OtusColors.surfaceEdge),
     ) {
-        ProvideTextStyle(panelTextStyle()) {
+        CompositionLocalProvider(LocalOnSurface provides true, LocalTextStyle provides panelTextStyle()) {
             Column(
                 Modifier.padding(SheetTokens.inset),
                 verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),

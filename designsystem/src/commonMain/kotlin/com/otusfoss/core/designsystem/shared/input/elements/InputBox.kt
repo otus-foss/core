@@ -39,24 +39,25 @@ import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedb
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
+import com.otusfoss.core.designsystem.theme.shapes.controlSurface
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
+import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * The rounded box every form field draws: `bgDark` inside a `strokeBgDark` outline, a touch target
- * tall. A field that [endsWithButton] keeps less inset at its end, since the button's touch target
- * already spaces it from the edge.
+ * The rounded box every form field draws, filled as a [controlSurface]. A field that [endsWithButton]
+ * keeps less inset at its end, since the button's touch target already spaces it from the edge.
  */
+@Composable
 internal fun Modifier.inputFrame(endsWithButton: Boolean): Modifier {
     val shape = SmoothCornerShape(SheetTokens.rowRadius)
     return fillMaxWidth()
-        .heightIn(min = Sizes.touchTarget)
-        .darkSurface(shape)
-        .padding(start = SheetTokens.gap, end = if (endsWithButton) Spacing.iconGap else SheetTokens.gap)
+        .heightIn(min = FormTokens.fieldHeight)
+        .controlSurface(shape)
+        .padding(start = FormTokens.fieldInset, end = if (endsWithButton) Spacing.iconGap else FormTokens.fieldInset)
 }
 
 /** A field's `text2` icon before its text, such as a note's. */
@@ -158,7 +159,7 @@ internal fun InputBox(
                 val icon = look.icon
                 if (icon != null) InputIcon(icon)
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (value.isEmpty()) Text(look.placeholder, style = style, color = OtusColors.text3, maxLines = 1)
+                    if (value.isEmpty()) Text(look.placeholder, style = style, color = OtusColors.text2, maxLines = 1)
                     field()
                 }
                 val valid = look.valid
