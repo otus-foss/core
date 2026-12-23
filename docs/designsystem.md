@@ -4,7 +4,7 @@ The `designsystem` module (`com.otusfoss.core.designsystem`, artifact `com.otusf
 Otus theme, elements, and components. It moved here from mail in version 0.2.0. Elements and
 components take values and callbacks; they own no ViewModels, navigation, networking, or storage.
 `HtmlView` is the one exception: with `loadRemote`, its web view fetches the images, styles, and
-fonts the document names. Without it, the platform also blocks every web request beneath the
+fonts the document names, `http:` addresses over `https:` too. Without it, the platform also blocks every web request beneath the
 document's Content Security Policy: `blockNetworkLoads` on Android, a content rule list on iOS. On
 iOS each view keeps cookies and cache in memory only. Whatever the setting, the document's frames,
 plugins, and forms become inert elements, and its form controls are disabled, so a message opens
@@ -36,6 +36,11 @@ The preparation reads the sender's markup in one linear scan, as a browser token
 than with regular expressions that could backtrack, so no message can stall or crash it. Only real
 tags count: an `<img>` or a `color` attribute inside a comment, a style sheet, or an attribute
 value is left alone.
+A page wider than the screen shrinks to fit, down to `MIN_FIT_ZOOM`, and scrolls sideways below that.
+The room `HtmlView` leaves for the header and the bar grows by as much as the page shrinks, so
+both stay clear. Only a table that needs the width or fixed sizes make a page wide: a long word in a
+link breaks instead.
+
 The user picks one of four themes; the app can generate one from a hue. Changing any single color saves a custom
 theme. The Otus theme with Otus blue is the palette recorded in [mail design foundations](suite/mail-design.md). See
 [decision 0014](decisions/0014-user-themes.md).
@@ -115,9 +120,9 @@ down for that, and code that draws its own rounded rectangles caps the radius it
 
 | Step | Radius | For |
 | --- | --- | --- |
-| `tiny` | 4 dp | The ends of a date range, and where grouped entry cards meet |
+| `tiny` | 4 dp | Where grouped entry cards meet |
 | `small` | 8 dp | Compact chips and sketch bars |
-| `chip` | 10 dp | Chips, value buttons, and tokens |
+| `chip` | 10 dp | Chips, value buttons, tokens, and the ends of a date range |
 | `button` | 15 dp | Search fields and cards inside cards |
 | `panel` | 16 dp | The control panel and the panels that grow out of it |
 | `row` | 18 dp | Rows and cards inside pages, menus, and sheets |
@@ -131,7 +136,8 @@ parameter only when a caller needs it.
 
 - **Sheet or popup.** Tasks and choices open a sheet. A popup is only for a warning or an
   irreversible confirmation (`ConfirmDialog`, `Confirmation`).
-- **Sheets.** `SheetFrame` is the one sheet chrome: a title with Done, or with `closeButton` a ✕
+- **Sheets.** `SheetFrame` is the one sheet chrome: a title with a check for Done (or its label
+  with `doneIcon = null`, such as Undo), or with `closeButton` a ✕
   and the confirm button at the bottom. `ListSheet` adds a search slot and Clear for sheets that
   list things, whose list may end with a `SheetFootnote`. `ChoiceSheet` picks one option, at once or on Done with `saveOnDone`.
 - **Rows that pick.** `PickRow` with a `PickMark` (radio, checkbox, check, check circle, or card) is

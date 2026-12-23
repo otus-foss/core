@@ -18,7 +18,6 @@ import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -26,6 +25,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -58,14 +59,18 @@ internal fun SheetSurface(
     title: String,
     onDismiss: () -> Unit,
     onDone: () -> Unit,
-    content: @Composable ColumnScope.(close: () -> Unit, done: () -> Unit, closing: Boolean) -> Unit,
+    content: SheetContent,
 ) {
+    LocalSheetPages.current?.let { pages ->
+        SheetPageOf(pages, onDismiss, onDone, content)
+        return
+    }
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val motionScale = LocalMotionScale.current
     val position = remember { SheetPosition(motionScale) }
-    val parent = LocalSheetHeight.current
-    val held = remember { HeldHeight(parent?.px ?: 0) }
+    val held = remember { HeldHeight() }
+    val pages = remember { SheetPages() }
     // Read when the slide ends, so a draft changed during the animation is the one finished.
     val currentOnDismiss by rememberUpdatedState(onDismiss)
     val currentOnDone by rememberUpdatedState(onDone)
@@ -76,7 +81,8 @@ internal fun SheetSurface(
     LaunchedEffect(Unit) {
         if (pull == null) position.show(MotionCurve.Enter) else position.follow(pull, flingVelocity, close)
     }
-    Dialog(close, properties = sheetDialogProperties()) {
+    // Back closes the open page first, then the sheet.
+    Dialog({ pages.closeTop?.invoke() ?: close() }, properties = sheetDialogProperties()) {
         CompositionLocalProvider(LocalDensity provides density) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 Scrim("Dismiss $title", visible = 1f - position.hidden, onClick = close)
@@ -94,7 +100,9 @@ internal fun SheetSurface(
                     color = OtusColors.bgDark,
                     contentColor = OtusColors.text1,
                 ) {
-                    SheetBody(position, held, close) { content(close, done, position.closing) }
+                    SheetBody(position, close) {
+                        SheetPagesHost(pages, held) { content(close, done, position.closing) }
+                    }
                 }
             }
         }
@@ -104,21 +112,35 @@ internal fun SheetSurface(
 @Composable
 private fun SheetBody(
     position: SheetPosition,
-    held: HeldHeight,
     close: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ProvideTextStyle(panelTextStyle()) {
         Column(
             Modifier
+                .ignoreTouches(position.closing)
                 .swipeToDismiss(position, close)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(BottomAndSides)),
         ) {
-            // A sheet opened from this one slides up by itself.
-            CompositionLocalProvider(LocalSheetHeight provides held, LocalSheetPull provides null) { content() }
+            CompositionLocalProvider(LocalSheetPull provides null) { content() }
         }
     }
 }
+
+/**
+ * Keeps touches from everything inside while [ignored], so a sheet that slides away after one action,
+ * such as Save, cannot take a second one, such as Delete.
+ */
+private fun Modifier.ignoreTouches(ignored: Boolean): Modifier =
+    if (!ignored) {
+        this
+    } else {
+        pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+            }
+        }
+    }
 
 /**
  * Never lets the sheet get shorter than [held], the tallest it has been, so its top stays put when
@@ -129,22 +151,30 @@ private fun Modifier.holdHeight(held: HeldHeight): Modifier =
     layout { measurable, constraints ->
         val minHeight = held.px.coerceIn(constraints.minHeight, constraints.maxHeight)
         val placeable = measurable.measure(constraints.copy(minHeight = minHeight))
-        held.px = maxOf(held.px, placeable.height)
+        if (held.holding) held.px = maxOf(held.px, placeable.height)
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
 
 private val BottomAndSides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
 
 /**
- * The tallest a sheet has been, in px, starting from the sheet it was opened from. It grows during
- * layout, which must not write snapshot state.
+ * The tallest a sheet has been, in px, while [holding]. It grows during layout, which must not
+ * write snapshot state. A page change lets go of it, so the sheet can fit a shorter page.
  */
-private class HeldHeight(
-    var px: Int,
-)
+internal class HeldHeight {
+    var px: Int = 0
+    var holding: Boolean = true
+        private set
 
-/** The held height of the sheet whose content is composing, so a sheet opened from it starts as tall. */
-private val LocalSheetHeight = compositionLocalOf<HeldHeight?> { null }
+    fun release() {
+        px = 0
+        holding = false
+    }
+
+    fun hold() {
+        holding = true
+    }
+}
 
 /**
  * Rises with the finger behind [pull], then settles once it lets go: open after an upward fling of

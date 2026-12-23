@@ -80,6 +80,34 @@ gh api -X POST repos/otus-foss/<repository>/rulesets --input - <<'JSON'
 JSON
 ```
 
+GitHub [blocks `pull_request_target` in public repositories](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target)
+unless an Actions policy allows it. Without one, every label ends the `land` run in
+`startup_failure`, and the reason shows only on the run's web page. Add this policy to each public
+repository, or create it under Settings, Actions, Policies. It covers `land.yml` only, so the block
+stays in place for every other workflow:
+
+```sh
+gh api -X POST repos/otus-foss/<repository>/actions/policies --input - <<'JSON'
+{
+  "name": "land",
+  "enforcement": "active",
+  "conditions": {
+    "workflow_path": { "include": [".github/workflows/land.yml"], "exclude": [] }
+  },
+  "rules": [
+    {
+      "type": "restrict_action_events",
+      "parameters": { "allowed_events": ["pull_request_target", "workflow_run", "workflow_call"] }
+    }
+  ]
+}
+JSON
+```
+
+The list is an allowlist, so it needs every event `land.yml` uses. `workflow_call` is there because
+`land` calls `lander`. Allowing `pull_request_target` is safe here because neither workflow checks
+out pull request code; remove the policy before changing that.
+
 Also set Settings, Actions, General, "Approval for running fork pull request workflows" to require
 approval for all external contributors, so a fork's workflows wait until a maintainer starts them.
 On the same page, set "Workflow permissions" to read-only and turn off "Allow GitHub Actions to

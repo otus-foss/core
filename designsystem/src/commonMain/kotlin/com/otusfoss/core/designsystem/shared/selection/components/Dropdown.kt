@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.shared.selection.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -11,11 +12,21 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
@@ -31,6 +42,8 @@ import com.otusfoss.core.designsystem.shared.overlays.elements.keptInside
 import com.otusfoss.core.designsystem.shared.overlays.elements.popupStart
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
+import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 
@@ -64,23 +77,46 @@ public fun Dropdown(
     val room = with(density) { position.room.toDp() }
     val windowWidth = LocalWindowInfo.current.containerSize.width
     val window = with(density) { windowWidth.toDp() }
-    MenuPopup(position, onDismiss, focusable, unrolls) {
-        Column(
+    MenuPopup(position, onDismiss, focusable, unrolls, origin = { position.origin }) {
+        DropdownPanel(
             modifier
                 .width(width ?: (window - MenuTokens.edge * 2))
-                .heightIn(max = minOf(MenuTokens.dropdownMaxHeight, room))
-                .animateContentSize(motionTween(MotionSpeed.Fast))
-                .menuSurface(),
-        ) {
-            header?.let {
-                Box(
-                    Modifier.padding(start = MenuTokens.inset, top = MenuTokens.inset, end = MenuTokens.inset),
-                ) { it() }
-            }
+                .heightIn(max = minOf(MenuTokens.dropdownMaxHeight, room)),
+            header,
+            content,
+        )
+    }
+}
+
+/**
+ * The box a [Dropdown] shows its rows in: the menu surface, an optional [header] that stays put,
+ * and rows that scroll, fading at the bottom while there are more, its height animating as they
+ * change. A screen that places the list itself, such as suggestions pinned above a field in a
+ * sheet, draws this without the popup.
+ */
+@Composable
+public fun DropdownPanel(
+    modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier
+            .heightIn(max = MenuTokens.dropdownMaxHeight)
+            .animateContentSize(motionTween(MotionSpeed.Fast))
+            .menuSurface(),
+    ) {
+        header?.let {
+            Box(Modifier.padding(start = MenuTokens.inset, top = MenuTokens.inset, end = MenuTokens.inset)) { it() }
+        }
+        // Rows sit inside the panel's inset, so their fills round to match its corners.
+        CompositionLocalProvider(LocalPickRowShape provides SmoothCornerShape(MenuTokens.radius - MenuTokens.inset)) {
+            val scroll = rememberScrollState()
             Column(
                 Modifier
                     .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
+                    .fadeMoreBelow(scroll)
+                    .verticalScroll(scroll)
                     .selectableGroup()
                     .padding(MenuTokens.inset),
                 content = content,
@@ -88,6 +124,22 @@ public fun Dropdown(
         }
     }
 }
+
+/** Fades the last row in view while [scroll] has more below, since rows can end right at the edge. */
+private fun Modifier.fadeMoreBelow(scroll: ScrollState): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val fade = Sizes.touchTarget.toPx().coerceIn(1f, size.height.coerceAtLeast(1f))
+            val shown = ((scroll.maxValue - scroll.value) / fade).coerceIn(0f, 1f)
+            val colors = listOf(Color.Black, Color.Black.copy(alpha = 1f - shown))
+            val start = size.height - fade
+            drawRect(
+                Brush.verticalGradient(colors, startY = start, endY = size.height),
+                topLeft = Offset(0f, start),
+                blendMode = BlendMode.DstIn,
+            )
+        }
 
 /**
  * Puts the popup under the anchor, or above it when only that fits, [edge] pixels inside the window's
@@ -101,6 +153,10 @@ private class BelowAnchor(
     private val minRoom: Int,
 ) : PopupPositionProvider {
     var room by mutableIntStateOf(Int.MAX_VALUE)
+        private set
+
+    /** The corner that touches the anchor, which the dropdown grows from. */
+    var origin by mutableStateOf(TransformOrigin(if (alignEnd) 1f else 0f, 0f))
         private set
 
     override fun calculatePosition(
@@ -120,6 +176,7 @@ private class BelowAnchor(
         // Never over the anchor: with room on neither side, such as while the keyboard is up, it
         // opens below and moves once the window grows again.
         val y = if (fitsBelow || above < edge) below else above
+        origin = TransformOrigin(if (alignEnd) 1f else 0f, if (y == below) 0f else 1f)
         return IntOffset(x.keptInside(popupContentSize.width, windowSize.width, edge), y)
     }
 }

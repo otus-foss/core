@@ -12,18 +12,14 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
-import com.otusfoss.core.designsystem.shared.controls.elements.fadeRight
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -76,7 +72,6 @@ private fun UpdateRow(
     onShow: () -> Unit,
 ) {
     val color by animateColorAsState(if (shown) OtusColors.text1 else OtusColors.text2, motionTween(MotionSpeed.Fast))
-    var clipped by remember(label) { mutableStateOf(false) }
     Row(
         Modifier
             .fillMaxWidth()
@@ -87,17 +82,7 @@ private fun UpdateRow(
         horizontalArrangement = Arrangement.spacedBy(ReadTokens.dotsGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            label,
-            Modifier.weight(1f).fadeRight(clipped),
-            color = color,
-            fontSize = textSize,
-            style = panelTextStyle(),
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Clip,
-            onTextLayout = { clipped = it.hasVisualOverflow },
-        )
+        FadingText(label, Modifier.weight(1f), color, textSize)
         if (date != null) Text(date, color = color, fontSize = textSize, style = panelTextStyle(), maxLines = 1)
     }
 }

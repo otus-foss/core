@@ -19,7 +19,6 @@ public object ReadTokens {
     /** The "Also in" strip, and its wider inset, since its text has no avatar or icon before it. */
     public val slimHeight: Dp = 48.dp
     public val slimStart: Dp = 24.dp
-    public val slimEnd: Dp = 20.dp
 
     /** A strip's avatar, its title, and the small line under it. */
     public val stripAvatarSize: Dp = 32.dp

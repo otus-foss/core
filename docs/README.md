@@ -9,6 +9,7 @@
 | [`jmap`](jmap.md) | `com.otusfoss.core:jmap` | JMAP client (RFC 8620), account lookup, login lifecycle, and protected login storage |
 | [`jscontact`](contacts.md) | `com.otusfoss.core:jscontact` | JSContact cards (RFC 9553) |
 | [`jmap-contacts`](contacts.md) | `com.otusfoss.core:jmap-contacts` | JMAP for Contacts (RFC 9610) |
+| [`jmap-calendars`](suite/jmap-features.md#calendars) | `com.otusfoss.core:jmap-calendars` | JMAP Calendars (IETF draft) |
 | [`jmap-push`](push.md) | `com.otusfoss.core:jmap-push` | JMAP push subscriptions |
 | [`dateformat`](dateformat.md) | `com.otusfoss.core:dateformat` | Date display, with day, month, and time names |
 | [`avatar`](avatar.md) | `com.otusfoss.core:avatar` | Contact photos, website icons, and generated initials |
@@ -31,6 +32,8 @@ More modules follow as code moves out of the apps. See
 - [Mail design foundations](suite/mail-design.md): the palette and Figma reference used by both apps.
 - [JMAP features in Otus](suite/jmap-features.md): which capabilities and methods the apps use,
   build, plan, or leave out. Read it before designing a screen or setting.
+- [Server compatibility](suite/server-compatibility.md): what was tested against which JMAP
+  server.
 - [Roadmap](https://github.com/otus-foss/mail/issues/9): the v1 JMAP suite and v2 protocol plan.
 
 ## Libraries
@@ -76,5 +79,6 @@ More modules follow as code moves out of the apps. See
 - [0018: UI domain packages](decisions/0018-ui-domain-packages.md)
 - [0019: Landing partner pull requests together](decisions/0019-linked-landing.md), proposed
 - [0020: Core publishes no artifacts](decisions/0020-no-library-publishing.md)
+- [0021: One rule system for filing, notifications, and categories](decisions/0021-one-rule-system.md), proposed
 
 Decisions 0001 to 0004 were made in the app repositories and apply to every Otus repository.

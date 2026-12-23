@@ -57,7 +57,8 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
 | `urn:ietf:params:jmap:submission` | RFC 8621 | Used | Sending addresses on the accounts page and in compose. Sending is in progress on Mail `feat/send`. |
 | `urn:ietf:params:jmap:sieve` | RFC 9661 | Used | Rules in Mail. |
 | `urn:ietf:params:jmap:contacts` | RFC 9610 | Used | Contact photos for inbox senders, and a self card per own address for its avatar. Contact management is planned. The `jmap-contacts` library implements every RFC 9610 method; Mail uses it only for self cards. See [contacts](../contacts.md). |
-| `urn:ietf:params:jmap:calendars` | IETF draft | Planned | Calendar app. The constant exists in `JmapCapability`; no code calls it. |
+| `urn:ietf:params:jmap:calendars` | IETF draft | Partial | Mail reads and answers invitations with it. The Calendar app is planned. |
+| `urn:ietf:params:jmap:calendars:parse` | IETF draft | Used | Mail reads an invitation's iCalendar file with `CalendarEvent/parse`. |
 | `urn:ietf:params:jmap:vacationresponse` | RFC 8621 | No plan | Rules only detect Stalwart's `vacation` Sieve script. |
 | `urn:ietf:params:jmap:quota` | RFC 9425 | No plan | |
 | `urn:ietf:params:jmap:mdn` | RFC 9007 | No plan | |
@@ -183,7 +184,13 @@ The contact photo lookup and own-address avatars are the only contact features. 
 
 ## Calendars
 
-Nothing is implemented. Calendar shows its welcome screen and has no JMAP code. The plan, in the
+Mail answers invitations. The `jmap-calendars` library holds the `Calendar`, `CalendarEvent`, and
+`ParticipantIdentity` types and `CalendarEvent/parse`, written against
+draft-ietf-jmap-calendars-32. Mail uses them when the account that holds the mail also has calendars
+and can parse files; see [Mail's JMAP guide](https://github.com/otus-foss/mail/blob/main/docs/jmap.md#invitations).
+It has been tested against a fake server only.
+
+Calendar shows its welcome screen and has no JMAP code. The plan, in the
 [Calendar roadmap](https://github.com/otus-foss/calendar/issues/1):
 
 - Account setup through the shared accounts module ([Calendar #2](https://github.com/otus-foss/calendar/issues/2)).

@@ -1,7 +1,7 @@
 package com.otusfoss.core.avatar.ui.presentation.components
 
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
 import com.otusfoss.core.avatar.ui.presentation.DemoAvatars
@@ -26,6 +26,6 @@ class AccountAvatarEditorScreenshotTest {
     @Test
     fun replaceQuestion() =
         compose.screenScreenshot("account_avatar_editor_replace", act = {
-            onNode(hasText("Save") and hasClickAction()).performClick()
+            onNode(hasContentDescription("Save") and hasClickAction()).performClick()
         }) { AccountAvatarEditor(edit) {} }
 }
