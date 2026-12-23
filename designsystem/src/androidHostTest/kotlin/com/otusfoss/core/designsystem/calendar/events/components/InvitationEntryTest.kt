@@ -9,7 +9,6 @@ import androidx.compose.ui.test.performTouchInput
 import com.otusfoss.core.designsystem.screenshot.OnPage
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
-import com.otusfoss.core.designsystem.shared.rows.components.entryNeighbors
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -65,7 +64,6 @@ class InvitationEntryTest {
                     "Fri 16 Oct",
                     ChipAvatar("MK", index),
                     onClick = {},
-                    neighbors = entryNeighbors(index, invitations.size),
                 )
             }
         }

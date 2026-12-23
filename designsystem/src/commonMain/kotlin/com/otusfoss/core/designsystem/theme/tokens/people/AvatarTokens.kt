@@ -24,13 +24,13 @@ public object AvatarTokens {
     /** A symbol fills this share of its avatar's width. */
     public const val SYMBOL_SCALE: Float = 0.5f
 
-    /** A small avatar on another avatar's bottom-end corner, such as the account a mail came to. */
-    public val badgeSize: Dp = 20.dp
+    /** A small avatar on another avatar's bottom-end corner, such as the account a mail came to, with its ring. */
+    public val badgeSize: Dp = 24.dp
 
     /** Negative, so the badge overhangs the avatar's edge on both axes. */
-    public val badgeOffset: Dp = (-4).dp
+    public val badgeOffset: Dp = (-6).dp
 
     /** The background-colored ring that separates the badge from the avatar under it. */
     public val badgeRing: Dp = 2.dp
-    public val badgeInitialsSize: TextUnit = 8.sp
+    public val badgeInitialsSize: TextUnit = 11.sp
 }
