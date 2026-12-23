@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -32,6 +33,7 @@ import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -47,6 +49,7 @@ class PreviewOverlayTest {
     private var item by mutableStateOf<String?>("Lunch")
     private val calls = mutableListOf<String>()
     private var lines by mutableStateOf(30)
+    private var motionScale by mutableStateOf(1f)
 
     @Test
     fun aTapOnTheCardOpensTheItemEvenOnALinkInside() {
@@ -128,17 +131,51 @@ class PreviewOverlayTest {
         compose.onNode(isDialog()).assertDoesNotExist()
     }
 
+    @Test
+    fun aClosingCardTakesNoTap() {
+        show()
+        compose.mainClock.autoAdvance = false
+        item = null
+        repeat(4) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.waitForIdle()
+        }
+        compose.onNodeWithText("Link").performTouchInput { click() }
+        compose.onNodeWithText("Header").performTouchInput { click() }
+        compose.mainClock.advanceTimeByFrame()
+        assertEquals(emptyList(), calls)
+    }
+
+    @Test
+    fun aSpeedChosenWhileThePreviewIsClosedAppliesToTheNextOne() {
+        item = null
+        show()
+        motionScale = 100f
+        compose.waitForIdle()
+        item = "Lunch"
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        item = null
+        repeat(8) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.waitForIdle()
+        }
+        compose.onNode(isDialog()).assertDoesNotExist()
+    }
+
     private fun show() {
         compose.setContent {
             Box(Modifier.fillMaxSize())
-            PreviewOverlay(
-                item,
-                origin = { Rect(20f, 300f, 700f, 420f) },
-                PreviewCard("Preview", { Text("Header", Modifier.padding(16.dp)) }) { Body() },
-                actions = { listOf(UiAction("Archive") { calls += "archive" }) },
-                onOpen = { calls += "open $it" },
-                onDismiss = { calls += "dismiss" },
-            )
+            CompositionLocalProvider(LocalMotionScale provides motionScale) {
+                PreviewOverlay(
+                    item,
+                    origin = { Rect(20f, 300f, 700f, 420f) },
+                    PreviewCard("Preview", { Text("Header", Modifier.padding(16.dp)) }) { Body() },
+                    actions = { listOf(UiAction("Archive") { calls += "archive" }) },
+                    onOpen = { calls += "open $it" },
+                    onDismiss = { calls += "dismiss" },
+                )
+            }
         }
         compose.waitForIdle()
     }

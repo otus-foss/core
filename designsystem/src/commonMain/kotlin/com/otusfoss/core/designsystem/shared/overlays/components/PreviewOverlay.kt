@@ -46,8 +46,9 @@ public fun <T : Any> PreviewOverlay(
     onOpen: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val motionScale = LocalMotionScale.current
-    val position = remember { PreviewPosition(motionScale) }
+    val position = remember { PreviewPosition() }
+    // The overlay stays on its page while closed, so the user may change the speed meanwhile.
+    position.motionScale = LocalMotionScale.current
     val last = remember { LastItem<T>() }
     if (item != null) last.value = item
     LaunchedEffect(item != null) { if (item != null) position.show() else position.hide() }

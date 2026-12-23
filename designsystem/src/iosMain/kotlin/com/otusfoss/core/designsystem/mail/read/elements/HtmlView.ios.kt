@@ -65,7 +65,8 @@ internal actual fun SandboxedWebView(
             factory = {
                 // WebKit keeps the handler for as long as the view lives.
                 val images = LocalImageHandler(page, renderKey, scope, callbacks::readImage).takeIf { page.localImages }
-                htmlWebView(page.document, page.loadRemote, delegate, images).apply { scroll?.let(::previewsWith) }
+                htmlWebView(page.document, page.loadRemote, delegate, images, selectsText = scroll == null)
+                    .apply { scroll?.let(::tellOffset) }
             },
             modifier = if (scroll == null) modifier else modifier.height(pageHeight(loaded, bottom)),
             update = { it.scrollView.contentInset = UIEdgeInsetsMake(0.0, 0.0, bottom.value.toDouble(), 0.0) },
@@ -73,11 +74,10 @@ internal actual fun SandboxedWebView(
     }
 }
 
-/** Tells [scroll] where this view is scrolled to, and lets a hold select nothing. */
+/** Tells [scroll] where this view is scrolled to. */
 @OptIn(ExperimentalForeignApi::class)
-private fun WKWebView.previewsWith(scroll: HtmlScroll) {
+private fun WKWebView.tellOffset(scroll: HtmlScroll) {
     scroll.offset = { scrollView.contentOffset.useContents { y.toFloat() } }
-    configuration.preferences.textInteractionEnabled = false
 }
 
 /**
@@ -113,10 +113,13 @@ private fun htmlWebView(
     loadRemote: Boolean,
     delegate: WKNavigationDelegateProtocol,
     images: WKURLSchemeHandlerProtocol?,
+    selectsText: Boolean,
 ): WKWebView {
     val configuration =
         WKWebViewConfiguration().apply {
             defaultWebpagePreferences.allowsContentJavaScript = false
+            // Set before the view is made, which keeps its own copy of the configuration.
+            preferences.textInteractionEnabled = selectsText
             // Each view gets a fresh store in memory, so cookies and cached responses a
             // message's images leave cannot follow the user to other messages, and images from
             // the device never reach a disk cache of WebKit's own, which is not encrypted.

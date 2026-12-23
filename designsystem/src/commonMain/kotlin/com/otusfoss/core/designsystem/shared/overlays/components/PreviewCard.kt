@@ -98,14 +98,14 @@ private fun Modifier.fadeCutEdges(): Modifier =
 
 /**
  * Runs [onOpen] for a tap anywhere inside, before a link or button there gets it. A drag stays with
- * what it started on, and a hold does nothing.
+ * what it started on, and a hold does nothing, nor does a tap the closing preview already took.
  */
 @Composable
 private fun Modifier.opensOnTap(onOpen: () -> Unit): Modifier {
     val currentOnOpen by rememberUpdatedState(onOpen)
     return pointerInput(Unit) {
         awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val down = awaitFirstDown(pass = PointerEventPass.Initial)
             val up = awaitLift(down) ?: return@awaitEachGesture
             up.consume()
             if (up.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis) currentOnOpen()
@@ -113,11 +113,12 @@ private fun Modifier.opensOnTap(onOpen: () -> Unit): Modifier {
     }
 }
 
-/** The finger of [down] lifting where it went down; null once it drags. */
+/** The finger of [down] lifting where it went down; null once it drags or something else takes it. */
 private suspend fun AwaitPointerEventScope.awaitLift(down: PointerInputChange): PointerInputChange? {
     while (true) {
         val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
-        if (change == null || (change.position - down.position).getDistance() > viewConfiguration.touchSlop) return null
+        val taken = change == null || change.isConsumed
+        if (taken || (change.position - down.position).getDistance() > viewConfiguration.touchSlop) return null
         if (!change.pressed) return change
     }
 }

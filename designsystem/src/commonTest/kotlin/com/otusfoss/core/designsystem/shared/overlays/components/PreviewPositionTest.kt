@@ -30,7 +30,7 @@ class PreviewPositionTest {
     @Test
     fun itOpensAndClosesAtTheMotionScale() =
         runTest {
-            val position = PreviewPosition(motionScale = 10f)
+            val position = PreviewPosition().apply { motionScale = 10f }
             launch(frameClock()) { position.show() }
             advanceTimeBy(80)
             assertEquals(1f, position.open)

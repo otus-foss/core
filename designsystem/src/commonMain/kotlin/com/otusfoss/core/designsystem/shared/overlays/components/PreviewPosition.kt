@@ -24,9 +24,9 @@ import kotlinx.coroutines.job
  * [com.otusfoss.core.designsystem.theme.motion.LocalMotionScale] of the overlay that owns it.
  */
 @Stable
-internal class PreviewPosition(
-    private val motionScale: Float = 1f,
-) : PulledSurface {
+internal class PreviewPosition : PulledSurface {
+    var motionScale = 1f
+
     var open by mutableFloatStateOf(0f)
         private set
     var pull by mutableFloatStateOf(0f)
