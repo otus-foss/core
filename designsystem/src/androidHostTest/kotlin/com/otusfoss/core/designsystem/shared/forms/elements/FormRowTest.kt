@@ -85,7 +85,7 @@ class FormRowTest {
     @Test
     fun theValueLinesUpBesideTheLabelColumn() {
         compose.setContent { OtusTheme { DateRow() } }
-        compose.onNodeWithText("Monday").assertLeftPositionInRootIsEqualTo(84.dp)
+        compose.onNodeWithText("Monday").assertLeftPositionInRootIsEqualTo(88.dp)
     }
 
     @Test
@@ -136,7 +136,7 @@ class FormRowTest {
             Collapsible(expanded = true) { TimeRow(row, style) }
             FormField("Location", "Atlas Print Studio", {}, row, style = style)
             FormRow("Repeat", row, style) { Value("Never") }
-            FormRow("Reminder", row, style, divided = false) { Value("15 minutes before") }
+            FormRow("Reminder", row, style) { Value("15 minutes before") }
         }
 
     @Composable

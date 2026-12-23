@@ -8,6 +8,9 @@ internal object PickTokens {
     public val markSize: Dp = 22.dp
     public val markStroke: Dp = 2.dp
 
-    /** A row marked with a check or a check circle, such as a choice in a choice sheet. */
-    public val optionHeight: Dp = 56.dp
+    /** A row that fills while selected, or is marked with a check circle. */
+    public val rowHeight: Dp = 56.dp
+
+    /** A choice in a choice sheet, marked with a check at its end. */
+    public val optionHeight: Dp = 52.dp
 }

@@ -13,15 +13,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
+import com.otusfoss.core.designsystem.theme.shapes.controlSurface
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
+import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
- * A small outlined button at the end of a settings row, such as "Remove". [accessibilityLabel]
+ * A small filled button at the end of a settings row, such as "Remove". [accessibilityLabel]
  * names it when the visible [label] alone is ambiguous, for example "Remove Ada".
  */
 @Composable
@@ -43,12 +44,14 @@ public fun RowButton(
         Text(
             label,
             Modifier
-                .strokeBorder(Sizes.borderWidth, OtusColors.bgLight, shape)
                 .controlPressFeedback(interactions, shape)
+                .controlSurface(shape)
                 .padding(
-                    horizontal = SettingTokens.valuePaddingHorizontal,
-                    vertical = SettingTokens.valuePaddingVertical,
+                    horizontal = SettingTokens.buttonPaddingHorizontal,
+                    vertical = SettingTokens.buttonPaddingVertical,
                 ),
+            fontSize = TypeScale.label,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
         )
     }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
@@ -25,8 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -39,7 +38,6 @@ import com.otusfoss.core.designsystem.shared.feedback.components.InfoText
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoTip
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
-import com.otusfoss.core.designsystem.shared.rows.components.topHairline
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -52,14 +50,13 @@ import kotlin.math.min
 /**
  * A flat settings row: [title] and an optional [description] beside [trailing], such as a
  * [com.otusfoss.core.designsystem.shared.settings.elements.ValueButton], a chevron, or a
- * [com.otusfoss.core.designsystem.shared.rows.elements.RowButton]. A hairline separates it from what is
- * above it, so the first row in its parent, such as at the top of a page, has none. With [onClick]
+ * [com.otusfoss.core.designsystem.shared.rows.elements.RowButton]. With [onClick]
  * the whole row is one button; without it, only its trailing controls act. A
- * [RowDensity.Compact] row drops the hairline and fits one line in
- * [Sizes.compactRowHeight]; a taller trailing control reaches into its padding instead of
- * making it taller. Inside [DependentSettings] that is not enabled, the row is dimmed and ignores
- * taps. With [fadesDescription], the description is the start of something longer, such as a saved
- * text: it stays on one line that fades out where it does not fit.
+ * [RowDensity.Compact] row fits one line in [Sizes.compactRowHeight]. A trailing control taller than
+ * the row's text reaches into the row's padding instead of making the row taller. Inside
+ * [DependentSettings] that is not enabled, the row is dimmed and ignores taps. With
+ * [fadesDescription], the description is the start of something longer, such as a saved text: it
+ * stays on one line that fades out where it does not fit.
  */
 @Composable
 public fun SettingRow(
@@ -73,7 +70,7 @@ public fun SettingRow(
     trailing: @Composable () -> Unit = {},
 ) {
     val enabled = LocalSettingsEnabled.current
-    val leading: (@Composable () -> Unit)? = icon?.let { { LeadingSymbol(it, enabled = enabled) } }
+    val leading: (@Composable () -> Unit)? = icon?.let { { LeadingSymbol(it, SettingTokens.iconSize, enabled) } }
     SettingRow(title, onClick, leading, modifier, description, density, fadesDescription, trailing)
 }
 
@@ -136,7 +133,7 @@ public fun SettingToggleRow(
     SettingRowLayout(
         RowTitle(title, info),
         description,
-        icon?.let { { LeadingSymbol(it, enabled = enabled) } },
+        icon?.let { { LeadingSymbol(it, SettingTokens.iconSize, enabled) } },
         trailing = { ToggleSwitch(checked, enabled = enabled) },
         density = LocalToggleRowDensity.current,
         modifier =
@@ -163,21 +160,13 @@ private fun SettingRowLayout(
     fadesDescription: Boolean = false,
 ) {
     val compact = density == RowDensity.Compact
-    var first by remember { mutableStateOf(false) }
-    val separation =
-        if (compact) {
-            Modifier.heightIn(min = Sizes.compactRowHeight)
-        } else {
-            Modifier
-                .onPlaced { first = it.positionInParent().y < 1f }
-                .topHairline(OtusColors.bgLight, PageTokens.textInset) { !first }
-        }
+    val height = if (compact) Sizes.compactRowHeight else SettingTokens.rowHeight
     val verticalPadding = if (compact) SettingTokens.compactRowPadding else SettingTokens.rowPadding
     Row(
         modifier
             .foundFlash(title.text)
             .fillMaxWidth()
-            .then(separation)
+            .heightIn(min = height)
             .padding(horizontal = PageTokens.textInset, vertical = verticalPadding),
         horizontalArrangement = Arrangement.spacedBy(SettingTokens.rowGap),
         verticalAlignment = Alignment.CenterVertically,
@@ -194,8 +183,7 @@ private fun SettingRowLayout(
                 SettingDescription(description, fadesDescription)
             }
             // The row pads its content, so the control may only claim the height inside that padding.
-            val inner = Sizes.compactRowHeight - SettingTokens.compactRowPadding * 2
-            if (compact) Box(Modifier.overlapHeight(inner)) { trailing() } else trailing()
+            Box(Modifier.overlapHeight(height - verticalPadding * 2)) { trailing() }
         }
     }
 }

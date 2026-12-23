@@ -17,8 +17,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
+import com.otusfoss.core.designsystem.theme.shapes.controlSurface
+import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
@@ -32,7 +32,7 @@ public fun MultilineField(
     placeholder: String = "",
 ) {
     val style = panelTextStyle()
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.iconGap)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FormTokens.fieldGap)) {
         FieldLabel(label)
         BasicTextField(
             value = value,
@@ -46,10 +46,10 @@ public fun MultilineField(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = SheetTokens.multilineHeight)
-                        .darkSurface(SmoothCornerShape(SheetTokens.rowRadius))
-                        .padding(horizontal = SheetTokens.gap, vertical = SheetTokens.multilinePadding),
+                        .controlSurface(SmoothCornerShape(SheetTokens.rowRadius))
+                        .padding(horizontal = FormTokens.fieldInset, vertical = SheetTokens.multilinePadding),
                 ) {
-                    if (value.isEmpty()) Text(placeholder, style = style, color = OtusColors.text3)
+                    if (value.isEmpty()) Text(placeholder, style = style, color = OtusColors.text2)
                     field()
                 }
             },

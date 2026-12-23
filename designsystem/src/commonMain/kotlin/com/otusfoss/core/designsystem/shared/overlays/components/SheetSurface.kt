@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
@@ -41,6 +42,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.otusfoss.core.designsystem.shared.overlays.elements.Scrim
 import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.theme.LocalMenuDim
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
@@ -81,7 +83,11 @@ internal fun SheetSurface(
     LaunchedEffect(Unit) { position.show(MotionCurve.Enter) }
     // Back closes the open page first, then the sheet.
     Dialog({ pages.closeTop?.invoke() ?: close() }, properties = sheetDialogProperties()) {
-        CompositionLocalProvider(LocalDensity provides density, LocalMenuDim provides null) {
+        CompositionLocalProvider(
+            LocalDensity provides density,
+            LocalMenuDim provides null,
+            LocalOnSurface provides true,
+        ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 Scrim("Dismiss $title", visible = 1f - position.hidden, onClick = close)
                 Surface(

@@ -5,25 +5,28 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
+import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
-/** Flat settings rows: a title and description beside a control, separated by hairlines. */
+/** Flat settings rows: a title and description beside a control. */
 internal object SettingTokens {
-    val titleSize: TextUnit = 17.sp
+    val titleSize: TextUnit = TypeScale.body
     val titleLineHeight: TextUnit = 22.sp
-    val descriptionSize: TextUnit = 14.sp
-    val descriptionLineHeight: TextUnit = 19.sp
-    val sectionTitleSize: TextUnit = 22.sp
-    val sectionTitleLineHeight: TextUnit = 28.sp
+    val descriptionSize: TextUnit = TypeScale.label
+    val descriptionLineHeight: TextUnit = 20.sp
+    val sectionTitleSize: TextUnit = TypeScale.title
+    val sectionTitleLineHeight: TextUnit = TypeScale.titleLineHeight
 
     /** Space above a section title, and between it and the section's first row. */
-    val sectionGap: Dp = 24.dp
+    val sectionGap: Dp = 20.dp
     val sectionTitleGap: Dp = 8.dp
 
     /** The space between a section title and its info button. */
     val sectionLeadingGap: Dp = 12.dp
-    val rowPadding: Dp = Spacing.gutter
+    val rowHeight: Dp = 60.dp
+    val rowPadding: Dp = 10.dp
+    val iconSize: Dp = 22.dp
+    val chevronSize: Dp = 14.dp
 
     /**
      * One 22 sp line between these paddings fills
@@ -31,7 +34,7 @@ internal object SettingTokens {
      */
     val compactRowPadding: Dp = 7.dp
     val rowGap: Dp = 16.dp
-    val textGap: Dp = 4.dp
+    val textGap: Dp = 1.dp
     val dividerWidth: Dp = 1.dp
 
     /** The heading above a group of search results: space above it, its label, and its icons. */
@@ -42,13 +45,17 @@ internal object SettingTokens {
 
     val valueRadius: Dp = CornerTokens.chip
     val valuePaddingHorizontal: Dp = 12.dp
-    val valuePaddingVertical: Dp = 8.dp
+    val valuePaddingVertical: Dp = 7.dp
     val valuePaddingSwatch: Dp = 8.dp
     val valueSwatchGap: Dp = 8.dp
     val valueMaxWidth: Dp = 180.dp
 
-    val switchWidth: Dp = 52.dp
-    val switchHeight: Dp = 32.dp
+    /** A button at a row's end that acts, such as Remove. */
+    val buttonPaddingHorizontal: Dp = 14.dp
+    val buttonPaddingVertical: Dp = 10.dp
+
+    val switchWidth: Dp = 50.dp
+    val switchHeight: Dp = 30.dp
     val switchThumb: Dp = 24.dp
-    val switchInset: Dp = 4.dp
+    val switchInset: Dp = 3.dp
 }
