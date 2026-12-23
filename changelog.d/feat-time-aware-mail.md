@@ -1,23 +1,17 @@
-- Design system: `ContextLine` takes `wholeTitle`, for a title such as a code or a day, which is never
-  cut while there is room under it: a detail that does not fit beside it goes under it, within the same
-  height, and the button takes a row of its own rather than cut either. On a narrow line or at a
-  large text size any line's button does, so large text no longer hides a code or ends "Copy" in an
-  ellipsis.
-- Design system: `ContextLine` takes `quiet`, for something that is over, such as an expired code: the
+- Design system: `MailItem` takes `whole`, for an item such as a code or a day, whose words are never
+  cut: they wrap, and the button goes under them where both do not fit side by side, as on a narrow
+  screen or at a large text size.
+- Design system: `MailItem` takes `quiet`, for something that is over, such as an expired code: the
   symbol and title draw in `text3`.
-- Design system: a `ContextLine` changes in place. Its texts and height ease to where they belong, and a
-  button that goes fades out. A press on its button runs only the action it began on, and an action
-  that took another's place takes no tap for the time of a double tap, so tapping Copy twice no longer
-  runs the Delete that took its place.
-- Design system: `CompactRowText.marks` now show before a `quickUse`, which takes the place of only
-  the folders and "+N". An app that wants no marks on such a row passes none. In a narrow row the
-  text keeps a least width, then the first marks make room, then the quick use takes its own line.
+- Design system: a `MailItem` changes in place. Its height eases to where it belongs. A press on its
+  button runs only the action it began on, and an action that took another's place takes no tap for
+  the time of a double tap, so tapping Copy twice no longer runs the Delete that took its place.
 - Design system: `CompactRowText.trailingLeads` draws the trailing date in `text1`, also on a read
   row, for a list ordered by that date.
 - Design system: `SwipeActions` returns a row to rest when its action takes itself away, such as
   Archive on a list that keeps filed mail.
-- Inbox rows: a leading date takes a line of its own where it would leave the title only a
-  letter or two, such as a long date at 200% text.
+- Inbox rows: a leading date or a quick use takes a line of its own where it would leave the text
+  beside it only a letter or two, such as a long date or a code at 200% text.
 - Inbox rows: a date such as "29 Jan" at the end or the start of a row stays day first in a
   right-to-left layout.
 - Design system: `GroupRow` takes `valueTint`, a dot of that color before the value. A value that does

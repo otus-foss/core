@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.mail.inbox.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,8 +13,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.fadeBottom
+import com.otusfoss.core.designsystem.shared.rows.components.EntryDetail
+import com.otusfoss.core.designsystem.shared.rows.components.EntryLines
+import com.otusfoss.core.designsystem.shared.rows.components.entryDetailStyle
+import com.otusfoss.core.designsystem.shared.rows.components.entryTitleStyle
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
@@ -33,34 +35,22 @@ public fun MailPreviewHeader(
     avatar: @Composable () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(
-            start = EntryTokens.paddingStart,
-            top = EntryTokens.paddingVertical,
-            end = EntryTokens.paddingEnd,
-            bottom = EntryTokens.paddingVertical,
-        ),
+        Modifier.fillMaxWidth().padding(EntryTokens.paddingHorizontal, EntryTokens.paddingVertical),
         horizontalArrangement = Arrangement.spacedBy(EntryTokens.contentGap),
     ) {
         avatar()
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(InboxTokens.lineGap)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(InboxTokens.markGap)) {
+        EntryLines(Modifier.weight(1f)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(InboxTokens.endGap)) {
                 Subject(subject, Modifier.weight(1f).alignByBaseline())
                 Text(
                     date,
                     Modifier.alignByBaseline(),
                     color = OtusColors.text2,
-                    fontSize = InboxTokens.compactDateSize,
-                    lineHeight = InboxTokens.compactLineHeight,
                     maxLines = 1,
+                    style = entryDetailStyle(),
                 )
             }
-            FadingText(
-                sender,
-                Modifier,
-                OtusColors.text2,
-                InboxTokens.compactLineSize,
-                lineHeight = InboxTokens.compactLineHeight,
-            )
+            EntryDetail(sender)
         }
     }
 }
@@ -76,12 +66,11 @@ private fun Subject(
         subject,
         if (clipped) modifier.fadeBottom() else modifier,
         color = OtusColors.text1,
-        fontSize = InboxTokens.compactTitleSize,
         fontWeight = FontWeight.SemiBold,
-        lineHeight = InboxTokens.compactTitleLineHeight,
         maxLines = SUBJECT_LINES,
         overflow = TextOverflow.Clip,
         onTextLayout = { clipped = it.hasVisualOverflow },
+        style = entryTitleStyle(),
     )
 }
 

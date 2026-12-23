@@ -92,14 +92,14 @@ dependency rules.
 | `shared/sidebar` | The sidebar, its header, entries, folders, and footer |
 | `shared/swipe` | Swipe actions on rows and swipe to dismiss |
 | `calendar/month` | Otus Calendar's week strip, month and year grids, month pill, and date sheet |
-| `mail/attachments` | Attachment chips, rows, and the files line |
+| `mail/attachments` | Attachment chips and rows, the files word above a mail, and its card of files |
 | `mail/brand` | Mail's app icon |
 | `mail/compose` | Rich text, the formatting and image bars, and the From pill |
 | `mail/folders` | Folder rows, rules, hints, destination pills, and folder symbols |
 | `mail/inbox` | The compact conversation row, the header of its preview, and the inbox of the theme preview |
 | `mail/launch` | Mail's launch animation and its art |
 | `mail/quickview` | The quick view's modules |
-| `mail/read` | The lines above a mail's text, quotes, threads, and `HtmlView` |
+| `mail/read` | The item and the row of words above a mail's text, quotes, threads, and `HtmlView` |
 | `mail/read/html` | Plain Kotlin: the HTML scanner, sanitizer, quote folds, and CSP pieces `HtmlView` uses |
 | `mail/sidebar` | Mailbox tiles and the Pinned tile editor |
 | `mail/subscriptions` | A mailing list's row on the Subscriptions page |
@@ -144,7 +144,7 @@ down for that, and code that draws its own rounded rectangles caps the radius it
 
 | Step | Radius | For |
 | --- | --- | --- |
-| `tiny` | 4 dp | Where grouped entry cards meet |
+| `tiny` | 4 dp | Where selected entries of a list meet |
 | `small` | 8 dp | Compact chips and sketch bars |
 | `chip` | 10 dp | Chips, value buttons, tokens, and the ends of a date range |
 | `button` | 15 dp | Search fields and cards inside cards |
@@ -396,8 +396,8 @@ The parts the Calendar screens are built from; see
   primary no room for its label, as at large text, the group moves to a row above it.
 - **Events.** `EventRow` is one event of a list, flat on its page, with a bar in its calendar's color,
   hollow while the event is only proposed. `HeldRow` gives it its actions when it is held; a
-  `TimeGrid` takes them as `blockActions`. `EventGroup` joins cards, such as the people of an event.
-  `InvitationEntry` is one invitation of a list, with its organizer's avatar.
+  `TimeGrid` takes them as `blockActions`. `InvitationEntry` is one invitation of a list, with its
+  organizer's avatar.
 - **Calendars.** `CalendarChip` names a calendar across the panel's edge: a label, or with
   `onClick` a button that picks another. A `ChoiceSheet` picks a calendar or its color, each
   `swatch` as a dot. A calendar's color is a `FolderColor`; draw bars and dots in

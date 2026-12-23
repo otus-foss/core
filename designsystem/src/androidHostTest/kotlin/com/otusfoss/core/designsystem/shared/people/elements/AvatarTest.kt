@@ -127,14 +127,13 @@ class AvatarTest {
 
     @Test
     @Config(fontScale = 2f)
-    fun aBadgesInitialsStayInsideItAtLargeText() {
+    fun aBadgeShowsOneInitialThatStaysInsideItAtLargeText() {
         compose.setContent { OtusTheme { AvatarBadge("MH") } }
 
-        val initials = textLayout("MH")
+        val initial = textLayout("M")
 
         val inner = AvatarTokens.badgeSize - (AvatarTokens.badgeRing + Sizes.borderWidth) * 2
-        assertEquals(2, initials.getLineEnd(0))
-        assertTrue(initials.getLineRight(0) <= with(compose.density) { inner.toPx() })
+        assertTrue(initial.getLineRight(0) <= with(compose.density) { inner.toPx() })
     }
 
     private fun textLayout(text: String): TextLayoutResult {

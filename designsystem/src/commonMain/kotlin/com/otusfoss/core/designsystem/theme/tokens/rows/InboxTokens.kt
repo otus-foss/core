@@ -11,24 +11,25 @@ public object InboxTokens {
     public val metadataSize: TextUnit = 12.sp
 
     // The compact two-line row; see CompactContentRow.
-    public val compactAvatarSize: Dp = EntryTokens.avatarSize
-    public val lineGap: Dp = 3.dp
-    public val markGap: Dp = 4.dp
-    public val compactTitleSize: TextUnit = 16.sp
-    public val compactTitleLineHeight: TextUnit = 22.sp
-    public val compactLineSize: TextUnit = 14.sp
-    public val compactLineHeight: TextUnit = 20.sp
-    public val compactDateSize: TextUnit = 13.sp
-    public val moreFoldersSize: TextUnit = 11.sp
+    public val markGap: Dp = 6.dp
 
-    /** What the second line's text keeps, at normal text size, before marks or a quick use make room. */
-    public val leastLineWidth: Dp = 44.dp
+    /** Before what ends a line, such as the date. */
+    public val endGap: Dp = 10.dp
+
+    /** What a line's text keeps, at normal text size, before the end of the line goes under it. */
+    internal val leastLineWidth: Dp = 44.dp
+
+    /** From a line to an end that went under it, enough for a quick use, which is taller than its line. */
+    internal val wrappedGap: Dp = 8.dp
 
     /** Below a strip above the first row, on top of the list's own gap. */
     public val stripGap: Dp = 10.dp
 
-    // MailboxQuickUse, as tall as a row's second line so the row keeps its height.
-    public val quickUseHeight: Dp = 20.dp
-    public val quickUsePadding: Dp = 8.dp
+    // MailboxQuickUse, a little taller than a row's second line, which it overhangs.
+    public val quickUseHeight: Dp = 24.dp
+    public val quickUseStart: Dp = 8.dp
+    public val quickUseEnd: Dp = 9.dp
+    public val quickUseGap: Dp = 5.dp
+    public val quickUseIconSize: Dp = 14.dp
     public val quickUseTextSize: TextUnit = 12.sp
 }
