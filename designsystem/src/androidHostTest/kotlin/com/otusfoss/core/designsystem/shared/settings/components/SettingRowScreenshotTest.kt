@@ -37,6 +37,18 @@ class SettingRowScreenshotTest {
             }
         }
 
+    // Saved text fades where it is cut instead of wrapping.
+    @Test
+    fun fadedDescription() =
+        compose.screenshot("setting_row_faded") {
+            SettingRow(
+                "Opening hours",
+                {},
+                description = "We're open Monday to Friday, 9:00 to 17:00, and on Saturday until noon.",
+                fadesDescription = true,
+            ) { Symbol(Res.drawable.symbol_chevron_right) }
+        }
+
     @Test
     fun toggles() =
         compose.screenshot("setting_row_toggles") {

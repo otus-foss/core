@@ -19,13 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -120,21 +120,6 @@ private fun SheetBody(
 }
 
 /**
- * Keeps touches from everything inside while [ignored], so a sheet that slides away after one action,
- * such as Save, cannot take a second one, such as Delete.
- */
-private fun Modifier.ignoreTouches(ignored: Boolean): Modifier =
-    if (!ignored) {
-        this
-    } else {
-        pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-            }
-        }
-    }
-
-/**
  * Never lets the sheet get shorter than [held], the tallest it has been, so its top stays put when
  * the keyboard closes and the bottom padding shrinks. It measures in the same pass as that padding,
  * so the two cannot drift apart for a frame.
@@ -152,10 +137,11 @@ private val BottomAndSides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizo
 /**
  * The tallest a sheet has been, in px, while [holding]. It grows during layout, which must not
  * write snapshot state. A page change lets go of it, so the sheet can fit a shorter page.
+ * [holding] is snapshot state, so letting go measures the sheet again.
  */
 internal class HeldHeight {
     var px: Int = 0
-    var holding: Boolean = true
+    var holding: Boolean by mutableStateOf(true)
         private set
 
     fun release() {

@@ -32,15 +32,16 @@ internal fun CalendarWeek(
     targets: CalendarDragTargets,
 ) {
     val dates = remember(firstDay) { List(CalendarTokens.DAYS_PER_WEEK) { firstDay.plus(it, DateTimeUnit.DAY) } }
+    val shown = targets.weeks.first..targets.weeks.last
     DisposableEffect(firstDay, targets) {
         onDispose { targets.rows.remove(firstDay) }
     }
     val background =
-        remember(firstDay, targets) { Modifier.monthBackgrounds(firstDay, dates.filter { it in targets.allowedDates }) }
+        remember(firstDay, targets) { Modifier.monthBackgrounds(firstDay, dates.filter { it in shown }) }
     Row(background.fillMaxWidth().onGloballyPositioned { targets.rows[firstDay] = it }) {
-        dates.forEachIndexed { weekday, date ->
-            if (date in targets.allowedDates) {
-                CalendarDateCell(date, start, end, weekday, onDate, Modifier.weight(1f))
+        dates.forEach { date ->
+            if (date in shown) {
+                CalendarDateCell(date, start, end, targets.weeks, onDate, Modifier.weight(1f))
             } else {
                 Box(Modifier.weight(1f).heightIn(min = Sizes.touchTarget))
             }
@@ -66,7 +67,7 @@ private fun CalendarDateCell(
     date: LocalDate,
     start: String?,
     end: String?,
-    weekday: Int,
+    weeks: CalendarWeeks,
     onDate: (LocalDate, Boolean) -> Unit,
     modifier: Modifier,
 ) {
@@ -74,6 +75,8 @@ private fun CalendarDateCell(
     val label = remember(date) { date.day.toString() }
     val monthLabel = remember(date) { monthLabel(date) }
     val last = end ?: start
+    val weekday = date.dayOfWeek.ordinal
+    val enabled = date in weeks.selectable
     val active = start != null && value >= start && value <= last.orEmpty()
     CalendarDay(
         label,
@@ -85,14 +88,17 @@ private fun CalendarDateCell(
                 connectsPrevious = active && value != start && weekday > 0,
                 connectsNext = active && value != last && weekday < CalendarTokens.DAYS_PER_WEEK - 1,
             ),
+        enabled = enabled,
         monthLabel = monthLabel,
         onClick = { onDate(date, false) },
         onDoubleClick = { onDate(date, true) },
         modifier =
             modifier.semantics {
+                if (!enabled) return@semantics
+                val label = if (date > weeks.today) "Select from today" else "Select through today"
                 customActions =
                     listOf(
-                        CustomAccessibilityAction("Select through today") {
+                        CustomAccessibilityAction(label) {
                             onDate(date, true)
                             true
                         },

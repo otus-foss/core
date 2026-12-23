@@ -12,22 +12,27 @@ import kotlinx.coroutines.sync.withPermit
  * Requests past the session's [JmapSession.maxConcurrentRequests] wait their turn, since the server
  * refuses them (section 3.6.1).
  */
-public class JmapConnection(
+public class JmapConnection internal constructor(
     internal val client: JmapClient,
     public val sessionUrl: String,
-    internal val auth: JmapAuth,
-    private val trustedOrigins: Set<String> = emptySet(),
+    private val credentials: JmapCredentials,
+    private val trustedOrigins: Set<String>,
 ) {
-    private val lock = Mutex()
-    private var cached: JmapSession? = null
+    public constructor(
+        client: JmapClient,
+        sessionUrl: String,
+        auth: JmapAuth,
+        trustedOrigins: Set<String> = emptySet(),
+    ) : this(client, sessionUrl, FixedCredentials(auth), trustedOrigins)
+
+    private val cache = SessionCache()
     private var turns = RequestTurns(limit = null)
 
-    public suspend fun session(): JmapSession =
-        lock.withLock {
-            val current = cached
-            if (current != null) return@withLock current
+    public suspend fun session(): JmapSession = credentials.authorized(::session)
+
+    private suspend fun session(auth: JmapAuth): JmapSession =
+        cache.get {
             val fetched = client.session(sessionUrl, auth, trustedOrigins)
-            cached = fetched
             // Requests under way keep their turns while the limit stays the same.
             if (turns.limit != fetched.maxConcurrentRequests) turns = RequestTurns(fetched.maxConcurrentRequests)
             fetched
@@ -50,41 +55,57 @@ public class JmapConnection(
         mediaType: String,
         maxBytes: Long,
         name: String = DEFAULT_DOWNLOAD_NAME,
-    ): JmapBlob = withSession { client.download(it, auth, accountId, blobId, mediaType, maxBytes, name) }
+    ): JmapBlob =
+        withSession { session, auth ->
+            client.download(session, auth, accountId, blobId, mediaType, maxBytes, name)
+        }
 
     public suspend fun upload(
         accountId: String,
         bytes: ByteArray,
         mediaType: String,
-    ): JmapUpload = withSession { client.upload(it, auth, accountId, bytes, mediaType) }
+    ): JmapUpload = withSession { session, auth -> client.upload(session, auth, accountId, bytes, mediaType) }
 
     /** One request; read any call's result from the response. */
     public suspend fun send(build: JmapRequestBuilder.() -> Unit): JmapResponse =
         exchange(JmapRequestBuilder().apply(build).calls)
 
     private suspend fun exchange(calls: List<JmapCall<*>>): JmapResponse =
-        withSession { session ->
+        withSession { session, auth ->
             val response = turns.take { client.send(session, auth, calls) }
-            if (response.isOutdated(session)) invalidate(session)
+            if (response.isOutdated(session)) cache.drop(session)
             response
         }
 
-    internal suspend fun <T> withSession(block: suspend (JmapSession) -> T): T {
-        val session = session()
-        return try {
-            block(session)
-        } catch (error: JmapException) {
-            // Never replay a failed mutation; refresh discovery on the caller's next attempt.
-            if (error.mayMeanStaleSession()) invalidate(session)
-            throw error
+    internal suspend fun <T> withSession(block: suspend (JmapSession, JmapAuth) -> T): T =
+        credentials.authorized { auth ->
+            val session = session(auth)
+            try {
+                block(session, auth)
+            } catch (error: JmapException) {
+                // Never replay a failed mutation; refresh discovery on the caller's next attempt.
+                if (error.mayMeanStaleSession()) cache.drop(session)
+                throw error
+            }
         }
-    }
 
-    private suspend fun invalidate(session: JmapSession) {
+    public suspend fun invalidate(): Unit = cache.clear()
+}
+
+/** The last session a server gave, fetched once however many requests wait for it. */
+private class SessionCache {
+    private val lock = Mutex()
+    private var cached: JmapSession? = null
+
+    suspend fun get(fetch: suspend () -> JmapSession): JmapSession =
+        lock.withLock { cached ?: fetch().also { cached = it } }
+
+    /** Forgets [session], but not a newer one that took its place. */
+    suspend fun drop(session: JmapSession) {
         lock.withLock { if (cached === session) cached = null }
     }
 
-    public suspend fun invalidate() {
+    suspend fun clear() {
         lock.withLock { cached = null }
     }
 }

@@ -12,9 +12,11 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
+import com.otusfoss.core.designsystem.mail.read.html.HtmlLink
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.HtmlScan
 import com.otusfoss.core.designsystem.mail.read.html.LocalImage
@@ -31,7 +33,9 @@ import kotlin.math.roundToInt
 /**
  * Shows an HTML document, such as a message body, and scrolls it inside its own bounds. Scripts
  * never run, and frames, forms, and plugins stay blocked. A tapped web, mail, or phone link goes
- * to [onOpenLink] instead of opening in the view; other links do nothing. Remote images, styles,
+ * to [onOpenLink] instead of opening in the view; other links do nothing. A held web link goes to
+ * [onHoldLink], and holding anything else selects text as usual. Both get the text the link shows
+ * with its address. Remote images, styles,
  * and fonts load only while [loadRemote] is true, and no DNS prefetch or preconnect hint is
  * followed without it, so a message cannot report that it was read.
  * Colors follow the theme the user picked, not the platform's dark mode.
@@ -46,24 +50,31 @@ import kotlin.math.roundToInt
  * its size, and tapping one runs [onShowRemote]. A [quote] folds under the body with its author
  * and date and unfolds on a tap, without scripts. The top and bottom of [insets] add room above and
  * under the page, so it can scroll clear of parts that float over the view's edges, such as a
- * header and an action bar.
+ * header and an action bar. The bottom one can change, such as when the bar grows, without loading
+ * the page again.
  *
  * The room above the page can grow up to [maxTop] and the text slides with it, such as when a part
  * over it opens. More than that builds the page again. [scroll] says where the page is, so those
  * parts can scroll with it.
+ *
+ * As a [preview], such as in a card over a list, the view only scrolls: it is as tall as its page
+ * up to the height it may take, holding it selects no text and opens no link, and a downward drag
+ * that starts at its top goes to the scrolling parent, which can close the card.
  */
 @Composable
 public fun HtmlView(
     html: String,
     loadRemote: Boolean,
-    onOpenLink: (String) -> Unit,
+    onOpenLink: (HtmlLink) -> Unit,
     modifier: Modifier = Modifier,
+    onHoldLink: (HtmlLink) -> Unit = {},
     onShowRemote: (() -> Unit)? = null,
     quote: HtmlQuote? = null,
     insets: PaddingValues = PaddingValues(),
     localImages: LocalImages? = null,
     maxTop: Dp = 0.dp,
     scroll: HtmlScroll = remember { HtmlScroll() },
+    preview: Boolean = false,
 ) {
     val renderKey = remember { newRenderKey() }
     val top = insets.calculateTopPadding()
@@ -71,16 +82,21 @@ public fun HtmlView(
     val callbacks =
         HtmlViewCallbacks(
             rememberUpdatedState(onOpenLink),
+            rememberUpdatedState(onHoldLink),
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
+            preview,
         )
+    val pulls = if (preview) modifier.pullsParentAtTop(scroll) else modifier
     // The view keeps its place while the first page is built.
-    BoxWithConstraints(modifier.clipToBounds(), propagateMinConstraints = true) {
-        val spacers = insets.spacers(maxWidth).copy(top = room.spacer(top.value, maxTop.value))
+    BoxWithConstraints(pulls.clipToBounds(), propagateMinConstraints = true) {
+        // The room under the page stays out of the document, so what floats there can change without loading it again.
+        val spacers =
+            insets.spacers(maxWidth).copy(top = room.spacer(top.value, maxTop.value), bottom = documentRoomBelow)
         rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
             ?.let { page ->
                 room.built = true
-                SandboxedWebView(page, html, renderKey, callbacks, scroll, Modifier.slidTo(top, page))
+                SandboxedWebView(page, html, renderKey, callbacks, scroll, insets, Modifier.slidTo(top, page))
             }
     }
 }
@@ -111,15 +127,15 @@ private fun Modifier.slidTo(
 ): Modifier =
     layout { measurable, constraints ->
         val y = (top - page.topSpacer.dp).roundToPx()
-        val height = (constraints.maxHeight - y).coerceAtLeast(0)
-        val view = measurable.measure(Constraints.fixed(constraints.maxWidth, height))
-        layout(constraints.maxWidth, constraints.maxHeight) { view.place(0, y) }
+        val view = measurable.measure(constraints.offset(vertical = -y))
+        layout(view.width, constraints.constrainHeight(view.height + y)) { view.place(0, y) }
     }
 
 /**
  * The platform's web view of [page], made by render [renderKey] from [html]. A new page gets a new
  * view, so no page or setting of the last one carries over. It hands taps and requests to the latest
- * [callbacks], and tells [scroll] where its page is.
+ * [callbacks], and tells [scroll] where its page is. The page scrolls until its end clears the bottom
+ * of [insets], and a change of that bottom does not load it again.
  */
 @Composable
 internal expect fun SandboxedWebView(
@@ -128,16 +144,27 @@ internal expect fun SandboxedWebView(
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
     scroll: HtmlScroll,
+    insets: PaddingValues,
     modifier: Modifier,
 )
 
-/** [HtmlView]'s latest callbacks, which a web view made for an earlier composition still reaches. */
+/** The empty space, in CSS pixels, that a document keeps under itself for this platform's [SandboxedWebView]. */
+internal expect val documentRoomBelow: Int
+
+/**
+ * [HtmlView]'s latest callbacks, which a web view made for an earlier composition still reaches, and
+ * whether it is a [preview], which has nothing to hold.
+ */
 internal class HtmlViewCallbacks(
-    private val openLink: State<(String) -> Unit>,
+    private val openLink: State<(HtmlLink) -> Unit>,
+    private val holdLink: State<(HtmlLink) -> Unit>,
     private val showRemote: State<(() -> Unit)?>,
     private val readImage: State<(suspend (String) -> LocalImage?)?>,
+    val preview: Boolean,
 ) {
-    fun openLink(url: String) = openLink.value(url)
+    fun openLink(link: HtmlLink) = openLink.value(link)
+
+    fun holdLink(link: HtmlLink) = holdLink.value(link)
 
     fun showRemote() {
         showRemote.value?.invoke()
@@ -152,8 +179,8 @@ private const val SETTLE_FRAMES = 2
 /**
  * [HtmlView]'s page, built off the main thread since a message can be large, or null until the
  * first one is ready. While a change of an argument rebuilds it, the last page stays. Arguments
- * that change frame after frame, such as [spacers] being measured, give one page, since each page
- * is a new view that loads the document again.
+ * that change frame after frame, such as the room in [spacers] being measured, give one page, since
+ * each page is a new view that loads the document again.
  */
 @Composable
 internal fun rememberSandboxedPage(

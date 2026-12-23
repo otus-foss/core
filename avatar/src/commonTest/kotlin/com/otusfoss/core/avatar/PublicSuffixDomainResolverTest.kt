@@ -51,6 +51,15 @@ class PublicSuffixDomainResolverTest {
     }
 
     @Test
+    fun sitesCoverEveryHostABrowserOpens() {
+        assertEquals(WebSite("company.co.uk", known = true), rules.site("MAIL.company.co.uk"))
+        assertEquals(WebSite("company.example", known = true), rules.site("docs.company.example"))
+        assertEquals(WebSite("company.com", known = true), rules.site("my_shop.company.com"))
+        assertEquals(WebSite("notes.txt", known = false), rules.site("notes.txt"))
+        listOf("co.uk", "localhost", "192.0.2.7", "[::1]", "a..com", "").forEach { assertNull(rules.site(it), it) }
+    }
+
+    @Test
     fun concurrentLookupsLoadTheBundledRulesOnce() =
         runTest {
             var loads = 0

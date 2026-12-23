@@ -122,7 +122,8 @@ sender's website, sees those requests.
 `files/public_suffix_list.dat`; tests pass their own loader. The parser is common Kotlin, loads
 once off the UI thread, and never downloads rules at runtime. Without a resolver, the service
 treats the whole hostname as the website domain. IDNs require an ASCII hostname supplied by the
-caller.
+caller. `site` answers for the host of any web address, such as a link in a mail, private names
+included, and says whether its ending is a known one.
 
 The list snapshot is `2026-10-01_23-02-52_UTC`, upstream commit
 `6cd82aff889e3d64e5e03bc5c1f43da1934a960a`, from

@@ -1,11 +1,8 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
-import androidx.compose.runtime.MonotonicFrameClock
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -77,13 +74,5 @@ class SheetPositionTest {
             position.dragBy(40f)
             launch(clock) { position.release(velocity = 601f, flingVelocity = 600f) { closes++ } }.join()
             assertEquals(1, closes)
-        }
-
-    private fun TestScope.frameClock(): MonotonicFrameClock =
-        object : MonotonicFrameClock {
-            override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R {
-                delay(16)
-                return onFrame(testScheduler.currentTime * 1_000_000)
-            }
         }
 }

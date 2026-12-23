@@ -46,7 +46,9 @@ internal class ScrollFollower(
     private fun scrollBy(delta: Float): Float {
         val view = view ?: return 0f
         val (x, y) = view.contentOffset.useContents { x to y }
-        val end = view.contentSize.useContents { height } - view.bounds.useContents { size.height }
+        // The view keeps the room under the page as an inset, outside its content.
+        val content = view.contentSize.useContents { height } + view.contentInset.useContents { bottom }
+        val end = content - view.bounds.useContents { size.height }
         val target = (y + delta / density).coerceIn(0.0, end.coerceAtLeast(0.0))
         view.setContentOffset(CGPointMake(x, target), animated = false)
         return ((target - y) * density).toFloat()

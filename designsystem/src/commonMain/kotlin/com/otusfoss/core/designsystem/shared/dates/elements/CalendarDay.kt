@@ -33,7 +33,10 @@ import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
-/** Plain calendar cell with a rectangular range band and softly squared endpoints. */
+/**
+ * Plain calendar cell with a rectangular range band and softly squared endpoints. One that is not
+ * [enabled] is dimmed and ignores taps.
+ */
 @Composable
 internal fun CalendarDay(
     label: String,
@@ -41,6 +44,7 @@ internal fun CalendarDay(
     selection: CalendarDaySelection,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onDoubleClick: (() -> Unit)? = null,
     monthLabel: String? = null,
 ) {
@@ -62,6 +66,7 @@ internal fun CalendarDay(
             }.combinedClickable(
                 interactionSource = interactions,
                 indication = null,
+                enabled = enabled,
                 role = Role.Button,
                 onClick = onClick,
                 onDoubleClick = onDoubleClick,
@@ -79,7 +84,7 @@ internal fun CalendarDay(
         contentAlignment = Alignment.Center,
     ) {
         val style = panelTextStyle()
-        Text(label, style = style, maxLines = 1)
+        Text(label, color = if (enabled) Color.Unspecified else OtusColors.text3, style = style, maxLines = 1)
         if (monthLabel != null) {
             CalendarMonthLabel(monthLabel, selection.inRange, style)
         }

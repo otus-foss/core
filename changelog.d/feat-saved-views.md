@@ -1,0 +1,3 @@
+- Design system: `FilterShowBar` takes `more`, up to two actions after Reset.
+- Design system: an action bar label wider than its room fades out instead of being cut.
+- Design system: with large text, an action bar no longer stays taller after its context leaves.

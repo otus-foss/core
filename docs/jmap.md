@@ -136,6 +136,14 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   serve mail and calendars. `LoginStore` keeps secrets apart from the list. `LoginLifecycle` is what
   follows a login's life: `connected`, `removing`, `removeFailed`, and `removed`; see
   [shared features](shared-features.md#accounts).
+- OAuth (`com.otusfoss.core.jmap.oauth`): `OAuthClient` discovers a server's authorization server,
+  registers a public client, trades a code for an `OAuthGrant`, and revokes one. Save a grant with
+  `LoginStore.save(login, grant)` and `AuthMethod.OAuth`. `JmapConnections` then renews its tokens
+  before they end or after a 401, once at a time for each login; see
+  [decision 0024](decisions/0024-provider-sign-in.md). `OAuthRefused` is a refusal by the
+  authorization server. A renewal that may work later is `Unreachable` instead.
+- `LoginStore.replaceSecret(id, expected, secret)` swaps a secret in one step, only while the saved
+  one is still `expected`.
 
 ## Security model
 
@@ -144,13 +152,15 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
 | Credentials sent in clear | Every URL must be https: the session URL, each redirect, `apiUrl`, and each expanded blob URL. `JmapPolicy.allowInsecureHttp` exists only for local test servers. |
 | Credentials leaked by a redirect | Authorization headers go only to the origin the user entered and origins the user approved. Discovery can probe another origin without authorization, then raises `RedirectedElsewhere`; Mail asks the user and stores the approval. RFC 3986 resolution prevents the old query and URL credentials from being copied to the new host. RFC 8620 allows `downloadUrl` and `uploadUrl` on another host. With `requireTrustedBlobOrigins`, which the `accounts` sign-in passes, discovery checks their origins, with every template variable filled by a placeholder, and raises `RedirectedElsewhere` for one the user has not approved, so the user approves blob hosts before the login is saved. Without it, as when a saved connection rediscovers its session, an unapproved blob host fails only blob calls. The API and blob endpoints require a trusted origin before each request, checked on the expanded URL. |
 | Hostile or broken responses | Responses are capped at 16 MiB, except a streamed blob, which the caller bounds as it receives it. Envelope invocations are checked, and decoding failures become `NotJmap`. Custom decoders must use serializers, checked JSON accessors, or `require`; serialization, argument, cast, and missing-key errors are normalized. Cancellation and other programming errors propagate. |
-| Secrets in logs or crash reports | `JmapAuth`, `LoginSecret`, and drafts print `***`. Secrets are not readable through public API; only headers are built from them. |
+| Secrets in logs or crash reports | `JmapAuth`, `LoginSecret`, `OAuthGrant`, and drafts print `***`. OAuth failures never quote an answer or what was sent. Secrets are not readable through public API; only headers are built from them. |
+| OAuth code or tokens stolen | PKCE `S256` binds a code to the app that asked for it. A redirect counts only for the sign-in in progress. Endpoints must be https, no redirect is followed with a token, and no token request is repeated. Refresh tokens go only to the token endpoint of their grant, and access tokens only to the session's trusted origins. |
+| OAuth tokens lost or left behind | A renewed grant is saved before it is used, by one renewal at a time. Tokens of a removed or replaced login are revoked where the server allows it. |
 | Secrets at rest (Android) | AES-256-GCM with a non-exportable Android Keystore key; fresh IV per value; one synchronous commit per change; app backup disabled. |
 | Secrets at rest (iOS) | Keychain, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`; replacement uses `SecItemUpdate`, and deletion errors preserve account metadata. |
 | Unreadable stored data | A list that cannot be decoded is copied aside before it could be overwritten. An undecryptable secret is reported as `CredentialsUnavailable`, never as a server rejection. |
 
 Not covered: certificate pinning, user-installed CAs and self-signed certificates (platform trust
-only), OAuth, and sharing logins between the two installed apps.
+only), and sharing logins between the two installed apps.
 
 ## RFC 8620 conformance
 
@@ -170,6 +180,8 @@ only), OAuth, and sharing logins between the two installed apps.
 | 2 | Blob endpoints on another origin are approved at sign-in and fail only blob calls until then | `JmapDiscoveryTest`, `JmapBlobRecoveryTest`, `JmapAccountRepositoryTest` in `accounts` |
 | 6.1 | Authenticated uploads through the advertised URI template, within `maxSizeUpload`, without a whole-call time limit | `JmapUploadTest`, `JmapTimeoutTest` |
 | 6.2 | Bounded authenticated blob downloads through the advertised URI template, with trusted-origin checks, `BlobNotFound` for a 404, and no whole-call time limit; streamed downloads with the same checks | `JmapDownloadTest`, `JmapDownloadStreamTest`, `JmapBlobRecoveryTest`, `JmapTimeoutTest` |
+| RFC 9728, 8414, 7591 | Authorization server discovery with issuer checks, and registration as a public client | `OAuthDiscoveryTest` |
+| RFC 6749, 7636, 7009 | Code exchange with a verifier, refresh with one renewal for each login, and revocation | `OAuthDiscoveryTest`, `OAuthRenewalTest`, `StalwartSignInTest` in `accounts` |
 | RFC 7617 | Basic credentials; a colon in the username is rejected | `JmapLoginTest` |
 | 1.3, 5.5 | Query counters support the full unsigned 53-bit range | `JmapDecodingTest` |
 | 1.4 | UTCDate written in its `Z` form without trailing fraction zeros; any RFC 3339 offset, a leap second, and a fraction longer than nine digits read; a three-digit seconds field and years outside 0000 to 9999 refused | `UtcDateSerializerTest` in `json-types` |

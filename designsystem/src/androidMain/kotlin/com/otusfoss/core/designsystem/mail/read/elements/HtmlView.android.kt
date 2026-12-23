@@ -3,23 +3,53 @@ package com.otusfoss.core.designsystem.mail.read.elements
 import android.content.Context
 import android.graphics.Color
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.ContextThemeWrapper
-import android.view.MotionEvent
 import android.view.View
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.viewinterop.AndroidView
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
+import com.otusfoss.core.designsystem.mail.read.html.linkOf
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import kotlin.math.roundToInt
+
+/**
+ * More than anything floating under a page takes. This web view has no inset of its own, so the
+ * document keeps this much room under itself, and the view reaches below its box by what is not needed.
+ */
+private const val DOCUMENT_ROOM_BELOW = 480
+
+internal actual val documentRoomBelow: Int = DOCUMENT_ROOM_BELOW
+
+/**
+ * How tall [documentRoomBelow] is on screen, in pixels, at [scale] pixels per CSS pixel. On a page
+ * [pageWidths] times as wide as the view, the document makes that room as much taller, up to where
+ * the page stops zooming out to fit.
+ */
+internal fun roomOnScreen(
+    pageWidths: Float,
+    scale: Float,
+): Float = documentRoomBelow * pageWidths.coerceIn(1f, 1f / MIN_FIT_ZOOM) * scale
 
 @Composable
 internal actual fun SandboxedWebView(
@@ -28,6 +58,7 @@ internal actual fun SandboxedWebView(
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
     scroll: HtmlScroll,
+    insets: PaddingValues,
     modifier: Modifier,
 ) {
     val palette = OtusColors.palette
@@ -35,11 +66,11 @@ internal actual fun SandboxedWebView(
     // image it waited for arrives; another document starts at the top.
     val memory = remember(html) { ScrollMemory() }
     key(page) {
-        val session = remember { PageSession(restoreY = memory.y) }
+        val session = remember { PageSession(memory) }
         AndroidView(
             factory = { context ->
                 val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
-                val links = LinkClient(renderKey, callbacks, images, session, scroll)
+                val links = LinkClient(renderKey, page.linkTexts, callbacks, images, session, scroll)
                 sandboxedWebView(context, page, darken = !palette.isLight, links).apply {
                     scroll.follow(this, page.topSpacer * resources.displayMetrics.density)
                     if (memory.y == 0) scroll.scrolledTo(0f)
@@ -49,10 +80,17 @@ internal actual fun SandboxedWebView(
                             scroll.scrolledTo(y.toFloat())
                         }
                     }
+                    // Holding a preview selects nothing and opens nothing.
+                    setOnLongClickListener { callbacks.preview || links.hold(this) }
                     loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
                 }
             },
-            modifier = modifier,
+            modifier =
+                modifier.reachingBelow {
+                    // The document's room as the page is zoomed, less the room something floats in.
+                    val room = roomOnScreen(session.pageWidths, session.scale ?: density)
+                    (room - insets.calculateBottomPadding().toPx()).roundToInt()
+                },
             onRelease = { view ->
                 session.released = true
                 view.setOnScrollChangeListener(null)
@@ -62,6 +100,17 @@ internal actual fun SandboxedWebView(
         )
     }
 }
+
+/**
+ * Measures the content [reach] pixels taller than its box and cuts off what hangs below, so a web
+ * view can scroll the end of its page that much higher without the page changing.
+ */
+private fun Modifier.reachingBelow(reach: Density.() -> Int): Modifier =
+    clipToBounds().layout { measurable, constraints ->
+        val extra = reach().coerceAtLeast(0)
+        val content = measurable.measure(constraints.offset(vertical = extra))
+        layout(content.width, constraints.constrainHeight(content.height - extra)) { content.place(0, 0) }
+    }
 
 /**
  * Sets scripts and file access off even where that is the default, so a platform change cannot
@@ -121,35 +170,44 @@ private class ScrollMemory {
 }
 
 /**
- * One web view's page: the scroll position it opens at, [restoreY], used once; whether it is
- * [ready], laid out and scrolled there, so earlier scroll events do not overwrite the position;
- * and whether its view was [released], after which nothing touches it.
+ * One web view's page of the document that [memory] remembers: the scroll position it opens at,
+ * [restoreY], used once; whether it is [ready], laid out and scrolled there, so earlier scroll events
+ * do not overwrite the position; and whether its view was [released], after which nothing touches it.
+ * Its [scale] is in view pixels per CSS pixel, null until it zooms from the screen's density, and its
+ * content is [pageWidths] times as wide as the view shows without zoom.
  */
 private class PageSession(
-    var restoreY: Int,
+    val memory: ScrollMemory,
 ) {
+    var restoreY: Int = memory.y
     var ready: Boolean = false
     var released: Boolean = false
+    var scale: Float? by mutableStateOf(null)
+    var pageWidths: Float by mutableFloatStateOf(1f)
 }
 
 /**
  * Keeps every navigation out of the view; a tapped openable link goes to the [callbacks]' link
- * opener, and a tapped image placeholder to their show remote. With [images], the page's requests
- * go to them. Once the page lays out, it scrolls as its [session] says. [scroll] hears of each zoom.
+ * opener with its text from [linkTexts], a held web link to their hold, and a tapped image
+ * placeholder to their show remote. With [images], the page's requests go to them. Once the page
+ * lays out, it scrolls as its [session] says. [scroll] hears of each zoom.
  */
 private class LinkClient(
     private val key: RenderKey,
+    private val linkTexts: List<String?>,
     private val callbacks: HtmlViewCallbacks,
     private val images: LocalImageResponses?,
     private val session: PageSession,
     private val scroll: HtmlScroll,
 ) : WebViewClient() {
+    /** How far the page is zoomed sets how far its view reaches below its box. */
     override fun onScaleChanged(
         view: WebView,
         oldScale: Float,
         newScale: Float,
     ) {
         if (session.released) return
+        session.scale = newScale
         scroll.zoomedTo(newScale / view.resources.displayMetrics.density)
         // WebView fits a wide page itself or as fitWidth asks, and may report it after the page is ready.
         if (!session.ready || (view as? FittingWebView)?.touched != true) scroll.fitted()
@@ -168,8 +226,38 @@ private class LinkClient(
         val tapped = request.isForMainFrame && request.hasGesture()
         when {
             tapped && isShowImagesLink(url, key) -> callbacks.showRemote()
-            tapped && isOpenableLink(url) -> callbacks.openLink(url)
+            tapped && isOpenableLink(url) -> callbacks.openLink(linkOf(url, linkTexts, key))
         }
+        return true
+    }
+
+    /**
+     * Passes on the web link held in [view], and returns whether there is one, so holding anything
+     * else still selects text. The view answers a handled hold with the platform's haptic.
+     */
+    fun hold(view: WebView): Boolean {
+        val held = view.hitTestResult
+        return when (held.type) {
+            WebView.HitTestResult.SRC_ANCHOR_TYPE -> hold(held.extra.orEmpty())
+            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> holdImageLink(view)
+            else -> false
+        }
+    }
+
+    private fun hold(url: String): Boolean {
+        val link = linkOf(url, linkTexts, key)
+        if (link.isWeb) callbacks.holdLink(link)
+        return link.isWeb
+    }
+
+    /** For an image in a link, the hit test names the image, and the view reports the link's address later. */
+    private fun holdImageLink(view: WebView): Boolean {
+        val answer =
+            Handler(Looper.getMainLooper()) { message ->
+                if (!session.released) hold(message.data.getString("url").orEmpty())
+                true
+            }
+        view.requestFocusNodeHref(answer.obtainMessage())
         return true
     }
 
@@ -185,42 +273,12 @@ private class LinkClient(
     /** Fits [view]'s page to its width and scrolls it to where the last page was, once. */
     private fun settle(view: FittingWebView) {
         if (session.released) return
+        session.pageWidths = view.pageWidths(session.scale)
         view.fitWidth()
         view.touched = false
         if (session.restoreY > 0) view.scrollTo(0, session.restoreY)
         session.restoreY = 0
         session.ready = true
-    }
-}
-
-/**
- * A view that zooms a page wider than itself out until it fits. Mail laid out at a fixed width,
- * such as a 600 px newsletter, would otherwise need sideways scrolling, since the page's viewport
- * is the view's width.
- */
-private class FittingWebView(
-    context: Context,
-) : WebView(context),
-    HtmlScroller {
-    override fun scrollBy(delta: Float): Float {
-        val end = (computeVerticalScrollRange() - height).coerceAtLeast(0)
-        val step = delta.roundToInt().coerceIn(-scrollY, (end - scrollY).coerceAtLeast(0))
-        scrollBy(0, step)
-        // A step below one pixel counts as taken, so a slow drag does not end as if at an edge.
-        return if (step == delta.roundToInt()) delta else step.toFloat()
-    }
-
-    /** Whether the user touched the page since it was ready, and so may have zoomed it. */
-    var touched: Boolean = false
-
-    fun fitWidth() {
-        val content = computeHorizontalScrollRange()
-        if (width > 0 && content > width) zoomBy((width.toFloat() / content).coerceAtLeast(MIN_FIT_ZOOM))
-    }
-
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        touched = true
-        return super.dispatchTouchEvent(event)
     }
 }
 

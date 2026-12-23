@@ -22,6 +22,9 @@ public object JmapCapability {
     /** Sieve script management (RFC 9661). */
     public const val SIEVE: String = "urn:ietf:params:jmap:sieve"
 
+    /** The automatic reply to new mail (RFC 8621, section 8). */
+    public const val VACATION_RESPONSE: String = "urn:ietf:params:jmap:vacationresponse"
+
     /** The server signs Web Push messages with VAPID (RFC 9749). */
     public const val WEBPUSH_VAPID: String = "urn:ietf:params:jmap:webpush-vapid"
 }

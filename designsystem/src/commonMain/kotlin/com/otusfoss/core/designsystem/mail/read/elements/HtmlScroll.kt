@@ -27,6 +27,9 @@ public class HtmlScroll private constructor(
     private var y = 0f
     private var zoom = 1f
 
+    /** Whether the page itself, with its room above the text, is at its top. */
+    internal val atTop: Boolean get() = y <= 0f
+
     /** Follows a new [view], whose page starts with [spacer] pixels of room once it fits. */
     internal fun follow(
         view: HtmlScroller,

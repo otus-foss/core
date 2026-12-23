@@ -51,6 +51,9 @@ public object ReadTokens {
     public val lineTextSize: TextUnit = 14.sp
     public val lineButtonHeight: Dp = 36.dp
 
+    /** The text of a banner above a list, which shares the size and insets of a line. */
+    public val bannerTextSize: TextUnit = 13.sp
+
     /** The widest a line's detail gets, so its title keeps most of the room. */
     internal val lineDetailMaxWidth: Dp = 180.dp
 

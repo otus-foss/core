@@ -2,7 +2,9 @@ package com.otusfoss.core.storage
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SealedMapStoreTest {
     private val plain = MemoryMap()
@@ -77,6 +79,14 @@ class SealedMapStoreTest {
     }
 
     @Test
+    fun aCommitSaysWhetherTheValuesReachedTheStore() {
+        assertTrue(store.commit(mapOf("a" to "b")))
+        assertEquals(mapOf("a" to "b"), store.read())
+
+        assertFalse(SealedMapStore(FullMap(), cipher, "outbox").commit(mapOf("a" to "b")))
+    }
+
+    @Test
     fun brokenEntriesDoNotDecode() {
         assertNull(decodeEntries("3:ab"))
         assertNull(decodeEntries("x:ab"))
@@ -98,6 +108,12 @@ class SealedMapStoreTest {
             sealed: String,
             context: String,
         ): String? = null
+    }
+
+    private class FullMap : StringMapStore {
+        override fun read(): Map<String, String> = emptyMap()
+
+        override fun write(values: Map<String, String>): Unit = error("No space left on device")
     }
 
     private class MemoryMap : StringMapStore {
