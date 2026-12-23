@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.shared.people.elements
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,7 +26,10 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.SymbolTone
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
@@ -40,9 +45,9 @@ public fun Avatar(
     modifier: Modifier = Modifier,
     image: ImageBitmap? = null,
     size: Dp = AvatarTokens.size,
-    fill: Color = avatarFill(0),
+    fill: Color = avatarFill(),
     symbol: DrawableResource? = null,
-    content: Color = OtusColors.text1,
+    content: Color = OtusColors.text2,
 ) {
     Box(
         modifier.size(size).clip(CircleShape).background(fill),
@@ -57,16 +62,15 @@ public fun Avatar(
 }
 
 /**
- * The fill of a generated avatar with [colorIndex]: the theme's `bgLight`, a grey a step toward
- * `bgDark`, or one a step toward `text3`. A list of people stays neutral instead of taking the
- * accent, and every fill shows on the raised cards rows sit on.
+ * The fill of a generated avatar: `bgLight`, or the page's color where [LocalOnSelectedFill] says it
+ * sits on that same gray, such as in a chip or a selected row. It eases between the two as a row
+ * becomes selected.
  */
-internal fun avatarFill(colorIndex: Int): Color =
-    when (colorIndex) {
-        1 -> OtusColors.bgLight
-        2 -> lerp(OtusColors.bgLight, OtusColors.text3, AvatarTokens.FILL_STEP)
-        else -> lerp(OtusColors.bgLight, OtusColors.bgDark, AvatarTokens.FILL_STEP)
-    }
+@Composable
+internal fun avatarFill(): Color {
+    val onGray by animateFloatAsState(if (LocalOnSelectedFill.current) 1f else 0f, motionTween(MotionSpeed.Fast))
+    return lerp(OtusColors.bgLight, OtusColors.bgRegular, onGray)
+}
 
 /**
  * A third of the circle at the default text size, which at [AvatarTokens.size] is the panel's own

@@ -46,24 +46,24 @@ public fun BadgedAvatar(
 
 /**
  * A small avatar for a [BadgedAvatar]'s badge, such as the account a mail arrived in. A `bgRegular` ring
- * cuts it out of the avatar under it. It is decoration: the row's description names the account.
+ * cuts it out of the avatar under it, and its `bgDark` fill sets it apart from that avatar. It is
+ * decoration: the row's description names the account.
  */
 @Composable
 internal fun AvatarBadge(
     initials: String,
-    colorIndex: Int,
     modifier: Modifier = Modifier,
     image: ImageBitmap? = null,
-    fill: Color = avatarFill(colorIndex),
+    fill: Color = OtusColors.bgDark,
     symbol: DrawableResource? = null,
-    content: Color = OtusColors.text1,
+    content: Color = OtusColors.text2,
 ) {
     Box(
         modifier
             .size(AvatarTokens.badgeSize)
             .background(OtusColors.bgRegular, CircleShape)
             .padding(AvatarTokens.badgeRing)
-            .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape)
+            .border(Sizes.borderWidth, OtusColors.surfaceEdge, CircleShape)
             .padding(Sizes.borderWidth)
             .clip(CircleShape)
             .background(fill),
