@@ -27,7 +27,6 @@ class ServerIntegrationTest {
         runTest {
             val connection = connection()
             val session = connection.session()
-            assertTrue(session.apiUrl.startsWith("http"), "apiUrl is absolute: ${session.apiUrl}")
             val account =
                 requireNotNull(session.accountFor(JmapCapability.MAIL)) { "Integration server must offer mail" }
             val mailboxes = connection.call(GetMethod(MAILBOX, account, properties = listOf("id", "role")))

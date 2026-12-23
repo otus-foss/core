@@ -37,12 +37,6 @@ def menu_book():
     return Icon().front(left | left.mirror())
 
 
-def movie():
-    body = rbox(3, 10, 18, 11, 4.5)
-    clapper = pill(3, 4.6, 18, 4.6).rotate(10, origin=(3, 9.2))
-    return Icon().back(clapper).front(body)
-
-
 def music_note():
     head = ellipse(8.2, 17.2, 4.4, 3.8)
     stem = stroke([(11.2, 17), (11.2, 4)], 3.2)
@@ -274,7 +268,6 @@ ICONS = {
     f.__name__: f
     for f in (
         menu_book,
-        movie,
         music_note,
         newspaper,
         pets,

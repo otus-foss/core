@@ -31,6 +31,11 @@ class UtcDateSerializerTest {
     }
 
     @Test
+    fun wholeSecondsDropTheFraction() {
+        assertEquals("2026-10-14T08:00:00Z", Instant.parse("2026-10-14T08:00:00.75Z").toUtcDateSeconds())
+    }
+
+    @Test
     fun readsAnyOffsetAsTheSameInstant() {
         assertEquals(example, decode("2014-10-30T06:12:00Z"))
         // The Date example of RFC 8620, section 1.4, names the same instant.

@@ -18,9 +18,9 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_download
 import com.otusfoss.core.designsystem.shared.controls.components.StripChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.PlainAction
+import com.otusfoss.core.designsystem.shared.pages.elements.hiddenWhen
 import com.otusfoss.core.designsystem.shared.rows.components.Unfold
 import com.otusfoss.core.designsystem.shared.rows.components.foldedForm
-import com.otusfoss.core.designsystem.shared.rows.components.hiddenWhenFolded
 import com.otusfoss.core.designsystem.shared.rows.components.stripCardFrame
 import com.otusfoss.core.designsystem.shared.rows.components.unfoldedForm
 import com.otusfoss.core.designsystem.shared.rows.components.unfolding
@@ -50,7 +50,7 @@ public fun AttachmentStrip(
             Modifier
                 .unfolding(unfold, ReadTokens.attachmentHeight)
                 .unfoldedForm(unfold)
-                .hiddenWhenFolded(folded),
+                .hiddenWhen(folded),
         ) {
             AttachmentHeader(summary, onToggle, actions.onSaveAll)
             Column(Modifier.heightIn(max = ReadTokens.openStripMaxHeight).verticalScroll(rememberScrollState())) {
@@ -78,7 +78,7 @@ private fun FoldedLine(
             .fillMaxWidth()
             .heightIn(min = ReadTokens.attachmentHeight)
             .clickable(onClickLabel = "Show attachments", role = Role.Button, onClick = onToggle)
-            .padding(start = StripTokens.start, end = ReadTokens.slimEnd),
+            .padding(start = StripTokens.start, end = StripTokens.chevronEnd),
         horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -99,7 +99,7 @@ private fun AttachmentHeader(
             .fillMaxWidth()
             .heightIn(min = ReadTokens.attachmentHeight)
             .clickable(onClickLabel = "Fold", role = Role.Button, onClick = onFold)
-            .padding(start = ReadTokens.slimStart, end = ReadTokens.slimEnd),
+            .padding(start = ReadTokens.slimStart, end = StripTokens.chevronEnd),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SummaryText(summary, StripTokens.titleSize, bold = true, Modifier.weight(1f))

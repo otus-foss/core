@@ -2,6 +2,8 @@
 // passes the JMAP service it needs.
 plugins {
     id("otus.kmp-compose-library")
+    id("otus.screenshots")
+    alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {
@@ -9,6 +11,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.jmap)
             api(projects.designsystem)
+            api(projects.storage)
             implementation(libs.compose.resources)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
@@ -22,6 +25,9 @@ kotlin {
             implementation(libs.robolectric)
             implementation(libs.androidx.compose.ui.test)
             implementation(libs.androidx.compose.ui.test.manifest)
+            implementation(libs.navigation.event.compose)
+            implementation(libs.roborazzi)
+            implementation(libs.roborazzi.compose)
         }
     }
 }

@@ -75,18 +75,8 @@ public class JmapContactAvatarSource(
         media: Media,
         external: Boolean,
     ): AvatarImage? {
-        val blobId = media.blobId
-        if (blobId != null && media.mediaType in CONTACT_RASTER_TYPES) {
-            val mediaType = requireNotNull(media.mediaType)
-            val blob =
-                connection.download(
-                    account,
-                    blobId,
-                    mediaType,
-                    MAX_AVATAR_BYTES,
-                    name = AVATAR_DOWNLOAD_NAME,
-                )
-            return blob.bytes.takeIf { it.isNotEmpty() && blob.mediaType in CONTACT_RASTER_TYPES }?.let(::AvatarImage)
+        if (media.blobId != null && media.mediaType in CONTACT_RASTER_TYPES) {
+            return connection.contactPhoto(account, media)?.let(::AvatarImage)
         }
         val uri = media.uri
         return when {
@@ -96,6 +86,22 @@ public class JmapContactAvatarSource(
             else -> null
         }
     }
+}
+
+/**
+ * The image of [media] in [accountId], which the server keeps as a blob (RFC 9610, section 3.5); null
+ * for media with no blob or of a type avatars do not decode. Servers such as Stalwart give back a
+ * photo sent as a `data:` URI this way.
+ */
+public suspend fun JmapConnection.contactPhoto(
+    accountId: String,
+    media: Media,
+): ByteArray? {
+    val blobId = media.blobId
+    val type = media.mediaType?.takeIf { it in CONTACT_RASTER_TYPES }
+    if (blobId == null || type == null) return null
+    val blob = download(accountId, blobId, type, MAX_AVATAR_BYTES, name = AVATAR_DOWNLOAD_NAME)
+    return blob.bytes.takeIf { it.isNotEmpty() && blob.mediaType in CONTACT_RASTER_TYPES }
 }
 
 /** Some servers keep data URIs instead of returning a blobId. Bound input before Base64 decoding. */

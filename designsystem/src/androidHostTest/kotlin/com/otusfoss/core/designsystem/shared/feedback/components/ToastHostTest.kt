@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.shared.feedback.components
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -8,22 +7,20 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
+import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = ROBOLECTRIC_DEFAULT_DEVICE)
 class ToastHostTest {
     @get:Rule
     val compose = createComposeRule()
@@ -35,9 +32,7 @@ class ToastHostTest {
     private fun showHost() {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            CompositionLocalProvider(
-                LocalNavigationEventDispatcherOwner provides rememberNavigationEventDispatcherOwner(parent = null),
-            ) {
+            WithBackDispatcher {
                 ToastHost(state)
             }
         }

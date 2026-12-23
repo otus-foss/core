@@ -8,8 +8,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
 ## Module rules
 
 - Kotlin explicit API mode: every public declaration is deliberate. Depends only on Ktor client
-  core, kotlinx.serialization, coroutines, and `json-types`. Apps supply the HTTP engine (OkHttp on Android, Darwin
-  on iOS).
+  core, kotlinx.serialization, coroutines, and `json-types`, plus Ktor's OkHttp engine on Android. On iOS
+  the app supplies the Darwin engine.
 - The architecture check enforces: package root `com.otusfoss.core.jmap`; no Compose or lifecycle; no
   references to `com.otusfoss.mail` or `com.otusfoss.calendar`; no platform APIs in common code. File length,
   suppression, wildcard-import, detekt, and ktlint rules apply as everywhere else.
@@ -21,11 +21,18 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
 - `JmapClient(engine, policy)`: one per process. `session(url, auth, trustedOrigins)` discovers the
   session; `request { … }`, `send { … }`, and calls on a session run method calls. A sign-in passes
   `requireTrustedBlobOrigins = true` so that blob hosts on another origin also need approval.
+  Without an injected engine, Android uses OkHttp with `retryOnConnectionFailure` off, because
+  OkHttp would otherwise send a POST again after its connection fails, and JMAP has no idempotency
+  keys. An injected engine keeps its own retry settings.
+- A request whose connection fails is sent once more only when it reads: a session fetch, or a
+  request whose calls are all `/get`, `/changes`, `/query`, or `/queryChanges`. This covers a
+  pooled connection the server has already closed. A timeout is not repeated, and neither is any
+  request with another method, an upload, or a download.
 - `JmapConnection`: one signed-in server. Caches the session, refetches it when a response reports
   a different `sessionState` (RFC 8620, section 3.4), and drops it after a transport failure.
   Upload and download failures also invalidate the session for the next attempt, except
-  `BlobNotFound` and `RedirectedElsewhere`, which a new session would not change. Failed requests
-  are never automatically replayed, and a late failure cannot discard a newer cached session.
+  `BlobNotFound` and `RedirectedElsewhere`, which a new session would not change. It never replays
+  a failed request itself, and a late failure cannot discard a newer cached session.
   `call(method)` for one call, `request { …; call(x) }` returning the last call's typed result, and
   `send { … }` for several results.
 - `JmapConnections(client, logins)`: one connection per saved login; `forget(id)` after it changes.
@@ -56,10 +63,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
 - `jmapPatch { set(value, "keywords", "chopin"); remove("name") }` builds a `/set` PatchObject
   (section 5.3). Each path segment escapes `~` and `/` as JSON Pointer does, and `patchPath` from
   `json-types` writes one such key. Two paths where one is a prefix of the other throw
-  (`overlappingPatchPath`), because the server would answer `invalidPatch`. `jscontact` reads and
-  checks its patches with the same `json-types` rules. `include` adds the entries of another patch.
-- `JmapSort` takes a `collation`, an RFC 4790 algorithm from the core capability's
-  `collationAlgorithms`. It is sent only when set.
+  (`overlappingPatchPath`), because the server would answer `invalidPatch`. `include` adds the
+  entries of another patch.
 - `QueryResult.canCalculateChanges` says whether `/queryChanges` can follow the query.
   `QueryResult.limit` holds the limit the server applied when it set or changed one, and callers
   page by that size. Paging arguments such as `position`, `anchor`, and `calculateTotal` go in
@@ -74,7 +79,7 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   `Instant` holds neither a leap second nor more than nine fraction digits, so `23:59:60` reads as
   `23:59:59.999999999`, and reading drops the digits after the ninth. A seconds field of three
   digits, such as `:600`, is malformed. A year outside 0000 to 9999 fails in both directions,
-  because RFC 3339 cannot write it. `jscontact` and `ContactCardFilter` use the same serializer.
+  because RFC 3339 cannot write it. `jscontact` uses the same serializer.
 - Failures: `JmapException.category` reads any failure as one `JmapErrorCategory` (`Auth`,
   `Permission`, `Credentials`, `Offline`, `Unsupported`, or `Server`), so apps map it once.
   `MethodError.isTemporary` says whether `serverUnavailable`, `serverFail`, or `serverPartialFail`
@@ -82,7 +87,7 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   or the saved logins cannot be read, for optional work such as a count.
 - `SetMethod` sends creations, patches, and destructions as JSON, with optional `ifInState` and
   type-specific arguments. `SetResult` keeps each object's outcome; `SetError` carries `type`,
-  `description`, `properties`, and `existingId`. Refer to an object created earlier in the same
+  `description`, and `properties`. Refer to an object created earlier in the same
   request as `#creationId`. A `stateMismatch` fails the whole call as `MethodError`.
   A response must contain `newState`, IDs for created objects, and outcomes for submitted literal
   IDs and creation references resolved within the same method. Additional server updates are
@@ -125,6 +130,14 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   serve mail and calendars. `LoginStore` keeps secrets apart from the list. `LoginLifecycle` is what
   follows a login's life: `connected`, `removing`, `removeFailed`, and `removed`; see
   [shared features](shared-features.md#accounts).
+- OAuth (`com.otusfoss.core.jmap.oauth`): `OAuthClient` discovers a server's authorization server,
+  registers a public client, trades a code for an `OAuthGrant`, and revokes one. Save a grant with
+  `LoginStore.save(login, grant)` and `AuthMethod.OAuth`. `JmapConnections` then renews its tokens
+  before they end or after a 401, once at a time for each login; see
+  [decision 0024](decisions/0024-provider-sign-in.md). `OAuthRefused` is a refusal by the
+  authorization server. A renewal that may work later is `Unreachable` instead.
+- `LoginStore.replaceSecret(id, expected, secret)` swaps a secret in one step, only while the saved
+  one is still `expected`.
 
 ## Security model
 
@@ -133,13 +146,15 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
 | Credentials sent in clear | Every URL must be https: the session URL, each redirect, `apiUrl`, and each expanded blob URL. `JmapPolicy.allowInsecureHttp` exists only for local test servers. |
 | Credentials leaked by a redirect | Authorization headers go only to the origin the user entered and origins the user approved. Discovery can probe another origin without authorization, then raises `RedirectedElsewhere`; Mail asks the user and stores the approval. RFC 3986 resolution prevents the old query and URL credentials from being copied to the new host. RFC 8620 allows `downloadUrl` and `uploadUrl` on another host. With `requireTrustedBlobOrigins`, which the `accounts` sign-in passes, discovery checks their origins, with every template variable filled by a placeholder, and raises `RedirectedElsewhere` for one the user has not approved, so the user approves blob hosts before the login is saved. Without it, as when a saved connection rediscovers its session, an unapproved blob host fails only blob calls. The API and blob endpoints require a trusted origin before each request, checked on the expanded URL. |
 | Hostile or broken responses | Responses are capped at 16 MiB, except a streamed blob, which the caller bounds as it receives it. Envelope invocations are checked, and decoding failures become `NotJmap`. Custom decoders must use serializers, checked JSON accessors, or `require`; serialization, argument, cast, and missing-key errors are normalized. Cancellation and other programming errors propagate. |
-| Secrets in logs or crash reports | `JmapAuth`, `LoginSecret`, and drafts print `***`. Secrets are not readable through public API; only headers are built from them. |
+| Secrets in logs or crash reports | `JmapAuth`, `LoginSecret`, `OAuthGrant`, and drafts print `***`. OAuth failures never quote an answer or what was sent. Secrets are not readable through public API; only headers are built from them. |
+| OAuth code or tokens stolen | PKCE `S256` binds a code to the app that asked for it. A redirect counts only for the sign-in in progress. Endpoints must be https, no redirect is followed with a token, and no token request is repeated. Refresh tokens go only to the token endpoint of their grant, and access tokens only to the session's trusted origins. |
+| OAuth tokens lost or left behind | A renewed grant is saved before it is used, by one renewal at a time. Tokens of a removed or replaced login are revoked where the server allows it. |
 | Secrets at rest (Android) | AES-256-GCM with a non-exportable Android Keystore key; fresh IV per value; one synchronous commit per change; app backup disabled. |
 | Secrets at rest (iOS) | Keychain, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`; replacement uses `SecItemUpdate`, and deletion errors preserve account metadata. |
 | Unreadable stored data | A list that cannot be decoded is copied aside before it could be overwritten. An undecryptable secret is reported as `CredentialsUnavailable`, never as a server rejection. |
 
 Not covered: certificate pinning, user-installed CAs and self-signed certificates (platform trust
-only), OAuth, and sharing logins between the two installed apps.
+only), and sharing logins between the two installed apps.
 
 ## RFC 8620 conformance
 
@@ -154,11 +169,13 @@ only), OAuth, and sharing logins between the two installed apps.
 | 5.1, 5.2, 5.5 | `/get`, `/changes`, `/query` | `JmapRequestTest`, Mail tests |
 | 5.3 | `/set` creations, patches, destructions, `ifInState`, creation references, per-object errors and outcome validation | `JmapSetTest`, `JmapSetValidationTest` |
 | 5.3 | PatchObjects with escaped JSON Pointer keys; overlapping paths rejected before sending | `JmapPatchTest` |
-| 5.5 | FilterOperator trees, Comparator `collation`, `canCalculateChanges`, and the server's `limit` | `JmapFilterTest`, `JmapQueryTest` |
+| 5.5 | FilterOperator trees, Comparators, `canCalculateChanges`, and the server's `limit` | `JmapFilterTest`, `JmapQueryTest` |
 | 5.6 | `/queryChanges` with the cached filter and sort, `maxChanges`, and `extra`; `added` in index order | `JmapQueryChangesTest` |
 | 2 | Blob endpoints on another origin are approved at sign-in and fail only blob calls until then | `JmapDiscoveryTest`, `JmapBlobRecoveryTest`, `JmapAccountRepositoryTest` in `accounts` |
 | 6.1 | Authenticated uploads through the advertised URI template, within `maxSizeUpload`, without a whole-call time limit | `JmapUploadTest`, `JmapTimeoutTest` |
 | 6.2 | Bounded authenticated blob downloads through the advertised URI template, with trusted-origin checks, `BlobNotFound` for a 404, and no whole-call time limit; streamed downloads with the same checks | `JmapDownloadTest`, `JmapDownloadStreamTest`, `JmapBlobRecoveryTest`, `JmapTimeoutTest` |
+| RFC 9728, 8414, 7591 | Authorization server discovery with issuer checks, and registration as a public client | `OAuthDiscoveryTest` |
+| RFC 6749, 7636, 7009 | Code exchange with a verifier, refresh with one renewal for each login, and revocation | `OAuthDiscoveryTest`, `OAuthRenewalTest`, `StalwartSignInTest` in `accounts` |
 | RFC 7617 | Basic credentials; a colon in the username is rejected | `JmapLoginTest` |
 | 1.3, 5.5 | Query counters support the full unsigned 53-bit range | `JmapDecodingTest` |
 | 1.4 | UTCDate written in its `Z` form without trailing fraction zeros; any RFC 3339 offset, a leap second, and a fraction longer than nine digits read; a three-digit seconds field and years outside 0000 to 9999 refused | `UtcDateSerializerTest` in `json-types` |
@@ -188,6 +205,8 @@ network failures and cancellation, capability checks, changes, account replaceme
 and corrupt-list preservation. Mail's app tests also cover storage-error recovery and same-named accounts.
 `JmapBlobRecoveryTest` covers endpoint rediscovery, cancellation, late failures after session replacement,
 and the failures that keep the session. `JmapTimeoutTest` runs slow servers in virtual time.
+`JmapReplayTest` drops a POST on a kept-alive connection through the real OkHttp engine: a `/set`
+reaches the server once and fails, and a `/get` is sent once more.
 
 `./gradlew :jmap:iosSimulatorArm64Test` runs in the macOS CI job. The iOS store tests inject the native
 Keychain boundary to exercise failed updates/additions/deletions while checking preserved metadata

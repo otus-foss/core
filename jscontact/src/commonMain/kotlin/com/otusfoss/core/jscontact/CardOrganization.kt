@@ -26,7 +26,6 @@ public data class Organization(
 ) {
     internal object Serializer : JsContactSerializer<Organization>(
         generatedSerializer(),
-        "Organization",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -45,7 +44,6 @@ public data class OrgUnit(
 ) {
     internal object Serializer : JsContactSerializer<OrgUnit>(
         generatedSerializer(),
-        "OrgUnit",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )

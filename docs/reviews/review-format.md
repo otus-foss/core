@@ -37,7 +37,7 @@ Write the sections in this order. Leave out a section that has nothing to say, e
 info section.
 
 ````markdown
-<!-- otus-opus-review:v1:<review-key-digest> -->
+<!-- otus-neon-review:v1:<review-key-digest> -->
 **Actionable comments posted: <n>**
 
 <one or two sentences: the verdict, and the finding to fix first>

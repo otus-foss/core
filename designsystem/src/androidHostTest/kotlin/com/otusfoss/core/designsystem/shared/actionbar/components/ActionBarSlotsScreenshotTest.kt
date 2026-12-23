@@ -23,15 +23,11 @@ import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** An action bar's empty add slot, and a secondary action that opens a menu. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ActionBarSlotsScreenshotTest {
     @get:Rule
     val compose = createComposeRule()

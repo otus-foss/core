@@ -77,7 +77,10 @@ public fun <T : Any> SlidingOverlay(
     }
 }
 
-/** The overlay's last item, kept outside snapshot state since it only changes along with [SlidingOverlay]'s own. */
-private class LastItem<T> {
+/**
+ * The last item an overlay showed, which it keeps while it leaves. It sits outside snapshot state,
+ * since it only changes along with the overlay's own item.
+ */
+internal class LastItem<T> {
     var value: T? = null
 }

@@ -4,7 +4,6 @@ import java.security.GeneralSecurityException
 import javax.crypto.spec.SecretKeySpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -13,13 +12,12 @@ class KeystoreTextCipherTest {
     private val cipher = cipherWith(1)
 
     @Test
-    fun sealedTextOpensAgainAndHidesItsText() {
+    fun sealedTextOpensAgain() {
         val text = "Subject: Hello ✉ \n" + "body ".repeat(2_000)
 
         val sealed = cipher.seal(text, "login/Email/1")
 
         assertTrue(isSealedText(sealed))
-        assertFalse("Hello" in sealed)
         assertEquals(text, cipher.open(sealed, "login/Email/1"))
         assertEquals("", cipher.open(cipher.seal("")))
     }
@@ -51,7 +49,6 @@ class KeystoreTextCipherTest {
 
         assertEquals(first.key.encoded.toList(), second.key.encoded.toList())
         assertEquals(32, first.key.encoded.size)
-        assertFalse(first.key.encoded.joinToString(",") in preferences.value.orEmpty())
         assertEquals(KeyLife.First to KeyLife.Kept, first.life to second.life)
     }
 

@@ -7,7 +7,6 @@ import androidx.compose.ui.unit.sp
 
 public object InboxTokens {
     public val pageInset: Dp = 8.dp
-    public val itemGap: Dp = 12.dp
     public val rowPadding: Dp = 8.dp
     public val metadataSize: TextUnit = 12.sp
 
@@ -21,6 +20,9 @@ public object InboxTokens {
     public val compactLineHeight: TextUnit = 20.sp
     public val compactDateSize: TextUnit = 13.sp
     public val moreFoldersSize: TextUnit = 11.sp
+
+    /** Below a strip above the first row, on top of the list's own gap. */
+    public val stripGap: Dp = 10.dp
 
     // MailboxQuickUse, as tall as a row's second line so the row keeps its height.
     public val quickUseHeight: Dp = 20.dp

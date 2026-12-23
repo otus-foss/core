@@ -13,7 +13,10 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -22,7 +25,12 @@ import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.yearMonth
 
 /** Fixed navigation and weekdays above continuous, Monday-based week rows. */
 @Composable
@@ -35,7 +43,7 @@ internal fun ContinuousCalendar(
     onDate: (LocalDate, Boolean) -> Unit,
     onRange: (String?, String?) -> Unit,
 ) {
-    val targets = remember(weeks) { CalendarDragTargets(weeks.first..weeks.last) }
+    val targets = remember(weeks) { CalendarDragTargets(weeks) }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(SheetTokens.gap)) {
         VisibleMonthHeading(state, weeks, onMonth, onDate)
         CalendarWeekdays()
@@ -50,7 +58,7 @@ internal fun ContinuousCalendar(
             // Indices identify fixed weeks from January 1970, without formatting dates during key lookup.
             items(count = weeks.count, key = { it }) { index ->
                 val firstDay = remember(weeks, index) { weeks.startOfWeek(index) }
-                // Allow navigation to the final weeks without adding dates beyond the current year.
+                // Allow navigation to the final weeks without adding dates beyond the last one.
                 val space = if (index == weeks.count - 1) Modifier.fillParentMaxHeight() else Modifier
                 Box(space) {
                     CalendarWeek(firstDay, start, end, onDate, targets)
@@ -68,7 +76,7 @@ private fun VisibleMonthHeading(
     onDate: (LocalDate, Boolean) -> Unit,
 ) {
     val visibleMonth by remember(state, weeks) { derivedStateOf { weeks.visibleMonth(state.firstVisibleItemIndex) } }
-    CalendarHeading(visibleMonth, weeks.last, onMonth, onDate = onDate)
+    CalendarHeading(visibleMonth, weeks.selectable, onMonth, onDate = onDate)
 }
 
 @Composable
@@ -80,4 +88,39 @@ private fun CalendarWeekdays() {
             }
         }
     }
+}
+
+@Composable
+internal fun CalendarHeading(
+    month: LocalDate,
+    dates: ClosedRange<LocalDate>,
+    onMonth: (LocalDate) -> Unit,
+    onDate: (LocalDate, Boolean) -> Unit,
+) {
+    var choosingMonth by rememberSaveable { mutableStateOf(false) }
+    if (choosingMonth) {
+        MonthYearPicker(
+            month.yearMonth,
+            dates,
+            onDismiss = { choosingMonth = false },
+            onConfirm = { chosen, date ->
+                onMonth(date ?: chosen.firstDay)
+                if (date != null) onDate(date, false)
+                choosingMonth = false
+            },
+        )
+    }
+    MonthNavigation(
+        label =
+            MonthNavigationLabel(
+                MONTH_NAMES[month.month.ordinal],
+                month.year.toString(),
+                month.year * Month.entries.size + month.month.ordinal,
+            ),
+        onPrevious = { onMonth(month.minus(1, DateTimeUnit.MONTH)) },
+        onChooseMonth = { choosingMonth = true },
+        onNext = { onMonth(month.plus(1, DateTimeUnit.MONTH)) },
+        previousEnabled = month > dates.start.yearMonth.firstDay,
+        nextEnabled = month < dates.endInclusive.yearMonth.firstDay,
+    )
 }

@@ -6,19 +6,22 @@ import androidx.compose.runtime.setValue
 import com.otusfoss.core.accounts.domain.AccountRepository
 import com.otusfoss.core.accounts.domain.AccountStorageException
 import com.otusfoss.core.accounts.domain.ConnectFailure
-import com.otusfoss.core.accounts.domain.ConnectOutcome
 import com.otusfoss.core.accounts.domain.ConnectedAccount
 import com.otusfoss.core.accounts.domain.JmapAccountDraft
+import com.otusfoss.core.accounts.domain.ProviderSignIns
+import com.otusfoss.core.accounts.domain.SignInProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 public sealed interface ConnectStatus {
     public data object Idle : ConnectStatus
+
+    /** A provider's page is open in the browser; the password fields still work. */
+    public data object WaitingForBrowser : ConnectStatus
 
     public data object Connecting : ConnectStatus
 
@@ -36,91 +39,72 @@ public sealed interface ConnectStatus {
     ) : ConnectStatus
 }
 
-/** Screen state for connected accounts. [onChange] runs after an account is added or removed. */
+/**
+ * Screen state for connected accounts. [onChange] runs after an account is added or removed. Without
+ * [signIns], accounts connect with a server and a password only.
+ */
 public class AccountsState(
     private val repository: AccountRepository,
     private val scope: CoroutineScope,
+    private val signIns: ProviderSignIns? = null,
     private val onChange: () -> Unit = {},
 ) {
     public var accounts: List<ConnectedAccount> by mutableStateOf(emptyList())
         private set
-    public var status: ConnectStatus by mutableStateOf(ConnectStatus.Idle)
-        private set
+    public val status: ConnectStatus get() = attempts.status
+
+    /** The provider the last sign-in went through, or null when it used a password. */
+    public val provider: SignInProvider? get() = attempts.provider
+    public val providers: List<SignInProvider> get() = signIns?.providers.orEmpty()
 
     public var storageError: String? by mutableStateOf(null)
         private set
     public var loading: Boolean by mutableStateOf(true)
         private set
 
-    /** Held in memory only while the user decides about another host. */
-    private var pending: Pair<JmapAccountDraft, String>? = null
-    private var connecting: Job? = null
     private var loadingAccounts: Job? = null
     private var loadGeneration = 0
+    private val attempts =
+        ConnectAttempts(repository, scope, signIns) {
+            onChange()
+            reload()
+        }
 
     init {
         reload()
     }
 
-    public fun connect(draft: JmapAccountDraft) {
-        if (status == ConnectStatus.Connecting) return
-        status = ConnectStatus.Connecting
-        pending = null
-        connecting =
-            scope.launch {
-                val outcome = repository.connect(draft)
-                // A save that started finishes even after the sheet closed, so show the stored account.
-                if (outcome is ConnectOutcome.Connected) {
-                    onChange()
-                    reload()
-                }
-                ensureActive()
-                if (outcome is ConnectOutcome.ConfirmHost) pending = draft to outcome.origin
-                status =
-                    when (outcome) {
-                        is ConnectOutcome.Connected -> ConnectStatus.Connected(outcome.account.name)
-                        is ConnectOutcome.Failed -> ConnectStatus.Failed(outcome.reason)
-                        is ConnectOutcome.ConfirmHost -> ConnectStatus.ConfirmHost(outcome.host)
-                    }
-            }
-    }
+    public fun connect(draft: JmapAccountDraft): Unit = attempts.connect(draft)
+
+    /** Opens the page of [provider] in the browser; what comes back from it goes on by itself. */
+    public fun signIn(provider: SignInProvider): Unit = attempts.signIn(provider)
+
+    /** Retries the pending sign-in, trusting only the host the user just approved. */
+    public fun trustHost(): Unit = attempts.trustHost()
+
+    /** Drops pending credentials and cancels a connection when its sheet closes. */
+    public fun cancelConnect(): Unit = attempts.cancel()
 
     /** Why [sessionUrl] can't be a JMAP server, or null when it can. */
     public suspend fun checkServer(sessionUrl: String): ConnectFailure? = repository.checkServer(sessionUrl)
 
-    /** Retries the pending sign-in, trusting only the host the user just approved. */
-    public fun trustHost() {
-        val (draft, origin) = pending ?: return
-        connect(draft.copy(trustedOrigins = draft.trustedOrigins + origin))
-    }
-
-    public fun cancelHost() {
-        cancelConnect()
-    }
-
-    /** Drops pending credentials and cancels a connection when its sheet closes. */
-    public fun cancelConnect() {
-        connecting?.cancel()
-        connecting = null
-        pending = null
-        status = ConnectStatus.Idle
-    }
+    /** The server at [sessionUrl] as a provider, or null when it offers no sign-in in the browser. */
+    public suspend fun providerAt(sessionUrl: String): SignInProvider? = signIns?.offeredBy(sessionUrl)
 
     public fun reload() {
         loadingAccounts?.cancel()
         val generation = ++loadGeneration
-        loadingAccounts = scope.launch { loadAccounts(generation) }
-    }
-
-    private suspend fun loadAccounts(generation: Int) {
-        loading = true
-        try {
-            readAccounts()
-        } finally {
-            // A cancelled load finishes after its replacement started; only the latest load ends loading.
-            if (generation == loadGeneration) loading = false
-        }
-        retryMissingAddresses()
+        loadingAccounts =
+            scope.launch {
+                loading = true
+                try {
+                    readAccounts()
+                } finally {
+                    // A cancelled load finishes after its replacement started; only the latest load ends loading.
+                    if (generation == loadGeneration) loading = false
+                }
+                retryMissingAddresses()
+            }
     }
 
     /**

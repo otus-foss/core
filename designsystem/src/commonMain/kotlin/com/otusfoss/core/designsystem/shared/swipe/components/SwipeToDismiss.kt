@@ -2,7 +2,6 @@ package com.otusfoss.core.designsystem.shared.swipe.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animate
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -116,18 +115,6 @@ public fun SwipeToDismiss(
         Box(Modifier.graphicsLayer { translationX = offset }) { content(held) }
     }
 }
-
-private suspend fun slide(
-    from: Float,
-    to: Float,
-    curve: MotionCurve,
-    motionScale: Float,
-    onFrame: (Float) -> Unit,
-) = animate(
-    from,
-    to,
-    animationSpec = Motion.tween(MotionSpeed.Normal, curve, motionScale),
-) { value, _ -> onFrame(value) }
 
 /**
  * The darker pill behind a dragged toast, from the edge it left to just under it. It stretches

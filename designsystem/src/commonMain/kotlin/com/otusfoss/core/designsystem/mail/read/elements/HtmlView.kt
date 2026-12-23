@@ -1,69 +1,137 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.LayoutDirection
+import com.otusfoss.core.designsystem.mail.read.html.HtmlLink
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.HtmlScan
+import com.otusfoss.core.designsystem.mail.read.html.LocalImage
+import com.otusfoss.core.designsystem.mail.read.html.LocalImageState
+import com.otusfoss.core.designsystem.mail.read.html.LocalImages
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
-import com.otusfoss.core.designsystem.mail.read.html.css
-import com.otusfoss.core.designsystem.mail.read.html.inertFramesAndForms
-import com.otusfoss.core.designsystem.mail.read.html.inertLinks
-import com.otusfoss.core.designsystem.mail.read.html.placeholderStyle
-import com.otusfoss.core.designsystem.mail.read.html.policyHead
-import com.otusfoss.core.designsystem.mail.read.html.quoteFold
+import com.otusfoss.core.designsystem.mail.read.html.newRenderKey
 import com.otusfoss.core.designsystem.mail.read.html.scanHtml
-import com.otusfoss.core.designsystem.mail.read.html.sealedHtml
-import com.otusfoss.core.designsystem.mail.read.html.withImagePlaceholders
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
 
 /**
  * Shows an HTML document, such as a message body, and scrolls it inside its own bounds. Scripts
  * never run, and frames, forms, and plugins stay blocked. A tapped web, mail, or phone link goes
- * to [onOpenLink] instead of opening in the view; other links do nothing. Remote images, styles,
+ * to [onOpenLink] instead of opening in the view; other links do nothing. A held web link goes to
+ * [onHoldLink], and holding anything else selects text as usual. Both get the text the link shows
+ * with its address. Remote images, styles,
  * and fonts load only while [loadRemote] is true, and no DNS prefetch or preconnect hint is
  * followed without it, so a message cannot report that it was read.
  * Colors follow the theme the user picked, not the platform's dark mode.
+ *
+ * With [localImages], the view shows the document's remote images from the device instead, with
+ * every network load still blocked, whatever [loadRemote] says: a cached image loads through an
+ * address only this render knows, and one still downloading or whose download failed shows a
+ * placeholder that says so. Only a change of their states builds the page again, as a new view;
+ * on Android it opens where the last one was scrolled to.
  *
  * With [onShowRemote] and without [loadRemote], each remote image becomes a dashed placeholder of
  * its size, and tapping one runs [onShowRemote]. A [quote] folds under the body with its author
  * and date and unfolds on a tap, without scripts. The top and bottom of [insets] add room above and
  * under the page, so it can scroll clear of parts that float over the view's edges, such as a
- * header, strips, and an action bar.
+ * header, strips, and an action bar. The bottom one can change, such as when a strip opens or closes,
+ * without loading the page again.
+ *
+ * As a [preview], such as in a card over a list, the view only scrolls: it is as tall as its page
+ * up to the height it may take, holding it selects no text and opens no link, and a downward drag
+ * that starts at its top goes to the scrolling parent, which can close the card.
  */
 @Composable
-public expect fun HtmlView(
+public fun HtmlView(
     html: String,
     loadRemote: Boolean,
-    onOpenLink: (String) -> Unit,
+    onOpenLink: (HtmlLink) -> Unit,
     modifier: Modifier = Modifier,
+    onHoldLink: (HtmlLink) -> Unit = {},
     onShowRemote: (() -> Unit)? = null,
     quote: HtmlQuote? = null,
     insets: PaddingValues = PaddingValues(),
+    localImages: LocalImages? = null,
+    preview: Boolean = false,
+) {
+    val renderKey = remember { newRenderKey() }
+    val scroll = remember(preview) { if (preview) HtmlScroll() else null }
+    val callbacks =
+        HtmlViewCallbacks(
+            rememberUpdatedState(onOpenLink),
+            rememberUpdatedState(onHoldLink),
+            rememberUpdatedState(onShowRemote),
+            rememberUpdatedState(localImages?.read),
+            scroll,
+        )
+    val pulls = if (scroll == null) modifier else modifier.pullsParentAtTop(scroll)
+    // The view keeps its place while the first page is built.
+    BoxWithConstraints(pulls, propagateMinConstraints = true) {
+        // The room under the page stays out of the document, so what floats there can change without loading it again.
+        val spacers = insets.spacers(maxWidth).copy(bottom = documentRoomBelow)
+        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
+            ?.let { SandboxedWebView(it, html, renderKey, callbacks, insets, Modifier) }
+    }
+}
+
+/**
+ * The platform's web view of [page], made by render [renderKey] from [html]. A new page gets a new
+ * view, so no page or setting of the last one carries over. It hands taps and requests to the latest
+ * [callbacks]. The page scrolls until its end clears the bottom of [insets], and a change of that bottom
+ * does not load it again.
+ */
+@Composable
+internal expect fun SandboxedWebView(
+    page: SandboxedPage,
+    html: String,
+    renderKey: RenderKey,
+    callbacks: HtmlViewCallbacks,
+    insets: PaddingValues,
+    modifier: Modifier,
 )
+
+/** The empty space, in CSS pixels, that a document keeps under itself for this platform's [SandboxedWebView]. */
+internal expect val documentRoomBelow: Int
+
+/**
+ * [HtmlView]'s latest callbacks, which a web view made for an earlier composition still reaches. A
+ * preview's view reports to [scroll], which is null for any other.
+ */
+internal class HtmlViewCallbacks(
+    private val openLink: State<(HtmlLink) -> Unit>,
+    private val holdLink: State<(HtmlLink) -> Unit>,
+    private val showRemote: State<(() -> Unit)?>,
+    private val readImage: State<(suspend (String) -> LocalImage?)?>,
+    val scroll: HtmlScroll?,
+) {
+    fun openLink(link: HtmlLink) = openLink.value(link)
+
+    fun holdLink(link: HtmlLink) = holdLink.value(link)
+
+    fun showRemote() {
+        showRemote.value?.invoke()
+    }
+
+    suspend fun readImage(address: String): LocalImage? = readImage.value?.invoke(address)
+}
 
 /** How many frames [HtmlView]'s arguments hold still before its page is built. */
 private const val SETTLE_FRAMES = 2
 
-/** A [sandboxedHtml] [document] and whether it may load remote content, so its view can match it. */
-internal data class SandboxedPage(
-    val document: String,
-    val loadRemote: Boolean,
-)
-
 /**
  * [HtmlView]'s page, built off the main thread since a message can be large, or null until the
  * first one is ready. While a change of an argument rebuilds it, the last page stays. Arguments
- * that change frame after frame, such as [insets] being measured, give one page, since each page
- * is a new view that loads the document again.
+ * that change frame after frame, such as the room in [spacers] being measured, give one page, since
+ * each page is a new view that loads the document again.
  */
 @Composable
 internal fun rememberSandboxedPage(
@@ -71,98 +139,32 @@ internal fun rememberSandboxedPage(
     loadRemote: Boolean,
     placeholders: Boolean,
     quote: HtmlQuote?,
-    insets: PaddingValues,
+    spacers: HtmlSpacers,
     key: RenderKey,
+    localImages: Map<String, LocalImageState>? = null,
 ): SandboxedPage? {
     val palette = OtusColors.palette
-    val page by produceState<SandboxedPage?>(null, html, loadRemote, palette, placeholders, quote, insets, key) {
+    val page by produceState<SandboxedPage?>(
+        null,
+        html,
+        loadRemote,
+        palette,
+        placeholders,
+        quote,
+        spacers,
+        key,
+        localImages,
+    ) {
         // The room around a page arrives over a few frames, as the parts over it are measured. Each
         // new room restarts this, so the page is built once, for the room that stayed.
         repeat(SETTLE_FRAMES) { withFrameNanos {} }
         value =
             withContext(Dispatchers.Default) {
-                val spacers = insets.spacers()
-                SandboxedPage(sandboxedHtml(html, loadRemote, palette, key, placeholders, quote, spacers), loadRemote)
+                sandboxedPage(html, loadRemote, palette, key, PageParts(placeholders, quote, spacers, localImages))
             }
     }
     return page
 }
-
-/**
- * [html] behind a Content Security Policy that blocks every outside resource except, with
- * [loadRemote], images, styles, and fonts. The policy and base styles come first, so the
- * document's own markup cannot load anything before the policy applies. A policy the document
- * declares itself can only block more.
- *
- * A document without colors of its own takes the text and link colors of [palette], the theme the
- * user picked, on the page behind the view. One that sets its own colors, in its body or its quote,
- * keeps the white page and black text its author designed against, so it stays readable on every
- * platform and theme.
- *
- * Frames, plugins, and forms in the body and the quote always become inert, as
- * [inertFramesAndForms] describes: a frame would open a document this function never prepares, and
- * a form would send what the user typed to the sender.
- *
- * Without [loadRemote], DNS prefetching is off and the document's `<link>` elements become inert:
- * the policy does not cover `dns-prefetch` or `preconnect` hints, which would otherwise reach the
- * sender's server, and every other link it could load is blocked anyway. With [placeholders] it
- * also swaps remote images for placeholders. A [quote] follows the sealed body as a fold. [key]
- * names the parts this function adds, so the message cannot fake or restyle them.
- */
-internal fun sandboxedHtml(
-    html: String,
-    loadRemote: Boolean,
-    palette: OtusPalette,
-    key: RenderKey,
-    placeholders: Boolean = false,
-    quote: HtmlQuote? = null,
-    spacers: HtmlSpacers = HtmlSpacers(),
-): String {
-    val document =
-        inertFramesAndForms(if (quote == null) html else sealedHtml(html) + quoteFold(quote, palette, key))
-    val blocked = !loadRemote && placeholders
-    val inert = if (loadRemote) document else inertLinks(document)
-    val body = if (blocked) withImagePlaceholders(inert, key) else inert
-    val margin = if (hasOwnLayout(html)) "0" else "0 ${spacers.right}px 0 ${spacers.left}px"
-    val page =
-        if (hasOwnColors(html) || quote?.html?.let(::hasOwnColors) == true) {
-            "body{color:#000;background:#fff}"
-        } else {
-            val scheme = if (palette.isLight) "light" else "dark"
-            ":root{color-scheme:$scheme}body{color:${palette.text1.css()}}a{color:${palette.accentLight.css()}}"
-        }
-    return policyHead(loadRemote) +
-        "<meta name=\"viewport\" content=\"width=device-width\">" +
-        "<style>body{margin:$margin;overflow-wrap:anywhere}img{max-width:100%;height:auto}$page" +
-        (if (blocked) placeholderStyle(palette, key) else "") +
-        "</style>" +
-        // Spacers, not body padding, since a mail's own styles may reset the body's padding.
-        spacer(spacers.top) +
-        body +
-        spacer(spacers.bottom)
-}
-
-/**
- * Empty space above and under a page, and beside one without a layout of its own, in CSS pixels,
- * which are dp at a device-width viewport.
- */
-internal data class HtmlSpacers(
-    val top: Int = 0,
-    val bottom: Int = 0,
-    val left: Int = 0,
-    val right: Int = 0,
-)
-
-/** [HtmlView]'s insets as spacers. */
-internal fun PaddingValues.spacers(): HtmlSpacers =
-    HtmlSpacers(
-        calculateTopPadding().value.roundToInt(),
-        calculateBottomPadding().value.roundToInt(),
-        calculateLeftPadding(LayoutDirection.Ltr).value.roundToInt(),
-        calculateRightPadding(LayoutDirection.Ltr).value.roundToInt(),
-    )
-
-private fun spacer(height: Int): String = if (height > 0) "<div style=\"height:${height}px\"></div>" else ""
 
 /** Whether [html] sets a text or background color, in a color attribute, a style attribute, or a style sheet. */
 internal fun hasOwnColors(html: String): Boolean = scanHtml(html).sets(COLOR_ATTRIBUTES, CSS_COLOR)

@@ -3,61 +3,111 @@ package com.otusfoss.core.designsystem.mail.read.elements
 import android.content.Context
 import android.graphics.Color
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.viewinterop.AndroidView
-import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
-import com.otusfoss.core.designsystem.mail.read.html.newRenderKey
+import com.otusfoss.core.designsystem.mail.read.html.linkOf
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import kotlin.math.roundToInt
+
+/**
+ * More than anything floating under a page takes. This web view has no inset of its own, so the
+ * document keeps this much room under itself, and the view reaches below its box by what is not needed.
+ */
+private const val DOCUMENT_ROOM_BELOW = 480
+
+internal actual val documentRoomBelow: Int = DOCUMENT_ROOM_BELOW
+
+/**
+ * How tall [documentRoomBelow] is on screen, in pixels, at [scale] pixels per CSS pixel. On a page
+ * [pageWidths] times as wide as the view, the document makes that room as much taller, up to where
+ * the page stops zooming out to fit.
+ */
+internal fun roomOnScreen(
+    pageWidths: Float,
+    scale: Float,
+): Float = documentRoomBelow * pageWidths.coerceIn(1f, 1f / MIN_FIT_ZOOM) * scale
 
 @Composable
-public actual fun HtmlView(
+internal actual fun SandboxedWebView(
+    page: SandboxedPage,
     html: String,
-    loadRemote: Boolean,
-    onOpenLink: (String) -> Unit,
-    modifier: Modifier,
-    onShowRemote: (() -> Unit)?,
-    quote: HtmlQuote?,
+    renderKey: RenderKey,
+    callbacks: HtmlViewCallbacks,
     insets: PaddingValues,
+    modifier: Modifier,
 ) {
-    val openLink by rememberUpdatedState(onOpenLink)
-    val showRemote by rememberUpdatedState(onShowRemote)
     val palette = OtusColors.palette
-    val renderKey = remember { newRenderKey() }
-    val page = rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, insets, renderKey)
-    if (page == null) {
-        // The view keeps its place while the first page is built.
-        Box(modifier)
-        return
-    }
-    // A new page gets a new view, so no page or setting of the last one carries over.
+    // A new page of the same document opens where the last one was scrolled to, such as when an
+    // image it waited for arrives; another document starts at the top.
+    val scroll = remember(html) { ScrollMemory() }
     key(page) {
+        val session = remember { PageSession(scroll) }
         AndroidView(
             factory = { context ->
-                val links =
-                    LinkClient(renderKey, onOpenLink = { openLink(it) }, onShowRemote = { showRemote?.invoke() })
-                sandboxedWebView(context, page.loadRemote, darken = !palette.isLight, links).apply {
+                val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
+                val links = LinkClient(renderKey, page.linkTexts, callbacks, images, session)
+                sandboxedWebView(context, page, darken = !palette.isLight, links).apply {
+                    callbacks.scroll?.let(::tellOffset)
+                    setOnScrollChangeListener { _, _, y, _, _ -> if (session.ready) scroll.y = y }
+                    // Holding a preview selects nothing and opens nothing.
+                    setOnLongClickListener { callbacks.scroll != null || links.hold(this) }
                     loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
                 }
             },
-            modifier = modifier,
-            onRelease = WebView::destroy,
+            modifier =
+                modifier.reachingBelow {
+                    // The document's room as the page is zoomed, less the room something floats in.
+                    val room = roomOnScreen(session.pageWidths, session.scale ?: density)
+                    (room - insets.calculateBottomPadding().toPx()).roundToInt()
+                },
+            onRelease = { view ->
+                session.released = true
+                view.setOnScrollChangeListener(null)
+                view.destroy()
+            },
         )
     }
 }
+
+/** Tells [scroll] where this view is scrolled to. */
+private fun WebView.tellOffset(scroll: HtmlScroll) {
+    scroll.offset = { scrollY.toFloat() }
+}
+
+/**
+ * Measures the content [reach] pixels taller than its box and cuts off what hangs below, so a web
+ * view can scroll the end of its page that much higher without the page changing.
+ */
+private fun Modifier.reachingBelow(reach: Density.() -> Int): Modifier =
+    clipToBounds().layout { measurable, constraints ->
+        val extra = reach().coerceAtLeast(0)
+        val content = measurable.measure(constraints.offset(vertical = extra))
+        layout(content.width, constraints.constrainHeight(content.height - extra)) { content.place(0, 0) }
+    }
 
 /**
  * Sets scripts and file access off even where that is the default, so a platform change cannot
@@ -65,10 +115,12 @@ public actual fun HtmlView(
  * and remote images are fetched with a User-Agent that names neither the device model nor its
  * build. The view gets a light or dark platform theme by [darken], the theme the user
  * picked, because WebView darkens pages only under a dark platform theme, whatever the activity's.
+ * A [page] of images from the device keeps none of them in WebView's own cache, which is not
+ * encrypted like the device's copy.
  */
 private fun sandboxedWebView(
     context: Context,
-    loadRemote: Boolean,
+    page: SandboxedPage,
     darken: Boolean,
     links: LinkClient,
 ): WebView =
@@ -82,7 +134,8 @@ private fun sandboxedWebView(
             javaScriptEnabled = false
             allowFileAccess = false
             allowContentAccess = false
-            blockNetworkLoads = !loadRemote
+            blockNetworkLoads = !page.loadRemote
+            if (page.localImages) cacheMode = WebSettings.LOAD_NO_CACHE
             loadWithOverviewMode = true
             useWideViewPort = true
             builtInZoomControls = true
@@ -108,15 +161,55 @@ internal fun genericUserAgent(default: String): String =
 private val DEVICE = Regex("""\(Linux; Android[^)]*\)""")
 private val CHROME_VERSION = Regex("""Chrome/(\d+)[\d.]*""")
 
+/** Where an [HtmlView]'s last page of a document was scrolled to, so the next one opens there. */
+private class ScrollMemory {
+    var y: Int = 0
+}
+
 /**
- * Keeps every navigation out of the view; a tapped openable link goes to [onOpenLink], and a
- * tapped image placeholder to [onShowRemote].
+ * One web view's page of the document that [memory] remembers: the scroll position it opens at,
+ * [restoreY], used once; whether it is [ready], laid out and scrolled there, so earlier scroll events
+ * do not overwrite the position; and whether its view was [released], after which nothing touches it.
+ * Its [scale] is in view pixels per CSS pixel, null until it zooms from the screen's density, and its
+ * content is [pageWidths] times as wide as the view shows without zoom.
+ */
+private class PageSession(
+    val memory: ScrollMemory,
+) {
+    var restoreY: Int = memory.y
+    var ready: Boolean = false
+    var released: Boolean = false
+    var scale: Float? by mutableStateOf(null)
+    var pageWidths: Float by mutableFloatStateOf(1f)
+}
+
+/**
+ * Keeps every navigation out of the view; a tapped openable link goes to the [callbacks]' link
+ * opener with its text from [linkTexts], a held web link to their hold, and a tapped image
+ * placeholder to their show remote. With [images], the page's requests go to them. Once the page
+ * lays out, it scrolls as its [session] says.
  */
 private class LinkClient(
     private val key: RenderKey,
-    private val onOpenLink: (String) -> Unit,
-    private val onShowRemote: () -> Unit,
+    private val linkTexts: List<String?>,
+    private val callbacks: HtmlViewCallbacks,
+    private val images: LocalImageResponses?,
+    private val session: PageSession,
 ) : WebViewClient() {
+    /** How far the page is zoomed sets how far its view reaches below its box. */
+    override fun onScaleChanged(
+        view: WebView,
+        oldScale: Float,
+        newScale: Float,
+    ) {
+        if (!session.released) session.scale = newScale
+    }
+
+    override fun shouldInterceptRequest(
+        view: WebView,
+        request: WebResourceRequest,
+    ): WebResourceResponse? = images?.respond(request.url.toString())
+
     override fun shouldOverrideUrlLoading(
         view: WebView,
         request: WebResourceRequest,
@@ -124,9 +217,39 @@ private class LinkClient(
         val url = request.url.toString()
         val tapped = request.isForMainFrame && request.hasGesture()
         when {
-            tapped && isShowImagesLink(url, key) -> onShowRemote()
-            tapped && isOpenableLink(url) -> onOpenLink(url)
+            tapped && isShowImagesLink(url, key) -> callbacks.showRemote()
+            tapped && isOpenableLink(url) -> callbacks.openLink(linkOf(url, linkTexts, key))
         }
+        return true
+    }
+
+    /**
+     * Passes on the web link held in [view], and returns whether there is one, so holding anything
+     * else still selects text. The view answers a handled hold with the platform's haptic.
+     */
+    fun hold(view: WebView): Boolean {
+        val held = view.hitTestResult
+        return when (held.type) {
+            WebView.HitTestResult.SRC_ANCHOR_TYPE -> hold(held.extra.orEmpty())
+            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> holdImageLink(view)
+            else -> false
+        }
+    }
+
+    private fun hold(url: String): Boolean {
+        val link = linkOf(url, linkTexts, key)
+        if (link.isWeb) callbacks.holdLink(link)
+        return link.isWeb
+    }
+
+    /** For an image in a link, the hit test names the image, and the view reports the link's address later. */
+    private fun holdImageLink(view: WebView): Boolean {
+        val answer =
+            Handler(Looper.getMainLooper()) { message ->
+                if (!session.released) hold(message.data.getString("url").orEmpty())
+                true
+            }
+        view.requestFocusNodeHref(answer.obtainMessage())
         return true
     }
 
@@ -136,7 +259,17 @@ private class LinkClient(
     ) {
         // The page lays out after the load ends, so its width is known one frame later.
         val fitting = view as? FittingWebView ?: return
-        fitting.post { fitting.fitWidth() }
+        fitting.post { settle(fitting) }
+    }
+
+    /** Fits [view]'s page to its width and scrolls it to where the last page was, once. */
+    private fun settle(view: FittingWebView) {
+        if (session.released) return
+        session.pageWidths = view.pageWidths(session.scale)
+        view.fitWidth()
+        if (session.restoreY > 0) view.scrollTo(0, session.restoreY)
+        session.restoreY = 0
+        session.ready = true
     }
 }
 
@@ -148,14 +281,17 @@ private class LinkClient(
 private class FittingWebView(
     context: Context,
 ) : WebView(context) {
+    /** How many times as wide as this view the page is without zoom, at [scale] or else the screen's density. */
+    fun pageWidths(scale: Float?): Float {
+        val zoom = (scale ?: resources.displayMetrics.density) / resources.displayMetrics.density
+        return if (width > 0) computeHorizontalScrollRange() / (width * zoom) else 1f
+    }
+
     fun fitWidth() {
         val content = computeHorizontalScrollRange()
         if (width > 0 && content > width) zoomBy((width.toFloat() / content).coerceAtLeast(MIN_FIT_ZOOM))
     }
 }
-
-/** The furthest a page zooms out to fit, so a very wide page stays readable and scrolls instead. */
-private const val MIN_FIT_ZOOM = 0.3f
 
 private const val THEME_DARK = android.R.style.Theme_Material
 private const val THEME_LIGHT = android.R.style.Theme_Material_Light

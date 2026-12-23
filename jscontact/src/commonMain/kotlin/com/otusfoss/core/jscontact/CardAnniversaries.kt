@@ -35,7 +35,6 @@ public data class Anniversary(
 ) {
     internal object Serializer : JsContactSerializer<Anniversary>(
         generatedSerializer(),
-        "Anniversary",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -93,7 +92,6 @@ public data class PartialDate(
 ) : AnniversaryDate {
     internal object Serializer : JsContactSerializer<PartialDate>(
         generatedSerializer(),
-        PARTIAL_DATE,
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -111,7 +109,6 @@ public data class Timestamp(
 ) : AnniversaryDate {
     internal object Serializer : JsContactSerializer<Timestamp>(
         generatedSerializer(),
-        TIMESTAMP,
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )

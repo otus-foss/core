@@ -58,6 +58,14 @@ public class ToastState {
     /** Whether a toast of [group] is on screen, so a merged message can keep counting from it. */
     public fun isShowing(group: Any): Boolean = shown(group) != null
 
+    /**
+     * Lets the toast of [group] leave, as when its time is up, such as when the screen its action
+     * belongs to closes; its close callback runs once it has left. Nothing happens without one.
+     */
+    public fun dismiss(group: Any) {
+        shown(group)?.let(::leave)
+    }
+
     private fun shown(group: Any): ToastEntry? = entries.firstOrNull { !it.leaving && it.message.group == group }
 
     /** Runs every timer that is not paused [deltaMillis] forward and lets expired toasts leave. */
@@ -95,7 +103,10 @@ public class ToastState {
 
     /** Removes a toast the user swiped away: its swipe action runs, or else its close callback. */
     internal fun swipe(entry: ToastEntry) =
-        drop(entry) { (entry.message.swipeAction?.onClick ?: entry.message.onClose)?.invoke() }
+        drop(entry) {
+            // A toast whose action already ran, such as Undo, is only fading out; swiping it skips the close.
+            if (!entry.acted) (entry.message.swipeAction?.onClick ?: entry.message.onClose)?.invoke()
+        }
 
     private fun drop(
         entry: ToastEntry,

@@ -14,10 +14,16 @@ public object JmapCapability {
     public const val MAIL: String = "urn:ietf:params:jmap:mail"
     public const val SUBMISSION: String = "urn:ietf:params:jmap:submission"
     public const val CALENDARS: String = "urn:ietf:params:jmap:calendars"
+
+    /** The server reads iCalendar files with `CalendarEvent/parse`. */
+    public const val CALENDARS_PARSE: String = "urn:ietf:params:jmap:calendars:parse"
     public const val CONTACTS: String = "urn:ietf:params:jmap:contacts"
 
     /** Sieve script management (RFC 9661). */
     public const val SIEVE: String = "urn:ietf:params:jmap:sieve"
+
+    /** The automatic reply to new mail (RFC 8621, section 8). */
+    public const val VACATION_RESPONSE: String = "urn:ietf:params:jmap:vacationresponse"
 
     /** The server signs Web Push messages with VAPID (RFC 9749). */
     public const val WEBPUSH_VAPID: String = "urn:ietf:params:jmap:webpush-vapid"

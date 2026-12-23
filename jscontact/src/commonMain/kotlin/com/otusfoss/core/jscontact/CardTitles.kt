@@ -21,7 +21,6 @@ public data class Nickname(
 ) {
     internal object Serializer : JsContactSerializer<Nickname>(
         generatedSerializer(),
-        "Nickname",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -42,7 +41,6 @@ public data class Title(
 ) {
     internal object Serializer : JsContactSerializer<Title>(
         generatedSerializer(),
-        "Title",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )

@@ -15,6 +15,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,13 +30,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.LeadingSymbol
 import com.otusfoss.core.designsystem.shared.controls.elements.ToggleSwitch
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoText
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoTip
-import com.otusfoss.core.designsystem.shared.people.components.NamedAvatar
-import com.otusfoss.core.designsystem.shared.people.components.PersonText
+import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.designsystem.shared.rows.components.topHairline
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -56,7 +57,8 @@ import kotlin.math.min
  * [RowDensity.Compact] row drops the hairline and fits one line in
  * [Sizes.compactRowHeight]; a taller trailing control reaches into its padding instead of
  * making it taller. Inside [DependentSettings] that is not enabled, the row is dimmed and ignores
- * taps.
+ * taps. With [fadesDescription], the description is the start of something longer, such as a saved
+ * text: it stays on one line that fades out where it does not fit.
  */
 @Composable
 public fun SettingRow(
@@ -66,11 +68,12 @@ public fun SettingRow(
     description: String? = null,
     icon: DrawableResource? = null,
     density: RowDensity = RowDensity.Regular,
+    fadesDescription: Boolean = false,
     trailing: @Composable () -> Unit = {},
 ) {
     val enabled = LocalSettingsEnabled.current
     val leading: (@Composable () -> Unit)? = icon?.let { { LeadingSymbol(it, enabled = enabled) } }
-    SettingRow(title, onClick, leading, modifier, description, density, trailing)
+    SettingRow(title, onClick, leading, modifier, description, density, fadesDescription, trailing)
 }
 
 /** A [SettingRow] with [leading] before its text in place of an icon, such as an avatar. */
@@ -82,41 +85,17 @@ public fun SettingRow(
     modifier: Modifier = Modifier,
     description: String? = null,
     density: RowDensity = RowDensity.Regular,
+    fadesDescription: Boolean = false,
     trailing: @Composable () -> Unit = {},
 ) {
     SettingRowLayout(
         RowTitle(title),
         description,
-        person = null,
         leading,
         trailing,
         density,
         onClick?.let { modifier.rowButton(it) } ?: modifier,
-    )
-}
-
-/**
- * A [SettingRow] button whose [description] names [person], with their avatar before the name, such
- * as the person whose mail usually goes to a suggested folder.
- */
-@Composable
-public fun SettingRow(
-    title: String,
-    onClick: () -> Unit,
-    description: String,
-    person: NamedAvatar,
-    modifier: Modifier = Modifier,
-    icon: DrawableResource? = null,
-    density: RowDensity = RowDensity.Regular,
-) {
-    SettingRowLayout(
-        RowTitle(title),
-        description,
-        person,
-        icon?.let { { LeadingSymbol(it) } },
-        trailing = {},
-        density,
-        modifier.rowButton(onClick),
+        fadesDescription,
     )
 }
 
@@ -156,7 +135,6 @@ public fun SettingToggleRow(
     SettingRowLayout(
         RowTitle(title, info),
         description,
-        person = null,
         icon?.let { { LeadingSymbol(it, enabled = enabled) } },
         trailing = { ToggleSwitch(checked, enabled = enabled) },
         density = LocalToggleRowDensity.current,
@@ -177,11 +155,11 @@ public fun SettingToggleRow(
 private fun SettingRowLayout(
     title: RowTitle,
     description: String?,
-    person: NamedAvatar?,
     leading: (@Composable () -> Unit)?,
     trailing: @Composable () -> Unit,
     density: RowDensity,
     modifier: Modifier,
+    fadesDescription: Boolean = false,
 ) {
     val compact = density == RowDensity.Compact
     var first by remember { mutableStateOf(false) }
@@ -207,21 +185,38 @@ private fun SettingRowLayout(
         val content = if (LocalSettingsEnabled.current) LocalContentColor.current else OtusColors.text3
         CompositionLocalProvider(LocalContentColor provides content) {
             leading?.invoke()
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap)) {
+            Column(Modifier.weight(1f)) {
                 SettingTitle(title, compact)
-                if (description != null) {
-                    PersonText(
-                        description,
-                        person,
-                        color = OtusColors.text2,
-                        fontSize = SettingTokens.descriptionSize,
-                        lineHeight = SettingTokens.descriptionLineHeight,
-                    )
-                }
+                SettingDescription(description, fadesDescription)
             }
             // The row pads its content, so the control may only claim the height inside that padding.
             val inner = Sizes.compactRowHeight - SettingTokens.compactRowPadding * 2
             if (compact) Box(Modifier.overlapHeight(inner)) { trailing() } else trailing()
+        }
+    }
+}
+
+/**
+ * The row's [text], whose space opens and closes when it appears or goes, still showing the last one.
+ * One that [fades] stays on one line and fades out where it does not fit.
+ */
+@Composable
+private fun SettingDescription(
+    text: String?,
+    fades: Boolean,
+) {
+    var last by remember { mutableStateOf(text) }
+    SideEffect { if (text != null) last = text }
+    Collapsible(text != null) {
+        val shown = text ?: last.orEmpty()
+        val place = Modifier.padding(top = SettingTokens.textGap)
+        val color = OtusColors.text2
+        val size = SettingTokens.descriptionSize
+        val lineHeight = SettingTokens.descriptionLineHeight
+        if (fades) {
+            FadingText(shown, place.fillMaxWidth(), color, size, lineHeight = lineHeight)
+        } else {
+            Text(shown, place, color = color, fontSize = size, lineHeight = lineHeight)
         }
     }
 }
@@ -253,6 +248,8 @@ private fun SettingTitle(
         Text(
             title.text,
             Modifier.weight(1f, fill = false),
+            // Named, because a page's text style brings its own color, which would keep a disabled title bright.
+            color = LocalContentColor.current,
             fontSize = SettingTokens.titleSize,
             lineHeight = SettingTokens.titleLineHeight,
             maxLines = if (compact) 1 else Int.MAX_VALUE,

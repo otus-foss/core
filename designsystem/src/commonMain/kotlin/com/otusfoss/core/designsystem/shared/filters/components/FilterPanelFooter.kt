@@ -17,8 +17,7 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.selection.FilterTokens
 
 /**
- * A [FilterPanel]'s fixed bottom row: the accent [applyLabel] button across the panel. While
- * [counting], a small progress ring follows the label.
+ * A [FilterPanel]'s fixed bottom row: the accent [applyLabel] button across the panel.
  */
 @Composable
 public fun FilterPanelFooter(
@@ -26,7 +25,6 @@ public fun FilterPanelFooter(
     onApply: () -> Unit,
     modifier: Modifier = Modifier,
     applyEnabled: Boolean = true,
-    counting: Boolean = false,
 ) {
     ActionButton(
         applyLabel,
@@ -34,13 +32,14 @@ public fun FilterPanelFooter(
         modifier.fillMaxWidth().padding(FilterTokens.footerPadding),
         primary = true,
         enabled = applyEnabled,
-        labelContent = { PrimaryLabel(applyLabel, applyEnabled, counting) },
+        labelContent = { PrimaryLabel(applyLabel, applyEnabled) },
     )
 }
 
 /**
  * An [ActionBar] in place of a page's own while filters fill the page's grown control panel: Show
- * as its primary, and Reset as its one icon, greyed out while [resetEnabled] is false.
+ * as its primary, and Reset as its first icon, greyed out while [resetEnabled] is false. Up to two
+ * [more] actions follow it, such as one that saves the filters.
  */
 @Composable
 public fun FilterShowBar(
@@ -49,6 +48,7 @@ public fun FilterShowBar(
     onReset: () -> Unit,
     applyEnabled: Boolean = true,
     resetEnabled: Boolean = true,
+    more: List<UiAction> = emptyList(),
 ) {
     ActionBar(
         BarAction(UiAction(applyLabel, Res.drawable.symbol_filter_list, enabled = applyEnabled, onClick = onApply)),
@@ -62,7 +62,7 @@ public fun FilterShowBar(
                         onClick = onReset,
                     ),
                 ),
-            ),
+            ) + more.map { BarAction(it) },
     )
 }
 

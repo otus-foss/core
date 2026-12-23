@@ -59,12 +59,19 @@ public class RichText(
     public val html: String
         get() = if (blocks.size == 1 && text.isEmpty()) "" else blocks.joinToString("") { it.html }
 
+    /** [html] without the images, such as to save the writing on its own. */
+    public val htmlWithoutImages: String
+        get() = if (text.isEmpty()) "" else blocks.filterIsInstance<RichBlock.Text>().joinToString("") { it.html }
+
     public val text: String
         get() =
             blocks
                 .filterIsInstance<RichBlock.Text>()
-                .map { it.state.annotatedString.text }
-                .filter { it.isNotEmpty() }
+                // `toText` alone reads no snapshot state, so an edit would not reach what observes this.
+                .filter {
+                    it.state.annotatedString.text
+                        .isNotEmpty()
+                }.map { it.state.toText() }
                 .joinToString("\n")
 
     private val current: RichTextState

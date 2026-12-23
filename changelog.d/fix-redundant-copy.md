@@ -1,0 +1,4 @@
+- Design system: `InfoStrip` takes `framed`, a frameless strip that keeps only its button.
+- Design system: `StripTokens.buttonMinWidth`, the narrowest strip button.
+- Design system: `SettingsSection` takes a null `title`, and `ConfirmDialog` a null `message`.
+- Design system: a toast swiped after its action ran skips `onClose`.

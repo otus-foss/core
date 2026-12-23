@@ -1,5 +1,8 @@
 package com.otusfoss.core.jmap
 
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.network.sockets.SocketTimeoutException
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonArray
@@ -95,6 +98,10 @@ internal inline fun <T> jmapSending(send: () -> T): T =
     } catch (error: IllegalArgumentException) {
         throw JmapException.NotJmap("request refused by the HTTP client", error)
     }
+
+/** Whether this failure was a time limit, which sending the request again would only wait out twice. */
+internal fun JmapException.Unreachable.isTimeout(): Boolean =
+    cause is HttpRequestTimeoutException || cause is ConnectTimeoutException || cause is SocketTimeoutException
 
 internal fun JsonObject.string(key: String): String? = get(key)?.stringContent()
 

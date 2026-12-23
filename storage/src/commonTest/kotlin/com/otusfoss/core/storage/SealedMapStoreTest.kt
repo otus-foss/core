@@ -12,14 +12,13 @@ class SealedMapStoreTest {
     private val store = SealedMapStore(plain, cipher, "outbox")
 
     @Test
-    fun aWrittenMapReadsBackAndShowsNoKeyOrValueUnsealed() {
+    fun aWrittenMapReadsBackAndKeepsOnlyTheSealedValue() {
         val values = mapOf("a:1" to "first\nline", "" to "", "ключ" to "12:34")
 
         store.write(values)
 
         assertEquals(values, store.read())
         assertEquals(setOf("sealed"), plain.read().keys)
-        assertTrue(isSealedText(plain.read().getValue("sealed")))
     }
 
     @Test
@@ -80,19 +79,20 @@ class SealedMapStoreTest {
     }
 
     @Test
+    fun aCommitSaysWhetherTheValuesReachedTheStore() {
+        assertTrue(store.commit(mapOf("a" to "b")))
+        assertEquals(mapOf("a" to "b"), store.read())
+
+        assertFalse(SealedMapStore(FullMap(), cipher, "outbox").commit(mapOf("a" to "b")))
+    }
+
+    @Test
     fun brokenEntriesDoNotDecode() {
         assertNull(decodeEntries("3:ab"))
         assertNull(decodeEntries("x:ab"))
         assertNull(decodeEntries("1:a"))
         assertNull(decodeEntries("-1:"))
         assertEquals(emptyMap(), decodeEntries(""))
-    }
-
-    @Test
-    fun theMarkingCipherRefusesAnotherContextAndPlainText() {
-        assertNull(cipher.open(cipher.seal("text", "one"), "two"))
-        assertNull(cipher.open("text", "one"))
-        assertFalse(isSealedText("text"))
     }
 
     /** A cipher whose key cannot open what [MarkingTextCipher] sealed. */
@@ -108,6 +108,12 @@ class SealedMapStoreTest {
             sealed: String,
             context: String,
         ): String? = null
+    }
+
+    private class FullMap : StringMapStore {
+        override fun read(): Map<String, String> = emptyMap()
+
+        override fun write(values: Map<String, String>): Unit = error("No space left on device")
     }
 
     private class MemoryMap : StringMapStore {

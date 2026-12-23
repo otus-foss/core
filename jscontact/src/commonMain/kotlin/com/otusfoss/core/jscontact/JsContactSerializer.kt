@@ -26,11 +26,14 @@ import kotlinx.serialization.json.jsonObject
  */
 internal abstract class JsContactSerializer<T : Any>(
     private val generated: KSerializer<T>,
-    private val typeName: String,
     private val extraOf: (T) -> Map<String, JsonElement>,
     private val withExtra: (T, Map<String, JsonElement>) -> T,
 ) : KSerializer<T> {
     override val descriptor: SerialDescriptor = generated.descriptor
+
+    // The @type is the last part of the serial name: the class name, which each JSContact class shares
+    // with its type, or a @SerialName.
+    private val typeName: String = descriptor.serialName.substringAfterLast('.')
 
     private val knownNames: Set<String> = descriptor.elementNames.toSet()
 

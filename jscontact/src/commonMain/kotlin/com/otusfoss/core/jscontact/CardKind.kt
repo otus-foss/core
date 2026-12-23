@@ -12,7 +12,7 @@ import kotlin.jvm.JvmInline
 public value class CardKind(
     public val value: String,
 ) {
-    /** The registered kinds (RFC 9553, section 2.1.4). */
+    /** Some registered kinds (RFC 9553, section 2.1.4). */
     public companion object {
         /** A single person. */
         public val Individual: CardKind = CardKind("individual")
@@ -22,14 +22,5 @@ public value class CardKind(
 
         /** An organization. */
         public val Org: CardKind = CardKind("org")
-
-        /** A named location. */
-        public val Location: CardKind = CardKind("location")
-
-        /** A device such as an appliance, a computer, or a network element. */
-        public val Device: CardKind = CardKind("device")
-
-        /** A software application. */
-        public val Application: CardKind = CardKind("application")
     }
 }

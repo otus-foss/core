@@ -11,7 +11,8 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 public object PanelTokens {
-    public val navigationIconSize: Dp = 32.dp
+    /** The back chevron, its ink about as tall as the title's capital letters. */
+    public val navigationIconSize: Dp = 26.dp
     public val closeIconSize: Dp = 24.dp
     public val panelInset: Dp = 8.dp
     public val headerHeight: Dp = Sizes.touchTarget + panelInset * 2

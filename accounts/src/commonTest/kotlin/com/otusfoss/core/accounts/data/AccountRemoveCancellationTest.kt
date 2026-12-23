@@ -2,6 +2,7 @@ package com.otusfoss.core.accounts.data
 
 import com.otusfoss.core.accounts.testing.MailService
 import com.otusfoss.core.accounts.testing.TestLifecycle
+import com.otusfoss.core.accounts.testing.accountRepository
 import com.otusfoss.core.accounts.testing.stalwartLike
 import com.otusfoss.core.jmap.JmapClient
 import com.otusfoss.core.jmap.JmapConnections
@@ -93,18 +94,16 @@ class AccountRemoveCancellationTest {
             var changed = false
             val failed = mutableListOf<String>()
             val repository =
-                JmapAccountRepository(
-                    client,
-                    JmapConnections(client, saved),
+                client.accountRepository(
                     saved,
-                    MailService,
-                    listOf(
-                        TestLifecycle(
-                            onRemoving = { removing.cancel() },
-                            onRemoveFailed = { failed += it },
-                            onRemoved = { changed = true },
+                    lifecycles =
+                        listOf(
+                            TestLifecycle(
+                                onRemoving = { removing.cancel() },
+                                onRemoveFailed = { failed += it },
+                                onRemoved = { changed = true },
+                            ),
                         ),
-                    ),
                 )
 
             removing = launch { repository.remove(login.id) }
@@ -120,17 +119,12 @@ class AccountRemoveCancellationTest {
     fun aFailingRemovalStepKeepsTheLoginAndReportsTheStop() =
         runTest {
             val failed = mutableListOf<String>()
-            val repository =
-                JmapAccountRepository(
-                    client,
-                    JmapConnections(client, saved),
-                    saved,
-                    MailService,
-                    listOf(
-                        TestLifecycle(onRemoveFailed = { failed += it }),
-                        TestLifecycle(onRemoving = { error("cleanup failed") }),
-                    ),
+            val lifecycles =
+                listOf(
+                    TestLifecycle(onRemoveFailed = { failed += it }),
+                    TestLifecycle(onRemoving = { error("cleanup failed") }),
                 )
+            val repository = client.accountRepository(saved, lifecycles = lifecycles)
 
             assertFailsWith<IllegalStateException> { repository.remove(login.id) }
 

@@ -55,13 +55,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
 /** The bottom action bar's states, geometry, motion, and semantics, as its spec describes them. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w412dp-h892dp-xxhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h892dp-xxhdpi")
 class ActionBarTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private var context by mutableStateOf<BarContext?>(null)
@@ -212,6 +210,16 @@ class ActionBarTest {
         val shell = shellBounds("Move, 5 people")
         assertTrue(shell.height > ActionBarTokens.height.value * density)
         assertEquals(shell.center.y, group.center.y, 1f)
+    }
+
+    @Test
+    fun aContextThatLeftNoLongerGrowsTheShell() {
+        fontScale = 2f
+        val before = shellBounds("Move")
+        context = contexts.getValue("people")
+        assertTrue(shellBounds("Move, 5 people").height > before.height)
+        context = null
+        assertEquals(before, shellBounds("Move"))
     }
 
     private fun shellBounds(description: String): Rect =

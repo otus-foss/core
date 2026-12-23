@@ -37,9 +37,20 @@ public class SealedMapStore(
         if (cipher.keyLife == KeyLife.ProcessOnly) {
             unsaved = values
         } else {
-            store.write(mapOf(SEALED_KEY to cipher.seal(encodeEntries(values), name)))
+            store.write(sealed(values))
         }
     }
+
+    override fun commit(values: Map<String, String>): Boolean {
+        if (cipher.keyLife != KeyLife.ProcessOnly) {
+            return runCatching { store.commit(sealed(values)) }.getOrDefault(false)
+        }
+        unsaved = values
+        return true
+    }
+
+    private fun sealed(values: Map<String, String>): Map<String, String> =
+        mapOf(SEALED_KEY to cipher.seal(encodeEntries(values), name))
 
     private companion object {
         const val SEALED_KEY = "sealed"

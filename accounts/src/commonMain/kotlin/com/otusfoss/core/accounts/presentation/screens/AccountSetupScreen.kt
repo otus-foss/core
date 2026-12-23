@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -33,7 +34,9 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 /**
  * Connected JMAP accounts with their [avatars], and a form that verifies a new one before saving
  * it. [avatarEditor] edits the avatar of one address of an account, or of all of them when the
- * address is null.
+ * address is null. [accountRows] adds the app's own rows under each account, such as sender names.
+ * [removalLoss] says what removing an account would lose, such as "1 unsent message will be lost.",
+ * which the question before it shows alone; null when there is nothing.
  */
 @Composable
 public fun AccountSetupScreen(
@@ -43,6 +46,8 @@ public fun AccountSetupScreen(
     title: String,
     service: AccountService,
     onBack: () -> Unit,
+    removalLoss: suspend (ConnectedAccount) -> String? = { null },
+    accountRows: @Composable (ConnectedAccount) -> Unit = {},
 ) {
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
@@ -72,6 +77,7 @@ public fun AccountSetupScreen(
             onRemove = { removing = it },
             onEditAvatar = { id, email -> editing = id to email },
             onEditAll = { editing = it to null },
+            accountRows = accountRows,
         )
     }
     editing?.let { (accountId, email) ->
@@ -84,14 +90,31 @@ public fun AccountSetupScreen(
         }
     }
     state.accounts.firstOrNull { it.id == removing }?.let { account ->
-        ConfirmDialog(
-            title = "Remove ${account.name}?",
-            message = "Removes it from this app only. Your account and ${service.name} stay on your server.",
-            confirmLabel = "Remove",
-            onConfirm = { state.remove(account.id) },
-            onDismiss = { removing = null },
-        )
+        RemoveAccountDialog(account, service, removalLoss, { state.remove(account.id) }) { removing = null }
     }
+}
+
+/** Asks before [account] goes, once [removalLoss] has said what would be lost with it. */
+@Composable
+private fun RemoveAccountDialog(
+    account: ConnectedAccount,
+    service: AccountService,
+    removalLoss: suspend (ConnectedAccount) -> String?,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val message by produceState<String?>(null, account.id) {
+        value =
+            removalLoss(account)
+                ?: "Removes it from this app only. Your account and ${service.name} stay on your server."
+    }
+    ConfirmDialog(
+        title = "Remove ${account.name}?",
+        message = message ?: return,
+        confirmLabel = "Remove",
+        onConfirm = onRemove,
+        onDismiss = onDismiss,
+    )
 }
 
 /** Each account with its address pills, or why there are none yet. */
@@ -102,6 +125,7 @@ private fun ConnectedAccounts(
     onRemove: (String) -> Unit,
     onEditAvatar: (account: String, email: String) -> Unit,
     onEditAll: (account: String) -> Unit,
+    accountRows: @Composable (ConnectedAccount) -> Unit,
 ) {
     SettingsSection("Connected accounts", info = AvatarsInfo.takeIf { state.accounts.isNotEmpty() }) {
         if (state.accounts.isEmpty() && state.storageError == null) {
@@ -116,6 +140,7 @@ private fun ConnectedAccounts(
                 onEditAvatar = { onEditAvatar(account.id, it) },
                 onEditAll = { onEditAll(account.id) },
             )
+            accountRows(account)
         }
         avatars.error?.let { PageNote(it) }
     }

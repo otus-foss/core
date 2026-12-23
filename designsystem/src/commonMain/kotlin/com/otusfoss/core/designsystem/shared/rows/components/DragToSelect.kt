@@ -7,11 +7,10 @@ import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.shared.reorder.components.awaitHold
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -21,11 +20,14 @@ import kotlinx.coroutines.launch
  * row's own long press toggles it and holds the touch, so the list neither scrolls nor swipes; this
  * only follows the finger, and scrolls the list while the finger is near its top or bottom edge.
  * Only the rows of [ids] take part; other items, such as a notice or the loading footer, do not.
+ * [startsAt] says, as the finger goes down, whether holding that row selects it; a drag from any
+ * other row, such as one whose hold opens a preview, selects nothing.
  */
 public fun Modifier.dragToSelect(
     listState: LazyListState,
     ids: () -> List<String>,
     selectedIds: () -> Set<String>,
+    startsAt: (id: String) -> Boolean,
     onSelect: (Set<String>) -> Unit,
 ): Modifier =
     pointerInput(listState) {
@@ -35,7 +37,7 @@ public fun Modifier.dragToSelect(
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val anchor = listState.rowAt(down.position.y, ids(), clamp = false)
-                if (anchor == null || !awaitHold(down)) return@awaitEachGesture
+                if (anchor == null || !startsAt(anchor) || !awaitHold(down)) return@awaitEachGesture
                 val drag = RowDrag(listState, anchor, ids, { DragSelection(ids(), anchor, selectedIds()) }, onSelect)
                 var scroll: Job? = null
                 while (true) {
@@ -93,20 +95,6 @@ private class RowDrag(
         onSelect(active.through(id))
     }
 }
-
-/** Waits out a long press; false if the finger lifts or moves first. */
-private suspend fun AwaitPointerEventScope.awaitHold(down: PointerInputChange): Boolean =
-    withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-        var change: PointerInputChange?
-        do {
-            change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
-        } while (
-            change != null &&
-            change.pressed &&
-            (change.position - down.position).getDistance() <= viewConfiguration.touchSlop
-        )
-        false
-    } ?: true
 
 /** The id of the row at [y], measured from the list's top; see [keyAt]. */
 private fun LazyListState.rowAt(

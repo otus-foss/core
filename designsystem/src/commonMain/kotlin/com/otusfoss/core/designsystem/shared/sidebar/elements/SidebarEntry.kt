@@ -35,7 +35,7 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * One destination row: icon, then name, then [trailing], such as a [SidebarCount] or a
+ * One destination row: icon, then name, then [trailing], such as a [SidebarDetail] or a
  * [SidebarExpandButton]. Nested entries are indented by [depth]. The current destination is
  * highlighted. Rows are [Sizes.compactRowHeight] tall and follow each other without gaps.
  */
@@ -50,15 +50,12 @@ public fun SidebarEntry(
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val interactions = remember { MutableInteractionSource() }
-    val shape = SmoothCornerShape(SidebarTokens.entryRadius)
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = Sizes.compactRowHeight)
             .selectable(selected, interactions, indication = null, role = Role.Tab, onClick = onClick)
-            .clip(shape)
-            .background(if (selected) OtusColors.selectedFill else Color.Transparent)
-            .controlPressFeedback(interactions, shape)
+            .sidebarRow(if (selected) OtusColors.selectedFill else Color.Transparent, interactions)
             .padding(horizontal = SidebarTokens.entryPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SidebarTokens.entryPadding),
@@ -75,10 +72,14 @@ public fun SidebarEntry(
     }
 }
 
-/** A count at the end of a [SidebarEntry], such as its unread mail. */
+/** A sidebar row's surface, rounded and filled with [fill], showing presses from [interactions]. */
 @Composable
-public fun SidebarCount(text: String) {
-    SidebarDetail(text)
+internal fun Modifier.sidebarRow(
+    fill: Color,
+    interactions: MutableInteractionSource,
+): Modifier {
+    val shape = SmoothCornerShape(SidebarTokens.entryRadius)
+    return clip(shape).background(fill).controlPressFeedback(interactions, shape)
 }
 
 /**
@@ -113,8 +114,12 @@ public fun SidebarExpandButton(
     }
 }
 
+/**
+ * Short `text2` text in the sidebar, such as the unread count at the end of a [SidebarEntry], or a
+ * header's subtitle.
+ */
 @Composable
-internal fun SidebarDetail(
+public fun SidebarDetail(
     text: String,
     modifier: Modifier = Modifier,
 ) {

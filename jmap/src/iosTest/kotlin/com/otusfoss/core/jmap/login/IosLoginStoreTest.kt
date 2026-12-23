@@ -21,7 +21,9 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 class IosLoginStoreTest {
@@ -84,6 +86,15 @@ class IosLoginStoreTest {
         native.deleteStatus = errSecSuccess
         store.remove(login.id)
         assertEquals(emptyList(), store.logins())
+    }
+
+    @Test
+    fun aSecretIsReplacedOnlyWhileItIsTheExpectedOne() {
+        store.save(login, "old")
+        assertFalse(store.replaceSecret(login.id, expected = "older", secret = "new"))
+        assertTrue(store.replaceSecret(login.id, expected = "old", secret = "new"))
+        assertEquals("new", assertIs<LoginSecret.Found>(store.secret(login.id)).value)
+        assertEquals(listOf(login), store.logins())
     }
 
     @Test

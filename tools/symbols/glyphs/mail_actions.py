@@ -1,6 +1,6 @@
 """Mail actions and mail folders."""
 
-from glyph import Icon, Shape, arc, circle, pill, poly, rbox, stroke, union
+from glyph import Icon, Shape, arc, circle, pill, poly, rbox, stroke
 
 
 def below(y0):
@@ -49,18 +49,11 @@ def all_inbox():
     return Icon().back(pill(6.5, 2.5, 11, 3)).back(pill(4.5, 7, 15, 3)).front(tray)
 
 
-def pen():
-    """A one-tone pen pointing down-left."""
-    body = union(
-        rbox(8.4, 1, 7.2, 10, 3.6),
-        rbox(8.4, 7, 7.2, 7.6),
-        poly([(8.4, 14.5), (15.6, 14.5), (12, 22.8)]),
-    ).round(1.3)
-    return body.rotate(45)
-
-
 def edit():
-    return Icon().front(pen())
+    """A two-tone pen pointing down-left, with the tip in the back tone."""
+    shaft = (rbox(8.4, 1, 7.2, 10, 3.6) | rbox(8.4, 7, 7.2, 7.6)).round(1.3).rotate(45)
+    tip = poly([(8.4, 14.5), (15.6, 14.5), (12, 22.8)]).round(1.3).rotate(45)
+    return Icon().back(tip).front(shaft)
 
 
 def draft():
@@ -81,6 +74,14 @@ def schedule_send():
     face = circle(16.8, 16.8, 5.8)
     hands = stroke([(16.8, 14), (16.8, 17), (18.8, 18.2)], 2.6)
     return Icon().back(face).front(plane().scale(0.8, origin=(3, 3))).mark(hands)
+
+
+def local_shipping():
+    box = poly([(12, 1.5), (21.4, 6.5), (21.4, 17.5), (12, 22.5), (2.6, 17.5), (2.6, 6.5)]).round(
+        2.6
+    )
+    tape = stroke([(6.3, 3.4), (15.9, 8.5), (15.9, 11.9)], 2.7)
+    return Icon().front((box - tape).round(1.3))
 
 
 def archive():
@@ -144,6 +145,7 @@ ICONS = {
     "draft": draft,
     "send": send,
     "schedule_send": schedule_send,
+    "local_shipping": local_shipping,
     "archive": archive,
     "error": error,
     "report": report,

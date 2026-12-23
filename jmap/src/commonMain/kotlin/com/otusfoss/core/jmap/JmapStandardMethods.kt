@@ -55,13 +55,11 @@ public data class GetResult<T>(
 
 /**
  * A Comparator (RFC 8620, section 5.5): sort by [property], reversed when [isAscending] is false.
- * [collation] names an RFC 4790 algorithm from the core capability's `collationAlgorithms`; null
- * lets the server choose, and only string properties use it.
+ * The server chooses the collation.
  */
 public data class JmapSort(
     val property: String,
     val isAscending: Boolean = true,
-    val collation: String? = null,
 )
 
 /**
@@ -114,15 +112,13 @@ public data class QueryResult(
     }
 }
 
-/** Comparators as `/query` and `/queryChanges` send them; `collation` only when one is chosen. */
+/** Comparators as `/query` and `/queryChanges` send them. */
 internal fun sortJson(sort: List<JmapSort>): JsonArray =
     JsonArray(
         sort.map { comparator ->
             buildJsonObject {
                 put("property", JsonPrimitive(comparator.property))
                 put("isAscending", JsonPrimitive(comparator.isAscending))
-                val collation = comparator.collation
-                if (collation != null) put("collation", JsonPrimitive(collation))
             }
         },
     )

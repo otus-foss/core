@@ -25,7 +25,6 @@ public data class EmailAddress(
 ) {
     internal object Serializer : JsContactSerializer<EmailAddress>(
         generatedSerializer(),
-        "EmailAddress",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -53,7 +52,6 @@ public data class OnlineService(
 ) {
     internal object Serializer : JsContactSerializer<OnlineService>(
         generatedSerializer(),
-        "OnlineService",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -77,7 +75,6 @@ public data class LanguagePref(
 ) {
     internal object Serializer : JsContactSerializer<LanguagePref>(
         generatedSerializer(),
-        "LanguagePref",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )

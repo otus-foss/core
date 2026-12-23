@@ -19,7 +19,6 @@ public object ReadTokens {
     /** The "Also in" strip, and its wider inset, since its text has no avatar or icon before it. */
     public val slimHeight: Dp = 48.dp
     public val slimStart: Dp = 24.dp
-    public val slimEnd: Dp = 20.dp
 
     /** A strip's avatar, its title, and the small line under it. */
     public val stripAvatarSize: Dp = 32.dp
@@ -27,6 +26,16 @@ public object ReadTokens {
 
     /** Between the dots and the position text under a strip's title. */
     public val dotsGap: Dp = 8.dp
+
+    /** The shipment card steps its text down a size before it drops the weekday. */
+    internal val shipmentRegularWidth: Dp = 368.dp
+    internal val shipmentWeekdayWidth: Dp = 336.dp
+    internal val shipmentCopySize: Dp = 14.dp
+
+    /** The earlier updates of a parcel the card lists before it folds the rest into one row. */
+    internal const val SHIPMENT_UPDATE_ROWS: Int = 3
+    internal val shipmentUpdateHeight: Dp = 32.dp
+    internal val shipmentUpdateGap: Dp = 4.dp
 
     /** The pill that shows the dots during a swipe while the strips are hidden. */
     public val turnPillHeight: Dp = 28.dp
@@ -61,9 +70,12 @@ public object ReadTokens {
     /** The tallest the opened attachment rows get before they scroll. */
     public val openStripMaxHeight: Dp = 320.dp
 
-    /** The remote images banner, its text, and its button. */
+    /**
+     * The remote images banner, its text, and its button. It is a pill like the strips it lines up
+     * with, so its corners stay concentric with its pill buttons, which sit [bannerEnd] in.
+     */
     public val bannerHeight: Dp = 48.dp
-    public val bannerRadius: Dp = CornerTokens.row
+    public val bannerRadius: Dp = bannerHeight / 2
     public val bannerStart: Dp = 16.dp
     public val bannerEnd: Dp = 6.dp
     public val bannerTextSize: TextUnit = 13.sp
@@ -95,4 +107,11 @@ public object ReadTokens {
     public val placeholderBorder: Dp = 2.dp
     public val placeholderRadius: Dp = CornerTokens.chip
     public val placeholderIcon: Dp = 24.dp
+
+    /**
+     * An image shown from the device while its download waits or after it failed: the gap around
+     * and between its mark and the words that say which, and their size.
+     */
+    public val placeholderGap: Dp = Spacing.xs
+    public val placeholderTextSize: TextUnit = TypeScale.detail
 }

@@ -3,6 +3,10 @@ package com.otusfoss.core.designsystem.mail.compose.elements
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -16,14 +20,17 @@ import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrameStyle
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLayout
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeRight
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.people.SenderTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * The address a message is sent from as a pill: its [avatar], the [address], which ends with an
- * ellipsis past [labelMaxWidth], and a down chevron, since tapping it opens the choice. The
- * chevron points up while what it opens is [expanded]. Screen readers read [description].
+ * The address a message is sent from as a pill: its [avatar], the [address], which fades out past
+ * [labelMaxWidth], and a down chevron, since tapping it opens the choice. With [Dp.Infinity] the
+ * address takes the width the row leaves it instead, so [modifier] must then bound the pill, as a
+ * weight in a row does. The chevron points up while what it opens is [expanded]. Screen readers
+ * read [description].
  */
 @Composable
 public fun AddressPill(
@@ -44,12 +51,19 @@ public fun AddressPill(
         layout = ChipLayout(avatarFirst = true),
     ) {
         avatar()
+        var clipped by remember(address) { mutableStateOf(false) }
         Text(
             address,
-            Modifier.widthIn(max = labelMaxWidth),
+            if (labelMaxWidth == Dp.Infinity) {
+                Modifier.weight(1f, fill = false).fadeRight(clipped)
+            } else {
+                Modifier.widthIn(max = labelMaxWidth).fadeRight(clipped)
+            },
             style = panelTextStyle().copy(color = Color.Unspecified),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            onTextLayout = { clipped = it.hasVisualOverflow },
         )
         Symbol(if (expanded) Res.drawable.symbol_expand_less else Res.drawable.symbol_expand_more)
     }

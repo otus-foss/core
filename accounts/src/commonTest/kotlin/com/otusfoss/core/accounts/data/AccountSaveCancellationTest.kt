@@ -1,11 +1,10 @@
 package com.otusfoss.core.accounts.data
 
 import com.otusfoss.core.accounts.domain.JmapAccountDraft
-import com.otusfoss.core.accounts.testing.MailService
 import com.otusfoss.core.accounts.testing.TestLifecycle
+import com.otusfoss.core.accounts.testing.accountRepository
 import com.otusfoss.core.accounts.testing.stalwartLike
 import com.otusfoss.core.jmap.JmapClient
-import com.otusfoss.core.jmap.JmapConnections
 import com.otusfoss.core.jmap.login.InMemoryLoginStore
 import com.otusfoss.core.jmap.login.JmapLogin
 import com.otusfoss.core.jmap.login.LoginStore
@@ -35,7 +34,7 @@ class AccountSaveCancellationTest {
                 },
             )
         val lifecycle = TestLifecycle(onConnected = { changed += it })
-        return JmapAccountRepository(client, JmapConnections(client, store), store, MailService, listOf(lifecycle))
+        return client.accountRepository(store, lifecycles = listOf(lifecycle))
     }
 
     @Test

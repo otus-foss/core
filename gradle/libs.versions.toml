@@ -72,6 +72,7 @@ otus-accounts = { module = "com.otusfoss.core:accounts" }
 otus-jmap-push = { module = "com.otusfoss.core:jmap-push" }
 otus-jscontact = { module = "com.otusfoss.core:jscontact" }
 otus-jmap-contacts = { module = "com.otusfoss.core:jmap-contacts" }
+otus-jmap-calendars = { module = "com.otusfoss.core:jmap-calendars" }
 
 # Gradle plugins that build-logic's convention plugins apply.
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }

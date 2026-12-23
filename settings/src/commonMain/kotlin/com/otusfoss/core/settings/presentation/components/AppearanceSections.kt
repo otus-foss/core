@@ -2,6 +2,7 @@ package com.otusfoss.core.settings.presentation.components
 
 import androidx.compose.runtime.Composable
 import com.otusfoss.core.dateformat.DateFormatPreference
+import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.dateformat.currentDateLocaleIdentifier
 import com.otusfoss.core.dateformat.currentLocalDate
 import com.otusfoss.core.designsystem.resources.Res
@@ -18,7 +19,6 @@ import com.otusfoss.core.settings.presentation.AnimationSettingsState
 import com.otusfoss.core.settings.presentation.DateFormatSettingsState
 import com.otusfoss.core.settings.presentation.FontSettingsState
 import com.otusfoss.core.settings.presentation.ThemeSettingsState
-import com.otusfoss.core.settings.presentation.dateFormatExample
 import com.otusfoss.core.settings.presentation.options
 import com.otusfoss.core.settings.presentation.themeTitle
 import kotlinx.datetime.LocalDate
@@ -169,3 +169,9 @@ private val AnimationSpeed.detail: String?
 /** The pattern as its value button shows it; the device setting is shortened so it fits. */
 private val DateFormatPreference.shortLabel: String
     get() = if (this == DateFormatPreference.DeviceLocale) "Device" else patternLabel
+
+private fun dateFormatExample(
+    preference: DateFormatPreference,
+    localeIdentifier: String,
+    today: LocalDate,
+): String = DateFormatter(preference, localeIdentifier).format(today)

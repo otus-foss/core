@@ -10,8 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -24,21 +22,19 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * Up to [ControlTokens.CHIP_AVATAR_LIMIT] overlapping avatars, each outlined in [ring] so the one
  * below shows where it starts, then an optional 14 sp `text2` [label], such as a first name or
- * "+3". With a [description], screen readers read it in place of the avatars and label. Larger
- * avatars of [size] overlap in proportion.
+ * "+3". Larger avatars of [size] overlap in proportion.
  */
 @Composable
 internal fun AvatarStack(
     avatars: List<ChipAvatar>,
     modifier: Modifier = Modifier,
     label: String? = null,
-    description: String? = null,
     ring: Color = OtusColors.bgRegular,
     size: Dp = Sizes.iconSize,
 ) {
     val overlap = ControlTokens.chipAvatarOverlap * (size / Sizes.iconSize)
     Row(
-        description?.let { modifier.semantics(mergeDescendants = true) { contentDescription = it } } ?: modifier,
+        modifier,
         horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {

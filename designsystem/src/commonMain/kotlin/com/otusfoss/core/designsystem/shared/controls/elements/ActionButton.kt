@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
@@ -28,7 +27,6 @@ public fun ActionButton(
     modifier: Modifier = Modifier,
     primary: Boolean = false,
     enabled: Boolean = true,
-    contentPadding: Dp = SheetTokens.inset,
     labelContent: (@Composable () -> Unit)? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
@@ -55,7 +53,7 @@ public fun ActionButton(
         Box(
             Modifier
                 .heightIn(min = Sizes.touchTarget)
-                .padding(horizontal = contentPadding, vertical = Spacing.iconGap),
+                .padding(horizontal = SheetTokens.inset, vertical = Spacing.iconGap),
             contentAlignment = Alignment.Center,
         ) {
             if (labelContent == null) {

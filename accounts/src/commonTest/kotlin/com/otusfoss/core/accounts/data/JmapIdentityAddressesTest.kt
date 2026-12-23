@@ -5,10 +5,10 @@ import com.otusfoss.core.accounts.domain.ConnectOutcome
 import com.otusfoss.core.accounts.domain.JmapAccountDraft
 import com.otusfoss.core.accounts.testing.MailService
 import com.otusfoss.core.accounts.testing.STALWART_SESSION
+import com.otusfoss.core.accounts.testing.accountRepository
 import com.otusfoss.core.accounts.testing.stalwartLike
 import com.otusfoss.core.jmap.JmapCapability
 import com.otusfoss.core.jmap.JmapClient
-import com.otusfoss.core.jmap.JmapConnections
 import com.otusfoss.core.jmap.login.InMemoryLoginStore
 import com.otusfoss.core.jmap.login.JmapLogin
 import io.ktor.client.engine.mock.MockEngine
@@ -42,8 +42,7 @@ class JmapIdentityAddressesTest {
         service: AccountService = MailService,
     ): JmapAccountRepository {
         store.save(login, "secret")
-        val client = JmapClient(engine)
-        return JmapAccountRepository(client, JmapConnections(client, store), store, service)
+        return JmapClient(engine).accountRepository(store, service)
     }
 
     @Test

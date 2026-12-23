@@ -1,0 +1,2 @@
+- Design system: `SheetTokens.titleSize` is 18 sp instead of 22 sp, so sheets with a close button, date and time pickers, and dialogs match the other sheet titles.
+- Design system: dialogs are at most 340 dp wide with semibold titles, and `ConfirmDialog` messages use `TypeScale.label`.

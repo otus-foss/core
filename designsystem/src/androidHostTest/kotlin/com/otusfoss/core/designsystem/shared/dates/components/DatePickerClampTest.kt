@@ -10,7 +10,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
-import com.otusfoss.core.designsystem.shared.dates.components.MonthYearPicker
+import com.otusfoss.core.dateformat.DateFormatPreference
+import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -20,9 +21,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w412dp-h892dp-xxhdpi")
+@Config(qualifiers = "w412dp-h892dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
 class DatePickerClampTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val today = LocalDate(2026, 10, 4)
@@ -59,6 +62,19 @@ class DatePickerClampTest {
         choose("Day", "30")
         compose.onNodeWithText("Go").performClick()
         compose.runOnIdle { assertEquals(LocalDate(2026, 9, 30), confirmed) }
+    }
+
+    @Test
+    fun aRangeFromTodayOffersNoPastDayOfThisMonth() {
+        val dates = DateFormatter(DateFormatPreference.YearMonthDayDashes)
+        compose.setContent {
+            OtusTheme { DateRangePicker(null, null, dates, RangeDays.FromToday, LocalDate(2026, 10, 30)) { _, _ -> } }
+        }
+        compose.onNodeWithText("November 2026").performClick()
+        choose("Month", "October")
+        choice("Day", "30").assertExists()
+        choice("Day", "1").assertDoesNotExist()
+        choice("Day", "29").assertDoesNotExist()
     }
 
     private fun showPicker(

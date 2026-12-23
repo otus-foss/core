@@ -2,21 +2,18 @@ package com.otusfoss.core.designsystem.shared.selection.components
 
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SaveOnDoneChoiceSheetScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
@@ -52,7 +49,7 @@ class SaveOnDoneChoiceSheetScreenshotTest {
         }
         compose.onNodeWithText("Slate").performClick()
         assertTrue(saved.isEmpty(), "Picking saves nothing: $saved")
-        compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithContentDescription("Done").performClick()
         compose.waitForIdle()
         assertEquals(listOf("Slate"), saved)
     }
@@ -78,7 +75,7 @@ class SaveOnDoneChoiceSheetScreenshotTest {
         }
         compose.onNodeWithText("Slate").performClick()
         restoration.emulateSavedInstanceStateRestore()
-        compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithContentDescription("Done").performClick()
         compose.waitForIdle()
         assertEquals(listOf(Theme("Slate")), saved)
     }

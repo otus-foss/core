@@ -4,21 +4,59 @@ The `designsystem` module (`com.otusfoss.core.designsystem`, artifact `com.otusf
 Otus theme, elements, and components. It moved here from mail in version 0.2.0. Elements and
 components take values and callbacks; they own no ViewModels, navigation, networking, or storage.
 `HtmlView` is the one exception: with `loadRemote`, its web view fetches the images, styles, and
-fonts the document names. Without it, the platform also blocks every web request beneath the
+fonts the document names, `http:` addresses over `https:` too. Without it, the platform also blocks every web request beneath the
 document's Content Security Policy: `blockNetworkLoads` on Android, a content rule list on iOS. On
 iOS each view keeps cookies and cache in memory only. Whatever the setting, the document's frames,
 plugins, and forms become inert elements, and its form controls are disabled, so a message opens
 no document of its own and sends nothing the user types. Without `loadRemote`, and with
 `onShowRemote`, each remote image shows as a dashed placeholder of its size, and a tap on one runs
 `onShowRemote`. The placeholder link carries a key
-made for each render, so a link in the message cannot fake it. A `HtmlQuote` folds under the body
-in a `<details>` element, so it unfolds without scripts; the body is sealed first, so an element
-it leaves open, such as `<style>` or `<a>`, cannot swallow or wrap the fold. `HtmlView` prepares
+made for each render, so a link in the message cannot fake it. With `localImages`, the view shows
+remote images from the device and never loads remote content, whatever `loadRemote` says: a cached
+image loads from an `otus-image://<render key>/<index>` address, which the policy's `img-src`
+allows beside `data:`, and which `shouldInterceptRequest` on Android and a `WKURLSchemeHandler` on
+iOS serve from `LocalImages.read`, only as a JPEG, PNG, GIF, WebP, or AVIF image with bytes. Every
+answer carries `Cache-Control: no-store`, and Android's view of such a page uses `LOAD_NO_CACHE`;
+iOS views keep their data in memory only, so neither engine writes an unencrypted copy of an image.
+`blockNetworkLoads` stays on: WebView asks `shouldInterceptRequest` before it limits a request to
+the cache. On Android every other request but the document's own `data:`, `about:`, and `blob:`
+gets an empty refusal. The iOS content rule list blocks only web schemes, and a page with local
+images stays empty if the list fails to compile. Images lose their `srcset` and `sizes`, and
+`<source>` elements become inert, so no alternate loads. An image whose download is still queued
+or failed shows a placeholder that says "Image downloading" or "Image unavailable", with a dotted
+or solid border and its own mark; one never queued shows the blocked placeholder. Only a failed or
+blocked one links to `onShowRemote`. `shownImageAddresses` gives the addresses the states are
+keyed by, from the same scan the view uses, so an app asks about exactly the images the page
+shows. Only a change of the images' states builds the page again; on Android the new view returns
+to the last scroll position of the same document. The bottom of `insets` is not part of the document,
+so what floats over the message's end can open, close, or grow without building the page. iOS sets
+it as the scroll view's content inset. Android's web view has no inset, so the document keeps 480
+CSS pixels of room under itself, more on a page wider than the view, which zooms out to fit. The
+view is measured taller than its bounds, and clipped, by the part of that room nothing floats in,
+at the scale the page is zoomed to. A document sized to the viewport's height therefore sees the
+taller view. A `HtmlQuote` folds under the body in a `<details>` element, so it unfolds without
+scripts; the body is sealed first, so an element it leaves open, such as `<style>` or `<a>`, cannot
+swallow or wrap the fold. `HtmlView` prepares
 the page on a background thread, and shows nothing in its place until the first page is ready.
 The preparation reads the sender's markup in one linear scan, as a browser tokenizes it, rather
 than with regular expressions that could backtrack, so no message can stall or crash it. Only real
 tags count: an `<img>` or a `color` attribute inside a comment, a style sheet, or an attribute
 value is left alone.
+
+Each link that leaves the page carries a mark of its render at the end of its address, after a `#`,
+since the web view reports a tapped or held link only by its address. `HtmlView` takes the mark off
+and hands over an `HtmlLink`: the address as the browser engine resolved it, and the text the link
+shows. A null text means the scan did not see the link, as in a `<style>` inside an `<svg>`, or that
+a part its inline style or `hidden` attribute hides may show after all, so the caller should treat it
+with care. A hold goes to `onHoldLink` for web links only. Android gives the
+platform's long-press haptic; on iOS the hold replaces WebKit's own menu, whose preview would open
+the link. `LinkSheet` and `LinkWarningSheet` show a link's address with its site in bold.
+
+A page wider than the screen shrinks to fit, down to `MIN_FIT_ZOOM`, and scrolls sideways below that.
+The room `HtmlView` leaves for the header and the bar grows by as much as the page shrinks, so
+both stay clear. Only a table that needs the width or fixed sizes make a page wide: a long word in a
+link breaks instead.
+
 The user picks one of four themes; the app can generate one from a hue. Changing any single color saves a custom
 theme. The Otus theme with Otus blue is the palette recorded in [mail design foundations](suite/mail-design.md). See
 [decision 0014](decisions/0014-user-themes.md).
@@ -42,7 +80,7 @@ dependency rules.
 | `shared/filters` | The filter panel and its rows |
 | `shared/folders` | Folder glyphs, paths, stacks, and color swatches |
 | `shared/input` | Text fields and search fields |
-| `shared/overlays` | Sheets (`SheetFrame`, `ListSheet`, `InputSheet`), dialogs, menus, and popup placement |
+| `shared/overlays` | Sheets (`SheetFrame`, `ListSheet`, `InputSheet`), dialogs, menus, the preview of a held row, and popup placement |
 | `shared/pages` | Page scaffolds, slides, insets, and pinned chrome |
 | `shared/panels` | The context panel, its search, stages, and the grown panel |
 | `shared/people` | Avatars, person chips, pills, and rows |
@@ -56,12 +94,13 @@ dependency rules.
 | `mail/brand` | Mail's app icon |
 | `mail/compose` | Compose fields, rich text, the formatting and image bars, and the From pill |
 | `mail/folders` | Folder rows, rules, hints, destination pills, and folder symbols |
-| `mail/inbox` | The compact conversation row |
+| `mail/inbox` | The compact conversation row and the header of its preview |
 | `mail/launch` | Mail's launch animation and its art |
 | `mail/quickview` | The quick view's modules |
 | `mail/read` | Read view strips, quotes, threads, and `HtmlView` |
 | `mail/read/html` | Plain Kotlin: the HTML scanner, sanitizer, quote folds, and CSP pieces `HtmlView` uses |
 | `mail/sidebar` | Mailbox tiles and the Pinned tile editor |
+| `mail/subscriptions` | A mailing list's row on the Subscriptions page |
 | `theme` | `OtusTheme`; `colors`, `motion`, `brand`, `shapes`, `typography`, and `tokens.<family>` |
 
 A part moves from `mail/` to `shared/` when a second app needs it, not before. Shared code never
@@ -77,7 +116,8 @@ token objects, never a token object named after another screen.
   `iconGap` (4 dp), and `inlineGap` (6 dp, between chips or an avatar and a name). A feature
   token that means one of these roles is defined as it, such as `SheetTokens.inset = Spacing.gutter`.
 - **Sizes.** `theme/tokens/core/Sizes.kt` has the touch target (48 dp), icon (20 dp), border
-  (1 dp), chip (36 dp), compact row (36 dp), and edge fade (24 dp).
+  (1 dp), chip (36 dp), compact row (36 dp), and edge fade (24 dp). `Modifier.fadeEdges` applies
+  the edge fade to a column that scrolls between fixed parts, such as a sheet's title and button.
 - **Type.** `theme/typography/TypeScale.kt` has five roles: `title` (20 sp), `body` (16 sp, the
   size of `panelTextStyle`), `label` (14 sp), `detail` (12 sp), and `badge` (11 sp). A secondary
   line under a title is `detail` on every surface.
@@ -98,9 +138,9 @@ down for that, and code that draws its own rounded rectangles caps the radius it
 
 | Step | Radius | For |
 | --- | --- | --- |
-| `tiny` | 4 dp | The ends of a date range |
+| `tiny` | 4 dp | Where grouped entry cards meet |
 | `small` | 8 dp | Compact chips and sketch bars |
-| `chip` | 10 dp | Chips, value buttons, and tokens |
+| `chip` | 10 dp | Chips, value buttons, tokens, and the ends of a date range |
 | `button` | 15 dp | Search fields and cards inside cards |
 | `panel` | 16 dp | The control panel and the panels that grow out of it |
 | `row` | 18 dp | Rows and cards inside pages, menus, and sheets |
@@ -114,7 +154,8 @@ parameter only when a caller needs it.
 
 - **Sheet or popup.** Tasks and choices open a sheet. A popup is only for a warning or an
   irreversible confirmation (`ConfirmDialog`, `Confirmation`).
-- **Sheets.** `SheetFrame` is the one sheet chrome: a title with Done, or with `closeButton` a ✕
+- **Sheets.** `SheetFrame` is the one sheet chrome: a title with a check for Done (or its label
+  with `doneIcon = null`, such as Undo), or with `closeButton` a ✕
   and the confirm button at the bottom. `ListSheet` adds a search slot and Clear for sheets that
   list things, whose list may end with a `SheetFootnote`. `ChoiceSheet` picks one option, at once or on Done with `saveOnDone`.
 - **Rows that pick.** `PickRow` with a `PickMark` (radio, checkbox, check, check circle, or card) is
@@ -124,7 +165,9 @@ parameter only when a caller needs it.
   `OptionsItem.Action` whether the entry opens a page.
 - **Popups.** Menus, dropdowns, tooltips, and the quick action bar place themselves through
   `PopupPlacement.kt`, which keeps them inside the window.
-- **Dismissing.** Sheets, panel sheets, and toasts close by one `DismissRule`: past a distance or
+- **Previews.** `PreviewOverlay` shows a held row's item over its list, with its actions in a menu.
+  A tap on its card opens the item, so nothing inside the card takes taps of its own.
+- **Dismissing.** Sheets, previews, panel sheets, and toasts close by one `DismissRule`: past a distance or
   faster than a fling.
 - **Chips.** `Chip` is the one selectable chip. Its `ChipStyle` sets how it toggles (`ChipRole`)
   and its fill (`ChipLook.Raised` sits on a `bgDark` surface); a `ChipLabel` can carry a prefix and
@@ -245,16 +288,28 @@ converts them into drawables. Change the SVG, or an `AccentPreset` color, and ru
   owl and envelope scaled into the 66 dp safe circle, and the full square icon before that. A
   launcher icon cannot follow the theme, so all but Chrome sit on `otus_brand_background`,
   the Otus theme's `bgDark`. A host test checks every preset and style has one.
-- The pride icons paint the owl and envelope in a flag's stripes. `otus_mail_icon_chrome` is the
-  owl as polished metal on a white tile, with its foreground as WebP at each density, because a
-  vector cannot shade metal. `tools/brand_drawables.py` does not make these five; they are
-  committed as they are.
+- The pride icons paint the owl and envelope in a flag's stripes from `PRIDE_FLAGS` in
+  `tools/brand_drawables.py`. `otus_mail_icon_chrome` is the owl as polished metal on a white tile,
+  with its foreground as WebP at each density, because a vector cannot shade metal; those chrome
+  assets are committed as they are.
 - `brand_mail_icon_<name>` are Compose copies of the launcher icons' foregrounds. `MailAppIcon`
   draws one in a rounded square, as the App icon setting's grid shows them.
+- `SidebarOwl` stacks the animated beak, glancing eyes, glints, and happy smile arcs over one body
+  drawable (`brand_owl_body`, `brand_owl_body_<flag>`, or `brand_owl_body_chrome`), so every
+  `AppIconStyle` shares the same idle and tap-to-smile animation. `brand_owl_body_chrome.png` is
+  committed as a shaded raster asset alongside `otus_mail_icon_chrome`'s WebPs, paired with vector
+  chrome eye glints (`brand_owl_glint_left_chrome.xml` and `brand_owl_glint_right_chrome.xml`).
+- `tools/brand_drawables.py` generates `brand_owl_body_<flag>.xml` for each flag in `PRIDE_FLAGS`
+  and converts any custom `designsystem/brand/otus-sidebar-owl-<name>.svg` color variation
+  (stripping facial features and clipping fills, shapes, or gradients to the owl silhouette) into
+  `brand_owl_body_<name>.xml`. Exposing a new style in the UI also requires adding an
+  `AppIconStyle` entry, mapping it in `SidebarOwl.kt`, `MailAppIcon.kt`, and `AppIconSetting.kt`,
+  and adding its launcher icon (checked by `AppIconResourcesTest`).
 
-`AppIconStyle` picks the icon. `Accent` colors the owl `accentRegular`, and the pride icons keep it
-for the launch animation. `Monochrome` and `Chrome` use `text1`. `AccentPreset.closest` picks the
-icon for a custom accent.
+`AppIconStyle` picks the icon and colors the sidebar owl. `Accent` colors the owl `accentRegular`,
+and `Monochrome` uses `text1` with `bgDark` features so it stays legible on light and dark themes.
+`Chrome` renders the shaded chrome body with metallic eye glints, and the pride styles paint the
+body in their flag's stripes. `AccentPreset.closest` picks the launcher icon for a custom accent.
 
 `MailLaunch` plays the launch animation in the current theme: the owl and envelope in the style's
 color, and the background and dark details in `bgDark`. It starts with the play-once version.

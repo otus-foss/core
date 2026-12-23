@@ -6,7 +6,7 @@ import com.otusfoss.core.jmap.NewPushSubscription
 import com.otusfoss.core.jmap.PushSubscriptionGetMethod
 import com.otusfoss.core.jmap.PushSubscriptionSetMethod
 import com.otusfoss.core.jmap.SetResult
-import com.otusfoss.core.json.types.toUtcDate
+import com.otusfoss.core.json.types.toUtcDateSeconds
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -140,9 +140,9 @@ internal class ServerSubscription(
     private fun age(record: PushRecord): Duration =
         record.since?.let(Instant::parseOrNull)?.let { clock.now() - it } ?: Duration.INFINITE
 
-    private fun now(): String = utcDate(clock.now())
+    private fun now(): String = clock.now().toUtcDateSeconds()
 
-    private fun expiry(): String = utcDate(clock.now() + LIFETIME)
+    private fun expiry(): String = (clock.now() + LIFETIME).toUtcDateSeconds()
 
     private companion object {
         const val CREATION = "push"
@@ -157,8 +157,5 @@ internal class ServerSubscription(
         val VERIFY_WITHIN: Duration = 1.hours
     }
 }
-
-/** A UTCDate in whole seconds, such as `2026-10-14T08:00:00Z`. */
-private fun utcDate(instant: Instant): String = Instant.fromEpochSeconds(instant.epochSeconds).toUtcDate()
 
 private fun JsonObject.stringOf(key: String): String? = (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content

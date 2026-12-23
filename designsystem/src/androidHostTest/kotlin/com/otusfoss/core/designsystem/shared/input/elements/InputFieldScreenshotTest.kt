@@ -8,13 +8,9 @@ import com.otusfoss.core.designsystem.screenshot.screenshot
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class InputFieldScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
@@ -77,6 +73,19 @@ class InputFieldScreenshotTest {
                 note = InputNote("This doesn't look like a server address.", valid = false),
                 kind = InputKind.Url,
             )
+        }
+
+    @Test
+    fun multilineEmpty() =
+        compose.screenshot("multiline_field_empty") {
+            MultilineField("Message", "", {}, WIDTH, placeholder = "Write your reply")
+        }
+
+    @Test
+    fun multilineFilled() =
+        compose.screenshot("multiline_field_filled") {
+            val text = "Thanks for your mail. I'm away until November 13.\n\nIf it can't wait, call the office.\n\nAda"
+            MultilineField("Message", text, {}, WIDTH)
         }
 
     private companion object {

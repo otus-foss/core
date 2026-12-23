@@ -10,10 +10,12 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -21,7 +23,8 @@ import kotlin.test.assertTrue
 
 /** The panel's stops: where a drag settles, a fling's next stop, opening straight to a stop, and moved stops. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(qualifiers = ROBOLECTRIC_DEFAULT_DEVICE)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
 class PanelExpansionTest {
     @get:Rule
     val compose = createComposeRule()
@@ -124,6 +127,19 @@ class PanelExpansionTest {
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         assertAt(1, 200.dp)
+    }
+
+    @Test
+    fun aStopMeasuredAsThePanelArrivesIsStillReached() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                expansion = rememberPanelExpansion(stops)
+                if (expansion.height >= QUICK.value) stops = listOf(150.dp, FILTERS)
+            }
+        }
+        compose.runOnIdle { expansion.expandTo(1) }
+        compose.waitForIdle()
+        assertAt(1, 150.dp)
     }
 
     @Test

@@ -31,10 +31,7 @@ class JmapAccountCapabilityTest {
     ): Sieve? = accountCapability(accountId, capability, Sieve.serializer())
 
     private fun session(maxSizeScript: JsonPrimitive): JmapSession =
-        JmapSession(
-            sessionUrl = "https://mail.example.org/jmap/session",
-            apiUrl = "https://mail.example.org/jmap/",
-            username = "ada@example.org",
+        testSession(
             capabilities = setOf(JmapCapability.CORE, JmapCapability.SIEVE),
             accounts =
                 mapOf(
@@ -48,8 +45,5 @@ class JmapAccountCapabilityTest {
                                 mapOf(JmapCapability.SIEVE to JsonObject(mapOf("maxSizeScript" to maxSizeScript))),
                         ),
                 ),
-            primaryAccounts = emptyMap(),
-            state = "s1",
-            trustedOrigins = setOf("https://mail.example.org:443"),
         )
 }

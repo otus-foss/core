@@ -94,11 +94,6 @@ public fun interface AvatarDomainResolver {
     public suspend fun resolve(host: String): String?
 }
 
-public fun interface DomainIconSource {
-    /** Optional public icon cache. Receives a hostname, never an email address or credentials. */
-    public suspend fun icon(domain: String): AvatarImage?
-}
-
 /**
  * Case-insensitive, because real mail servers treat `John@` and `john@` as one mailbox. Dots and plus
  * tags stay: removing them would merge different people's addresses.

@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.shared.selection.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -15,10 +16,12 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
@@ -28,6 +31,8 @@ import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedb
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.designsystem.theme.colors.OtusAlpha
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
@@ -117,9 +122,8 @@ private fun PickDetail(text: String) {
 
 /**
  * The frame of a [PickRow] for rows whose text is not a plain title: the [leading] slot, the
- * [content] column, an optional [trailing] slot, and the [mark] at the end, or first when
- * [PickMark.atStart]. [modifier] sets the row's least height, and [verticalPadding] keeps a tall
- * row's text off its edges.
+ * [content] column, an optional [trailing] slot, and the [mark] at the end. [modifier] sets the
+ * row's least height, and [verticalPadding] keeps a tall row's text off its edges.
  */
 @Composable
 internal fun PickRowFrame(
@@ -133,24 +137,23 @@ internal fun PickRowFrame(
 ) {
     val interactions = remember { MutableInteractionSource() }
     val card = mark.style == PickStyle.Card
-    val shape: Shape = if (card) SmoothCornerShape(SheetTokens.rowRadius) else RectangleShape
+    val shape: Shape = if (card) SmoothCornerShape(SheetTokens.rowRadius) else LocalPickRowShape.current
     Row(
         modifier
             .fillMaxWidth()
             .pick(mark, onClick, interactions)
             .alpha(if (onClick != null) 1f else OtusAlpha.DISABLED)
             .clip(shape)
-            .cardFill(card, mark.selected)
+            .background(selectionFill(mark))
             .controlPressFeedback(interactions, shape)
             .padding(horizontal = if (card) SheetTokens.gap else SheetTokens.inset, vertical = verticalPadding),
         horizontalArrangement = Arrangement.spacedBy(SheetTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (mark.atStart) PickMarkView(mark)
         leading?.invoke()
         Column(Modifier.weight(1f), content = content)
         trailing?.invoke()
-        if (!mark.atStart) PickMarkView(mark)
+        PickMarkView(mark)
     }
 }
 
@@ -169,15 +172,27 @@ private fun Modifier.pick(
         }
     }
 
-private fun Modifier.cardFill(
-    card: Boolean,
-    selected: Boolean,
-): Modifier = if (card) background(if (selected) OtusColors.selectedFill else OtusColors.bgDark) else this
+/**
+ * The shape of a [PickStyle.Fill] or [PickStyle.CheckCircle] row's fill: square where a card
+ * clips the rows, as in a [ChoiceSheet], and rounded where rows stand alone, as in a [Dropdown].
+ */
+internal val LocalPickRowShape = staticCompositionLocalOf<Shape> { RectangleShape }
+
+/** The row's fill for [mark], easing to the new one when the choice moves. */
+@Composable
+private fun selectionFill(mark: PickMark): Color {
+    val target =
+        when {
+            mark.style == PickStyle.Card && !mark.selected -> OtusColors.bgDark
+            mark.style == PickStyle.CheckCircle || !mark.selected -> Color.Transparent
+            else -> OtusColors.selectedFill
+        }
+    return animateColorAsState(target, motionTween(MotionSpeed.Fast)).value
+}
 
 /** A row's least height for its style: a [PickStyle.Card] row is a touch target tall until it has a subtitle. */
 internal fun PickStyle.rowHeight(hasSubtitle: Boolean): Dp =
     when (this) {
-        PickStyle.Mark -> SheetTokens.rowHeight
-        PickStyle.CheckCircle, PickStyle.Check -> PickTokens.optionHeight
+        PickStyle.CheckCircle, PickStyle.Fill -> PickTokens.optionHeight
         PickStyle.Card -> if (hasSubtitle) SheetTokens.rowHeight else Sizes.touchTarget
     }

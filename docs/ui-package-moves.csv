@@ -21,8 +21,6 @@ com.otus.designsystem.components.BarContext,com.otus.designsystem.shared.actionb
 com.otus.designsystem.components.BarEntry,com.otus.designsystem.shared.actionbar.components.BarEntry
 com.otus.designsystem.components.BarGeometry,com.otus.designsystem.shared.actionbar.components.BarGeometry
 com.otus.designsystem.components.BarMenu,com.otus.designsystem.shared.actionbar.components.BarMenu
-com.otus.designsystem.components.BarMinimized,com.otus.designsystem.shared.actionbar.components.BarMinimized
-com.otus.designsystem.components.BarMoreButton,com.otus.designsystem.shared.actionbar.components.BarMoreButton
 com.otus.designsystem.components.BarMorph,com.otus.designsystem.shared.actionbar.components.BarMorph
 com.otus.designsystem.components.BarNotice,com.otus.designsystem.shared.actionbar.components.BarNotice
 com.otus.designsystem.components.BarParts,com.otus.designsystem.shared.actionbar.components.BarParts
@@ -151,7 +149,6 @@ com.otus.designsystem.components.MailLaunch,com.otus.designsystem.mail.launch.co
 com.otus.designsystem.components.MailLaunchPlayback,com.otus.designsystem.mail.launch.components.MailLaunchPlayback
 com.otus.designsystem.components.MenuAction,com.otus.designsystem.shared.overlays.components.MenuAction
 com.otus.designsystem.components.MenuPopup,com.otus.designsystem.shared.overlays.components.MenuPopup
-com.otus.designsystem.components.MinimizedBar,com.otus.designsystem.shared.actionbar.components.MinimizedBar
 com.otus.designsystem.components.MonthNavigation,com.otus.designsystem.shared.dates.components.MonthNavigation
 com.otus.designsystem.components.MonthNavigationLabel,com.otus.designsystem.shared.dates.components.MonthNavigationLabel
 com.otus.designsystem.components.MonthYearPicker,com.otus.designsystem.shared.dates.components.MonthYearPicker
@@ -216,7 +213,6 @@ com.otus.designsystem.components.ReorderableTree,com.otus.designsystem.shared.re
 com.otus.designsystem.components.ReportClearance,com.otus.designsystem.shared.pages.components.ReportClearance
 com.otus.designsystem.components.ResizableImage,com.otus.designsystem.mail.compose.components.ResizableImage
 com.otus.designsystem.components.RichTextBody,com.otus.designsystem.mail.compose.components.RichTextBody
-com.otus.designsystem.components.RoundPrimary,com.otus.designsystem.shared.actionbar.components.RoundPrimary
 com.otus.designsystem.components.RowDensity,com.otus.designsystem.shared.rows.components.RowDensity
 com.otus.designsystem.components.RowEndIcons,com.otus.designsystem.mail.inbox.components.RowEndIcons
 com.otus.designsystem.components.RowFolderIcon,com.otus.designsystem.mail.inbox.components.RowFolderIcon

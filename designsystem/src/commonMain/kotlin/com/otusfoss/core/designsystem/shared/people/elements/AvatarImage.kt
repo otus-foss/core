@@ -40,15 +40,12 @@ internal fun rememberAvatarImage(
 
 private val decodedAvatars = DecodedAvatarCache()
 
-/** Decodes [bytes] off the main thread at most [maxSize] pixels on a side, such as a photo to preview. */
+/** Decodes [bytes] off the main thread at most `PREVIEW_DECODE_SIZE` pixels on a side, such as a photo to preview. */
 @Composable
-public fun rememberImage(
-    bytes: ByteArray?,
-    maxSize: Int = PREVIEW_DECODE_SIZE,
-): ImageBitmap? {
+public fun rememberImage(bytes: ByteArray?): ImageBitmap? {
     val image = remember(bytes) { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(bytes, maxSize) {
-        image.value = bytes?.let { withContext(Dispatchers.Default) { decodeImage(it, maxSize) } }
+    LaunchedEffect(bytes) {
+        image.value = bytes?.let { withContext(Dispatchers.Default) { decodeImage(it, PREVIEW_DECODE_SIZE) } }
     }
     return image.value
 }

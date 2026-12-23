@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.theme.motion
 
-import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -16,8 +15,8 @@ class MotionTest {
 
     @Test
     fun durationsRoundToTheNearestMillisecond() {
-        val base = Motion.millis(MotionSpeed.Fast)
-        assertEquals((base / SCALE_WITH_FRACTION).roundToInt(), Motion.millis(MotionSpeed.Fast, SCALE_WITH_FRACTION))
+        assertEquals(107, Motion.millis(MotionSpeed.Fast, scale = 1.5f), "160 / 1.5 = 106.67 rounds up")
+        assertEquals(171, Motion.millis(MotionSpeed.Normal, scale = 1.4f), "240 / 1.4 = 171.43 rounds down")
     }
 
     @Test
@@ -38,9 +37,5 @@ class MotionTest {
     @Test
     fun aScaleThatIsNotPositiveIsRejected() {
         assertFailsWith<IllegalArgumentException> { Motion.millis(MotionSpeed.Normal, scale = 0f) }
-    }
-
-    private companion object {
-        const val SCALE_WITH_FRACTION = 1.5f
     }
 }

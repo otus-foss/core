@@ -45,7 +45,6 @@ public data class Address(
 ) {
     internal object Serializer : JsContactSerializer<Address>(
         generatedSerializer(),
-        "Address",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -66,7 +65,6 @@ public data class AddressComponent(
 ) {
     internal object Serializer : JsContactSerializer<AddressComponent>(
         generatedSerializer(),
-        "AddressComponent",
         { it.extra },
         { value, extra -> value.copy(extra = extra) },
     )
@@ -81,7 +79,7 @@ public data class AddressComponent(
 public value class AddressComponentKind(
     public val value: String,
 ) {
-    /** The registered kinds, in RFC order (RFC 9553, section 3.7, table 10). */
+    /** Some registered kinds, in RFC order (RFC 9553, section 3.7, table 10). */
     public companion object {
         /** The room, suite number, or identifier. */
         public val Room: AddressComponentKind = AddressComponentKind("room")
@@ -121,12 +119,6 @@ public value class AddressComponentKind(
 
         /** The country name. */
         public val Country: AddressComponentKind = AddressComponentKind("country")
-
-        /** The cardinal direction or quadrant, such as `north`. */
-        public val Direction: AddressComponentKind = AddressComponentKind("direction")
-
-        /** A well-known feature that stands in for the street and number, such as `White House`. */
-        public val Landmark: AddressComponentKind = AddressComponentKind("landmark")
 
         /** The post office box number or identifier. */
         public val PostOfficeBox: AddressComponentKind = AddressComponentKind("postOfficeBox")

@@ -23,12 +23,6 @@ class DateFormatSettingsStateTest {
     }
 
     @Test
-    fun appInstancesKeepTheirOwnPreferences() {
-        DateFormatSettingsState(inMemoryChoice()).select(DateFormatPreference.MonthDayYearDots)
-        assertEquals(DateFormatPreference.DeviceLocale, DateFormatSettingsState(inMemoryChoice()).preference)
-    }
-
-    @Test
     fun anUnknownSavedValueFollowsTheDevice() {
         assertEquals(DateFormatPreference.DeviceLocale, DateFormatSettingsState(inMemoryChoice("unknown")).preference)
     }

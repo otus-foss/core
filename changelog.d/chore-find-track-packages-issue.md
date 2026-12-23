@@ -1,0 +1,3 @@
+- Add `ShipmentStrip` to show progress and the estimated arrival above the tracking number and Open tracking button. Tapping the rest of the card copies the number.
+- Add the `local_shipping` parcel symbol for tracking shortcuts.
+- Let `CompactRowText.quickUseDescription` name shortcuts for screen readers. The shortcut resizes as its label changes.
