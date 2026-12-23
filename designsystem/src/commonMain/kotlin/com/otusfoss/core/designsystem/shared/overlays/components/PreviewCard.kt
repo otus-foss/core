@@ -25,7 +25,9 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.offset
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -69,7 +71,7 @@ internal fun <T> PreviewCardSurface(
                     ).opensOnTap(onOpen)
                     .animateContentSize(motionTween()),
             ) {
-                if (card.lifts) return@Column card.header(item)
+                if (card.lifts) return@Column Box(Modifier.cutToCard()) { card.header(item) }
                 // Keyboards and screen readers open the item from its header; touches reach the whole card.
                 Box(
                     Modifier.fillMaxWidth().clickable(
@@ -85,6 +87,17 @@ internal fun <T> PreviewCardSurface(
         }
     }
 }
+
+/**
+ * Keeps a lifted row as wide as it is on its page, so its text stays where it is, and centers it in the
+ * narrower card.
+ */
+private fun Modifier.cutToCard(): Modifier =
+    layout { measurable, constraints ->
+        val overhang = PreviewTokens.rowOverhang.roundToPx()
+        val row = measurable.measure(constraints.offset(horizontal = overhang * 2))
+        layout(row.width - overhang * 2, row.height) { row.place(-overhang, 0) }
+    }
 
 /** Fades both edges into the card's color, by color since a web view cannot fade by its own opacity. */
 private fun Modifier.fadeCutEdges(): Modifier =

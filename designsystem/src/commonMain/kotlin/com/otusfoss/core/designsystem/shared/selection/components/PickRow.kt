@@ -138,7 +138,7 @@ internal fun PickRowFrame(
             Arrangement.spacedBy(if (mark.style == PickStyle.Check) SettingTokens.rowGap else SheetTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CompositionLocalProvider(LocalOnSelectedFill provides mark.fillsRow) {
+        CompositionLocalProvider(LocalOnSelectedFill provides (mark.fillsRow != LocalOnSelectedFill.current)) {
             leading?.invoke()
             Column(Modifier.weight(1f), content = content)
             trailing?.invoke()
@@ -172,13 +172,17 @@ internal val LocalPickRowShape = staticCompositionLocalOf<Shape> { RectangleShap
 private val PickMark.fillsRow: Boolean
     get() = selected && (style == PickStyle.Card || style == PickStyle.Fill)
 
-/** The row's fill for [mark], easing to the new one when the choice moves. */
+/**
+ * The row's fill for [mark], easing to the new one when the choice moves. In a menu, which is as gray
+ * as a selected row, the selected one is dark instead and the others have no card.
+ */
 @Composable
 private fun selectionFill(mark: PickMark): Color {
+    val inMenu = LocalOnSelectedFill.current
     val target =
         when {
-            mark.fillsRow -> OtusColors.selectedFill
-            mark.style == PickStyle.Card -> OtusColors.bgDark
+            mark.fillsRow -> if (inMenu) OtusColors.bgDark else OtusColors.selectedFill
+            mark.style == PickStyle.Card && !inMenu -> OtusColors.bgDark
             else -> Color.Transparent
         }
     return animateColorAsState(target, motionTween(MotionSpeed.Fast)).value

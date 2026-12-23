@@ -44,7 +44,6 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -98,7 +97,7 @@ internal fun MenuRows(
             .heightIn(max = MenuTokens.dropdownMaxHeight)
             .then(surface)
             .verticalScroll(rememberScrollState())
-            .padding(MenuTokens.inset),
+            .padding(MenuTokens.inset, MenuTokens.verticalInset),
     ) {
         actions.forEach { action ->
             MenuRow(action) {
@@ -145,10 +144,10 @@ internal fun MenuPopup(
 /** How large a menu starts as it grows from what opened it. */
 private const val START_SCALE = 0.85f
 
-/** The raised `bgDark` surface with a `bgLight` outline that every menu sits on. */
+/** The `bgLight` surface every menu sits on, one step up from the panel and the bar it opens over. */
 internal fun Modifier.menuSurface(): Modifier {
     val shape = SmoothCornerShape(MenuTokens.radius)
-    return background(OtusColors.bgDark, shape).strokeBorder(Sizes.borderWidth, OtusColors.bgLight, shape)
+    return background(OtusColors.bgLight, shape)
 }
 
 /** Calls [onPress] with the point of every press on the element, without taking the press from it. */
@@ -172,12 +171,12 @@ private fun MenuRow(
             .heightIn(min = Sizes.touchTarget)
             .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
             .controlPressFeedback(interactions, shape)
-            .padding(horizontal = MenuTokens.rowPadding),
+            .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset),
         horizontalArrangement = Arrangement.spacedBy(MenuTokens.iconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val icon = action.symbol
-        if (icon != null) Symbol(icon)
+        if (icon != null) Symbol(icon, size = MenuTokens.symbolSize)
         Text(action.label, style = panelTextStyle())
     }
 }

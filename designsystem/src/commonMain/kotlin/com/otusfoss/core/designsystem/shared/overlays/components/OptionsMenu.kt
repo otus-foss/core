@@ -3,10 +3,10 @@ package com.otusfoss.core.designsystem.shared.overlays.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -31,7 +31,6 @@ import com.otusfoss.core.designsystem.theme.DimsApp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
@@ -62,13 +61,14 @@ internal fun OptionsList(
     items: List<OptionsItem>,
     onDone: () -> Unit,
 ) {
-    Column {
+    // The panel around the rows already keeps `inset` from them.
+    Column(Modifier.padding(vertical = MenuTokens.verticalInset - MenuTokens.inset)) {
         items.forEach { item ->
             when (item) {
                 is OptionsItem.Action -> ActionOption(item, onDone)
                 is OptionsItem.Toggle -> ToggleOption(item)
                 is OptionsItem.Caption -> Caption(item.text, Modifier.listCaptionInset())
-                OptionsItem.Divider -> OptionsDivider()
+                OptionsItem.Divider -> Spacer(Modifier.height(MenuTokens.groupGap))
             }
         }
     }
@@ -102,27 +102,15 @@ private fun ToggleOption(item: OptionsItem.Toggle) {
     ) { ToggleSwitch(item.checked) }
 }
 
-/** The current choice: a `selectedFill` fill, rounded inside the menu, read as selected. */
+/** The current choice: a `bgDark` fill, which shows on the menu's `bgLight`, rounded inside the menu, read as selected. */
 private fun Modifier.currentChoice(current: Boolean): Modifier =
     if (current) {
         clip(SmoothCornerShape(MenuTokens.radius - MenuTokens.inset))
-            .background(OtusColors.selectedFill)
+            .background(OtusColors.bgDark)
             .semantics { selected = true }
     } else {
         this
     }
-
-/** The line between groups of options, inset like their rows. */
-@Composable
-internal fun OptionsDivider() {
-    Box(
-        Modifier
-            .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset, vertical = Spacing.iconGap)
-            .fillMaxWidth()
-            .height(Sizes.borderWidth)
-            .background(OtusColors.bgLight),
-    )
-}
 
 @Composable
 private fun OptionsRow(
@@ -135,16 +123,16 @@ private fun OptionsRow(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = Sizes.touchTarget + MenuTokens.inset * 2)
+            .heightIn(min = Sizes.touchTarget)
             .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset),
-        horizontalArrangement = Arrangement.spacedBy(MenuTokens.rowPadding),
+        horizontalArrangement = Arrangement.spacedBy(MenuTokens.iconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) Symbol(icon)
+        if (icon != null) Symbol(icon, size = MenuTokens.symbolSize)
         Column(Modifier.weight(1f)) {
             Text(label, style = panelTextStyle())
             if (detail != null) {
-                Text(detail, style = panelTextStyle(), color = OtusColors.text3, fontSize = MenuTokens.detailSize)
+                Text(detail, style = panelTextStyle(), color = OtusColors.text2, fontSize = MenuTokens.detailSize)
             }
         }
         trailing()

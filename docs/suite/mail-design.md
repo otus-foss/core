@@ -114,19 +114,18 @@ The spec times the primary's collapse into a context at 220 ms. On the device th
 at the user's request it runs at `MotionSpeed.Fast`, 160 ms. The context still fades in after 40%
 of the width animation.
 
-The supplied action bar spec arrived without its first section, which held the dimensions and
-API. Only two sizes come from its text: the 62 dp bar height and the 60 dp collapsed primary
-action. The other sizes in `ActionBarTokens` were measured from the spec's U2 image. They are app
-decisions, not verified Figma values, and no Figma frame for the bar has been inspected.
+The bar takes its height, its insets, and its text and symbol sizes from the version 2 designs, which
+use one bar for Mail and Calendar. The context's insets and overlaps are app decisions.
 
 | Property | Value |
 | --- | --- |
+| Inset from the screen's sides | 12 dp |
 | Gap between group and shell | 8 dp |
-| Corner radius | 30 dp |
+| Corner radius | 31 dp |
 | Group horizontal padding | 7 dp |
 | Gap between secondary slots | 2 dp |
-| Symbol size | 24 dp |
-| Label inset, without context | 20 dp |
+| Symbol size | 22 dp |
+| Label inset, without context | 22 dp |
 | Context inset | 12 dp |
 | Token size | 36 dp |
 | Gap after the token | 10 dp |
@@ -134,7 +133,7 @@ decisions, not verified Figma values, and no Figma frame for the bar has been in
 | Overlap of two avatars | 6 dp |
 | Ring around the count | 2 dp |
 | Date token radius | 14 dp |
-| Title text | 18 sp |
+| Title text | 16 sp |
 | Subtitle text | 14 sp |
 
 The main button with a context is a neutral shell with a colored round end. It shows a token on the
