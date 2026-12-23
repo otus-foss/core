@@ -15,7 +15,11 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 @Composable
 internal fun Modifier.controlSurface(shape: Shape): Modifier =
     when {
+        controlIsLight -> background(OtusColors.bgLight, shape)
         LocalOnSelectedFill.current -> background(OtusColors.bgDark, shape)
-        LocalOnSurface.current -> background(OtusColors.bgLight, shape)
         else -> raisedSurface(shape)
     }
+
+/** Whether a [controlSurface] is `bgLight` here, so that an avatar on it can take a color that shows. */
+internal val controlIsLight: Boolean
+    @Composable get() = LocalOnSurface.current && !LocalOnSelectedFill.current

@@ -3,12 +3,16 @@ package com.otusfoss.core.designsystem.theme.tokens.editing
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /** The page for writing a message, from the "Write" boards. */
 public object ComposeTokens {
     public val recipientRadius: Dp = CornerTokens.chip
+
+    /** Above and below the text of the message. */
+    public val bodyInset: Dp = Spacing.xs * 2
 
     /** The smaller line under an address in a dropdown of addresses. */
     public val detailSize: TextUnit = TypeScale.detail
@@ -37,6 +41,7 @@ public object ComposeTokens {
 
     /** A box of formatted text in a form, before what is written makes it grow. */
     public val textFieldMinHeight: Dp = 160.dp
+    public val textFieldInset: Dp = 14.dp
 
     /** The collapsed quote at the end of a reply. */
     public val quoteRadius: Dp = CornerTokens.chip
