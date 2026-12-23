@@ -23,7 +23,7 @@
 - Design system: `GroupRow` takes `valueTint`, a dot of that color before the value. A value that does
   not fit beside the label goes under it, onto a second line when it needs one, so large text no
   longer breaks words or cuts a time.
-- Design system: `Sizes.colorDot`, the size of a calendar's color dot.
+- Design system: `Sizes.colorDot`, the dot of a color before the name it belongs to in a line of text.
 - Design system: a text that fades out reads the way its own first letters do, so a Hebrew one shows
   its start and fades at the left, and it is right from its first frame. A last line in one script
   fades at its own end, such as an English one under Hebrew.
@@ -34,7 +34,3 @@
   where it is hidden. It follows its cursor, which the fade never covers, and a tap leaves the text
   under the finger.
 - Design system: `GroupRow` takes a null `onClick` for a row that does nothing, which is then no button.
-- Design system: a sheet's title stays clear of its header actions, such as beside a worded Save at a
-  large text size.
-- JMAP: `CalendarEvent/parse` names the calendars capability beside its own, without which Stalwart
-  refuses it. A `JmapMethod` whose capability extends another overrides `using`.

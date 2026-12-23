@@ -5,7 +5,8 @@
 This repository owns code that Otus Mail and Otus Calendar both use and that has no reason to
 differ between them. Each app keeps its own app-specific features and screens, app wiring, navigation graph,
 database instance, credentials, notifications, and release. Shared code does not give one app
-access to the other app's accounts or storage.
+access to the other app's accounts or storage. The one exception is a sign-in the user copies from one
+app to the other; see [decision 0023](decisions/0023-copy-sign-in.md).
 
 Move code here when the second app needs it or the user explicitly requests a suite extraction
 of existing behavior. The settings/account extraction followed that request. Calendar now consumes
@@ -57,7 +58,7 @@ module. Calendar consumes only `designsystem` so far. Both apps build Core from 
 | 10 | `json-types` | `jmap` and `jscontact` | RFC 3339 dates and PatchObject paths, the RFC 8620 conventions RFC 9553 reuses; only kotlinx.serialization, so `jscontact` needs no networking. See [JMAP](jmap.md). |
 | 11 | `storage` | Mail `core/preferences`, the four `*PreferenceStore`s, the stored-name digest | Key-value and string-map stores with Android and iOS implementations, `StoredChoice`, and `storedName`. See [shared features](shared-features.md#stored-choices). |
 | 12 | `avatar-ui` | `accounts` presentation | Avatar looks and the own-avatar editor, so `accounts` needs no `avatar`. See [avatars](avatar.md). |
-| 13 | `jmap-calendars` | New | JMAP Calendars (IETF draft) on `jmap`: calendars, events, participant identities, and parsing iCalendar files, consumed by Mail for invitations. See [JMAP features](suite/jmap-features.md#calendars). |
+| 13 | `jmap-calendars` | New | JMAP Calendars (IETF draft) on `jmap`: calendars, events and their edits, participant identities, free time, and parsing iCalendar files, consumed by Mail for invitations and by Calendar. See [calendars](calendars.md). |
 
 Later modules come from the roadmap issues once their APIs exist in one app and the second app
 needs them. Candidates are storage (SQLDelight drivers, migrations, blob files), sync cursors,

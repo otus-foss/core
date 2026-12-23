@@ -18,6 +18,7 @@ import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onSizeChanged
@@ -116,7 +119,8 @@ private fun RevealButton(
 /**
  * A single-line text field in an [inputFrame], read to screen readers as [description], with
  * [look]'s placeholder and icon, and with [onRemove], a ✕ at its end that removes the field. A
- * password field ends with a button that shows or hides what was typed.
+ * password field ends with a button that shows or hides what was typed. One that [startsFocused] takes
+ * the focus as it appears, with the cursor after its text.
  */
 @Composable
 internal fun InputBox(
@@ -126,6 +130,7 @@ internal fun InputBox(
     look: InputLook,
     modifier: Modifier = Modifier,
     onRemove: (() -> Unit)? = null,
+    startsFocused: Boolean = false,
 ) {
     val style = panelTextStyle()
     val password = look.kind == InputKind.Password
@@ -133,9 +138,12 @@ internal fun InputBox(
     var revealed by remember { mutableStateOf(false) }
     val text = rememberFieldText(value, onValueChange)
     val field = rememberFieldScroll(text.state, rememberScrollState(), ControlTokens.labelFade)
+    val focus = remember { FocusRequester() }
+    if (startsFocused) LaunchedEffect(focus) { focus.requestFocus() }
     val fieldModifier =
         modifier
             .fillMaxWidth()
+            .focusRequester(focus)
             .reportingTouches(field)
             .onFocusChanged { field.focused = it.isFocused }
             .semantics {

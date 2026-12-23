@@ -13,7 +13,7 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 | `Unfold`, `rememberUnfold`, `UnfoldingStripCard`, `LocalStripFramed`, `StripCard(frame)`, `InfoStrip(framed)`, `FirstFit`, `FolderStack`, `Modifier.holdsSpace` | `designsystem` | 2026-12-22 | `d500efba` | A strip that unfolded upward under a finger, and the parts that made room for it. |
 | `SheetPull`, `LocalSheetPull` | `designsystem` | 2026-12-22 | `d500efba` | Let a list inside a sheet pull the sheet open; only the unfolded thread strip used it. |
 | `ReadTokens` for the image banner, the thumbnails, the slim strip, the turn pill, and the unfolded lists, `StripTokens.chevronEnd` | `designsystem` | 2026-12-22 | `d500efba` | Sizes of the parts above. |
-| `BarAction.on`, `BarIconButton(on)`, `ActionBarTokens.onFillSize` | `designsystem` | 2026-12-22 | `d500efba` | A bar toggle's state, drawn as a fill behind its symbol; Mail's zen mode was the only toggle. |
+| `BarIconButton(on)`, `ActionBarTokens.onFillSize` | `designsystem` | 2026-12-22 | `d500efba` | A bar toggle's state, drawn as a fill behind its symbol; Mail's zen mode was the only toggle. `BarAction.on` stays for words in the bar, such as Calendar's answers. |
 | `mail.attachments.elements.FilesPill`, `filesPillWidth` | `designsystem` | 2026-11-29 | `2c653c67` | An older copy of the files pill and the width it reserved; `mail.attachments.components.FilesPill` is the one apps draw. |
 | `SidebarCount` | `designsystem` | 2026-11-29 | `2c653c67` | Forwarded to `SidebarDetail`, which apps now call directly. |
 | `InboxTokens.itemGap`, `ControlTokens.progressSize`, `ControlTokens.progressStroke` | `designsystem` | 2026-11-29 | `2c653c67` | Tokens that no code read. |

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,13 +21,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_close
 import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
-import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
+import com.otusfoss.core.designsystem.shared.controls.elements.FittingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -99,59 +99,43 @@ private fun SheetHeader(
 ) {
     Box(Modifier.fillMaxWidth().height(ChoiceSheetTokens.headerHeight)) {
         SheetHandle(Modifier.align(Alignment.TopCenter))
-        BetweenActions(
-            start = { leadingAction?.invoke() },
-            end = {
-                if (onDone != null) {
-                    SheetHeaderAction(
-                        doneLabel,
-                        onDone,
-                        color = OtusColors.text1,
-                        enabled = doneEnabled,
-                        icon = doneIcon,
-                    )
-                }
-            },
-            modifier = Modifier.matchParentSize(),
+        BesideActions(
+            start = leadingAction ?: {},
+            end = { if (onDone != null) SheetHeaderAction(doneLabel, onDone, enabled = doneEnabled, icon = doneIcon) },
         ) {
-            val style = LocalTextStyle.current.copy(fontSize = SheetTokens.titleSize, fontWeight = FontWeight.SemiBold)
-            FadingText(AnnotatedString(title), Modifier.semantics { heading() }, style)
+            FittingText(
+                title,
+                LocalTextStyle.current.copy(fontSize = SheetTokens.titleSize, fontWeight = FontWeight.SemiBold),
+                Modifier.semantics { heading() },
+            )
         }
     }
 }
 
 /**
- * [title] in the middle, between [start] and [end] at the two edges. Where the middle would run into
- * one of them, such as beside a worded action at a large text size, the title moves off it, and it
- * fades out where even the room between them is too narrow.
+ * Centers [title] in the header between the actions [start] and [end]. A title too wide for that, such
+ * as at a large text size, moves toward the shorter one, and never runs into either.
  */
 @Composable
-private fun BetweenActions(
+private fun BesideActions(
     start: @Composable () -> Unit,
     end: @Composable () -> Unit,
-    modifier: Modifier,
     title: @Composable () -> Unit,
 ) {
-    Layout(contents = listOf(start, title, end), modifier = modifier) { (starts, titles, ends), constraints ->
+    Layout(listOf(start, title, end), Modifier.fillMaxSize()) { (starts, titles, ends), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val leading = starts.singleOrNull()?.measure(loose)
-        val trailing = ends.singleOrNull()?.measure(loose)
+        val first = starts.firstOrNull()?.measure(loose)
+        val last = ends.firstOrNull()?.measure(loose)
         val inset = SheetTokens.inset.roundToPx()
-        val from = leading?.width ?: inset
-        val to = constraints.maxWidth - (trailing?.width ?: inset)
-        val words = titles.single().measure(loose.copy(maxWidth = (to - from).coerceAtLeast(0)))
-        val middle = Alignment.CenterHorizontally.align(words.width, constraints.maxWidth, layoutDirection)
+        val left = first?.width ?: inset
+        val right = constraints.maxWidth - (last?.width ?: inset)
+        val text = titles.first().measure(loose.copy(maxWidth = (right - left).coerceAtLeast(0)))
+        val middle = { height: Int -> Alignment.CenterVertically.align(height, constraints.maxHeight) }
         layout(constraints.maxWidth, constraints.maxHeight) {
-            val centered = Alignment.CenterVertically
-            leading?.placeRelative(0, centered.align(leading.height, constraints.maxHeight))
-            words.placeRelative(
-                middle.coerceIn(from, (to - words.width).coerceAtLeast(from)),
-                centered.align(words.height, constraints.maxHeight),
-            )
-            trailing?.placeRelative(
-                constraints.maxWidth - trailing.width,
-                centered.align(trailing.height, constraints.maxHeight),
-            )
+            first?.placeRelative(0, middle(first.height))
+            val centered = Alignment.CenterHorizontally.align(text.width, constraints.maxWidth, layoutDirection)
+            text.placeRelative(centered.coerceAtMost(right - text.width).coerceAtLeast(left), middle(text.height))
+            last?.placeRelative(right, middle(last.height))
         }
     }
 }

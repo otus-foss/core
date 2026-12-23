@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -34,10 +35,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
@@ -72,7 +71,7 @@ public fun SwipeActions(
     startToEnd: SwipeAction?,
     endToStart: SwipeAction?,
     modifier: Modifier = Modifier,
-    edgeInset: Dp = 0.dp,
+    edgeInset: PaddingValues = PaddingValues(),
     settledBy: Any? = null,
     group: SwipeGroup? = null,
     content: @Composable () -> Unit,
@@ -275,14 +274,14 @@ internal fun ThresholdHaptic(armed: Boolean) {
 @Composable
 private fun SwipeForeground(
     offset: Float,
-    inset: Dp,
+    inset: PaddingValues,
     content: @Composable () -> Unit,
 ) {
     val sign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     Box(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = inset)
+            .padding(inset)
             .offset { IntOffset((offset * sign).roundToInt(), 0) },
     ) { content() }
 }

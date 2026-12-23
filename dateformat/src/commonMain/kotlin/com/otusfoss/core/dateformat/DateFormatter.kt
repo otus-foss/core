@@ -1,5 +1,6 @@
 package com.otusfoss.core.dateformat
 
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
 
@@ -59,6 +60,9 @@ internal fun interface LocalizedDateFormatter {
 }
 
 public expect fun currentDateLocaleIdentifier(): String
+
+/** The day a week starts on where [localeIdentifier] is from, such as Monday for de-CH and Sunday for en-US. */
+public expect fun firstDayOfWeek(localeIdentifier: String = currentDateLocaleIdentifier()): DayOfWeek
 
 /** A formatter for the device locale's own order of the fields in [template], such as "yyyyMMdd". */
 internal expect fun createLocalizedDateFormatter(

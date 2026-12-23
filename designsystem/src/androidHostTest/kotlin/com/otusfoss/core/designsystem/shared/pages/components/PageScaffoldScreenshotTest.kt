@@ -4,10 +4,12 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_add
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
+import com.otusfoss.core.designsystem.resources.symbol_download
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
 import com.otusfoss.core.designsystem.shared.settings.components.SettingRow
 import com.otusfoss.core.designsystem.shared.settings.components.SettingToggleRow

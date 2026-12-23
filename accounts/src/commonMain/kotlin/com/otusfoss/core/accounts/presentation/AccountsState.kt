@@ -8,6 +8,7 @@ import com.otusfoss.core.accounts.domain.AccountStorageException
 import com.otusfoss.core.accounts.domain.ConnectFailure
 import com.otusfoss.core.accounts.domain.ConnectedAccount
 import com.otusfoss.core.accounts.domain.JmapAccountDraft
+import com.otusfoss.core.accounts.domain.OfferedAccounts
 import com.otusfoss.core.accounts.domain.ProviderSignIns
 import com.otusfoss.core.accounts.domain.SignInProvider
 import kotlinx.coroutines.CoroutineScope
@@ -41,12 +42,14 @@ public sealed interface ConnectStatus {
 
 /**
  * Screen state for connected accounts. [onChange] runs after an account is added or removed. Without
- * [signIns], accounts connect with a server and a password only.
+ * [signIns], accounts connect with a server and a password only. [offered] are the accounts of the
+ * other Otus app, where the platform has them.
  */
 public class AccountsState(
     private val repository: AccountRepository,
     private val scope: CoroutineScope,
     private val signIns: ProviderSignIns? = null,
+    offered: OfferedAccounts? = null,
     private val onChange: () -> Unit = {},
 ) {
     public var accounts: List<ConnectedAccount> by mutableStateOf(emptyList())
@@ -69,6 +72,9 @@ public class AccountsState(
             onChange()
             reload()
         }
+
+    /** What the other app offers to sign in to. */
+    public val offers: AccountOffers = AccountOffers(offered, attempts) { id -> accounts.any { it.id == id } }
 
     init {
         reload()

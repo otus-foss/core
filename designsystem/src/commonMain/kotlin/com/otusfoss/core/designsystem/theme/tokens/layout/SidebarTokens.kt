@@ -30,8 +30,12 @@ internal object SidebarTokens {
     /** The avatars before the header's title. */
     val headerAvatar = 32.dp
 
-    /** The large row for the main mailbox, such as Inbox. */
+    /** The large row for the main mailbox, such as Inbox, and a taller card that stands alone. */
     val inboxHeight = 52.dp
+    val cardHeight = 64.dp
+
+    /** The tick inside a shown calendar's disc. */
+    val calendarTick = 12.dp
 
     /** One mailbox in the grid: its icon over a short label. */
     val tileHeight = 64.dp

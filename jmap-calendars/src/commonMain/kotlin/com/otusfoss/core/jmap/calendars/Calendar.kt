@@ -3,6 +3,7 @@ package com.otusfoss.core.jmap.calendars
 import com.otusfoss.core.jmap.JmapCapability
 import com.otusfoss.core.jmap.JmapType
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 /** A named collection of events (JMAP Calendars, section 4), with the properties the apps read. */
 @Serializable
@@ -20,7 +21,18 @@ public data class Calendar(
     /** Whether a subscribed calendar's events show now. */
     val isVisible: Boolean = true,
     val myRights: CalendarRights = CalendarRights(),
-)
+    /** The alerts of its events with a time that use the default ones, as Alert objects by id. */
+    val defaultAlertsWithTime: Map<String, JsonObject>? = null,
+    /** The same for events that last whole days. */
+    val defaultAlertsWithoutTime: Map<String, JsonObject>? = null,
+) {
+    /** Whether its events show. A calendar the user is not subscribed to never does. */
+    public val isShown: Boolean get() = isSubscribed && isVisible
+
+    /** The alerts an event that uses the default ones takes from this calendar. */
+    public fun defaultAlerts(allDay: Boolean): Map<String, EventAlert> =
+        (if (allDay) defaultAlertsWithoutTime else defaultAlertsWithTime).orEmpty().mapValues { EventAlert(it.value) }
+}
 
 /** What the user may do with a [Calendar]. A missing right counts as not allowed. */
 @Serializable
@@ -28,6 +40,18 @@ public data class CalendarRights(
     val mayReadItems: Boolean = false,
     /** May create, change, and destroy every event of the calendar, and move events into or out of it. */
     val mayWriteAll: Boolean = false,
+    /** May see when its events keep someone busy, through `Principal/getAvailability`. */
+    val mayReadFreeBusy: Boolean = false,
+    /** May create, change, and destroy the events the user organizes, and those nobody does. */
+    val mayWriteOwn: Boolean = false,
+    /** May change what is the user's own on every event, such as its alerts. */
+    val mayUpdatePrivate: Boolean = false,
+    /** May change the user's own answer. */
+    val mayRSVP: Boolean = false,
+    /** May change who the calendar is shared with. */
+    val mayShare: Boolean = false,
+    /** May destroy the calendar itself. */
+    val mayDelete: Boolean = false,
 )
 
 /** The display order of calendars (section 4): by [Calendar.sortOrder], then by name, then by id. */
@@ -39,15 +63,3 @@ public val CalendarOrder: Comparator<Calendar> =
 /** The `Calendar` data type; `Calendar/get` accepts null `ids`, so `JmapIds.All` fetches every one. */
 public val CalendarType: JmapType<Calendar> =
     JmapType("Calendar", JmapCapability.CALENDARS, Calendar.serializer())
-
-/** An address the user takes part in events as (section 3), such as `mailto:jane@example.com`. */
-@Serializable
-public data class ParticipantIdentity(
-    val id: String,
-    val name: String = "",
-    val calendarAddress: String = "",
-    val isDefault: Boolean = false,
-)
-
-public val ParticipantIdentityType: JmapType<ParticipantIdentity> =
-    JmapType("ParticipantIdentity", JmapCapability.CALENDARS, ParticipantIdentity.serializer())

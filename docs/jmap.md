@@ -40,7 +40,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   `account(login, capability)` returns a `JmapLoginAccount` (login, connection, session, and the
   account id for that capability) and throws `Unsupported` when no account offers it;
   `account(loginId, capability)` does the same for a saved login, or returns null once it was
-  removed. `savedLogins()` reads the logins off the main thread.
+  removed. `accounts(loginId, capability)` lists every account with the capability, the primary one
+  first. `savedLogins()` reads the logins off the main thread.
 - `JmapResponse[call]` gives the explicit response, decoded, and validates its method name. A request
   is written, and its answer parsed and decoded, on the HTTP engine's threads, so a caller on the UI
   thread only reads the finished result.
@@ -133,7 +134,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   touches. It throws `Unsupported` instead of sending a request the server cannot serve.
 - Logins (`com.otusfoss.core.jmap.login`): `JmapLogin` identifies a server and user, not a JMAP account.
   Each app resolves its own account per capability with `JmapConnections.account`, so one login can
-  serve mail and calendars. `LoginStore` keeps secrets apart from the list. `LoginLifecycle` is what
+  serve mail and calendars. `accounts` lists every account with a capability, such as the calendars
+  others share. `LoginStore` keeps secrets apart from the list. `LoginLifecycle` is what
   follows a login's life: `connected`, `removing`, `removeFailed`, and `removed`; see
   [shared features](shared-features.md#accounts).
 - OAuth (`com.otusfoss.core.jmap.oauth`): `OAuthClient` discovers a server's authorization server,
@@ -199,7 +201,8 @@ size their calls with `getBatch`, `setBatch`, and `callBatch`.
 Apps depend on `com.otusfoss.core:jmap` and define their own data types with `JmapType` and the matching
 capability, such as `MailboxType` in Mail or a `CalendarEvent` type in Calendar, and resolve the
 account with `JmapConnections.account`. Each installed app passes its own storage names to `AndroidLoginStore`
-and `IosLoginStore`, so apps never share logins. Mail keeps the names of its first release
+and `IosLoginStore`, so apps never share a stored login. On Android, `LoginProvider` lets the other app copy one
+through `AppLoginOffers`; see [decision 0023](decisions/0023-copy-sign-in.md). Mail keeps the names of its first release
 (`otus_accounts` and `otus.account.credentials` on Android, `otus.accounts` and
 `otus.mail.account` on iOS) so earlier accounts keep working.
 

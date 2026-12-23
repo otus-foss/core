@@ -10,8 +10,11 @@ public object Sizes {
     public val borderWidth: Dp = 1.dp
     public val chipHeight: Dp = 36.dp
 
-    /** The dot of a color before the name it belongs to, such as a calendar's. */
+    /** The dot of a color before the name it belongs to in a line of text, such as a calendar's. */
     public val colorDot: Dp = 8.dp
+
+    /** The dot in a calendar's color before its name on a chip or in a choice. */
+    public val calendarDot: Dp = 12.dp
 
     /**
      * One row of a folder list: in the sidebar, the move sheet, and settings. Rows follow each

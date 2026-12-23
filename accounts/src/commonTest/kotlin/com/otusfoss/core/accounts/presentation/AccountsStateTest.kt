@@ -184,7 +184,7 @@ class AccountsStateTest {
         }
 }
 
-private class AccountStateRepository : AccountRepository {
+internal class AccountStateRepository : AccountRepository {
     val account = ConnectedAccount("a", "Ada", "ada", "example.org")
     var failRead = false
     var failRemove = false
@@ -193,6 +193,10 @@ private class AccountStateRepository : AccountRepository {
     var pendingSave: CompletableDeferred<ConnectOutcome>? = null
     var pendingRead: CompletableDeferred<Unit>? = null
     var saved = listOf(account)
+    val drafts = mutableListOf<JmapAccountDraft>()
+
+    /** What the next connections answer, in order. */
+    val answers = mutableListOf<ConnectOutcome>()
 
     /** What the device tells without a server. */
     var known = emptyList<ConnectedAccount>()
@@ -206,6 +210,7 @@ private class AccountStateRepository : AccountRepository {
     }
 
     override suspend fun connect(draft: JmapAccountDraft): ConnectOutcome {
+        drafts += draft
         // Like JmapAccountRepository, a started save finishes even when the caller is cancelled.
         val save = pendingSave
         if (save != null) {
@@ -215,7 +220,7 @@ private class AccountStateRepository : AccountRepository {
                 outcome
             }
         }
-        return pendingConnection?.await() ?: ConnectOutcome.Connected(account)
+        return pendingConnection?.await() ?: answers.removeFirstOrNull() ?: ConnectOutcome.Connected(account)
     }
 
     override suspend fun checkServer(sessionUrl: String): ConnectFailure? = null

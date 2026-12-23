@@ -19,6 +19,12 @@ public object JmapCapability {
     public const val CALENDARS_PARSE: String = "urn:ietf:params:jmap:calendars:parse"
     public const val CONTACTS: String = "urn:ietf:params:jmap:contacts"
 
+    /** The users, groups, and resources a server knows (RFC 9670). */
+    public const val PRINCIPALS: String = "urn:ietf:params:jmap:principals"
+
+    /** The server answers `Principal/getAvailability` (JMAP Calendars, section 1.5.2). */
+    public const val PRINCIPALS_AVAILABILITY: String = "urn:ietf:params:jmap:principals:availability"
+
     /** Sieve script management (RFC 9661). */
     public const val SIEVE: String = "urn:ietf:params:jmap:sieve"
 

@@ -254,6 +254,8 @@ and small enough to upload.
 - `ResolvedAvatar.toChipAvatar()`, `AvatarStyle.toChipAvatar()`, and `toChipAvatarOr(name, email)`
   turn a result or a style into the design system's `ChipAvatar`. Each `AvatarColor` maps to a
   `FolderColor` by name in code, and mark names map to `AvatarSymbols`.
+- `rememberOfferedAvatar(picture, name, email)` shows an account the other Otus app offers with the picture
+  it shares. The other app encodes it with `ResolvedAvatar.toShared()`, in the disk cache's format.
 - `OwnAvatarsState` holds the shown avatar of each own address, with optimistic saves that roll
   back on failure. It takes each account as an `OwnAccount(id, name, addresses)`.
 - `OwnAvatarEditor` opens `AvatarSheet` for one address, or `AccountAvatarEditor` for all of an

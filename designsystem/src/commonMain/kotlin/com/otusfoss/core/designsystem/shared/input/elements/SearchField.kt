@@ -31,10 +31,7 @@ public fun SearchField(
         value = value,
         onValueChange = onValueChange,
         modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = Sizes.touchTarget)
-                .semantics { contentDescription = placeholder },
+            modifier.fillMaxWidth().heightIn(min = Sizes.touchTarget).semantics { contentDescription = placeholder },
         singleLine = true,
         textStyle = style,
         cursorBrush = SolidColor(OtusColors.accentLight),
@@ -43,7 +40,7 @@ public fun SearchField(
         decorationBox = { field ->
             Box(contentAlignment = Alignment.CenterStart) {
                 if (value.isEmpty()) Text(placeholder, style = style, color = OtusColors.text2, maxLines = 1)
-                field()
+                FadingField(field)
             }
         },
     )

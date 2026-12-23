@@ -64,7 +64,7 @@ theme. The Otus theme with Otus blue is the palette recorded in [mail design fou
 ## Packages
 
 Elements and components live in `shared/<group>` when any app may use them and in
-`mail/<feature>` when they draw something only Mail has. Each group has an `elements` layer, the
+`mail/<feature>` or `calendar/<feature>` when they draw something only one app has. Each group has an `elements` layer, the
 smallest pieces, and a `components` layer, which combines elements. `theme.OtusTheme` and the
 generated `resources.Res` sit at the module root. The KDoc on each declaration is the inventory;
 this page holds the rules. See [decision 0018](decisions/0018-ui-domain-packages.md) for the
@@ -79,6 +79,7 @@ dependency rules.
 | `shared/feedback` | Empty states, info strips and tips, pull to refresh, and toasts |
 | `shared/filters` | The filter panel and its rows |
 | `shared/folders` | Folder glyphs, paths, and color swatches |
+| `shared/forms` | Form lines: a label column with a slot, and text field, switch, and recipient lines |
 | `shared/input` | Text fields and search fields |
 | `shared/overlays` | Sheets (`SheetFrame`, `ListSheet`, `InputSheet`), dialogs, menus, the preview of a held row, and popup placement |
 | `shared/pages` | Page scaffolds, slides, insets, and pinned chrome |
@@ -90,17 +91,21 @@ dependency rules.
 | `shared/settings` | Setting rows and sections, theme cards, and the change log |
 | `shared/sidebar` | The sidebar, its header, entries, folders, and footer |
 | `shared/swipe` | Swipe actions on rows and swipe to dismiss |
+| `calendar/month` | Otus Calendar's week strip, month and year grids, month pill, and date sheet |
 | `mail/attachments` | Attachment chips, rows, and the files line |
 | `mail/brand` | Mail's app icon |
-| `mail/compose` | Compose fields, rich text, the formatting and image bars, and the From pill |
+| `mail/compose` | Rich text, the formatting and image bars, and the From pill |
 | `mail/folders` | Folder rows, rules, hints, destination pills, and folder symbols |
-| `mail/inbox` | The compact conversation row and the header of its preview |
+| `mail/inbox` | The compact conversation row, the header of its preview, and the inbox of the theme preview |
 | `mail/launch` | Mail's launch animation and its art |
 | `mail/quickview` | The quick view's modules |
 | `mail/read` | The lines above a mail's text, quotes, threads, and `HtmlView` |
 | `mail/read/html` | Plain Kotlin: the HTML scanner, sanitizer, quote folds, and CSP pieces `HtmlView` uses |
 | `mail/sidebar` | Mailbox tiles and the Pinned tile editor |
 | `mail/subscriptions` | A mailing list's row on the Subscriptions page |
+| `calendar/controls` | The calendar chip, calendar choices, and the weekday picker |
+| `calendar/events` | Event rows and their groups |
+| `calendar/schedule` | The Schedule of the theme preview |
 | `theme` | `OtusTheme`; `colors`, `motion`, `brand`, `shapes`, `typography`, and `tokens.<family>` |
 
 A part moves from `mail/` to `shared/` when a second app needs it, not before. Shared code never
@@ -161,11 +166,15 @@ parameter only when a caller needs it.
   list things, whose list may end with a `SheetFootnote`. `ChoiceSheet` picks one option, at once or on Done with `saveOnDone`.
 - **Rows that pick.** `PickRow` with a `PickMark` (radio, checkbox, check, check circle, or card) is
   the one choice row; `PersonPickRow` is its form for a person, with the address at the end.
+- **Cards with a bar.** `DockedCard` docks a bar to the top or bottom edge of a card, with a slot for each. A
+  `DockedCardButton` makes the whole bar one button, such as the one that connects the accounts picked above it.
+  The card is a plain raised surface, and only a `primary` bar takes the accent.
 - **Actions.** `UiAction` (label, symbol, enabled, onClick) is the one action value. Surfaces wrap
   it with their own extras: `BarAction` adds a menu, `SwipeAction` whether the row leaves, and
   `OptionsItem.Action` whether the entry opens a page.
 - **Popups.** Menus, dropdowns, tooltips, and the quick action bar place themselves through
   `PopupPlacement.kt`, which keeps them inside the window.
+- **Holding.** `HoldMenu` opens an element's actions where the finger is when it is held.
 - **Previews.** `PreviewOverlay` shows a held row's item over its list, with its actions in a menu.
   A tap on its card opens the item, so nothing inside the card takes taps of its own.
 - **Dismissing.** Sheets, previews, panel sheets, and toasts close by one `DismissRule`: past a distance or
@@ -214,6 +223,10 @@ still. When the page that leaves and the page that arrives both have a `ContextP
 have a bar in an `ActionBarHost`, that chrome keeps its place while the rest of each page slides
 under it. The arriving page's chrome draws on top, and the leaving page's copy fades out under it.
 Chrome that only one of the pages has slides with its page.
+
+Since the bar stays in place, the second tap of a double tap on New event would land on the form's
+Save. An app that passes `Modifier.ignoreSecondTap(page)` to `SlidingPages` ignores touches for the
+time of one slide after the page changed. Calendar does.
 
 A composable reads the scale for you:
 
@@ -275,8 +288,8 @@ them to `Symbol` as `DrawableResource` values.
 
 ## Brand
 
-`designsystem/brand/` keeps the source SVGs: the Otus logo, the owl on its own, the Mail app icon,
-and Mail's launch animation in a play-once and a looping version. `tools/brand_drawables.py`
+`designsystem/brand/` keeps the source SVGs: the Otus logo, the owl on its own, the Mail and
+Calendar app icons, and Mail's launch animation in a play-once and a looping version. `tools/brand_drawables.py`
 converts them into drawables. Change the SVG, or an `AccentPreset` color, and run it again.
 
 - `brand_otus_logo` and `brand_owl` are Compose drawables of the logo and the owl. Nothing uses
@@ -293,6 +306,8 @@ converts them into drawables. Change the SVG, or an `AccentPreset` color, and ru
   `tools/brand_drawables.py`. `otus_mail_icon_chrome` is the owl as polished metal on a white tile,
   with its foreground as WebP at each density, because a vector cannot shade metal; those chrome
   assets are committed as they are.
+- `brand_calendar_icon` is Calendar's icon without its background, from `otus-calendar-icon.svg`, which `CalendarAppIcon`
+  shows on its tile.
 - `brand_mail_icon_<name>` are Compose copies of the launcher icons' foregrounds. `MailAppIcon`
   draws one in a rounded square, as the App icon setting's grid shows them.
 - `SidebarOwl` stacks the animated beak, glancing eyes, glints, and happy smile arcs over one body
@@ -322,6 +337,55 @@ of `Motion.LAUNCH_MILLIS` (3 s) and `Motion.LAUNCH_LOOP_MILLIS` (4.2 s), and `Ke
 between them like a CSS keyframes rule. The tilt and the blink use `Standard` where the SVGs use
 ease-in-out and linear timing. `LocalMotionScale` scales all of it.
 
+## Theme preview
+
+`ThemePhonePreview` draws the phone of the Theme page and of a first run: its frame, its bezel, and how it grows on a
+tap or a drag. A drag it cannot follow any further scrolls the page, and a scrolled page comes back before the phone grows. The app says what the phone shows in the `screen` slot, and what the phone's own control panel holds in
+the slot of `ThemePhonePanel`. Both are pictures: their parts take no taps and no focus, and a screen reader hears the
+phone alone. A list on the phone grows with `growingRows`.
+
+`InboxPhoneScreen` and `InboxPhonePanel` are Mail's. They draw sketches in the phone's palette, so Mail can try
+colors before they apply. `SchedulePhoneScreen` is Calendar's: the real week strip, event rows, and action bar, drawn
+at `ThemeTokens.previewScale`. Those parts take the app's theme, so this screen cannot show colors that are only being
+tried.
+
+## Notification picture
+
+`NotificationStack` is the picture on the notification step of both first runs. Two example notifications drop in from
+the top as it appears, then the next one every ten seconds, and the older ones step back. Each app passes at least four
+`ExampleNotification`s, worded in the order its real notifications use, and its own app icon, `MailAppIcon` or
+`CalendarAppIcon`. The first one in the list rests on top after the start. With animations off it stays there and
+nothing moves. The stack takes no taps, and screen readers skip it.
+
+## Calendar client parts
+
+The parts the Calendar screens are built from; see
+[decision 0022](decisions/0022-calendar-client.md). The KDoc on each one is the reference.
+
+- **Views.** `ActionBar(tabs = BarTabs(tabs, selected))` puts labelled tabs where the icon group
+  sits. The primary keeps its label while there is room. On a narrow bar, or at large text, it
+  shows only its icon and the tabs share the width. Labels grow with the text size as far as they
+  fit, and never go below their default size. A bar with tabs takes no secondary actions.
+- **Words in the bar.** A secondary `BarAction` without a symbol shows its label as a word, such as
+  Decline and Maybe beside Accept; `on` marks the chosen one with a pill. When the words leave the
+  primary no room for its label, as at large text, the group moves to a row above it.
+- **Events.** `EventRow` is one event of a list, with a bar in its calendar's color, hollow while
+  the event is only proposed. `EventGroup` joins the rows of one day. `HoldMenu` gives a row its
+  actions when it is held; a `TimeGrid` takes them as `blockActions`. `InvitationEntry` is one
+  invitation of a list, with its organizer's avatar.
+- **Calendars.** `CalendarChip` names a calendar across the panel's edge: a label, or with
+  `onClick` a button that picks another. A `ChoiceSheet` with `PickStyle.Check` picks a calendar or
+  its color, each `swatch` as a dot. A calendar's color is a `FolderColor`; draw bars and dots in
+  its `mark`, which is `text2` for `Default`.
+- **Repeat.** `WeekdayPicker` picks the days of a weekly repeat, in the order of the week start,
+  and keeps the event's own day.
+- **Forms.** `FormRow`, `FormField`, `FormSwitchRow`, and `RecipientLine` take a `FormRowStyle`:
+  `Compact` for a message's header lines, `Regular` for a form such as an event's. A line that
+  opens and closes is a row inside `Collapsible`. A value that opens a picker is a `ValueButton`
+  with a description. `DetailRows(density = RowDensity.Regular)` leaves room for such buttons.
+- **Sidebar.** `SidebarCardEntry` is a destination that stands out as a card, with a `badge` when
+  something in it waits for the user. `SidebarCalendarEntry` shows or hides a calendar.
+
 ## Behavior guides
 
 These guides still live in Mail, which was the first app to use the components:
@@ -350,6 +414,77 @@ Closing, outside-tapping, or Back discards chooser edits.
 Mail's calendar uses `MonthYearPicker`. Confirmation without a day navigates to the month and
 preserves its current range; an explicit day retains start/end selection behavior.
 The continuous calendar layout and gestures remain unchanged.
+
+## Time grids
+
+`calendar.grid.components` draws the hours of Calendar's day, three-day, and availability views.
+`shared.day` holds what Mail's invite card draws too, such as `DayBlock` and `ColorBar`. Mail's
+hours are 62 dp tall and the grids' are 96 dp.
+
+`TimeGrid` shows the days it gets and `AvailabilityGrid` shows one day with a column per person.
+Both take values and callbacks, and the screen that uses them pages between days. Give every page
+the same `ScrollState` from `rememberTimeGridScroll`, so paging keeps the hour in view.
+A page with less room to scroll, such as one without a whole-day row, goes as far as it can and
+leaves the offset for the next one. Each `TimeGrid` lays out with a scroll of its own, so read the
+shared state's `value`, not its `maxValue`.
+
+`GridBlock` carries local date-times. A column always has 24 hours, also on the days the clocks
+change. A block is cut at midnight and drawn at least 30 minutes tall. On one day and in an
+`AvailabilityGrid`, blocks that touch share the column's width. With several days a later block
+lies indented on an earlier one, and blocks that start within 15 minutes of each other stand side
+by side so both titles show. Larger text takes a taller title, so more minutes.
+
+A screen reader hears a block's `description` and nothing else of it, so put the title, the times,
+and the calendar's name there, such as "Client call, 11:15 to 11:55, Work". Blocks are read in the
+order of their start. Between them it hears each free stretch, such as "Free, 12:00 to 13:00",
+with a "New event" action that runs `onHold`.
+
+`Modifier.pinchSteps` turns a two-finger spread or pinch into one step per gesture. Put it around
+the pager. It leaves one-finger taps, holds, and scrolls alone.
+
+## Week, month, and year
+
+`calendar/month` shows Otus Calendar's days. `CalendarDates` carries what every view needs: today,
+the selected days (one, or several in a row), the day the week starts on, one `FolderColor` dot
+per calendar with events on a day, and whether the selection is filled.
+
+| Component | What it is |
+| --- | --- |
+| `WeekStrip`, `MonthGrid` | One view each. A sideways swipe pages it |
+| `DateRoom` | Week, month, and year as the stops of a control panel, in one drawing that follows the drag |
+| `MonthPill` | The header pill, with a chevron over a `DateRoom` or with arrows over a month on a page. Where the full name has no room it says "Oct 2026" |
+| `MonthCard` | A `MonthGrid` in a card on a page |
+| `DateSheet` | A sheet that picks one day |
+
+A page puts the room in its control panel like this:
+
+```kotlin
+val room = rememberDateRoomState(month, dates.weekStart)
+ContextPanel(
+    navigation = { PanelNavigation("Open navigation", onOpenNavigation) },
+    placement = ChipPlacement.None,
+    motion = room.motion { DateRoom(room, month, dates, onSelect, onShow) },
+) { MonthPill(month, room, onToday = onToday.takeIf { awayFromToday }) }
+```
+
+The caller owns the selection and the shown month. A swipe on the week moves the selection by a
+week; on the month or the year it only changes the shown month. A shut room is on the selected
+day's month, so a month browsed while open is dropped on closing. A screen that comes back to an
+open room keeps that month by saving `state.stop` and passing it as `startsAt`, so the room is open
+from its first frame. A page with its own month swipe turns by the same rule through `pageTurn`.
+
+The room rests under the header row because of `PanelMotion.resting(height)`, and the expansion's
+stops count from that height. A panel without it looks and behaves as before.
+`rememberPanelExpansion(skips = false)` lets a drag reach every stop, and `startsAt` puts a panel at a
+stop from its first frame, such as a search room a screen comes back to.
+
+`ExpandingSearchField` is the growing title search for a header that holds something else, such as a
+month's pill: its button sits at the end, and the field grows over the pill.
+
+The dates are drawn on a canvas, so a drag only places and scales text that is already measured.
+Invisible targets over the drawing take taps and name each day for screen readers, and custom
+actions such as "Next week" stand in for the swipe. Where seven 48 dp columns do not fit between
+the side margins, the margins shrink.
 
 ## Tests
 

@@ -25,15 +25,48 @@ public fun DateFormatter.formatNamedDay(
     }
 }
 
+/**
+ * A day with its weekday and month written out, for headings, such as "Wednesday, 14 October" or
+ * "Wednesday, October 14, 2026". The order follows [DateFormatter.preference] as in [formatNamedDay].
+ */
+public fun DateFormatter.formatLongDay(
+    date: LocalDate,
+    withYear: Boolean = false,
+): String {
+    val month = date.month.fullName
+    val day = if (dayFirst) "${date.day} $month" else "$month ${date.day}"
+    val year = if (dayFirst) " ${date.year}" else ", ${date.year}"
+    return "${date.dayOfWeek.fullName}, $day${if (withYear) year else ""}"
+}
+
+/**
+ * The days from [first] to [last], naming their month once when they share it, such as
+ * "14 to 16 October", "October 14 to 16", or "30 October to 1 November".
+ */
+public fun DateFormatter.formatDays(
+    first: LocalDate,
+    last: LocalDate,
+): String {
+    val from = first.month.fullName
+    val to = last.month.fullName
+    return when {
+        first == last && dayFirst -> "${first.day} $from"
+        first == last -> "$from ${first.day}"
+        from != to && dayFirst -> "${first.day} $from to ${last.day} $to"
+        from != to -> "$from ${first.day} to $to ${last.day}"
+        dayFirst -> "${first.day} to ${last.day} $to"
+        else -> "$from ${first.day} to ${last.day}"
+    }
+}
+
 /** The weekday's short English name, such as "Mon". */
-public fun shortWeekday(day: DayOfWeek): String =
-    day.name
-        .take(SHORT_NAME)
-        .lowercase()
-        .replaceFirstChar(Char::uppercase)
+public fun shortWeekday(day: DayOfWeek): String = day.fullName.take(SHORT_NAME)
 
 /** A time of day on the 24-hour clock, with the hour unpadded, such as "8:05" or "17:50". */
-public fun clockTime(time: LocalTime): String = "${time.hour}:${time.minute.toString().padStart(2, '0')}"
+public fun clockTime(time: LocalTime): String = "${time.hour}:${time.paddedMinute}"
+
+/** [clockTime] with the hour padded, such as "08:05", for times that stand in a column or a range. */
+public fun paddedClockTime(time: LocalTime): String = "${time.hour.toString().padStart(2, '0')}:${time.paddedMinute}"
 
 /**
  * A recent day as mail lists name it: "Yesterday", the weekday for the five days before it, or null
@@ -71,8 +104,16 @@ private val DateFormatter.dayFirst: Boolean
 public val Month.fullName: String
     get() = name.lowercase().replaceFirstChar(Char::uppercase)
 
-private val Month.shortName: String
+/** This month's short English name, such as "Jan". */
+public val Month.shortName: String
     get() = fullName.take(SHORT_NAME)
+
+/** This weekday's English name, such as "Monday". */
+public val DayOfWeek.fullName: String
+    get() = name.lowercase().replaceFirstChar(Char::uppercase)
+
+private val LocalTime.paddedMinute: String
+    get() = minute.toString().padStart(2, '0')
 
 internal const val TODAY = "Today"
 internal const val YESTERDAY = "Yesterday"

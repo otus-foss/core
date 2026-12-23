@@ -85,6 +85,12 @@ public object Motion {
     /** The sidebar owl's hop and smile after a tap. */
     public const val OWL_SMILE_MILLIS: Int = 1400
 
+    /** How long an example notification stays on top of a first run's stack before the next one. */
+    public const val NOTIFICATION_STAY_MILLIS: Long = 10_000
+
+    /** The shorter stay of the example notifications that arrive as the stack appears. */
+    public const val NOTIFICATION_START_MILLIS: Long = 700
+
     /** The duration of an animation at [speed], with the global [scale] applied. */
     public fun millis(
         speed: MotionSpeed,

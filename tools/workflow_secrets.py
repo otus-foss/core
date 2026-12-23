@@ -7,6 +7,9 @@ from pathlib import Path
 REPOSITORY_SECRET = re.compile(r"\bsecrets\s*[.\[]")
 # A Gradle build runs code from dependencies, so it gets neither a secret nor the job's token.
 GRADLE_SECRET = re.compile(REPOSITORY_SECRET.pattern + r"|\bgithub\.token\b")
+# The key that signs the nightly apps, and the one step that may read it.
+NIGHTLY_KEY = "OTUS_NIGHTLY_KEYSTORE"
+SIGNING_STEP = "Sign the APK"
 STEP = re.compile(r" {6}- ")
 SHARED_ENV = re.compile(r"(?: {4})?env:\s*$")
 
@@ -53,6 +56,11 @@ def workflow_secret_violations(text: str) -> list[str]:
         f"step '{step_name(step) or step.splitlines()[0].strip()}' runs Gradle with a secret"
         for step in steps(text)
         if "gradlew" in step and GRADLE_SECRET.search(step)
+    ]
+    errors += [
+        f"step '{step_name(step)}' gets the nightly key; only '{SIGNING_STEP}' may"
+        for step in steps(text)
+        if NIGHTLY_KEY in step and step_name(step) != SIGNING_STEP
     ]
     if any(REPOSITORY_SECRET.search(block) for block in shared_env(text)):
         errors.append("a workflow or job env shares a secret with every step; give it to one step")

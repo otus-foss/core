@@ -40,21 +40,9 @@ public class FileAvatarStore(
                 return@access null
             }
             files.source(path).buffered().use { source ->
-                decodedRecord(source.readLong(), source.readByte().toInt(), source.readByteArray())
+                val created = source.readLong()
+                storedAvatar(source.readByteArray(), created).takeIf { created >= 0 }
             }
-        }
-
-    private fun decodedRecord(
-        created: Long,
-        kind: Int,
-        bytes: ByteArray,
-    ): StoredAvatar? =
-        when {
-            created < 0 -> null
-            kind == MISS_RECORD && bytes.isEmpty() -> StoredAvatar(null, created)
-            kind == IMAGE_RECORD && bytes.isNotEmpty() -> StoredAvatar(AvatarImage(bytes), created)
-            kind == STYLE_RECORD -> decodedAvatarStyle(bytes.decodeToString())?.let { StoredAvatar(null, created, it) }
-            else -> null
         }
 
     override suspend fun write(
@@ -62,14 +50,7 @@ public class FileAvatarStore(
         entry: StoredAvatar,
     ) {
         access {
-            val bytes = entry.image?.bytes ?: entry.style?.encoded()?.encodeToByteArray()
-            if (bytes != null && (bytes.isEmpty() || bytes.size > MAX_AVATAR_BYTES)) return@access
-            val kind =
-                when {
-                    bytes == null -> MISS_RECORD
-                    entry.image == null -> STYLE_RECORD
-                    else -> IMAGE_RECORD
-                }
+            val record = entry.toRecord() ?: return@access
             val disk = index()
             files.createDirectories(directory)
             val target = path(key)
@@ -77,11 +58,10 @@ public class FileAvatarStore(
             try {
                 files.sink(temporary).buffered().use { sink ->
                     sink.writeLong(entry.created)
-                    sink.writeByte(kind.toByte())
-                    if (bytes != null) sink.write(bytes)
+                    sink.write(record)
                 }
                 files.atomicMove(temporary, target)
-                disk.put(target.name, HEADER_BYTES + (bytes?.size ?: 0), entry.created)
+                disk.put(target.name, CREATED_BYTES + record.size, entry.created)
                 disk.prune().forEach { files.delete(Path(directory, it), mustExist = false) }
             } finally {
                 files.delete(temporary, mustExist = false)
@@ -140,10 +120,10 @@ public class FileAvatarStore(
         }
 
     private companion object {
-        const val HEADER_BYTES = 9L
-        const val MISS_RECORD = 0
-        const val IMAGE_RECORD = 1
-        const val STYLE_RECORD = 2
+        const val CREATED_BYTES = 8L
+
+        /** The creation time and the byte for the record's kind. */
+        const val HEADER_BYTES = CREATED_BYTES + 1
         const val DEFAULT_MAX_BYTES = 32L * 1024 * 1024
     }
 }

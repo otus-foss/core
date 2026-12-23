@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import com.otusfoss.core.designsystem.shared.actionbar.elements.BarAddButton
 import com.otusfoss.core.designsystem.shared.actionbar.elements.BarIconButton
+import com.otusfoss.core.designsystem.shared.actionbar.elements.BarTextButton
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -79,9 +80,21 @@ private fun GroupIcons(
         horizontalArrangement = Arrangement.spacedBy(ActionBarTokens.slotGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        actions.forEach {
-            BarIconButton(it.action.label, it.symbol, { onClick(it) }, enabled = it.action.enabled)
-        }
+        actions.forEach { GroupButton(it) { onClick(it) } }
         if (onAdd != null) BarAddButton("Add action", onAdd)
+    }
+}
+
+/** An action of the group: its symbol, or its label as a word when it has none. */
+@Composable
+private fun GroupButton(
+    action: BarAction,
+    onClick: () -> Unit,
+) {
+    val symbol = action.symbol
+    if (symbol == null) {
+        BarTextButton(action.action.label, onClick, enabled = action.action.enabled, on = action.on)
+    } else {
+        BarIconButton(action.action.label, symbol, onClick, enabled = action.action.enabled)
     }
 }

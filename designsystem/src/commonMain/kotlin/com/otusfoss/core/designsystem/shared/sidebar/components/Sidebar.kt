@@ -70,11 +70,10 @@ public fun Sidebar(
     val motionScale = LocalMotionScale.current
     SideEffect { state.motionScale = motionScale }
     val close: () -> Unit = { scope.launch { state.close() } }
-    NavigationBackHandler(
-        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
-        isBackEnabled = state.isOpen,
-        onBackCompleted = close,
-    )
+    // Added as it opens, so it comes after the page's own handler, which would take back first.
+    if (state.isOpen) {
+        NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = close)
+    }
     val showing = state.isOpen || state.progress > 0f
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current

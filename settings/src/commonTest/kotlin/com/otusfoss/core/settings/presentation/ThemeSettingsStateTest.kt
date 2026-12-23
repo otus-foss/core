@@ -49,6 +49,14 @@ class ThemeSettingsStateTest {
     }
 
     @Test
+    fun theThemeIsCalledSystemWhileItTakesTheDevicesColors() {
+        val system = ThemeChoice(ThemeBase.Black, system = deviceColors).withSystem()
+        assertEquals("System", system.themeTitle)
+        assertEquals("Black", system.withBase(ThemeBase.Black).themeTitle)
+        assertEquals("Black", system.copy(system = null).themeTitle)
+    }
+
+    @Test
     fun withoutASavedChoiceTheDefaultApplies() {
         assertEquals(ThemeChoice(), ThemeSettingsState(inMemoryChoice()).choice)
     }

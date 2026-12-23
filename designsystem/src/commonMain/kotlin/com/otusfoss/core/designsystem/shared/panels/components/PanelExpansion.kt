@@ -14,12 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.util.lerp
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
@@ -40,6 +37,8 @@ import kotlin.math.roundToInt
 @Stable
 public class PanelExpansion internal constructor(
     private val scope: CoroutineScope,
+    private val skips: Boolean,
+    startsAt: Int = 0,
 ) {
     internal var stops: List<Float> = listOf(0f)
     private var motionScale = 1f
@@ -77,8 +76,9 @@ public class PanelExpansion internal constructor(
         private set
 
     /** The stop the panel last settled on or is heading to. */
-    public var stop: Int by mutableIntStateOf(0)
+    public var stop: Int by mutableIntStateOf(startsAt)
         private set
+    private var placed = false
 
     /**
      * Where the panel is between its stops: 0 at the first, 1 at the second, 1.5 halfway to the
@@ -96,6 +96,19 @@ public class PanelExpansion internal constructor(
             return (next - 1) + ((height - start) / span).coerceIn(0f, 1f)
         }
 
+    /** Whether the panel only follows its stop to a new height, rather than move between stops. */
+    private var resizing by mutableStateOf(false)
+
+    /** What [heldPosition] still stands off [position] after a drag took over a resize. */
+    private val lag = EasedGap(scope)
+
+    /**
+     * [position], but the stop itself while the panel only follows it to a new height, such as a
+     * month with another number of weeks. What a resting room draws then holds still.
+     */
+    internal val heldPosition: Float
+        get() = if (resizing) stop.toFloat() else (position + lag.left).coerceIn(0f, stops.lastIndex.toFloat())
+
     /**
      * Whether the panel stands out past its first stop, so what is behind it should not take taps.
      * Derived, so a screen that reads it recomposes when it flips, not on every frame of a drag.
@@ -112,11 +125,12 @@ public class PanelExpansion internal constructor(
         spec: AnimationSpec<Float>,
     ) {
         val index = target.coerceIn(0, stops.lastIndex)
-        val skips = abs(index - position) > 1f
-        if (skips && index > 0) direct = true
-        skipping = skips || direct
+        val jumps = skips && abs(index - position) > 1f
+        if (jumps && index > 0) direct = true
+        skipping = jumps || direct
         stop = index
         dragging = false
+        resizing = false
         running?.cancel()
         val from = height
         rising = stops[index] >= from
@@ -140,7 +154,32 @@ public class PanelExpansion internal constructor(
                 if (index == 0) direct = false
                 skipping = direct
                 moving = false
+                resizing = false
             }
+    }
+
+    /**
+     * Takes the panel to [held], the height its stop has now. A moving panel already heads there. A
+     * resting one moves on the motion curve for new content, and else follows at once, as with the
+     * keyboard, rather than stand off its stop and read as dragged. New content during such a move
+     * starts it again from here.
+     */
+    private fun follow(
+        held: Float,
+        changed: Boolean,
+    ) {
+        if (dragging) return
+        val resting = running?.isActive != true
+        when {
+            changed && (resting || resizing) -> {
+                moveTo(stop, Motion.tween(scale = motionScale))
+                resizing = true
+            }
+
+            resting -> {
+                height = held
+            }
+        }
     }
 
     /** A drag that ended right on a stop: nothing left to animate, but the panel is at that stop. */
@@ -153,14 +192,17 @@ public class PanelExpansion internal constructor(
     }
 
     /** Ends a drag: settles from between stops, or stays on the stop it ended on. */
-    private fun endDrag(velocity: Float) = if (height !in stops) release(velocity) else settled()
+    internal fun endDrag(velocity: Float) = if (height !in stops) release(velocity) else settled()
 
     /** Back to the panel as it always is. */
     public fun collapse(): Unit = expandTo(0)
 
     internal fun drag(delta: Float) {
+        // What is drawn stood on the stop, so it eases to where the panel really is rather than jump.
+        if (resizing) lag.close(stop - position, Motion.tween(scale = motionScale))
         dragging = true
         moving = true
+        resizing = false
         skipping = direct
         running?.cancel()
         height = (height + delta).coerceIn(0f, stops.last())
@@ -183,48 +225,7 @@ public class PanelExpansion internal constructor(
         moveTo(target, TweenSpec(millis.roundToInt(), easing = MotionCurve.Enter.easing))
     }
 
-    /** Hands scrolling that content inside the panel leaves over to the panel, so it follows on. */
-    internal val connection: NestedScrollConnection =
-        object : NestedScrollConnection {
-            // Once the panel follows a drag, it keeps it: content shrinking with the panel could
-            // otherwise scroll again and take the rest of the drag.
-            override fun onPreScroll(
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                if (!dragging || source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
-                val before = height
-                drag(available.y)
-                return Offset(0f, height - before)
-            }
-
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                if (source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
-                val before = height
-                drag(available.y)
-                return Offset(0f, height - before)
-            }
-
-            // A drag the panel follows ends with the panel, so content inside does not fling on
-            // before it settles.
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                val held = dragging
-                if (held) endDrag(available.y)
-                return if (held) available else Velocity.Zero
-            }
-
-            override suspend fun onPostFling(
-                consumed: Velocity,
-                available: Velocity,
-            ): Velocity {
-                if (dragging) endDrag(available.y)
-                return Velocity.Zero
-            }
-        }
+    internal val connection: NestedScrollConnection = scrollConnection()
 
     internal fun configure(
         stops: List<Float>,
@@ -242,13 +243,11 @@ public class PanelExpansion internal constructor(
         this.motionScale = motionScale
         this.flingSpeed = flingSpeed
         val held = this.stops.getOrNull(stop) ?: 0f
-        // A moving panel already heads for the stop wherever it is. A resting one moves on the motion
-        // curve for new content, and else follows at once, as with the keyboard, rather than stand
-        // off its stop and read as dragged.
-        val resting = !dragging && running?.isActive != true
-        if (resting && held != (before ?: held)) {
-            if (changed) moveTo(stop, Motion.tween(scale = motionScale)) else height = held
+        when {
+            !placed -> height = held
+            held != (before ?: held) -> follow(held, changed)
         }
+        placed = true
         // The animation reaches a moved stop only on its next frame; a panel rising to a stop that
         // shrank stops at it now, so it never reads as past it meanwhile.
         if (running?.isActive == true && rising && height > held) height = held
@@ -262,14 +261,20 @@ public class PanelExpansion internal constructor(
  * user's animation speed. When a stop moves under a resting panel it follows at once, as with the
  * keyboard, unless the [content] it grows for changed too, such as a search getting its first
  * letter; then it moves on the motion curve.
+ *
+ * With [skips], opening straight to a stop passes the ones between by, as a button that opens every
+ * filter does. Turn it off where a drag should always reach every stop, such as a week, a month, and
+ * a year. The panel stands at [startsAt] from its first frame, such as a search room a screen comes back to.
  */
 @Composable
 public fun rememberPanelExpansion(
     stops: List<Dp>,
     content: Any? = null,
+    skips: Boolean = true,
+    startsAt: Int = 0,
 ): PanelExpansion {
     val scope = rememberCoroutineScope()
-    val expansion = remember(scope) { PanelExpansion(scope) }
+    val expansion = remember(scope, skips) { PanelExpansion(scope, skips, startsAt) }
     val density = LocalDensity.current
     val motionScale = LocalMotionScale.current
     // Unobserved, so the panel's height changing on every frame does not recompose the caller.

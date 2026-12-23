@@ -13,15 +13,19 @@ import com.otusfoss.core.accounts.domain.ProviderSignIns
 import com.otusfoss.core.accounts.domain.SignInProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
-/** The one attempt at a time to connect an account, with a password or in the browser. */
+/**
+ * The one attempt at a time to connect an account, with a password or in the browser. A run may
+ * connect several accounts in a row; [onSaved] runs once after it saved any.
+ */
 internal class ConnectAttempts(
     private val repository: AccountRepository,
     private val scope: CoroutineScope,
     private val signIns: ProviderSignIns?,
-    private val onConnected: () -> Unit,
+    private val onSaved: () -> Unit,
 ) {
     var status: ConnectStatus by mutableStateOf(ConnectStatus.Idle)
         private set
@@ -31,18 +35,28 @@ internal class ConnectAttempts(
     /** Held in memory only while the user decides about another host. */
     private var pending: PendingTrust? = null
     private var connecting: Job? = null
+    private var saved = false
 
     init {
         signIns?.let { scope.launch { it.returns.collect(::onReturn) } }
     }
 
-    fun connect(draft: JmapAccountDraft) {
+    fun connect(draft: JmapAccountDraft): Unit = start { attempt(draft) }
+
+    /**
+     * Runs [work], which signs in through [attempt] and says how it ended, unless an attempt runs
+     * already. A sign-in that waits for the browser gives way to it.
+     */
+    fun start(work: suspend () -> ConnectStatus) {
         if (status == ConnectStatus.Connecting) return
         connecting?.cancel()
         provider = null
         signIns?.let { scope.launch { it.cancel() } }
-        attempt { show(repository.connect(draft)) { origin -> PendingTrust.Password(draft, origin) } }
+        launchRun(work)
     }
+
+    suspend fun attempt(draft: JmapAccountDraft): ConnectStatus =
+        settle(repository.connect(draft)) { origin -> PendingTrust.Password(draft, origin) }
 
     /** Opens the page of [provider] in the browser; what comes back from it goes on by itself. */
     fun signIn(provider: SignInProvider) {
@@ -72,37 +86,50 @@ internal class ConnectAttempts(
         val signIns = signIns ?: return
         if (status == ConnectStatus.Connecting) return
         val before = status
-        attempt {
+        launchRun {
             val finished = signIns.finish()
             if (finished == null) {
-                status = before
+                before
             } else {
                 provider = finished.provider
-                show(finished.outcome, PendingTrust::Provider)
+                settle(finished.outcome, PendingTrust::Provider)
             }
         }
     }
 
-    private fun attempt(connect: suspend CoroutineScope.() -> Unit) {
+    private fun launchRun(work: suspend () -> ConnectStatus) {
         status = ConnectStatus.Connecting
         pending = null
-        connecting = scope.launch(block = connect)
+        connecting =
+            scope.launch {
+                val result =
+                    try {
+                        work()
+                    } finally {
+                        // A save that started finishes even after the sheet closed, so show the stored account.
+                        if (saved) {
+                            saved = false
+                            onSaved()
+                        }
+                    }
+                ensureActive()
+                status = result
+            }
     }
 
-    private fun CoroutineScope.show(
+    /** What [outcome] means for the status. The page asks one question, so a run keeps its first. */
+    private suspend fun settle(
         outcome: ConnectOutcome,
         toTrust: (origin: String) -> PendingTrust,
-    ) {
-        // A save that started finishes even after the sheet closed, so show the stored account.
-        if (outcome is ConnectOutcome.Connected) onConnected()
-        ensureActive()
-        if (outcome is ConnectOutcome.ConfirmHost) pending = toTrust(outcome.origin)
-        status =
-            when (outcome) {
-                is ConnectOutcome.Connected -> ConnectStatus.Connected(outcome.account.name)
-                is ConnectOutcome.Failed -> ConnectStatus.Failed(outcome.reason)
-                is ConnectOutcome.ConfirmHost -> ConnectStatus.ConfirmHost(outcome.host)
-            }
+    ): ConnectStatus {
+        if (outcome is ConnectOutcome.Connected) saved = true
+        currentCoroutineContext().ensureActive()
+        if (outcome is ConnectOutcome.ConfirmHost && pending == null) pending = toTrust(outcome.origin)
+        return when (outcome) {
+            is ConnectOutcome.Connected -> ConnectStatus.Connected(outcome.account.name)
+            is ConnectOutcome.Failed -> ConnectStatus.Failed(outcome.reason)
+            is ConnectOutcome.ConfirmHost -> ConnectStatus.ConfirmHost(outcome.host)
+        }
     }
 
     /** Retries the pending sign-in, trusting only the host the user just approved. */

@@ -12,7 +12,7 @@
 - Design system: breaking: `ThreadList` takes only its entries, the current one, and `onSelect`. It
   has no header and no height limit of its own.
 - Design system: breaking: the strips above the action bar, their unfolding, their page dots, and the
-  files pill are gone, with `BarAction.on`. See docs/removed-apis.md.
+  files pill are gone, with the fill of `BarIconButton(on)`. See docs/removed-apis.md.
 - Avatar: `AvatarService` looks up at most two contacts at once for each account, and
   `JmapContactAvatarSource` reads the address books once a minute instead of once per sender.
   `JmapContactAvatarSource` takes a `timeSource`.

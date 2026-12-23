@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.controls.elements.AnimatedText
 import com.otusfoss.core.designsystem.theme.OtusTheme
@@ -41,7 +42,7 @@ class AnimatedTextTest {
         compose.mainClock.advanceTimeBy(64)
         assertTrue(child("February").fetchSemanticsNode().positionInRoot.y > restingTop)
         assertTrue(child("January").fetchSemanticsNode().positionInRoot.y < restingTop)
-        compose.onNodeWithTag("Animated label").assertTextEquals("February")
+        compose.onNodeWithTag(TAG).assertTextEquals("February")
         compose.mainClock.advanceTimeBy(400)
         child("January").assertDoesNotExist()
         assertEquals(restingTop, child("February").fetchSemanticsNode().positionInRoot.y, 1f)
@@ -62,7 +63,7 @@ class AnimatedTextTest {
         replace("December", -1)
         compose.mainClock.advanceTimeBy(64)
         replace("January", 0)
-        compose.onNodeWithTag("Animated label").assertTextEquals("January")
+        compose.onNodeWithTag(TAG).assertTextEquals("January")
         compose.mainClock.advanceTimeBy(500)
         child("February").assertDoesNotExist()
         child("December").assertDoesNotExist()
@@ -79,11 +80,38 @@ class AnimatedTextTest {
         assertEquals(before, child("January").fetchSemanticsNode().positionInRoot)
     }
 
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aLabelAtTheStartStaysThereWhileItsWidthFollows() {
+        label.value = "September 2026"
+        compose.setContent {
+            OtusTheme {
+                Box {
+                    AnimatedText(label.value, order.value, Modifier.testTag(TAG), textAlign = TextAlign.Start)
+                }
+            }
+        }
+        val before = width()
+        compose.mainClock.autoAdvance = false
+        replace("May 2026", -1)
+        compose.mainClock.advanceTimeBy(64)
+        assertEquals(0f, child("May 2026").fetchSemanticsNode().positionInRoot.x, 0f)
+        val between = width()
+        compose.mainClock.advanceTimeBy(400)
+        assertTrue("$before, $between, ${width()}", before > between && between > width())
+    }
+
+    private fun width(): Int =
+        compose
+            .onNodeWithTag(TAG)
+            .fetchSemanticsNode()
+            .size.width
+
     private fun showLabel() {
         compose.setContent {
             OtusTheme {
                 Box {
-                    AnimatedText(label.value, order.value, Modifier.width(200.dp).testTag("Animated label"))
+                    AnimatedText(label.value, order.value, Modifier.width(200.dp).testTag(TAG))
                 }
             }
         }
@@ -103,5 +131,9 @@ class AnimatedTextTest {
     }
 
     private fun child(text: String) =
-        compose.onNode(hasText(text) and hasAnyAncestor(hasTestTag("Animated label")), useUnmergedTree = true)
+        compose.onNode(hasText(text) and hasAnyAncestor(hasTestTag(TAG)), useUnmergedTree = true)
+
+    private companion object {
+        const val TAG = "Animated label"
+    }
 }

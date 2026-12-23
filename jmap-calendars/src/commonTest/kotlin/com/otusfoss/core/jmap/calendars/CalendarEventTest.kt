@@ -1,9 +1,7 @@
 package com.otusfoss.core.jmap.calendars
 
-import com.otusfoss.core.jmap.JmapCapability
 import com.otusfoss.core.jmap.JmapJson
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,10 +10,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
 class CalendarEventTest {
-    private val zurich = TimeZone.of("Europe/Zurich")
-
-    private fun event(json: String) = CalendarEvent(JmapJson.parseToJsonElement(json).jsonObject)
-
     private fun period(
         start: String,
         duration: String,
@@ -42,6 +36,28 @@ class CalendarEventTest {
         val me = event.participants.getValue("b")
         assertTrue(me.isSameAs(ParticipantIdentity("i", calendarAddress = "mailto:alex@example.com")))
         assertEquals("accepted", me.participationStatus)
+    }
+
+    @Test
+    fun readsWhatAServerAlwaysSaysAndItsDefaults() {
+        // An invitation as Stalwart keeps it for the invited, after the organizer took it back.
+        val event =
+            event(
+                """
+                {"@type": "Event", "id": "b", "calendarIds": {"b": true}, "title": "Review", "status": "cancelled",
+                 "description": "Bring the plans", "isDraft": false, "isOrigin": false, "useDefaultAlerts": true,
+                 "locations": {"l1": {"@type": "Location", "name": "Studio 3"}, "l2": {"name": "Atrium"}},
+                 "alerts": {"d1": {"@type": "Alert", "trigger": {"@type": "OffsetTrigger", "offset": "-PT30M"}}}}
+                """,
+            )
+        assertEquals("cancelled", event.status)
+        assertEquals("Bring the plans", event.notes)
+        assertEquals(listOf("Studio 3", "Atrium"), event.places)
+        assertEquals(listOf("d1"), event.alerts.keys.toList())
+        assertEquals(listOf(false, false, true), listOf(event.isOrigin, event.isDraft, event.useDefaultAlerts))
+        val bare = event("{}")
+        assertEquals(listOf(true, false, false), listOf(bare.isOrigin, bare.isDraft, bare.useDefaultAlerts))
+        assertEquals("busy" to "", bare.freeBusyStatus to bare.notes)
     }
 
     @Test
@@ -90,8 +106,8 @@ class CalendarEventTest {
     }
 
     @Test
-    fun parsingNamesTheCapabilityItExtendsToo() {
-        val both = setOf(JmapCapability.CALENDARS, JmapCapability.CALENDARS_PARSE)
-        assertEquals(both, ParseEventsMethod("acc", "b1").using)
+    fun onlyWhatAFileSaysOfAnEventIsStored() {
+        val parsed = event("""{"id": null, "method": "PUBLISH", "isDraft": false, "uid": "u1", "title": "Review"}""")
+        assertEquals(parse("""{"uid": "u1", "title": "Review"}"""), parsed.storableProperties)
     }
 }

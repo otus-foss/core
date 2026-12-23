@@ -2,15 +2,12 @@ package com.otusfoss.core.designsystem.shared.overlays.components
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
@@ -41,7 +38,6 @@ public fun InputSheet(
     beforeConfirm: (String) -> String? = { null },
 ) {
     var value by rememberSaveable { mutableStateOf(initial) }
-    val focus = remember { FocusRequester() }
     var refusal by remember { mutableStateOf<String?>(null) }
     val error = problem(value).takeIf { value != initial } ?: refusal
     SheetFrame(
@@ -58,8 +54,6 @@ public fun InputSheet(
             refusal == null
         },
     ) {
-        // Asked from inside the sheet: as a page of another sheet, its field composes later than this.
-        LaunchedEffect(focus) { focus.requestFocus() }
         InputField(
             label,
             value,
@@ -67,11 +61,9 @@ public fun InputSheet(
                 value = it
                 refusal = null
             },
-            Modifier
-                .sheetInset()
-                .padding(bottom = SheetTokens.inset)
-                .focusRequester(focus),
+            Modifier.sheetInset().padding(bottom = SheetTokens.inset),
             note = error?.let { InputNote(it, announced = true) },
+            startsFocused = true,
         )
     }
 }

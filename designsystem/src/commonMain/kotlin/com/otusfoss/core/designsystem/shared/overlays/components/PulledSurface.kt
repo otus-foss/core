@@ -12,8 +12,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ChoiceSheetTokens
@@ -90,18 +88,3 @@ private class PullConnection(
         return available
     }
 }
-
-/**
- * Keeps touches from everything inside while [ignored], so a surface that is on its way out after
- * one action, such as Save, cannot take a second one, such as Delete.
- */
-internal fun Modifier.ignoreTouches(ignored: Boolean): Modifier =
-    if (!ignored) {
-        this
-    } else {
-        pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-            }
-        }
-    }

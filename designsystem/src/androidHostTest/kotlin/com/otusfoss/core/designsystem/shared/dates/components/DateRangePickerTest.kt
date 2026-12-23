@@ -1,0 +1,81 @@
+package com.otusfoss.core.designsystem.shared.dates.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import com.otusfoss.core.dateformat.DateFormatPreference
+import com.otusfoss.core.dateformat.DateFormatter
+import com.otusfoss.core.dateformat.currentLocalDate
+import com.otusfoss.core.designsystem.shared.pages.components.PageText
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+import org.junit.Rule
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@RunWith(RobolectricTestRunner::class)
+internal class DateRangePickerTest {
+    @get:Rule val compose = createComposeRule()
+    private val picked = mutableListOf<Pair<String?, String?>>()
+
+    @Test
+    fun daysAfterTheLatestOneAreNotOffered() {
+        compose.setContent { Picker("2024-03-04", latest = LocalDate(2024, 3, 6)) }
+        compose.onNodeWithContentDescription("2024-03-08").assertDoesNotExist()
+        tap("2024-03-05")
+        assertEquals(listOf<Pair<String?, String?>>("2024-03-04" to "2024-03-05"), picked)
+    }
+
+    @Test
+    fun aLaterLatestDayLetsAComingDayBePicked() {
+        lateinit var tomorrow: LocalDate
+        compose.setContent {
+            tomorrow = currentLocalDate().plus(1, DateTimeUnit.DAY)
+            Picker(start = null, latest = tomorrow.plus(1, DateTimeUnit.YEAR))
+        }
+        compose.waitForIdle()
+        tap(tomorrow.toString())
+        assertEquals(listOf<Pair<String?, String?>>(tomorrow.toString() to null), picked)
+    }
+
+    /** A day's click waits out a second tap, so the action is called instead of a touch. */
+    private fun tap(date: String) {
+        compose.onNodeWithContentDescription(date).performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun aShortcutPicksItsDays() {
+        val first = LocalDate(2024, 3, 4)
+        val last = LocalDate(2024, 3, 10)
+        compose.setContent { Picker(null, latest = null, shortcuts = listOf(DateShortcut("That week", first, last))) }
+        compose.onNodeWithText("That week").performClick()
+        assertEquals(listOf<Pair<String?, String?>>(first.toString() to last.toString()), picked)
+    }
+
+    @Composable
+    private fun Picker(
+        start: String?,
+        latest: LocalDate?,
+        shortcuts: List<DateShortcut>? = null,
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            PageText {
+                val formatter = DateFormatter(DateFormatPreference.YearMonthDayDashes)
+                DateRangePicker(start, null, formatter, latest = latest, shortcuts = shortcuts) { first, end ->
+                    picked += first to end
+                }
+            }
+        }
+    }
+}

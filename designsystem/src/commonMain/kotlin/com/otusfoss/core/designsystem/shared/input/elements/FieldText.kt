@@ -54,12 +54,21 @@ internal fun rememberFieldText(
     return remember(state) { FieldText(state, InputTransformation { tell(asCharSequence().toString()) }) }
 }
 
-/** Puts [value] in place of the text and leaves the cursor where it was, as far as it still can. */
+/**
+ * Puts [value] in place of the text. A cursor that was after the text stays after it, such as when a picked
+ * suggestion completes it, and any other stays where it was, as far as it still can.
+ */
 private fun TextFieldState.show(value: String) {
     if (text.toString() == value) return
     val before = selection
+    val follows = text.isNotEmpty() && before.min == text.length
     edit {
         replace(0, length, value)
-        selection = TextRange(before.start.coerceAtMost(length), before.end.coerceAtMost(length))
+        selection =
+            if (follows) {
+                TextRange(length)
+            } else {
+                TextRange(before.start.coerceAtMost(length), before.end.coerceAtMost(length))
+            }
     }
 }
