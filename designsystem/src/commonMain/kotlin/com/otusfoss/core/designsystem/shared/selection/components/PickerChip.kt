@@ -37,7 +37,7 @@ public fun PickerChip(
         style = ChipFrameStyle(OtusColors.bgDark),
         layout = ChipLayout(ChipWidth.Fill),
     ) {
-        if (avatars.isNotEmpty()) AvatarStack(avatars, ring = OtusColors.bgLight)
+        if (avatars.isNotEmpty()) AvatarStack(avatars, ring = OtusColors.bgDark)
         ChipText(label)
         Symbol(Res.drawable.symbol_expand_more)
     }

@@ -128,7 +128,7 @@ class AvatarTest {
     @Test
     @Config(fontScale = 2f)
     fun aBadgesInitialsStayInsideItAtLargeText() {
-        compose.setContent { OtusTheme { AvatarBadge("MH", colorIndex = 0) } }
+        compose.setContent { OtusTheme { AvatarBadge("MH") } }
 
         val initials = textLayout("MH")
 

@@ -108,6 +108,7 @@ private fun NumberCircle(
         if (ring) Modifier.border(ActionBarTokens.tokenRing, OtusColors.bgDark, CircleShape) else Modifier,
         fill = OtusColors.bgLight,
         size = ActionBarTokens.tokenSize,
+        content = OtusColors.text1,
     )
 }
 

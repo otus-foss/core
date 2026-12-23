@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -24,6 +25,7 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_close
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -54,7 +56,9 @@ internal fun RemovablePersonChip(
             horizontalArrangement = Arrangement.spacedBy(ControlTokens.chipIconGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.clearAndSetSemantics {}) { PersonAvatar(person.avatar, ControlTokens.chipAvatarSize) }
+            CompositionLocalProvider(LocalOnSelectedFill provides true) {
+                PersonAvatar(person.avatar, ControlTokens.chipAvatarSize, Modifier.clearAndSetSemantics {})
+            }
             FadingText(
                 person.name,
                 Modifier.widthIn(max = ControlTokens.chipNameMaxWidth).clearAndSetSemantics {},

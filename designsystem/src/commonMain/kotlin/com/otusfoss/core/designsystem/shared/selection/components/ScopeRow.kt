@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.shared.selection.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +35,10 @@ import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedb
 import com.otusfoss.core.designsystem.shared.people.components.SilentAvatarStack
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarDetail
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarExpandButton
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ScopeSheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
@@ -88,6 +93,10 @@ private fun ScopeRowFrame(
 ) {
     val interactions = remember { MutableInteractionSource() }
     val shape = SmoothCornerShape(SheetTokens.rowRadius)
+    val fill by animateColorAsState(
+        if (chosen) OtusColors.selectedFill else OtusColors.bgDark,
+        motionTween(MotionSpeed.Fast),
+    )
     Row(
         modifier
             .fillMaxWidth()
@@ -104,13 +113,16 @@ private fun ScopeRowFrame(
                 onLongClick = onLongClick,
                 onClick = onClick,
             ).clip(shape)
-            .background(if (chosen) OtusColors.selectedFill else Color.Transparent)
+            .background(fill)
             .controlPressFeedback(interactions, shape)
             .padding(horizontal = SheetTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SheetTokens.gap),
     ) {
-        SilentAvatarStack(option.avatars, if (nested) ScopeSheetTokens.childAvatar else ScopeSheetTokens.avatar)
+        CompositionLocalProvider(LocalOnSelectedFill provides chosen) {
+            val size = if (nested) ScopeSheetTokens.childAvatar else ScopeSheetTokens.avatar
+            SilentAvatarStack(option.avatars, size, ring = fill)
+        }
         ScopeText(option, Modifier.weight(1f))
         if (option.count != null) SidebarDetail(option.count)
         if (option.pinned) {
