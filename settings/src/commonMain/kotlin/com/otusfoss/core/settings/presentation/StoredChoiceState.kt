@@ -22,7 +22,7 @@ public open class StoredChoiceState<T>(
     public val text: String get() = encode(value)
 
     /** The choice that [text] stands for, or null for text this version does not know. */
-    public fun parse(text: String): T? = decode(text)
+    public open fun parse(text: String): T? = decode(text)
 
     /** Saves [value] first, so a choice the store refuses never shows as made. */
     public fun select(value: T) {
