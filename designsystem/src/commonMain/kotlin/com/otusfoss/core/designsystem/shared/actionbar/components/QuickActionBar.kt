@@ -43,7 +43,7 @@ public fun QuickActionBar(
                         onDismiss()
                         action.onClick()
                     },
-                    look = IconButtonLook.Plain,
+                    look = IconButtonLook.Bare,
                 ) {
                     val icon = action.symbol
                     if (icon != null) Symbol(icon)
