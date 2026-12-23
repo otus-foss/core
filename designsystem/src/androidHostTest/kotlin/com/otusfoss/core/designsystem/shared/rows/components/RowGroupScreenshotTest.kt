@@ -26,6 +26,20 @@ class RowGroupScreenshotTest {
     @Test
     fun raised() = compose.screenshot("row_group_raised") { Group(raised = true) }
 
+    /** Rows without icons, the one in use checked. */
+    @Test
+    fun choices() =
+        compose.screenshot("row_group_choices") {
+            RowGroup(
+                listOf(
+                    { GroupRow(null, "In 3 days", {}, value = "Mon, 8:00") },
+                    { GroupRow(null, "In a week", {}, value = "Fri Nov 6, 8:00", checked = true) },
+                    { GroupRow(null, "Pick date and time", {}, opens = true) },
+                ),
+                Modifier.width(320.dp),
+            )
+        }
+
     @Composable
     private fun Group(raised: Boolean) =
         RowGroup(

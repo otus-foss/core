@@ -18,7 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
@@ -57,30 +60,34 @@ public fun RowGroup(
 }
 
 /**
- * A row of a [RowGroup]: an [icon], the [label], and a `text2` [value] at its end, such as a time,
- * or a chevron when it [opens] something more.
+ * A row of a [RowGroup]: an [icon] when it has one, the [label], and a `text2` [value] at its end,
+ * such as a time. A check follows on the row in use, which is [checked], and a chevron on one that
+ * [opens] something more.
  */
 @Composable
 public fun GroupRow(
-    icon: DrawableResource,
+    icon: DrawableResource?,
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     value: String? = null,
     opens: Boolean = false,
+    checked: Boolean = false,
 ) {
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = SheetTokens.rowHeight)
+            .semantics { if (checked) selected = true }
             .clickable(role = Role.Button, onClick = onClick)
             .sheetInset(),
         horizontalArrangement = Arrangement.spacedBy(SheetTokens.inset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Symbol(icon)
+        if (icon != null) Symbol(icon)
         Text(label, Modifier.weight(1f), style = panelTextStyle())
         if (value != null) Text(value, style = panelTextStyle(), color = OtusColors.text2)
+        if (checked) Symbol(Res.drawable.symbol_check)
         if (opens) {
             CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
                 Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true)
