@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -75,7 +76,8 @@ private fun rememberLatched(
  * A grown panel's room: the [quick] view around the first stop, and the [lastStop] toward the last,
  * each fading with how far [expansion] is open and leaving the accessibility tree once faded out.
  * [shared], such as a message's details, sits above both and stays still while one fades into the
- * other, so it never redraws between the stops; it scrolls when the stop is too short for it.
+ * other, so it never redraws between the stops; it scrolls as one with what sits under it when the
+ * stop is too short for both.
  * The quick view stays hidden while the panel skips past it. The last stop is composed only while
  * it is [lastStopOpen], and until the panel stops moving after, so its faded layer takes no taps.
  */
@@ -93,14 +95,21 @@ public fun GrownPanelLayers(
         Layers(expansion, lastStopOpen, quick, lastStop, fill = true)
         return
     }
-    // The layers keep their own height and the shared part takes the rest, scrolling when it is
-    // taller, so what sits under it stays in reach.
-    Column(Modifier.fillMaxSize()) {
+    val scroll = rememberScrollState()
+    val fromLastStop = rememberShownWhileMoving(expansion, lastStopOpen)
+    LaunchedEffect(fromLastStop) { if (!fromLastStop) scroll.scrollTo(0) }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(scroll)
+            // On the way back from a scrolled last stop, the top returns as that stop fades out.
+            .graphicsLayer {
+                translationY = if (fromLastStop) scroll.value * (1f - lastStopAlpha(position())) else 0f
+            },
+    ) {
         Box(
             Modifier
-                .weight(1f, fill = false)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .graphicsLayer { alpha = sharedAlpha(position(), expansion.skipping) }
                 .hiddenWhen(sharedHidden),
         ) { shared() }

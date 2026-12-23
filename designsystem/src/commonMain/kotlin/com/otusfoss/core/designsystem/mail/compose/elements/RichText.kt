@@ -61,8 +61,11 @@ public class RichText(
         get() =
             blocks
                 .filterIsInstance<RichBlock.Text>()
-                .map { it.state.annotatedString.text }
-                .filter { it.isNotEmpty() }
+                // `toText` alone reads no snapshot state, so an edit would not reach what observes this.
+                .filter {
+                    it.state.annotatedString.text
+                        .isNotEmpty()
+                }.map { it.state.toText() }
                 .joinToString("\n")
 
     private val current: RichTextState

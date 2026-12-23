@@ -130,6 +130,19 @@ class PanelExpansionTest {
     }
 
     @Test
+    fun aStopMeasuredAsThePanelArrivesIsStillReached() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                expansion = rememberPanelExpansion(stops)
+                if (expansion.height >= QUICK.value) stops = listOf(150.dp, FILTERS)
+            }
+        }
+        compose.runOnIdle { expansion.expandTo(1) }
+        compose.waitForIdle()
+        assertAt(1, 150.dp)
+    }
+
+    @Test
     fun stopsWithinAPixelCountAsOneHeight() {
         stops = listOf(FILTERS, FILTERS + 0.5.dp)
         show()
