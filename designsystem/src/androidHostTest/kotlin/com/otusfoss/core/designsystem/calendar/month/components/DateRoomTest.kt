@@ -1,8 +1,11 @@
 package com.otusfoss.core.designsystem.calendar.month.components
 
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Dp
 import androidx.navigationevent.DirectNavigationEventInput
 import com.otusfoss.core.designsystem.calendar.month.DESIGN_PHONE
 import com.otusfoss.core.designsystem.calendar.month.OCTOBER
@@ -128,7 +131,42 @@ class DateRoomTest {
         compose.runOnIdle { assertEquals(OCTOBER, days.month) }
     }
 
+    @Test
+    fun anOpenMonthHoldsStillAsThePageComesToRestOnIt() {
+        show()
+        compose.runOnIdle { days.room.show(DateStop.Month) }
+        compose.waitForIdle()
+        val open = lastWeek()
+        compose.mainClock.autoAdvance = false
+
+        compose.runOnUiThread { days.restsAt = DateStop.Month }
+
+        repeat(A_MOVE) {
+            compose.mainClock.advanceTimeByFrame()
+            assertEquals(open.value, lastWeek().value, HALF_DP)
+        }
+    }
+
+    @Test
+    fun aMonthTheRoomRestsOnStaysOpenAfterATap() {
+        days.restsAt = DateStop.Month
+        show()
+        assertStop(DateStop.Month)
+        compose.tap("Wednesday, 21 October, 2 calendars with events")
+        assertStop(DateStop.Month)
+        assertEquals(LocalDate(2026, 10, 21), days.selected.start)
+        compose.onNodeWithContentDescription(LAST_WEEK).assertIsDisplayed()
+    }
+
+    private fun lastWeek(): Dp = compose.onNodeWithContentDescription(LAST_WEEK).getUnclippedBoundsInRoot().top
+
     private companion object {
+        const val LAST_WEEK = "Monday, 26 October"
+
+        /** Frames that outlast the room's change of rest. */
+        const val A_MOVE = 30
+        const val HALF_DP = 0.5f
+
         /** Inside the open month, and inside the open year. */
         const val MONTH_Y = 200f
         const val YEAR_Y = 600f

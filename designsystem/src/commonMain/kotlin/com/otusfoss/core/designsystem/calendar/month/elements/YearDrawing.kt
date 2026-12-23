@@ -11,7 +11,10 @@ import kotlinx.datetime.Month
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.plus
 
-/** The titles of all twelve months, and the days of the eleven around the shown one. */
+/**
+ * The titles of all twelve months, the shown one's in the accent color, and the days of the eleven
+ * around the shown one.
+ */
 internal fun DrawScope.drawYear(
     scene: DateScene,
     pose: DatePose,
@@ -33,9 +36,10 @@ private fun DrawScope.drawTitle(
 ) {
     val title = scene.glyphs.title(index)
     // One scale for all twelve, from the longest name.
-    val fit = minOf(1f, pose.year.titleWidth / scene.glyphs.widestTitle)
+    val fit = minOf(1f, pose.year.blockWidth / scene.glyphs.widestTitle)
     val center = pose.year.place(pose.year.title(index, title.size.width * fit), pose.shrunk)
-    drawGlyph(title, center, OtusColors.text1, alpha, fit)
+    val color = if (index == scene.monthIndex) OtusColors.accentLight else OtusColors.text1
+    drawGlyph(title, center, color, alpha, fit)
 }
 
 private fun DrawScope.drawMiniMonth(

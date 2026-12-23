@@ -41,7 +41,7 @@ internal fun DayTargets(
     val press =
         remember {
             Modifier
-                .padding(horizontal = DateRoomTokens.fillInset)
+                .padding(horizontal = DateRoomTokens.fillInset, vertical = DateRoomTokens.rowGap / 2)
                 .widthIn(max = DateRoomTokens.fillMaxWidth)
                 .fillMaxSize()
         }
@@ -49,7 +49,7 @@ internal fun DayTargets(
     Placed(
         rects = { width, height ->
             val pose = poses.at(width, height)
-            days.map { (row, column) -> pose.columnRect(row, column) }
+            days.map { (row, column) -> pose.columnRect(row, column, height) }
         },
     ) {
         days.forEach { (_, _, day) ->
@@ -89,14 +89,23 @@ internal fun MonthTargets(
     }
 }
 
-/** The day's whole column, as tall as its fill, so the gaps between fills take taps too. */
+/**
+ * The day's whole column, out to halfway to the next week, so the gaps between fills take taps too.
+ * It ends with the page at [bottom], or scrolling to the last week would go on to move the panel.
+ */
 private fun DatePose.columnRect(
     row: Int,
     column: Int,
+    bottom: Float,
 ): Rect {
     val fill = grid.fill(row, column.toFloat(), column.toFloat(), open)
     val middle = grid.x(column.toFloat())
-    return Rect(middle - grid.columnWidth / 2, fill.top, middle + grid.columnWidth / 2, fill.bottom)
+    return Rect(
+        middle - grid.columnWidth / 2,
+        fill.top - grid.rowGap / 2,
+        middle + grid.columnWidth / 2,
+        (fill.bottom + grid.rowGap / 2).coerceAtMost(maxOf(bottom, fill.bottom)),
+    )
 }
 
 /** Puts each child on its rect, read in layout, so a dragged page moves them without recomposing. */

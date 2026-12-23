@@ -23,12 +23,10 @@ internal class YearGeometry(
     private val side = DateRoomTokens.yearSideInset.toPx()
     private val gap = DateRoomTokens.yearColumnGap.toPx()
     private val top = DateRoomTokens.yearTop.toPx()
-    private val inset = DateRoomTokens.miniInset.toPx()
     val blockWidth: Float =
         (month.width - side * 2 - gap * (DateRoomTokens.YEAR_COLUMNS - 1)) / DateRoomTokens.YEAR_COLUMNS
-    val cellWidth: Float = (blockWidth - inset * 2) / CalendarTokens.DAYS_PER_WEEK
-    val titleWidth: Float = blockWidth - DateRoomTokens.miniTitleInset.toPx()
-    private val daysTop = DateRoomTokens.miniTitleTop.toPx() + titleLine.toPx() + DateRoomTokens.miniTitleGap.toPx()
+    val cellWidth: Float = blockWidth / CalendarTokens.DAYS_PER_WEEK
+    private val daysTop = titleLine.toPx() + DateRoomTokens.miniTitleGap.toPx()
     private val bottom = DateRoomTokens.miniBottom.toPx()
     private val room = (height - top) / DateRoomTokens.YEAR_ROWS - daysTop - bottom
 
@@ -48,23 +46,18 @@ internal class YearGeometry(
         index: Int,
         column: Float,
         row: Int,
-    ): Offset = origin(index) + Offset(inset + cellWidth * (column + HALF), daysTop + dayHeight * (row + HALF))
+    ): Offset = origin(index) + Offset(cellWidth * (column + HALF), daysTop + dayHeight * (row + HALF))
 
     /** The middle of a title [width] wide and a line tall, unmirrored. */
     fun title(
         index: Int,
         width: Float,
-    ): Offset =
-        origin(index) +
-            Offset(
-                DateRoomTokens.miniTitleInset.toPx() + width / 2,
-                DateRoomTokens.miniTitleTop.toPx() + titleLine.toPx() / 2,
-            )
+    ): Offset = origin(index) + Offset(width / 2, titleLine.toPx() / 2)
 
-    /** The whole block of the month at [index], mirrored. */
+    /** What a tap on the month at [index] hits: its block out to halfway to its neighbors, mirrored. */
     fun block(index: Int): Rect {
         val at = origin(index)
-        return month.mirror(Rect(at.x, at.y, at.x + blockWidth, at.y + blockHeight))
+        return month.mirror(Rect(at.x - gap / 2, at.y, at.x + blockWidth + gap / 2, at.y + blockHeight))
     }
 
     /** [point] of the year, mirrored, at [shrunk] from 0, over the month grid, to 1, in the year. */

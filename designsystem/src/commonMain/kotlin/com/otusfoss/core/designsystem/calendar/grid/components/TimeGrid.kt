@@ -71,7 +71,8 @@ public fun TimeGrid(
                     .height(dayHeight)
                     .hourLines(gutter)
                     .padding(start = gutter, end = TimeGridTokens.end)
-                    .columnLines(days.size),
+                    .columnLines(days.size)
+                    .loneDayInset(days.size),
             ) {
                 days.forEach { day ->
                     key(day) {
@@ -91,7 +92,7 @@ private fun DayLabels(
     today: LocalDate,
     modifier: Modifier,
 ) {
-    Row(modifier.fillMaxWidth().padding(bottom = TimeGridTokens.columnLabelGap)) {
+    Row(modifier.fillMaxWidth().padding(vertical = TimeGridTokens.columnLabelGap)) {
         days.forEach { day ->
             ColumnLabel("${shortWeekday(day.dayOfWeek)} ${day.day}", Modifier.weight(1f), today = day == today)
         }

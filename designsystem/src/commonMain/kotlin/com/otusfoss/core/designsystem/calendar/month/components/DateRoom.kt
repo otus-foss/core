@@ -42,11 +42,11 @@ public fun DateRoom(
     val expansion = state.expansion
     val stop = state.stop
     // What a page shows follows how far the panel is open, so a tapped day's week closes in place.
-    val level by remember(expansion) {
+    val level by remember(state) {
         derivedStateOf {
             when {
-                expansion.heldPosition > YEAR_SHOWS -> DateStop.Year
-                expansion.heldPosition > 0f -> DateStop.Month
+                state.position > YEAR_SHOWS -> DateStop.Year
+                state.position > 0f -> DateStop.Month
                 else -> DateStop.Week
             }
         }
@@ -56,7 +56,7 @@ public fun DateRoom(
     val shown = if (level == DateStop.Week || away) dates.selected.start.yearMonth else month
     NavigationBackHandler(
         rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = stop != DateStop.Week,
+        isBackEnabled = expansion.stop > 0,
         onBackCompleted = expansion::collapse,
     )
     LaunchedEffect(shown, month) { if (shown != month) onShow(shown) }
@@ -64,7 +64,7 @@ public fun DateRoom(
     val scroll = rememberScrollState()
     val toTop = motionTween<Float>()
     LaunchedEffect(stop) { scroll.animateScrollTo(0, toTop) }
-    val stage = remember(state) { DateStage({ expansion.heldPosition }, yearHeight = state.yearHeight) }
+    val stage = remember(state) { DateStage({ state.position }, yearHeight = state.yearHeight) }
     val glyphs = rememberDateGlyphs()
     DateSlider(
         pageOf(shown, dates.selected, dates.weekStart),
@@ -73,7 +73,7 @@ public fun DateRoom(
             if (level == DateStop.Week) onSelect(turned.selected)
             onShow(turned.month)
         },
-        modifier.scrollWhenShort(scroll, state.scrolls) { state.short(expansion.heldPosition) },
+        modifier.scrollWhenShort(scroll, state.scrolls) { state.short(state.position) },
     ) { page, turns ->
         val taps =
             DateTaps(

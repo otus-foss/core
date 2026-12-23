@@ -33,9 +33,12 @@ private fun DrawScope.drawWeekdays(
 ) {
     val alpha = 1f - pose.shrunk * 2
     val y = pose.grid.letterCenter(pose.open)
-    scene.weeks.first().forEachIndexed { column, day ->
+    scene.weeks[scene.focusRow].forEachIndexed { column, day ->
         val center = Offset(pose.grid.x(column.toFloat()), y)
-        drawGlyph(scene.glyphs.letter(day.dayOfWeek), center, OtusColors.text2, alpha)
+        // The strip's fill is lighter than the panel, so its letter needs the stronger color.
+        val onFill = scene.dates.showsSelection && day in scene.page.selected
+        val color = if (onFill) lerp(OtusColors.text2, OtusColors.text3, pose.open) else OtusColors.text3
+        drawGlyph(scene.glyphs.letter(day.dayOfWeek), center, color, alpha)
     }
 }
 
@@ -111,10 +114,7 @@ private fun DrawScope.drawWeek(
     }
 }
 
-/**
- * A day's number. On its way into the year it shrinks, and the month's semibold turns into the
- * year's regular.
- */
+/** A day's number, today's heavier. On its way into the year it shrinks to the year's own. */
 private fun DrawScope.drawNumber(
     scene: DateScene,
     pose: DatePose,
@@ -130,7 +130,7 @@ private fun DrawScope.drawNumber(
             outside -> lerp(OtusColors.text1, OtusColors.text3, pose.open)
             else -> lerp(OtusColors.text1, OtusColors.text2, pose.shrunk)
         }
-    val large = glyphs.number(day.day)
+    val large = if (day == scene.dates.today) glyphs.today(day.day) else glyphs.number(day.day)
     val small = glyphs.mini(day.day)
     val height = lerp(large.size.height.toFloat(), small.size.height * pose.year.miniScale(glyphs), pose.shrunk)
     drawGlyph(large, center, color, alpha * (1f - pose.shrunk), height / large.size.height)

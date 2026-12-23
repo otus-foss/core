@@ -29,19 +29,23 @@ internal data class DateSizes(
     /** The room a week strip takes below the header row. */
     val strip: Dp = DateRoomTokens.stripTop + stripFill + DateRoomTokens.stripBottom
 
-    val weekdays: Dp = max(DateRoomTokens.weekdaysHeight, letter + DateRoomTokens.stripDotGap)
     val row: Dp = max(DateRoomTokens.rowHeight, DateRoomTokens.rowNumberTop + number + DateRoomTokens.rowNumberBottom)
     val pitch: Dp = row + DateRoomTokens.rowGap
 
     /** The weekday letters and [rows] weeks. */
-    fun grid(rows: Int): Dp = weekdays + DateRoomTokens.weekdaysGap + pitch * rows - DateRoomTokens.rowGap
+    fun grid(rows: Int): Dp = letter + DateRoomTokens.weekdaysGap + pitch * rows - DateRoomTokens.rowGap
+
+    /** The year at its own size. */
+    val year: Dp = year(DateRoomTokens.miniDayHeight) + DateRoomTokens.yearRowGap * (DateRoomTokens.YEAR_ROWS - 1)
 
     /** The least the year takes: its rows of months with every day still legible. */
-    val year: Dp =
+    val leastYear: Dp = year(miniDay)
+
+    private fun year(day: Dp): Dp =
         DateRoomTokens.yearTop +
             (
-                DateRoomTokens.miniTitleTop + miniTitle + DateRoomTokens.miniTitleGap +
-                    miniDay * DateRoomTokens.MONTH_ROWS + DateRoomTokens.miniBottom
+                miniTitle + DateRoomTokens.miniTitleGap +
+                    day * DateRoomTokens.MONTH_ROWS + DateRoomTokens.miniBottom
             ) * DateRoomTokens.YEAR_ROWS
 }
 

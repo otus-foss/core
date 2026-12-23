@@ -1,8 +1,10 @@
 package com.otusfoss.core.designsystem.calendar.grid.components
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -54,5 +56,9 @@ internal fun gutterWidth(): Dp {
     val label = with(LocalDensity.current) { TypeScale.detail.toDp() } * TimeGridTokens.LABEL_EMS
     return TimeGridTokens.labelStart + label + TimeGridTokens.labelGap
 }
+
+/** The room beside the blocks of a day alone, which has no neighbor to share it with. */
+internal fun Modifier.loneDayInset(columns: Int): Modifier =
+    if (columns == 1) padding(horizontal = TimeGridTokens.blockSide) else this
 
 internal const val MINUTES_PER_HOUR = 60

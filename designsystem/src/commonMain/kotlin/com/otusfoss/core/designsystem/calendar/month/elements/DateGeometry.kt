@@ -26,13 +26,14 @@ internal class DateGeometry(
     private val top: Float = top.toPx()
     val columnWidth: Float = (width - this.side * 2) / CalendarTokens.DAYS_PER_WEEK
     val pitch: Float = sizes.pitch.toPx()
+    val rowGap: Float = DateRoomTokens.rowGap.toPx()
     private val letter = sizes.letter.toPx()
     private val number = sizes.number.toPx()
     private val dot = DateRoomTokens.dotSize.toPx()
     private val stripTop = DateRoomTokens.stripTop.toPx()
     private val stripLetter = stripTop + DateRoomTokens.stripFillTop.toPx() + letter / 2
     private val stripNumber = stripLetter + letter / 2 + DateRoomTokens.stripLetterGap.toPx() + number / 2
-    private val rowsTop = this.top + sizes.weekdays.toPx() + DateRoomTokens.weekdaysGap.toPx()
+    private val rowsTop = this.top + letter + DateRoomTokens.weekdaysGap.toPx()
     private val rowNumber = DateRoomTokens.rowNumberTop.toPx() + number / 2
     val stripDotDrop: Float = number / 2 + DateRoomTokens.stripDotGap.toPx() + dot / 2
     val monthDotDrop: Float = number / 2 + DateRoomTokens.rowDotGap.toPx() + dot / 2
@@ -49,7 +50,7 @@ internal class DateGeometry(
 
     fun mirror(rect: Rect): Rect = if (rtl) Rect(width - rect.right, rect.top, width - rect.left, rect.bottom) else rect
 
-    fun letterCenter(m: Float): Float = lerp(stripLetter, top + sizes.weekdays.toPx() / 2, m)
+    fun letterCenter(m: Float): Float = lerp(stripLetter, top + letter / 2, m)
 
     fun numberCenter(
         row: Int,
