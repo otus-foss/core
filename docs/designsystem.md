@@ -4,7 +4,7 @@ The `designsystem` module (`com.otusfoss.core.designsystem`, artifact `com.otusf
 Otus theme, elements, and components. It moved here from mail in version 0.2.0. Elements and
 components take values and callbacks; they own no ViewModels, navigation, networking, or storage.
 `HtmlView` is the one exception: with `loadRemote`, its web view fetches the images, styles, and
-fonts the document names. Without it, the platform also blocks every web request beneath the
+fonts the document names, `http:` addresses over `https:` too. Without it, the platform also blocks every web request beneath the
 document's Content Security Policy: `blockNetworkLoads` on Android, a content rule list on iOS. On
 iOS each view keeps cookies and cache in memory only. Whatever the setting, the document's frames,
 plugins, and forms become inert elements, and its form controls are disabled, so a message opens
@@ -41,6 +41,11 @@ The preparation reads the sender's markup in one linear scan, as a browser token
 than with regular expressions that could backtrack, so no message can stall or crash it. Only real
 tags count: an `<img>` or a `color` attribute inside a comment, a style sheet, or an attribute
 value is left alone.
+A page wider than the screen shrinks to fit, down to `MIN_FIT_ZOOM`, and scrolls sideways below that.
+The room `HtmlView` leaves for the header and the bar grows by as much as the page shrinks, so
+both stay clear. Only a table that needs the width or fixed sizes make a page wide: a long word in a
+link breaks instead.
+
 The user picks one of four themes; the app can generate one from a hue. Changing any single color saves a custom
 theme. The Otus theme with Otus blue is the palette recorded in [mail design foundations](suite/mail-design.md). See
 [decision 0014](decisions/0014-user-themes.md).

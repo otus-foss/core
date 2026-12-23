@@ -44,11 +44,22 @@ class AccountSetupScreenScreenshotTest {
             onNodeWithContentDescription("Remove Grace").performClick()
         }
 
+    @Test
+    fun removeDialogWithUnsentMail() =
+        shot(
+            "account_setup_remove_dialog_unsent",
+            withAccounts(),
+            "2 unsent messages will be lost.",
+        ) {
+            onNodeWithContentDescription("Remove Grace").performClick()
+        }
+
     private fun withAccounts() = DemoAccounts.state(listOf(DemoAccounts.ada, DemoAccounts.grace))
 
     private fun shot(
         name: String,
         state: AccountsState,
+        removalLoss: String? = null,
         act: ComposeContentTestRule.() -> Unit = {},
     ) = compose.screenScreenshot(name, act) {
         AccountSetupScreen(
@@ -58,6 +69,7 @@ class AccountSetupScreenScreenshotTest {
             title = "Accounts",
             service = DemoAccounts.mail,
             onBack = {},
+            removalLoss = { removalLoss },
         )
     }
 }

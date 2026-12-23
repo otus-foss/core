@@ -1,6 +1,6 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -55,22 +55,19 @@ public fun HtmlView(
     localImages: LocalImages? = null,
 ) {
     val renderKey = remember { newRenderKey() }
-    // The room under the page stays out of the document, so what floats there can change without loading it again.
-    val spacers = insets.spacers().copy(bottom = documentRoomBelow)
-    val page =
-        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
     val callbacks =
         HtmlViewCallbacks(
             rememberUpdatedState(onOpenLink),
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
         )
-    if (page == null) {
-        // The view keeps its place while the first page is built.
-        Box(modifier)
-        return
+    // The view keeps its place while the first page is built.
+    BoxWithConstraints(modifier, propagateMinConstraints = true) {
+        // The room under the page stays out of the document, so what floats there can change without loading it again.
+        val spacers = insets.spacers(maxWidth).copy(bottom = documentRoomBelow)
+        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
+            ?.let { SandboxedWebView(it, html, renderKey, callbacks, insets, Modifier) }
     }
-    SandboxedWebView(page, html, renderKey, callbacks, insets, modifier)
 }
 
 /**
