@@ -25,9 +25,12 @@ public object PanelTokens {
     public val headerContentPadding: Dp = (headerRowHeight - Sizes.touchTarget) / 2
 
     /** The control panel runs edge to edge from the top, so only its bottom corners round. */
-    public val bottomRadius: Dp = CornerTokens.surface
+    public val bottomRadius: Dp = CornerTokens.page
     public val bottomShape: Shape =
         SmoothCornerShape(CornerSize(0.dp), CornerSize(0.dp), CornerSize(bottomRadius), CornerSize(bottomRadius))
+
+    /** How far the panel's edge rounds where a pill's cutout meets it. */
+    internal val tipRadius: Dp = 6.dp
 
     /**
      * A panel sheet, the panel unfolded for a task: how far its contents slide while they fade in,
