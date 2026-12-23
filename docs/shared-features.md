@@ -22,8 +22,9 @@ rows such as `appIconRow`, so `AppearanceSettingsScreen` and the app's index sho
 
 A page can declare its searchable rows once, so its screen and the index cannot drift apart. It
 builds a list of `SettingsSectionSpec`s from its state, each with a heading (or none) and rows:
-`ToggleRowSpec` for a switch, `ChoiceRowSpec` for a value that opens a sheet, and `PageRowSpec`
-for a row that opens a page, whose `content` lists that page's rows for search. Each row holds its
+`ToggleRowSpec` for a switch, `ChoiceRowSpec` for a value that opens a sheet, `ActionRowSpec` for
+a row that acts at once, such as Export settings, and `PageRowSpec` for a row that opens a page,
+whose `content` lists that page's rows for search. Each row holds its
 title, icon, description, and keywords with its action; `row.waitingOn(reason)` dims a row that
 waits on another setting and shows the reason in place of its description. The screen shows the
 list with `SettingSections`, or one row with `SettingSpecRow`, and the index walks the same list
@@ -43,7 +44,8 @@ The theme, app icon, animation speed, and date format are each a `StoredChoiceSt
 `DateFormatSettingsState`. Each takes a `StoredChoice` from `com.otusfoss.core:storage`, one text value
 under a key in a `KeyValueStore`. The app chooses the file and key; `SharedPreferenceValues` keeps
 them in Android shared preferences and `UserDefaultsValues` in iOS user defaults. Previews and
-tests pass `inMemoryChoice()`.
+tests pass `inMemoryChoice()`. `text` is the choice as the store keeps it and `parse` reads such
+text back, so an app can write a choice to a settings file and restore it with `select`.
 
 Selection writes the choice before showing it, so a store that throws leaves the shown choice
 unchanged. The platform stores save in the background, with `SharedPreferences.apply()` and
