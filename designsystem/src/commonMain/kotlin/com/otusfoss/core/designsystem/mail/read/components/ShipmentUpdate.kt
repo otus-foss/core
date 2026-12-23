@@ -70,15 +70,19 @@ private fun UpdateRow(
             .heightIn(min = ReadTokens.shipmentUpdateHeight)
             .semantics { selected = shown }
             .clickable(role = Role.Button, onClickLabel = "Show this update", onClick = onShow)
-            .padding(start = lineTextStart, end = ReadTokens.lineStart),
+            .padding(start = itemTextStart, end = ReadTokens.itemStart),
         horizontalArrangement = Arrangement.spacedBy(ReadTokens.dotsGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FadingText(label, Modifier.weight(1f), color, ReadTokens.lineTextSize)
-        if (date !=
-            null
-        ) {
-            Text(date, color = color, fontSize = ReadTokens.lineTextSize, style = panelTextStyle(), maxLines = 1)
+        date?.let {
+            Text(
+                it,
+                color = color,
+                fontSize = ReadTokens.lineTextSize,
+                style = panelTextStyle(),
+                maxLines = 1,
+            )
         }
     }
 }

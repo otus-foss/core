@@ -1,0 +1,182 @@
+package com.otusfoss.core.designsystem.mail.read.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.LocalContentColor
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import com.otusfoss.core.designsystem.shared.controls.components.StripChevron
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
+import com.otusfoss.core.designsystem.shared.controls.elements.StripButton
+import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
+import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
+import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
+import org.jetbrains.compose.resources.DrawableResource
+import kotlin.math.roundToInt
+
+/** The card above a mail's text, for its one [MailItem] or its open list of files. */
+@Composable
+public fun MailCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = SmoothCornerShape(ReadTokens.itemRadius)
+    // The clip keeps a pressed row's highlight inside the round corners.
+    Column(modifier.fillMaxWidth().clip(shape).raisedSurface(shape), content = content)
+}
+
+/**
+ * The one thing about a mail that matters most, such as a parcel or a code: an [icon], a [title] over
+ * a short [detail], and at its end an [action], or a chevron while [open] says it has more under it.
+ * Text that does not fit fades out. Tapping it runs [onClick], which screen readers announce as
+ * [onClickLabel]; they also hear when the title changes.
+ */
+@Composable
+public fun MailItem(
+    icon: DrawableResource,
+    title: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    action: UiAction? = null,
+    open: Boolean? = null,
+    onClickLabel: String? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .itemClick(onClickLabel, onClick)
+            .heightIn(min = ReadTokens.itemHeight)
+            .padding(
+                start = ReadTokens.itemStart,
+                end = if (action == null) ReadTokens.itemEnd else ReadTokens.itemButtonEnd,
+            ),
+        horizontalArrangement = Arrangement.spacedBy(ReadTokens.itemGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Symbol(icon, size = ReadTokens.itemIconSize)
+        Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
+            FadingText(
+                title,
+                Modifier,
+                OtusColors.text1,
+                ReadTokens.itemTitleSize,
+                FontWeight.SemiBold,
+                ReadTokens.itemTitleLineHeight,
+            )
+            if (detail != null) ItemText(detail)
+        }
+        action?.let { StripButton(it.label, it.symbol, ReadTokens.lineButtonHeight, it.onClick, outlined = false) }
+        if (open != null) StripChevron(up = open)
+    }
+}
+
+/** The heading of a card that grew from a word, such as "6 messages", with the chevron that folds it. */
+@Composable
+internal fun MailCardHeading(
+    icon: DrawableResource,
+    title: String,
+    onClickLabel: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .itemClick(onClickLabel, onClick)
+            .heightIn(min = ReadTokens.lineHeight)
+            .padding(horizontal = ReadTokens.lineStart),
+        horizontalArrangement = Arrangement.spacedBy(ReadTokens.lineGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Symbol(icon)
+        FadingText(title, Modifier.weight(1f), OtusColors.text1, ReadTokens.lineTextSize, FontWeight.SemiBold)
+        StripChevron(up = true)
+    }
+}
+
+private fun Modifier.itemClick(
+    label: String?,
+    onClick: (() -> Unit)?,
+): Modifier = if (onClick == null) this else clickable(onClickLabel = label, role = Role.Button, onClick = onClick)
+
+/** Plain text under an opened [MailItem], lined up with its title. */
+@Composable
+public fun MailItemText(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text,
+        modifier.fillMaxWidth().padding(start = itemTextStart, end = ReadTokens.itemEnd, bottom = ReadTokens.itemStart),
+        color = OtusColors.text2,
+        style = panelTextStyle(),
+        fontSize = ReadTokens.lineTextSize,
+        lineHeight = ReadTokens.lineTextLineHeight,
+    )
+}
+
+/** One quiet line of a card, which fades out where it does not fit. */
+@Composable
+internal fun ItemText(
+    text: String,
+    modifier: Modifier = Modifier,
+) = FadingText(
+    text,
+    modifier,
+    OtusColors.text2,
+    ReadTokens.lineTextSize,
+    lineHeight = ReadTokens.lineTextLineHeight,
+)
+
+/**
+ * A card grown over the page, so the page behind can dim. [content] grows down from under the [top]
+ * as [progress] goes from 0 to 1, and pushes the [footer] ahead of it.
+ */
+@Composable
+public fun GrownCard(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+    top: @Composable () -> Unit,
+    footer: @Composable () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
+    MailCard(modifier) {
+        top()
+        Box(Modifier.weight(1f, fill = false).growing(progress)) { content() }
+        footer()
+    }
+}
+
+/** Shows the top [progress] of the content, which keeps its full height behind the cut. */
+private fun Modifier.growing(progress: () -> Float): Modifier =
+    clipToBounds()
+        .layout { measurable, constraints ->
+            val full = measurable.measure(constraints)
+            layout(full.width, (full.height * progress()).roundToInt()) { full.place(0, 0) }
+        }.graphicsLayer { alpha = progress() }
+
+/** The text under an opened [MailItem] lines up with its title. */
+internal val itemTextStart = ReadTokens.itemStart + ReadTokens.itemIconSize + ReadTokens.itemGap
