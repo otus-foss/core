@@ -54,9 +54,8 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
  * keyboard. [width] fixes its width; without it the list spans the window, inside
  * the menu edge. A tap outside or Back runs [onDismiss]. A dropdown that must leave the keyboard
  * to a field, such as suggestions while typing, is not [focusable]: it stays open while the user
- * types, and the field closes it. It [unrolls] as it opens, unless a ⋯ button opens it, and its
- * height animates as its rows change. A [header], such as a search field, stays at the top while
- * the rows under it scroll.
+ * types, and the field closes it. It unrolls as it opens, and its height animates as its rows
+ * change. A [header], such as a search field, stays at the top while the rows under it scroll.
  */
 @Composable
 public fun Dropdown(
@@ -65,7 +64,6 @@ public fun Dropdown(
     alignEnd: Boolean = false,
     width: Dp? = null,
     focusable: Boolean = true,
-    unrolls: Boolean = true,
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -77,7 +75,7 @@ public fun Dropdown(
     val room = with(density) { position.room.toDp() }
     val windowWidth = LocalWindowInfo.current.containerSize.width
     val window = with(density) { windowWidth.toDp() }
-    MenuPopup(position, onDismiss, focusable, unrolls, origin = { position.origin }) {
+    MenuPopup(position, onDismiss, focusable, origin = { position.origin }) {
         DropdownPanel(
             modifier
                 .width(width ?: (window - MenuTokens.edge * 2))

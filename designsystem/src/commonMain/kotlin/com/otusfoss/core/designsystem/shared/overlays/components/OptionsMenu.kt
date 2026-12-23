@@ -38,8 +38,7 @@ import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * The menu under a ⋯ button, aligned with its end: icon rows that act, open more, or switch an
- * option. Call it inside the button's layout, so it opens there. It shows at once, without
- * unrolling, so a tap on ⋯ answers in the same frame, and the app dims behind it.
+ * option. Call it inside the button's layout, so it grows out of it. The app dims behind it.
  */
 @Composable
 public fun OptionsMenu(
@@ -47,7 +46,7 @@ public fun OptionsMenu(
     onDismiss: () -> Unit,
 ) {
     DimsApp()
-    Dropdown(onDismiss, alignEnd = true, width = MenuTokens.optionsMenuWidth, unrolls = false) {
+    Dropdown(onDismiss, alignEnd = true, width = MenuTokens.optionsMenuWidth) {
         OptionsList(items, onDismiss)
     }
 }
@@ -135,7 +134,7 @@ private fun OptionsRow(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = Sizes.touchTarget + MenuTokens.inset * 2)
+            .heightIn(min = if (detail == null) Sizes.touchTarget else MenuTokens.detailRowHeight)
             .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset),
         horizontalArrangement = Arrangement.spacedBy(MenuTokens.rowPadding),
         verticalAlignment = Alignment.CenterVertically,
@@ -144,7 +143,7 @@ private fun OptionsRow(
         Column(Modifier.weight(1f)) {
             Text(label, style = panelTextStyle())
             if (detail != null) {
-                Text(detail, style = panelTextStyle(), color = OtusColors.text3, fontSize = MenuTokens.detailSize)
+                Text(detail, style = panelTextStyle(), color = OtusColors.text2, fontSize = MenuTokens.detailSize)
             }
         }
         trailing()
