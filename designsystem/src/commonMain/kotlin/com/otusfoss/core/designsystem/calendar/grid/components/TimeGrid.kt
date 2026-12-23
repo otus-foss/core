@@ -92,7 +92,11 @@ private fun DayLabels(
     today: LocalDate,
     modifier: Modifier,
 ) {
-    Row(modifier.fillMaxWidth().padding(vertical = TimeGridTokens.columnLabelGap)) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(top = TimeGridTokens.dayLabelTop, bottom = TimeGridTokens.dayLabelBottom),
+    ) {
         days.forEach { day ->
             ColumnLabel("${shortWeekday(day.dayOfWeek)} ${day.day}", Modifier.weight(1f), today = day == today)
         }

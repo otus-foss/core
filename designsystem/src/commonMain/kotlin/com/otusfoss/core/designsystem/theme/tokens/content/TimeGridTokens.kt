@@ -45,10 +45,12 @@ internal object TimeGridTokens {
      */
     const val SHARED_START_MINUTES: Int = 15
 
-    /** A column's name above the grid, and the room above and below it. */
+    /** A column's name above the grid, the room around a day's name, and the room below a person's. */
     val columnLabelStart: Dp = 6.dp
     val columnLabelLine: TextUnit = 20.sp
-    val columnLabelGap: Dp = Spacing.l
+    val dayLabelTop: Dp = 20.dp
+    val dayLabelBottom: Dp = Spacing.xs
+    val personLabelGap: Dp = Spacing.l
 
     /**
      * The row of whole-day blocks: one block, the gap between rows, the room around them, and how many

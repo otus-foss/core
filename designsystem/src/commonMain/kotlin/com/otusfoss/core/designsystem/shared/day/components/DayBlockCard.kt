@@ -31,6 +31,7 @@ import com.otusfoss.core.designsystem.theme.shapes.toPath
 import com.otusfoss.core.designsystem.theme.tokens.content.DayTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
+import com.otusfoss.core.designsystem.theme.typography.wholeLineStyle
 
 /** What a [DayBlockCard] shows of an event, and, as [spoken], what a screen reader says of it. */
 internal class BlockFace(
@@ -77,27 +78,25 @@ internal fun DayBlockCard(
         Column(
             Modifier.padding(
                 start = DayTokens.blockTextStart,
-                end = if (raised) DayTokens.raisedTextEnd else DayTokens.blockInset,
-                top = DayTokens.blockInset,
+                end = DayTokens.blockTextEnd,
+                top = DayTokens.blockTextTop,
             ),
         ) {
             FadingText(
                 face.title,
                 Modifier,
                 OtusColors.text1,
-                TypeScale.label,
-                FontWeight.SemiBold,
-                DayTokens.blockTitleLine,
-                lines.title,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = lines.title,
                 wholeWords = raised,
+                style = wholeLineStyle(TypeScale.label, DayTokens.blockTitleLine),
             )
             if (lines.detail) {
                 FadingText(
                     face.detail.orEmpty(),
                     Modifier,
                     OtusColors.text2,
-                    TypeScale.detail,
-                    lineHeight = DayTokens.blockDetailLine,
+                    style = wholeLineStyle(TypeScale.detail, DayTokens.blockDetailLine),
                 )
             }
         }
@@ -116,7 +115,7 @@ private fun Density.blockLines(
     hasDetail: Boolean,
     mostTitleLines: Int,
 ): BlockLines {
-    val room = height - DayTokens.blockInset * 2
+    val room = height - DayTokens.blockTextTop
     val titleLine = DayTokens.blockTitleLine.toDp()
     val detailLine = DayTokens.blockDetailLine.toDp()
     val detail = hasDetail && room >= titleLine + detailLine
@@ -133,8 +132,9 @@ private fun Modifier.blockFrame(
     ground: Color,
     edged: Boolean,
     proposed: () -> Float,
-): Modifier =
-    drawWithCache {
+): Modifier {
+    val tint = if (OtusColors.palette.isLight) DayTokens.BLOCK_TINT_LIGHT else DayTokens.BLOCK_TINT
+    return drawWithCache {
         val shape = SmoothCornerShape(DayTokens.blockRadius)
 
         fun inside(inset: Float) =
@@ -150,7 +150,7 @@ private fun Modifier.blockFrame(
         val edgeLine = inside(edge / 2)
         val dashes =
             PathEffect.dashPathEffect(floatArrayOf(DayTokens.dash.toPx(), DayTokens.dashGap.toPx()))
-        val tinted = color.copy(alpha = DayTokens.BLOCK_TINT).compositeOver(ground)
+        val tinted = color.copy(alpha = tint).compositeOver(ground)
         onDrawBehind {
             drawPath(fill, ground)
             drawPath(fill, tinted, alpha = 1f - proposed())
@@ -158,5 +158,6 @@ private fun Modifier.blockFrame(
             if (proposed() > 0f) drawPath(outline, color, proposed(), Stroke(stroke, pathEffect = dashes))
         }
     }
+}
 
 private const val FLAT_TITLE_LINES = 2

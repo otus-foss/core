@@ -40,7 +40,7 @@ internal fun minutesHigh(minutes: Int): Dp = TimeGridTokens.hourHeight * minutes
 @Composable
 internal fun sharedStartMinutes(): Int {
     val title = with(LocalDensity.current) { DayTokens.blockTitleLine.toDp() }
-    return ceil((DayTokens.blockInset + title) / minutesHigh(1))
+    return ceil((DayTokens.blockTextTop + title) / minutesHigh(1))
         .toInt()
         .coerceAtLeast(TimeGridTokens.SHARED_START_MINUTES)
 }
