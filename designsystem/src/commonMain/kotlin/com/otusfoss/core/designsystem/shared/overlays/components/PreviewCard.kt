@@ -37,15 +37,17 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * What a [PreviewOverlay] shows of its item. Screen readers hear [title] as the preview opens. The
  * [header] stays at the card's top while the [body] under it scrolls. The body's own links and
- * buttons take no taps, since a tap on the card opens the item.
+ * buttons take no taps, since a tap on the card opens the item. A card that [lifts] is the row
+ * itself, raised off its page: it takes the raised color, and its header already opens the item.
  */
 public class PreviewCard<T>(
     public val title: String,
     public val header: @Composable (T) -> Unit,
-    public val body: @Composable (T) -> Unit,
+    public val lifts: Boolean = false,
+    public val body: @Composable (T) -> Unit = {},
 )
 
-/** The card on the page's color, whose height follows its content as that loads. */
+/** The card, whose height follows its content as that loads. */
 @Composable
 internal fun <T> PreviewCardSurface(
     item: T,
@@ -59,11 +61,15 @@ internal fun <T> PreviewCardSurface(
             Column(
                 modifier
                     .clip(shape)
-                    .background(OtusColors.bgRegular)
-                    .strokeBorder(Sizes.borderWidth, OtusColors.bgLight, shape)
-                    .opensOnTap(onOpen)
+                    .background(if (card.lifts) OtusColors.bgDark else OtusColors.bgRegular)
+                    .strokeBorder(
+                        Sizes.borderWidth,
+                        if (card.lifts) OtusColors.surfaceEdge else OtusColors.bgLight,
+                        shape,
+                    ).opensOnTap(onOpen)
                     .animateContentSize(motionTween()),
             ) {
+                if (card.lifts) return@Column card.header(item)
                 // Keyboards and screen readers open the item from its header; touches reach the whole card.
                 Box(
                     Modifier.fillMaxWidth().clickable(
