@@ -1,12 +1,16 @@
 package com.otusfoss.core.jmap
 
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 
 /**
  * One signed-in server. Caches the session, refetches it when a response reports a new session
  * state (RFC 8620, section 3.4), and drops it after a failure so the next request starts fresh.
  * A missing blob or an unapproved origin keeps the session, because a new one would not help.
+ * Requests past the session's [JmapSession.maxConcurrentRequests] wait their turn, since the server
+ * refuses them (section 3.6.1).
  */
 public class JmapConnection(
     internal val client: JmapClient,
@@ -16,6 +20,7 @@ public class JmapConnection(
 ) {
     private val lock = Mutex()
     private var cached: JmapSession? = null
+    private var turns = RequestTurns(limit = null)
 
     public suspend fun session(): JmapSession =
         lock.withLock {
@@ -23,6 +28,8 @@ public class JmapConnection(
             if (current != null) return@withLock current
             val fetched = client.session(sessionUrl, auth, trustedOrigins)
             cached = fetched
+            // Requests under way keep their turns while the limit stays the same.
+            if (turns.limit != fetched.maxConcurrentRequests) turns = RequestTurns(fetched.maxConcurrentRequests)
             fetched
         }
 
@@ -57,7 +64,7 @@ public class JmapConnection(
 
     private suspend fun exchange(calls: List<JmapCall<*>>): JmapResponse =
         withSession { session ->
-            val response = client.send(session, auth, calls)
+            val response = turns.take { client.send(session, auth, calls) }
             if (response.isOutdated(session)) invalidate(session)
             response
         }
@@ -80,6 +87,16 @@ public class JmapConnection(
     public suspend fun invalidate() {
         lock.withLock { cached = null }
     }
+}
+
+/** Lets [limit] requests run at once, or all of them without one; the others wait in order. */
+private class RequestTurns(
+    val limit: Long?,
+) {
+    private val permits = limit?.let { Semaphore(it.coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()) }
+
+    suspend fun <T> take(request: suspend () -> T): T =
+        if (permits == null) request() else permits.withPermit { request() }
 }
 
 /**

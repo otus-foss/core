@@ -16,3 +16,7 @@
 - Avatar: `AvatarService` looks up at most two contacts at once for each account, and
   `JmapContactAvatarSource` reads the address books once a minute instead of once per sender.
   `JmapContactAvatarSource` takes a `timeSource`.
+- JMAP: `JmapConnection` sends no more requests at once than the server's `maxConcurrentRequests`,
+  which `JmapSession` now reads. The others wait their turn instead of being refused.
+- Storage: `KeystoreTextCipher` keeps one cipher per thread for text, so opening a list of saved
+  texts no longer looks the cipher up for each one.

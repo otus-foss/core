@@ -59,6 +59,10 @@ public data class JmapSession(
     public val maxCallsInRequest: Long?
         get() = capabilityObjects[JmapCapability.CORE]?.unsigned("maxCallsInRequest")
 
+    /** The most API requests the server takes at the same time (section 2), if the server says. */
+    public val maxConcurrentRequests: Long?
+        get() = capabilityObjects[JmapCapability.CORE]?.unsigned("maxConcurrentRequests")
+
     /** Objects per `/get` call, which also sizes a page of `/query` ids: [maxObjectsInGet] up to [BATCH]. */
     public val getBatch: Int get() = batch(maxObjectsInGet, BATCH)
 

@@ -5,6 +5,10 @@ import com.otusfoss.core.jmap.login.JmapLogin
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -40,6 +44,29 @@ class JmapConnectionTest {
             connection.send {}
             assertEquals(2, sessionFetches, "A new sessionState refetches the session once")
             assertEquals("s2", connection.session().state)
+        }
+
+    @Test
+    fun requestsPastTheServersLimitWaitTheirTurn() =
+        runTest {
+            val limited = session().replace("jmap:core\": {}", "jmap:core\": {\"maxConcurrentRequests\": 2}")
+            var running = 0
+            var most = 0
+            var answered = 0
+            val engine =
+                MockEngine { request ->
+                    if (request.url.encodedPath == "/jmap/session") return@MockEngine json(limited)
+                    most = maxOf(most, ++running)
+                    delay(100)
+                    running--
+                    answered++
+                    json("""{"methodResponses": [], "sessionState": "s1"}""")
+                }
+            engine.config.dispatcher = StandardTestDispatcher(testScheduler)
+            val busy = JmapConnection(JmapClient(engine), "https://mail.example.org/jmap/session", ADA)
+            List(5) { launch { busy.send {} } }.joinAll()
+            assertEquals(2, most)
+            assertEquals(5, answered)
         }
 
     @Test
