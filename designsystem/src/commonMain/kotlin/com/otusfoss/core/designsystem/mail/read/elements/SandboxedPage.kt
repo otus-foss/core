@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.LocalImageState
@@ -14,6 +15,7 @@ import com.otusfoss.core.designsystem.mail.read.html.localPlaceholderStyle
 import com.otusfoss.core.designsystem.mail.read.html.placeholderStyle
 import com.otusfoss.core.designsystem.mail.read.html.policyHead
 import com.otusfoss.core.designsystem.mail.read.html.quoteFold
+import com.otusfoss.core.designsystem.mail.read.html.withBreaksInLongWords
 import com.otusfoss.core.designsystem.mail.read.html.withDeclaredRatios
 import com.otusfoss.core.designsystem.mail.read.html.withImagePlaceholders
 import com.otusfoss.core.designsystem.mail.read.html.withLocalImages
@@ -46,6 +48,10 @@ internal data class SandboxedPage(
  * platform and theme. Under a dark theme, where the view darkens such a document, its outermost
  * background becomes the theme's page color, so the darkened grey of a newsletter's backdrop never
  * shows above, under, or beside the mail; the mail's own boxes keep their darkened colors.
+ *
+ * Text breaks anywhere rather than running off the page, but a table keeps its words whole, except
+ * very long ones such as a link: a table of many columns then grows past the view, which zooms out
+ * to fit it, instead of shrinking its columns to a letter.
  *
  * Frames, plugins, and forms in the body and the quote always become inert, as
  * [inertFramesAndForms] describes: a frame would open a document this function never prepares, and
@@ -103,20 +109,24 @@ internal fun sandboxedPage(
     val inert = if (remote) document else inertLinks(document)
     val shown = local?.let { withLocalImages(inert, it, key, parts.placeholders) }
     val blocked = !remote && parts.placeholders
-    val body = withDeclaredRatios(shown?.html ?: if (blocked) withImagePlaceholders(inert, key) else inert)
+    val images = withDeclaredRatios(shown?.html ?: if (blocked) withImagePlaceholders(inert, key) else inert)
+    val body = withBreaksInLongWords(images)
     val styles =
         pageColors(html, quote, palette) +
             (if (blocked) placeholderStyle(palette, key) else "") +
             (if (shown != null) localPlaceholderStyle(palette, key) else "")
-    val margin = if (hasOwnLayout(html)) "0" else "0 ${parts.spacers.right}px 0 ${parts.spacers.left}px"
+    val sides = if (hasOwnLayout(html)) 0 to 0 else parts.spacers.right to parts.spacers.left
+    val margin = "0 ${sides.first}px 0 ${sides.second}px"
+    val width = parts.spacers.pageWidth - sides.first - sides.second
     val page =
         policyHead(remote, localImages = shown != null) +
             "<meta name=\"viewport\" content=\"width=device-width\">" +
-            "<style>body{margin:$margin;overflow-wrap:anywhere}img{max-width:100%;height:auto}$styles</style>" +
+            "<style>body{margin:$margin;overflow-wrap:anywhere}table{overflow-wrap:break-word}" +
+            "img{max-width:100%;height:auto}$WIDE_BODY$styles</style>" +
             // Spacers, not body padding, since a mail's own styles may reset the body's padding.
-            spacer(parts.spacers.top) +
+            spacer(parts.spacers.top, width) +
             body +
-            spacer(parts.spacers.bottom)
+            spacer(parts.spacers.bottom, width)
     return SandboxedPage(page, remote, shown != null, shown?.addresses.orEmpty())
 }
 
@@ -139,25 +149,49 @@ private fun pageColors(
 
 /**
  * Empty space above and under a page, and beside one without a layout of its own, in CSS pixels,
- * which are dp at a device-width viewport.
+ * which are dp at a device-width viewport. [pageWidth] is the view's width: a page wider than it
+ * zooms out to fit, and the space above and under the page grows to stay as tall on screen.
  */
 internal data class HtmlSpacers(
     val top: Int = 0,
     val bottom: Int = 0,
     val left: Int = 0,
     val right: Int = 0,
+    val pageWidth: Int = 0,
 )
 
-/** [HtmlView]'s insets as spacers. */
-internal fun PaddingValues.spacers(): HtmlSpacers =
+/** [HtmlView]'s insets as spacers of a page in a view [width] wide. */
+internal fun PaddingValues.spacers(width: Dp): HtmlSpacers =
     HtmlSpacers(
         calculateTopPadding().value.roundToInt(),
         calculateBottomPadding().value.roundToInt(),
         calculateLeftPadding(LayoutDirection.Ltr).value.roundToInt(),
         calculateRightPadding(LayoutDirection.Ltr).value.roundToInt(),
+        width.value.roundToInt(),
     )
 
-private fun spacer(height: Int): String = if (height > 0) "<div style=\"height:${height}px\"></div>" else ""
+/** Space [height] tall on a page [width] wide, and as much taller as the page is wider than that. */
+private fun spacer(
+    height: Int,
+    width: Int,
+): String {
+    if (height <= 0) return ""
+    val grows =
+        if (width >
+            0
+        ) {
+            ";aspect-ratio:$width/$height;max-height:${(height / MIN_FIT_ZOOM).roundToInt()}px"
+        } else {
+            ""
+        }
+    return "<div style=\"min-height:${height}px$grows\"></div>"
+}
+
+/** The furthest a page zooms out to fit, so a very wide page stays readable and scrolls instead. */
+internal const val MIN_FIT_ZOOM = 0.3f
+
+/** The body grows with content wider than the view, so the spacers in it are as wide as the page. */
+private val WIDE_BODY = cssRule("body", "min-width:min-content")
 
 /**
  * The remote address of the image [page] loads from [url], when [url] is one of the image
