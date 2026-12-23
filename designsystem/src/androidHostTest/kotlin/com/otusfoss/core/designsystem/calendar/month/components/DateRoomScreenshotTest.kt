@@ -43,6 +43,9 @@ class DateRoomScreenshotTest {
     fun month() = shot("date_room_month", open = { show(DateStop.Month) })
 
     @Test
+    fun restingMonth() = shot("date_room_resting_month", ScheduleDays(sampleDates()).apply { restsAt = DateStop.Month })
+
+    @Test
     fun halfToYear() = shot("date_room_half_year", open = { halfway(DateStop.Year) })
 
     @Test

@@ -28,7 +28,7 @@ internal class DateGlyphs(
     measurer: TextMeasurer,
     base: TextStyle,
 ) {
-    private val dayStyle = base.copy(fontWeight = FontWeight.SemiBold)
+    private val todayStyle = base.copy(fontWeight = FontWeight.SemiBold)
     private val letterStyle = base.copy(fontSize = TypeScale.detail, lineHeight = DateRoomTokens.letterLineHeight)
     private val miniStyle = base.copy(fontSize = TypeScale.badge, lineHeight = TypeScale.badge)
     private val titleStyle =
@@ -38,7 +38,8 @@ internal class DateGlyphs(
             fontWeight = FontWeight.SemiBold,
         )
 
-    private val numbers = List(MONTH_DAYS) { measurer.measure("${it + 1}", dayStyle, maxLines = 1) }
+    private val numbers = List(MONTH_DAYS) { measurer.measure("${it + 1}", base, maxLines = 1) }
+    private val todays = List(MONTH_DAYS) { measurer.measure("${it + 1}", todayStyle, maxLines = 1) }
     private val minis = List(MONTH_DAYS) { measurer.measure("${it + 1}", miniStyle, maxLines = 1) }
     private val letters = DayOfWeek.entries.map { measurer.measure(it.fullName.take(1), letterStyle, maxLines = 1) }
     private val titles = Month.entries.map { measurer.measure(it.fullName, titleStyle, maxLines = 1) }
@@ -48,6 +49,8 @@ internal class DateGlyphs(
     val widestTitle: Int = titles.maxOf { it.size.width }
 
     fun number(day: Int): TextLayoutResult = numbers[day - 1]
+
+    fun today(day: Int): TextLayoutResult = todays[day - 1]
 
     fun mini(day: Int): TextLayoutResult = minis[day - 1]
 

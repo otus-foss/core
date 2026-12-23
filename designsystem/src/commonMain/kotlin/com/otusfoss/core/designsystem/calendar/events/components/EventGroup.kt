@@ -9,9 +9,9 @@ import com.otusfoss.core.designsystem.shared.rows.components.entryNeighbors
 import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
 
 /**
- * The [events] of one day as one group: cards a hairline apart, round only at the group's ends.
- * [row] draws each one with its place in the group, usually as an [EventRow]. For a long list,
- * use lazy items with `entryNeighbors` instead.
+ * [events] as one group of cards a hairline apart, round only at the group's ends, such as the
+ * people of an event. [row] draws each one with its place in the group. An [EventRow] is flat and
+ * needs no group.
  */
 @Composable
 public fun <T> EventGroup(

@@ -13,6 +13,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -21,23 +22,22 @@ import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.day.elements.ColorBar
 import com.otusfoss.core.designsystem.shared.day.elements.spokenProposed
-import com.otusfoss.core.designsystem.shared.rows.components.EntryNeighbors
-import com.otusfoss.core.designsystem.shared.rows.components.entryCard
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.calendar.EventRowTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * One event of a list on its own card: the [start] time over the [end] time, a bar in the
+ * One event of a list, flat on its page: the [start] time over the [end] time, a bar in the
  * [color] of its [calendar], then the [title] over the [place]. A whole-day event passes the
  * words for that, such as "All day", as [start] with no [end]. A [proposed] event has a hollow
- * bar. Pass a `HoldMenu`'s `onHold` as [onLongClick] to offer actions on a held row.
+ * bar. Pass a `HeldRow`'s `onHold` as [onLongClick] to offer actions on a held row.
  *
  * Screen readers hear the [calendar] where the bar is, and "proposed" for a proposed one, so
- * neither is told by color or shape alone. Space the rows of one day with [EventGroup], or work
- * out their [neighbors] with `entryNeighbors` in a lazy list.
+ * neither is told by color or shape alone. Rows stand under each other without a gap, inside the
+ * page's side inset, which lines their text up with the page's.
  */
 @Composable
 public fun EventRow(
@@ -50,7 +50,6 @@ public fun EventRow(
     end: String? = null,
     place: String? = null,
     proposed: Boolean = false,
-    neighbors: EntryNeighbors = EntryNeighbors(),
     onLongClick: (() -> Unit)? = null,
 ) {
     val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -58,7 +57,7 @@ public fun EventRow(
     Row(
         modifier
             .fillMaxWidth()
-            .entryCard(selection = null, neighbors = neighbors)
+            .clip(SmoothCornerShape(EventRowTokens.radius))
             .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
             .heightIn(min = EventRowTokens.height)
             .padding(EventRowTokens.paddingHorizontal, EventRowTokens.paddingVertical),
@@ -89,9 +88,9 @@ private fun EventTimes(
         Text(
             start,
             color = OtusColors.text1,
-            fontSize = if (end == null) TypeScale.label else TypeScale.body,
+            fontSize = TypeScale.label,
             style = panelTextStyle(),
         )
-        if (end != null) Text(end, color = OtusColors.text2, fontSize = TypeScale.label, style = panelTextStyle())
+        if (end != null) Text(end, color = OtusColors.text3, fontSize = TypeScale.label, style = panelTextStyle())
     }
 }

@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.calendar.schedule.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -9,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import com.otusfoss.core.dateformat.DateFormatter
-import com.otusfoss.core.designsystem.calendar.events.components.EventGroup
 import com.otusfoss.core.designsystem.calendar.events.components.EventRow
 import com.otusfoss.core.designsystem.calendar.month.components.WeekStrip
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
@@ -44,17 +44,18 @@ public fun ColumnScope.SchedulePhoneScreen(expansion: PhoneExpansion) {
         val formatter = remember { DateFormatter() }
         WeekStrip(sampleDates(formatter), onSelect = {})
         Box(Modifier.growingRows(expansion, shown = SHRUNK_ROWS, total = sampleEvents.size)) {
-            EventGroup(sampleEvents) { event, neighbors ->
-                EventRow(
-                    event.title,
-                    event.start,
-                    event.calendar.name,
-                    event.calendar.color,
-                    onClick = {},
-                    end = event.end,
-                    place = event.place,
-                    neighbors = neighbors,
-                )
+            Column {
+                sampleEvents.forEach { event ->
+                    EventRow(
+                        event.title,
+                        event.start,
+                        event.calendar.name,
+                        event.calendar.color,
+                        onClick = {},
+                        end = event.end,
+                        place = event.place,
+                    )
+                }
             }
         }
         SampleBar()

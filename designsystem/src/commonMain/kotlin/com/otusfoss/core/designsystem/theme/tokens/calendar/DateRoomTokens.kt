@@ -11,12 +11,12 @@ import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 /** The week strip, the month grid, the year grid, and the pill that names them. */
 public object DateRoomTokens {
     /** From a screen edge to the week strip and the month grid. */
-    public val sideInset: Dp = 24.dp
+    public val sideInset: Dp = Spacing.gutter
 
     /** How far a day's fill stands in from its column, and its most width in a wide window. */
     public val fillInset: Dp = 4.dp
-    public val fillMaxWidth: Dp = 44.dp
-    public val fillRadius: Dp = CornerTokens.chip
+    public val fillMaxWidth: Dp = 46.dp
+    public val fillRadius: Dp = CornerTokens.button
 
     /** A day's dots: at most [MAX_DOTS], one per calendar. */
     public val dotSize: Dp = 5.dp
@@ -24,31 +24,30 @@ public object DateRoomTokens {
     public const val MAX_DOTS: Int = 3
 
     /** The weekday letter over a day. */
-    public val letterLineHeight: TextUnit = 14.sp
+    public val letterLineHeight: TextUnit = 16.sp
 
     /** A mini month's title line in the year. */
-    public val miniTitleLineHeight: TextUnit = 16.sp
+    public val miniTitleLineHeight: TextUnit = 20.sp
 
     /**
      * The week strip, from the header row down: space above its fill, then the fill around the
-     * letter, the number, and the dots, then space down to the panel's edge.
+     * letter, the number, and the dots, then space down to the panel's grab handle.
      */
-    public val stripTop: Dp = 10.dp
+    public val stripTop: Dp = 6.dp
     public val stripFillTop: Dp = 6.dp
-    public val stripLetterGap: Dp = 2.dp
+    public val stripLetterGap: Dp = 4.dp
     public val stripDotGap: Dp = 4.dp
     public val stripFillBottom: Dp = 7.dp
-    public val stripBottom: Dp = 12.dp
+    public val stripBottom: Dp = 2.dp
 
     /** The month grid: the row of weekday letters, then a row a week. */
-    public val monthTop: Dp = 8.dp
-    public val weekdaysHeight: Dp = 20.dp
-    public val weekdaysGap: Dp = 2.dp
-    public val rowHeight: Dp = 50.dp
-    public val rowGap: Dp = 2.dp
-    public val rowNumberTop: Dp = 11.dp
-    public val rowDotGap: Dp = 3.dp
-    public val rowNumberBottom: Dp = 19.dp
+    public val monthTop: Dp = 6.dp
+    public val weekdaysGap: Dp = 4.dp
+    public val rowHeight: Dp = 46.dp
+    public val rowGap: Dp = 4.dp
+    public val rowNumberTop: Dp = 8.dp
+    public val rowDotGap: Dp = 5.dp
+    public val rowNumberBottom: Dp = 18.dp
 
     /** The year grid: three months across and four down, each a title over its days. */
     public const val YEAR_COLUMNS: Int = 3
@@ -57,21 +56,19 @@ public object DateRoomTokens {
     /** The most of a day's width a number in the year takes. */
     public const val MINI_SHARE: Float = 0.8f
     public const val MONTH_ROWS: Int = 6
-    public val yearSideInset: Dp = 8.dp
-    public val yearColumnGap: Dp = 6.dp
-    public val yearTop: Dp = 12.dp
-    public val miniInset: Dp = 8.dp
-    public val miniTitleInset: Dp = 10.dp
-    public val miniTitleTop: Dp = 9.dp
-    public val miniTitleGap: Dp = 9.dp
-    public val miniDayHeight: Dp = 18.dp
+    public val yearSideInset: Dp = 20.dp
+    public val yearColumnGap: Dp = 18.dp
+    public val yearRowGap: Dp = 8.dp
+    public val yearTop: Dp = 10.dp
+    public val miniTitleGap: Dp = 4.dp
+    public val miniDayHeight: Dp = 17.dp
 
     /** The least legible day of the year. A window too short for that scrolls. */
     public val miniDayMinHeight: Dp = 12.dp
 
     /** How far under the year's stop a month that does not fit rests, so a drag still tells them apart. */
     public val shortStopStep: Dp = 32.dp
-    public val miniBottom: Dp = 9.dp
+    public val miniBottom: Dp = 6.dp
     public val miniFillRadius: Dp = CornerTokens.tiny
 
     /** The card around a month on a page. */
@@ -83,9 +80,11 @@ public object DateRoomTokens {
 
     /** The pill in the header that names the shown month. */
     public val pillHeight: Dp = PanelTokens.searchPillHeight
-    public val pillStart: Dp = 16.dp
+    public val pillStart: Dp = 18.dp
     public val pillEnd: Dp = 4.dp
-    public val pillGap: Dp = 6.dp
+    public val pillGap: Dp = 8.dp
+    public val pillChevron: Dp = 14.dp
+    public val pillArrow: Dp = 16.dp
 
     /** How much of a swipe across the week or the grid turns it, and the flick that does. */
     public const val PAGE_FRACTION: Float = 0.35f
