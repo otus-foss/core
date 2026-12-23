@@ -1,7 +1,7 @@
 package com.otusfoss.core.designsystem.shared.controls.elements
 
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.toRect
@@ -24,25 +24,28 @@ import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
  * frame that measures a text already shows it right.
  */
 internal fun Modifier.fadeHidden(layout: () -> TextLayoutResult?): Modifier =
-    drawWithContent {
-        val text = layout()?.takeIf { it.hidesWords } ?: return@drawWithContent drawContent()
-        val last = text.lineCount - 1
-        // A line that does not wrap is as wide as its text and drawn from its left end, so one that
-        // reads leftwards moves until its start shows.
-        val shift = if (text.paragraphDirection(last) == Rtl) size.width - text.multiParagraph.width else 0f
-        val canvas = drawContext.canvas
-        canvas.saveLayer(size.toRect(), Paint())
-        clipRect { translate(left = shift) { this@drawWithContent.drawContent() } }
-        val fade = ControlTokens.labelFade.toPx().coerceAtMost(size.width)
-        val top = if (last == 0) 0f else text.getLineTop(last)
-        if (text.lineDirection(last) == Rtl) {
-            val end = (text.getLineLeft(last) + shift).coerceAtLeast(0f)
-            fadeLine(top, opaque = end + fade, clear = end)
-        } else {
-            val end = text.getLineRight(last).coerceAtMost(size.width)
-            fadeLine(top, opaque = end - fade, clear = end)
+    drawWithCache {
+        val directions = LineDirections()
+        onDrawWithContent {
+            val text = layout()?.takeIf { it.hidesWords } ?: return@onDrawWithContent drawContent()
+            val last = text.lineCount - 1
+            // A line that does not wrap is as wide as its text and drawn from its left end, so one that
+            // reads leftwards moves until its start shows.
+            val shift = if (text.paragraphDirection(last) == Rtl) size.width - text.multiParagraph.width else 0f
+            val canvas = drawContext.canvas
+            canvas.saveLayer(size.toRect(), Paint())
+            clipRect { translate(left = shift) { this@onDrawWithContent.drawContent() } }
+            val fade = ControlTokens.labelFade.toPx().coerceAtMost(size.width)
+            val top = if (last == 0) 0f else text.getLineTop(last)
+            if (directions.ofLastLine(text) == Rtl) {
+                val end = (text.getLineLeft(last) + shift).coerceAtLeast(0f)
+                fadeLine(top, opaque = end + fade, clear = end)
+            } else {
+                val end = text.getLineRight(last).coerceAtMost(size.width)
+                fadeLine(top, opaque = end - fade, clear = end)
+            }
+            canvas.restore()
         }
-        canvas.restore()
     }
 
 /** A box lower than its line, such as a small pill, hides no words. */
@@ -51,17 +54,30 @@ private val TextLayoutResult.hidesWords: Boolean
 
 private fun TextLayoutResult.paragraphDirection(line: Int) = getParagraphDirection(getLineStart(line))
 
+/** Which way the last line ends, looked up once a layout: a line can hide thousands of characters. */
+private class LineDirections {
+    private var known: Pair<TextLayoutResult, ResolvedTextDirection>? = null
+
+    fun ofLastLine(text: TextLayoutResult): ResolvedTextDirection {
+        val (_, direction) =
+            known?.takeIf { it.first === text }
+                ?: (text to text.lineDirection(text.lineCount - 1)).also { known = it }
+        return direction
+    }
+}
+
 /**
  * Which way [line] ends: as its words read when they all read one way, such as the English last line
  * of a Hebrew text, and else as its paragraph does.
  */
-private fun TextLayoutResult.lineDirection(line: Int): ResolvedTextDirection =
-    (getLineStart(line) until getLineEnd(line))
-        .filter { layoutInput.text[it].isLetterOrDigit() }
-        .map(::getBidiRunDirection)
-        .distinct()
-        .singleOrNull()
-        ?: paragraphDirection(line)
+private fun TextLayoutResult.lineDirection(line: Int): ResolvedTextDirection {
+    val words =
+        (getLineStart(line) until getLineEnd(line))
+            .asSequence()
+            .filter { layoutInput.text[it].isLetterOrDigit() }
+            .map(::getBidiRunDirection)
+    return words.firstOrNull()?.takeIf { first -> words.all { it == first } } ?: paragraphDirection(line)
+}
 
 /** Fades what is drawn below [top] from [opaque] to nothing at [clear], both x positions. */
 private fun ContentDrawScope.fadeLine(
