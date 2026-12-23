@@ -1,70 +1,46 @@
 package com.otusfoss.core.designsystem.mail.attachments.components
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.mail.attachments.elements.FileIcon
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_download
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
-import com.otusfoss.core.designsystem.shared.rows.components.topHairline
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
-/** The summary, such as "3 attachments · 4.2 MB", with the part after the first dot in `text3`. */
+/** The [summary], such as "3 attachments · 4.2 MB", as a heading: the count in semibold, then the size in `text2`. */
 @Composable
 internal fun SummaryText(
     summary: String,
-    fontSize: TextUnit,
-    bold: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val head = summary.substringBefore(SUMMARY_SPLIT)
-    val tail = summary.removePrefix(head)
-    Text(
-        buildAnnotatedString {
-            withStyle(SpanStyle(fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal)) { append(head) }
-            withStyle(SpanStyle(color = OtusColors.text3)) { append(tail) }
-        },
-        modifier,
-        style = panelTextStyle(),
-        fontSize = fontSize,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+    val count = summary.substringBefore(SUMMARY_SPLIT)
+    val size = summary.substringAfter(SUMMARY_SPLIT, missingDelimiterValue = "")
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(ReadTokens.summaryGap)) {
+        FadingText(count, Modifier, OtusColors.text1, ReadTokens.itemTitleSize, FontWeight.SemiBold)
+        FadingText(size, Modifier.weight(1f, fill = false), OtusColors.text2, ReadTokens.itemTitleSize)
+    }
 }
 
 /** [file] as a picture: its thumbnail, else its kind's detailed page symbol with its type on it. */
@@ -94,25 +70,24 @@ internal fun FileRow(
             .heightIn(min = ReadTokens.fileRowHeight)
             .clickable(role = Role.Button, onClick = onOpen)
             .padding(contentPadding),
-        horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
+        horizontalArrangement = Arrangement.spacedBy(ReadTokens.fileGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FileIcon(file, ReadTokens.fileTileSize)
         Column(Modifier.weight(1f)) {
-            Text(
+            FadingText(
                 file.name,
-                style = panelTextStyle(),
-                fontSize = StripTokens.titleSize,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                Modifier,
+                OtusColors.text1,
+                ReadTokens.itemTitleSize,
+                lineHeight = ReadTokens.itemTitleLineHeight,
             )
-            Text(
+            FadingText(
                 file.detail,
-                style = panelTextStyle(),
-                color = OtusColors.text3,
-                fontSize = ReadTokens.detailSize,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                Modifier,
+                OtusColors.text2,
+                ReadTokens.fileDetailSize,
+                lineHeight = ReadTokens.fileDetailLineHeight,
             )
         }
         // The default ripple, as on Save all, also shows a quick tap inside the scrolling file list.
@@ -123,11 +98,7 @@ internal fun FileRow(
                 .clickable(role = Role.Button, onClick = onSave)
                 .semantics { contentDescription = "Save ${file.name}" },
             contentAlignment = Alignment.Center,
-        ) {
-            CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
-                Symbol(Res.drawable.symbol_download)
-            }
-        }
+        ) { Symbol(Res.drawable.symbol_download, size = ReadTokens.itemIconSize) }
     }
 }
 

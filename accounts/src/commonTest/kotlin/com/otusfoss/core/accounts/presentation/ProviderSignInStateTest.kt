@@ -10,6 +10,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
@@ -36,8 +37,19 @@ class ProviderSignInStateTest {
     private suspend fun open() {
         val before = setup.browser.pages.size
         state.signIn(provider)
-        withTimeout(5.seconds) { while (setup.browser.pages.size == before) yield() }
+        awaitPage(before)
     }
+
+    /**
+     * The state drops what comes back until the launch that opened the page has ended too. Then only
+     * the one that listens to the browser still runs.
+     */
+    private suspend fun awaitPage(before: Int) =
+        withTimeout(5.seconds) { while (setup.browser.pages.size == before || running() > 1) yield() }
+
+    private fun running() =
+        scope.coroutineContext.job.children
+            .count()
 
     private fun redirect(answer: String) =
         BrowserReturn.Redirected(setup.browser.redirect(answer, issuer = "https://api.fastmail.com"))
@@ -99,10 +111,8 @@ class ProviderSignInStateTest {
             assertEquals(ConnectStatus.WaitingForBrowser, state.status)
 
             registered.complete(Unit)
-            withTimeout(5.seconds) { while (setup.browser.pages.size == 1) yield() }
+            awaitPage(before = 1)
             assertEquals(0, setup.server.exchanges.size)
-            // The page opened a moment before its sign-in counts as waiting.
-            yield()
             setup.browser.returnWith(BrowserReturn.Redirected(setup.browser.redirect("code=${setup.server.code}")))
             awaitStatus(ConnectStatus.Connected("ada@example.org"))
         }
