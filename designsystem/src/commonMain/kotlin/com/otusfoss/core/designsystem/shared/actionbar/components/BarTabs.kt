@@ -43,17 +43,17 @@ internal fun fitTabs(
     primaryLabel: Dp,
 ): TabFit {
     val labelInsets = ActionBarTokens.tabLabelInset * 2
-    val padding = ActionBarTokens.tabPadding * 2
+    val around = ActionBarTokens.tabPadding * 2 + ActionBarTokens.tabSpacing * (count - 1)
     val natural = maxOf(ActionBarTokens.tabWidth, widestLabel + labelInsets)
     val narrowest = maxOf(Sizes.touchTarget, widestLabel + labelInsets)
-    val primary = ActionBarTokens.labelInset + primaryLabel + ActionBarTokens.collapsedActionWidth
-    val besideLabel = width - primary - ActionBarTokens.gap - padding
+    val primary = ActionBarTokens.labelInset + primaryLabel + ActionBarTokens.labelEnd
+    val besideLabel = width - primary - ActionBarTokens.gap - around
     if (besideLabel >= narrowest * count) {
         val tab = minOf(natural, besideLabel / count)
-        return TabFit(tab * count + padding, tab, labelScale = 1f, iconOnly = false)
+        return TabFit(tab * count + around, tab, labelScale = 1f, iconOnly = false)
     }
     val group = width - ActionBarTokens.gap - ActionBarTokens.collapsedActionWidth
-    val tab = (group - padding) / count
+    val tab = (group - around) / count
     val scale = ((tab - labelInsets) / widestLabel).coerceAtMost(1f)
     return TabFit(group, tab, scale, iconOnly = true)
 }

@@ -193,7 +193,7 @@ internal fun GroupMenu.Shown(icons: @Composable () -> Unit) {
     if (actions.isEmpty()) return
     DimsApp { progress.value }
     val density = LocalDensity.current
-    val limit = LocalWindowInfo.current.containerSize.width - with(density) { ActionBarTokens.barInset.roundToPx() } * 2
+    val limit = LocalWindowInfo.current.containerSize.width - with(density) { ActionBarTokens.barSide.roundToPx() } * 2
     val fillet = ActionBarTokens.radius + ActionBarTokens.gap
     val room = with(density) { (ActionBarTokens.radius + fillet).roundToPx() }
     val shown = progress.value

@@ -11,6 +11,9 @@ public object PageTokens {
     public val pageInset: Dp = 8.dp
     public val contentInset: Dp = Spacing.gutter
 
+    /** From the screen's sides to what floats over a page, such as the action bar or a lifted row. */
+    public val floatInset: Dp = 12.dp
+
     /** Free-standing text lines up with the text inside full-width rows. */
     public val textInset: Dp = 12.dp
     public val rowGap: Dp = 8.dp

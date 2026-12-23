@@ -141,8 +141,7 @@ private fun BarRow(
 
 /** How wide the shell must be to show the primary's [label] beside its symbol. */
 @Composable
-private fun labelledWidth(label: String): Dp =
-    ActionBarTokens.labelInset + titleWidth(label) + ActionBarTokens.collapsedActionWidth
+private fun labelledWidth(label: String): Dp = ActionBarTokens.labelInset + titleWidth(label) + ActionBarTokens.labelEnd
 
 /** Most secondary actions an [ActionBar] shows. */
 public const val MAX_SECONDARY: Int = 3
@@ -188,9 +187,9 @@ public fun ActionBarHost(
 
 /**
  * Keeps a hosted bar, or what floats above it, [ActionBarTokens.barInset] above the navigation bar
- * and keyboard, and the same distance from the sides as the rest of the page.
+ * and keyboard, and [ActionBarTokens.barSide] from the sides.
  */
 @Composable
 internal fun Modifier.actionBarInset(): Modifier =
     windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-        .padding(ActionBarTokens.barInset)
+        .padding(ActionBarTokens.barSide, ActionBarTokens.barInset)
