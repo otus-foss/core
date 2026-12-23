@@ -176,8 +176,8 @@ class CompactContentRowScreenshotTest {
             neighbors = neighbors,
             size = size,
         ) {
-            BadgedAvatar(if (badge) ({ AvatarBadge("AL", colorIndex = 0) }) else null) {
-                Avatar(sender.initials, fill = avatarFill(sender.colorIndex), size = size.avatarSize)
+            BadgedAvatar(if (badge) ({ AvatarBadge("AL") }) else null) {
+                Avatar(sender.initials, fill = avatarFill(), size = size.avatarSize)
             }
         }
     }

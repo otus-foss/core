@@ -14,7 +14,6 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -61,7 +60,7 @@ class SheetPagesTest {
         compose.onNodeWithText("Open").performClick()
         compose.waitForIdle()
         compose.onNode(hasSetTextAction()).performTextInput("test")
-        compose.onNodeWithContentDescription("Add").performClick()
+        compose.onNodeWithText("Add").performClick()
         compose.waitForIdle()
         assertEquals("test", saved)
     }
@@ -94,7 +93,7 @@ class SheetPagesTest {
         }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
-        compose.onNodeWithContentDescription("Save").performClick()
+        compose.onNodeWithText("Save").performClick()
         compose.mainClock.advanceTimeBy(CLOSING_MILLIS)
         compose.onNodeWithText("Delete").performClick()
         compose.mainClock.autoAdvance = true

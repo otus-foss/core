@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
+import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
@@ -42,7 +43,7 @@ public fun InputField(
     startsFocused: Boolean = false,
 ) {
     Column(modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.iconGap)) {
+        Column(verticalArrangement = Arrangement.spacedBy(FormTokens.fieldGap)) {
             FieldLabel(label)
             val look = InputLook(placeholder, kind, valid = note?.valid)
             InputBox(value, onValueChange, label, look, startsFocused = startsFocused)
@@ -67,7 +68,7 @@ private fun NoteLine(note: InputNote?) {
         Text(
             drawn.text,
             Modifier
-                .padding(start = SheetTokens.gap, end = SheetTokens.gap, top = Spacing.iconGap)
+                .padding(start = FormTokens.fieldInset, end = FormTokens.fieldInset, top = Spacing.iconGap)
                 .semantics { if (drawn.announced) liveRegion = LiveRegionMode.Polite },
             style = panelTextStyle(),
             fontSize = SheetTokens.detailSize,

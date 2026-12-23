@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 
 /** The hours of one or a few days side by side, and the events on them. */
 internal object TimeGridTokens {
@@ -14,20 +15,20 @@ internal object TimeGridTokens {
     val edge: Dp = 8.dp
 
     /** Where an hour's label starts, how many of its text sizes it is wide, and the gap after it. */
-    val labelStart: Dp = Spacing.l
+    val labelStart: Dp = PageTokens.pageInset + PageTokens.textInset
     const val LABEL_EMS: Float = 2.5f
 
     /** Half of a label's line, in its text sizes. */
     const val LABEL_HALF_EMS: Float = 0.65f
-    val labelGap: Dp = 10.dp
+    val labelGap: Dp = 14.dp
 
     /** How far the hours fade where they scroll under what is above them. */
     val fade: Dp = Spacing.s
 
     /** The room between the last column and the screen's edge. */
-    val end: Dp = 8.dp
+    val end: Dp = 12.dp
 
-    /** A block's inset from its column's sides, and from the lines above and below it. */
+    /** A block's inset from its column's sides, twice that on a day alone, and from the lines above and below it. */
     val blockSide: Dp = 2.dp
     val blockSeam: Dp = 1.dp
 
@@ -44,17 +45,20 @@ internal object TimeGridTokens {
      */
     const val SHARED_START_MINUTES: Int = 15
 
-    /** A column's name above the grid, and the room below it. */
-    val columnLabelStart: Dp = 8.dp
-    val columnLabelLine: TextUnit = 16.sp
+    /** A column's name above the grid, and the room above and below it. */
+    val columnLabelStart: Dp = 6.dp
+    val columnLabelLine: TextUnit = 20.sp
     val columnLabelGap: Dp = Spacing.l
 
-    /** The row of whole-day blocks: one block, the gap between rows, and how many rows show at once. */
-    val wholeDayHeight: Dp = 28.dp
+    /**
+     * The row of whole-day blocks: one block, the gap between rows, the room around them, and how many
+     * rows show at once.
+     */
+    val wholeDayHeight: Dp = 30.dp
     val wholeDayGap: Dp = Spacing.xs
+    val wholeDayTop: Dp = 4.dp
     val wholeDayBottom: Dp = 10.dp
     const val WHOLE_DAY_ROWS: Float = 3.5f
-    val wholeDayLabelStart: Dp = 8.dp
 
     /** The steps a held time rounds down to, and the hour an event in free time starts at. */
     const val HOLD_MINUTES: Int = 15

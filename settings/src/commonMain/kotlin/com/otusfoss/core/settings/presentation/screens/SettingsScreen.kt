@@ -51,10 +51,10 @@ private fun SearchResults(found: List<SettingsItem>) {
         .groupBy { it.page }
         .entries
         .sortedBy { it.key != null }
-        .forEachIndexed { index, (page, items) ->
+        .forEach { (page, items) ->
             Column {
                 if (page != null) {
-                    SettingsGroupHeader(page.path.joinToString(" › "), page.icon, page::onOpen, divided = index > 0)
+                    SettingsGroupHeader(page.path.joinToString(" › "), page.icon, page::onOpen)
                 }
                 Column { items.forEach { SettingsResultRow(it) } }
             }

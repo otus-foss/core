@@ -31,6 +31,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.DotLabel
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
@@ -61,9 +62,11 @@ public fun RowGroup(
             .background(if (raised) OtusColors.bgDark else OtusColors.bgRegular)
             .raisedOutline(raised, shape),
     ) {
-        rows.forEachIndexed { index, row ->
-            if (index > 0) Box(Modifier.fillMaxWidth().height(Sizes.borderWidth).background(line))
-            row()
+        CompositionLocalProvider(LocalOnSurface provides true) {
+            rows.forEachIndexed { index, row ->
+                if (index > 0) Box(Modifier.fillMaxWidth().height(Sizes.borderWidth).background(line))
+                row()
+            }
         }
     }
 }
@@ -93,7 +96,7 @@ public fun GroupRow(
             .semantics(mergeDescendants = onClick == null) { if (checked) selected = true }
             .clickableWhenSet(onClick)
             .sheetInset(),
-        horizontalArrangement = Arrangement.spacedBy(SheetTokens.inset),
+        horizontalArrangement = Arrangement.spacedBy(SettingTokens.rowGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Symbol(icon)
