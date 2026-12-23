@@ -43,7 +43,12 @@ public object PanelTokens {
     public val sheetCloseFling: Dp = 800.dp
     public val handleWidth: Dp = 36.dp
     public val handleHeight: Dp = 4.dp
-    public val handlePadding: Dp = 12.dp
+    public val handleTop: Dp = 8.dp
+    public val handleBottom: Dp = 12.dp
+
+    /** The height the handle takes in a panel, its room above and below included. */
+    public val handleRoom: Dp = handleTop + handleHeight + handleBottom
+    internal const val HANDLE_ALPHA: Float = 0.55f
 
     /**
      * Where the header's 48 dp chevron target starts. The glyph sits at the target's start, so its
