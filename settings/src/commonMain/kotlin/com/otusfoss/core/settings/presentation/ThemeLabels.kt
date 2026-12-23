@@ -7,7 +7,10 @@ import com.otusfoss.core.designsystem.theme.colors.ThemeColor
 
 /** The selected theme's name in settings, such as on the theme row. */
 public val ThemeChoice.themeTitle: String
-    get() = customTheme?.title ?: base.title
+    get() = if (activeSystem != null) SYSTEM_TITLE else customTheme?.title ?: base.title
+
+/** The theme that takes the device's colors. */
+internal const val SYSTEM_TITLE = "System"
 
 /** A custom theme's name: the user's, else "Custom" for the first and a number for later ones. */
 internal val CustomTheme.title: String

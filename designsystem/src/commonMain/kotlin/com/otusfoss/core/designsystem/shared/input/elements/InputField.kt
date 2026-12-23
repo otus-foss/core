@@ -27,7 +27,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * Labelled single-line form input, with its [note] below; a note without text shows only its mark.
- * The note's line opens and closes under the field, so what follows slides with it.
+ * The note's line opens and closes under the field, so what follows slides with it. A field that
+ * [startsFocused] takes the focus as it appears, with the cursor after its text.
  */
 @Composable
 public fun InputField(
@@ -38,11 +39,13 @@ public fun InputField(
     placeholder: String = "",
     note: InputNote? = null,
     kind: InputKind = InputKind.Text,
+    startsFocused: Boolean = false,
 ) {
     Column(modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.iconGap)) {
             FieldLabel(label)
-            InputBox(value, onValueChange, label, InputLook(placeholder, kind, valid = note?.valid))
+            val look = InputLook(placeholder, kind, valid = note?.valid)
+            InputBox(value, onValueChange, label, look, startsFocused = startsFocused)
         }
         NoteLine(note)
     }

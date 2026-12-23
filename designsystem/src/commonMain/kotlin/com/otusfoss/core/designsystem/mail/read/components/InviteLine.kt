@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -22,7 +21,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_event
-import com.otusfoss.core.designsystem.theme.colors.FolderColor
+import com.otusfoss.core.designsystem.shared.day.components.DayTimeline
+import com.otusfoss.core.designsystem.shared.day.components.InviteDay
+import com.otusfoss.core.designsystem.shared.day.elements.ColorBar
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.content.InviteTokens
 import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
@@ -155,20 +156,7 @@ private fun CalendarLabel(calendar: InviteCalendarLabel) {
         horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(InviteTokens.calendarDot).background(calendar.color.solid, CircleShape))
+        Box(Modifier.size(InviteTokens.calendarDot).background(calendar.color.mark, CircleShape))
         InviteText(calendar.name)
     }
 }
-
-/** The bar in a calendar's [color] before what belongs to it. The caller sets its height. */
-@Composable
-internal fun ColorBar(
-    color: FolderColor,
-    modifier: Modifier,
-) {
-    Box(modifier.width(InviteTokens.barWidth).background(color.solid, CircleShape))
-}
-
-/** The calendar's color, or `text2` for a calendar without one. */
-internal val FolderColor.solid: Color
-    get() = tint ?: OtusColors.text2

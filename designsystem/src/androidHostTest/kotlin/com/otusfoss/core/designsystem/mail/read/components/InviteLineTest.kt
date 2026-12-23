@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.day.components.InviteDay
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import org.junit.Rule

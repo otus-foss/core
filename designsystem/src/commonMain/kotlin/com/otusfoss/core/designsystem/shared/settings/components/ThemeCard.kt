@@ -12,31 +12,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check_circle
 import com.otusfoss.core.designsystem.resources.symbol_more_horiz
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
-import com.otusfoss.core.designsystem.shared.overlays.components.ContextMenu
-import com.otusfoss.core.designsystem.shared.overlays.components.onPressDown
+import com.otusfoss.core.designsystem.shared.overlays.components.HoldMenu
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -48,7 +43,7 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 /**
  * A theme to pick: [sketch]'s colors as rings above [title]. The
  * selected card has an accent ring and a check; the card is one radio button.
- * With [actions], a long press opens them in a [ContextMenu] where the finger is, and the selected
+ * With [actions], a long press opens them in a [HoldMenu], and the selected
  * card shows a more button that opens them in place of the check.
  */
 @Composable
@@ -60,13 +55,9 @@ public fun ThemeCard(
     modifier: Modifier = Modifier,
     actions: List<UiAction> = emptyList(),
 ) {
-    var press by remember { mutableStateOf(Offset.Zero) }
-    var menuAt by remember { mutableStateOf<Offset?>(null) }
-    val openMenu = { menuAt = press }.takeIf { actions.isNotEmpty() }
     val shape = SmoothCornerShape(ThemeTokens.cardRadius)
     val interactions = remember { MutableInteractionSource() }
-    // The menu opens in this box, which has no padding, so a press point maps onto it directly.
-    Box(modifier.onPressDown { press = it }) {
+    HoldMenu(actions, modifier) { openMenu ->
         Column(
             Modifier
                 .semantics { this.selected = selected }
@@ -89,8 +80,6 @@ public fun ThemeCard(
             ThemeRings(sketch)
             CardLabel(title, selected, openMenu)
         }
-        val menuPosition = menuAt
-        if (menuPosition != null) ContextMenu(actions, menuPosition) { menuAt = null }
     }
 }
 
@@ -106,14 +95,14 @@ private fun CardLabel(
         horizontalArrangement = Arrangement.spacedBy(Spacing.inlineGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        FadingText(
             title,
             Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            fontSize = ThemeTokens.cardTitleSize,
-            lineHeight = ThemeTokens.cardTitleLineHeight,
-            fontWeight = FontWeight.SemiBold,
+            LocalContentColor.current,
+            ThemeTokens.cardTitleSize,
+            FontWeight.SemiBold,
+            ThemeTokens.cardTitleLineHeight,
+            style = LocalTextStyle.current,
         )
         when {
             selected && onMenu != null -> MoreButton(title, onMenu)

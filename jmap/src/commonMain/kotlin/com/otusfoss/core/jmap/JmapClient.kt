@@ -143,7 +143,7 @@ public class JmapClient(
         calls: List<JmapCall<*>>,
     ): JmapResponse =
         withContext(http.engine.dispatcher) {
-            val using = linkedSetOf(JmapCapability.CORE) + calls.map { it.method.capability }
+            val using = linkedSetOf(JmapCapability.CORE) + calls.flatMap { it.method.extends + it.method.capability }
             checkSupported(session, calls, using)
             val body =
                 buildJsonObject {

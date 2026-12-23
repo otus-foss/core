@@ -1,5 +1,7 @@
 package com.otusfoss.core.designsystem.mail.read.components
 
+import com.otusfoss.core.designsystem.shared.day.components.DayBlock
+import com.otusfoss.core.designsystem.shared.day.components.InviteDay
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 
 /** A made-up invite to a design review on a day with a few other events. */

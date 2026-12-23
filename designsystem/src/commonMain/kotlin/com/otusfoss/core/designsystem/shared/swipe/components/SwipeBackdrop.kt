@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
@@ -20,7 +21,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -41,7 +41,7 @@ internal fun SwipeBackdrop(
     distance: Float,
     fromStart: Boolean,
     flash: Float,
-    edgeInset: Dp,
+    edgeInset: PaddingValues,
     modifier: Modifier,
     onMeasured: (Float) -> Unit,
 ) {
@@ -60,7 +60,7 @@ internal fun SwipeBackdrop(
                 .align(if (fromStart) Alignment.CenterStart else Alignment.CenterEnd)
                 .fillMaxHeight()
                 // Outside the measurement, so the row still stops just past the label.
-                .padding(horizontal = edgeInset)
+                .padding(edgeInset)
                 .onSizeChanged { onMeasured(it.width.toFloat()) }
                 .padding(horizontal = SwipeTokens.inset),
             horizontalArrangement = Arrangement.spacedBy(SwipeTokens.gap),

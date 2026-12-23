@@ -15,15 +15,14 @@ import com.otusfoss.core.jmap.login.LoginLifecycle
 import com.otusfoss.core.jmap.login.LoginStore
 import com.otusfoss.core.jmap.login.LoginStoreException
 import com.otusfoss.core.jmap.oauth.grant
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import kotlin.coroutines.CoroutineContext
 
-/** Checks that credentials work for the app's [service], then saves a login with them. */
+/** Checks that credentials work for the app's [service], then saves a login with them on [io]. */
 internal class AccountConnector(
     private val client: JmapClient,
     private val connections: JmapConnections,
@@ -31,6 +30,7 @@ internal class AccountConnector(
     private val service: AccountService,
     private val lifecycles: List<LoginLifecycle>,
     private val revocations: GrantRevocations,
+    private val io: CoroutineContext,
 ) {
     /**
      * Connects to [sessionUrl] with [auth]. [store] saves the login it is given together
@@ -82,7 +82,7 @@ internal class AccountConnector(
         currentCoroutineContext().ensureActive()
         return withContext(NonCancellable) {
             val (saved, replaced) =
-                withContext(Dispatchers.IO) {
+                withContext(io) {
                     val saved = login.replacingSaved()
                     val replaced = logins.grant(saved.id)
                     store(saved)

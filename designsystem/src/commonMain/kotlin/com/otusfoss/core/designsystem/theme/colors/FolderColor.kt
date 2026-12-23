@@ -57,6 +57,10 @@ public class FolderColor private constructor(
     public val tint: Color?
         get() = tintIn(OtusColors.palette)
 
+    /** [tint], or `text2` for [Default], for a mark that must show, such as a calendar's bar. */
+    public val mark: Color
+        get() = tint ?: OtusColors.text2
+
     private fun stepped(
         start: Color,
         palette: OtusPalette,

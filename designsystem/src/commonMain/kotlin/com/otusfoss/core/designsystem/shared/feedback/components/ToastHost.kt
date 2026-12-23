@@ -39,9 +39,9 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.controls.elements.drawEdgeFade
 import com.otusfoss.core.designsystem.shared.feedback.elements.Toast
 import com.otusfoss.core.designsystem.shared.pages.components.aboveBottomBars
-import com.otusfoss.core.designsystem.shared.panels.components.drawEdgeFade
 import com.otusfoss.core.designsystem.shared.swipe.components.SwipeToDismiss
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed

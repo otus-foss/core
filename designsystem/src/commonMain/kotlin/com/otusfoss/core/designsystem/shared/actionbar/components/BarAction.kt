@@ -4,17 +4,21 @@ import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * One [action] in an [ActionBar]. A secondary action shows only its symbol, which it must have,
- * and names itself with its label to accessibility services and in a long-press tooltip; the
- * primary shows its label when the bar has no context. A disabled action keeps its place. An action
+ * One [action] in an [ActionBar]. A secondary action shows only its symbol, and names itself with
+ * its label to accessibility services and in a long-press tooltip; one without a symbol shows its
+ * label as a word in the group, such as an answer to an invitation. The primary needs a symbol and
+ * shows its label when the bar has no context. A disabled action keeps its place. An action
  * with a [menu] opens it in a [ContextMenu][com.otusfoss.core.designsystem.shared.overlays.components.ContextMenu]
- * above the button instead of running its own click.
+ * above the button instead of running its own click. A choice says whether it is [on], such as the
+ * answer already given; null means the action is none. A word shows it with a `selectedFill` behind
+ * it, and accessibility services read it as selected.
  */
 public class BarAction(
     public val action: UiAction,
     public val menu: List<UiAction> = emptyList(),
+    public val on: Boolean? = null,
 ) {
-    internal val symbol: DrawableResource = checkNotNull(action.symbol) { "A bar action needs a symbol" }
+    internal val symbol: DrawableResource? = action.symbol
 }
 
 /**

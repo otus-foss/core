@@ -5,17 +5,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -23,6 +26,7 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_close
 import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
+import com.otusfoss.core.designsystem.shared.controls.elements.FittingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -95,22 +99,43 @@ private fun SheetHeader(
 ) {
     Box(Modifier.fillMaxWidth().height(ChoiceSheetTokens.headerHeight)) {
         SheetHandle(Modifier.align(Alignment.TopCenter))
-        if (leadingAction != null) Box(Modifier.align(Alignment.CenterStart)) { leadingAction() }
-        Text(
-            title,
-            Modifier.align(Alignment.Center).semantics { heading() },
-            fontSize = SheetTokens.titleSize,
-            fontWeight = FontWeight.SemiBold,
-        )
-        if (onDone != null) {
-            SheetHeaderAction(
-                doneLabel,
-                onDone,
-                Modifier.align(Alignment.CenterEnd),
-                color = OtusColors.text1,
-                enabled = doneEnabled,
-                icon = doneIcon,
+        BesideActions(
+            start = leadingAction ?: {},
+            end = { if (onDone != null) SheetHeaderAction(doneLabel, onDone, enabled = doneEnabled, icon = doneIcon) },
+        ) {
+            FittingText(
+                title,
+                LocalTextStyle.current.copy(fontSize = SheetTokens.titleSize, fontWeight = FontWeight.SemiBold),
+                Modifier.semantics { heading() },
             )
+        }
+    }
+}
+
+/**
+ * Centers [title] in the header between the actions [start] and [end]. A title too wide for that, such
+ * as at a large text size, moves toward the shorter one, and never runs into either.
+ */
+@Composable
+private fun BesideActions(
+    start: @Composable () -> Unit,
+    end: @Composable () -> Unit,
+    title: @Composable () -> Unit,
+) {
+    Layout(listOf(start, title, end), Modifier.fillMaxSize()) { (starts, titles, ends), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val first = starts.firstOrNull()?.measure(loose)
+        val last = ends.firstOrNull()?.measure(loose)
+        val inset = SheetTokens.inset.roundToPx()
+        val left = first?.width ?: inset
+        val right = constraints.maxWidth - (last?.width ?: inset)
+        val text = titles.first().measure(loose.copy(maxWidth = (right - left).coerceAtLeast(0)))
+        val middle = { height: Int -> Alignment.CenterVertically.align(height, constraints.maxHeight) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            first?.placeRelative(0, middle(first.height))
+            val centered = Alignment.CenterHorizontally.align(text.width, constraints.maxWidth, layoutDirection)
+            text.placeRelative(centered.coerceAtMost(right - text.width).coerceAtLeast(left), middle(text.height))
+            last?.placeRelative(right, middle(last.height))
         }
     }
 }

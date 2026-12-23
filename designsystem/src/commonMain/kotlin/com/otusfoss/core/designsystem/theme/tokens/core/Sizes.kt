@@ -10,6 +10,9 @@ public object Sizes {
     public val borderWidth: Dp = 1.dp
     public val chipHeight: Dp = 36.dp
 
+    /** The dot in a calendar's color before its name. */
+    public val calendarDot: Dp = 12.dp
+
     /**
      * One row of a folder list: in the sidebar, the move sheet, and settings. Rows follow each
      * other without gaps, so they are shorter than [touchTarget] to fit more folders on screen.

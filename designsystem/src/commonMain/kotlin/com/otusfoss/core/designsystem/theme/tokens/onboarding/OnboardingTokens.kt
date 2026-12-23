@@ -31,4 +31,19 @@ public object OnboardingTokens {
     public val markGap: Dp = 6.dp
     public val markStrike: Dp = 2.dp
     public const val MARK_STRIKE_INSET: Float = 0.24f
+
+    /**
+     * The picture of stacked notifications: the room around the stack, the widest it gets, the
+     * app icon on each card, and how far each card behind the front one sits in from its sides and
+     * out below it.
+     */
+    public val stackPadding: Dp = 24.dp
+    public val stackRoom: Dp = 48.dp
+    public val stackMaxWidth: Dp = 400.dp
+    public val stackIcon: Dp = 40.dp
+    public val stackInset: Dp = 12.dp
+    public val stackStep: Dp = 10.dp
+
+    /** How much of the front card's fill each card further back keeps. */
+    public const val STACK_FADE: Float = 0.55f
 }

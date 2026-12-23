@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.LocalContentColor
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -182,8 +183,11 @@ private fun SettingRowLayout(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // A disabled row dims everything but its description, which says what it waits on.
-        val content = if (LocalSettingsEnabled.current) LocalContentColor.current else OtusColors.text3
-        CompositionLocalProvider(LocalContentColor provides content) {
+        val enabled = LocalSettingsEnabled.current
+        val content = if (enabled) LocalContentColor.current else OtusColors.text3
+        // A page's text style names its own color, which would win over the content color.
+        val style = if (enabled) LocalTextStyle.current else LocalTextStyle.current.copy(color = content)
+        CompositionLocalProvider(LocalContentColor provides content, LocalTextStyle provides style) {
             leading?.invoke()
             Column(Modifier.weight(1f)) {
                 SettingTitle(title, compact)

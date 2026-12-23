@@ -28,7 +28,19 @@ public object ActionBarTokens {
     public val radius: Dp = collapsedActionWidth / 2
     public val groupPadding: Dp = 7.dp
     public val slotGap: Dp = 2.dp
+
+    /** Beside the word of an action without a symbol, inside its 48 dp target. */
+    public val wordInset: Dp = 12.dp
     public val symbolSize: Dp = 24.dp
+
+    /** Labelled tabs in place of the icon group: the inset around them, and each tab's size. */
+    public val tabPadding: Dp = 6.dp
+    public val tabWidth: Dp = 52.dp
+    public val tabHeight: Dp = 50.dp
+    public val tabSymbolSize: Dp = 22.dp
+    public val tabGap: Dp = 2.dp
+    public val tabLabelInset: Dp = 2.dp
+    public val tabVerticalInset: Dp = 4.dp
 
     /** The dashed circle of an empty slot, inside its 48 dp target, and the plus inside it. */
     public val addSlotSize: Dp = 36.dp

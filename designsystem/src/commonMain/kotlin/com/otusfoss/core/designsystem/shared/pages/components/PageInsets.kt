@@ -1,13 +1,18 @@
 package com.otusfoss.core.designsystem.shared.pages.components
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.offset
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 
 /**
@@ -23,3 +28,24 @@ public fun Modifier.belowControlPanel(): Modifier =
 public fun Modifier.pageSideInset(): Modifier =
     windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
         .padding(horizontal = PageTokens.pageInset)
+
+/** The inset of [pageSideInset] as values, wider on the side of a cutout. */
+@Composable
+public fun pageSidePadding(): PaddingValues =
+    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues() +
+        PaddingValues(horizontal = PageTokens.pageInset)
+
+/**
+ * Widens a part of a page body over its [pageSideInset], such as a list of swiped rows, so what shows
+ * behind a row reaches the sides of the screen. Give each row [pageSidePadding], so it stays put.
+ */
+@Composable
+public fun Modifier.acrossPageInset(): Modifier {
+    val inset = pageSidePadding()
+    return layout { measurable, constraints ->
+        val left = inset.calculateLeftPadding(layoutDirection).roundToPx()
+        val sides = left + inset.calculateRightPadding(layoutDirection).roundToPx()
+        val placeable = measurable.measure(constraints.offset(horizontal = sides))
+        layout(placeable.width - sides, placeable.height) { placeable.place(-left, 0) }
+    }
+}

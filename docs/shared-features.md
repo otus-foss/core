@@ -93,7 +93,9 @@ The appearance screen offers date formatting as a flat `SettingRow` with the pat
 `ValueButton`; tapping it opens a `ChoiceSheet`. Its trailing `content` slot places app-owned
 sections below it, such as Mail's swipe actions. Its Look section starts with a Theme row that
 shows the theme's name and accent and opens `ThemeSettingsScreen`, and an app adds its own rows
-to the section through the `look` slot. `ThemeSettingsScreen` shows the app's preview, the four
+to the section through the `look` slot. `ThemeSettingsScreen` shows a phone with the app on it,
+from its `phoneScreen` and `phonePanel` slots (see the
+[theme preview](designsystem.md#theme-preview)), the four
 themes as cards, the accent presets with a custom color sheet, and the three accent shades. A
 choice applies at once and is written to the theme's `StoredChoice` first. Pass
 `ThemeSettingsState.palette` to `OtusTheme`.
@@ -102,6 +104,8 @@ choice applies at once and is written to the theme's `StoredChoice` first. Pass
 
 `com.otusfoss.core:accounts` owns account models/contracts, JMAP server-address parsing,
 `JmapAccountRepository`, `AccountsState`, `AccountSetupScreen`, and `ConnectedAccountRow`.
+`ProvidersSheet` answers "Which providers work?" on a first run: each app passes its `Provider`
+values and a note, and labels its link `PROVIDERS_LABEL`.
 The app supplies its login store, transport, connection cache, coroutine scope, required
 `AccountService`, and the `LoginLifecycle`s that follow each login. Screen titles are app
 supplied.
@@ -117,7 +121,8 @@ and the login is still saved, and `removed` once it is gone. A `removing` that t
 avatar service, so no wrapper repository has to undo a failed removal.
 
 `AccountSetupScreen` takes the avatars it shows as an `AccountAvatars` and the avatar editor as a
-slot, so `accounts` does not depend on `avatar`. Mail fills both from `avatar-ui`.
+slot, so `accounts` does not depend on `avatar`. Mail and Calendar fill both from `avatar-ui`. With
+`avatarsInfo`, a question mark beside the heading explains where the app shows them, as in Mail.
 
 Mail defines its service with `JmapCapability.MAIL` and `Mailbox`. Setup checks the advertised
 account capability and verifies
@@ -143,6 +148,13 @@ Done, the scrim, Back, and a downward swipe dismiss it and discard the draft. Th
 password in memory. Dismissal cancels pending connection work and drops credentials awaiting host
 consent. Each
 installed app has its own store; sharing the library does not share credentials.
+
+`AccountsState` takes the other app's `OfferedAccounts`, which `LoginOfferedAccounts` reads from its `LoginOffers`.
+`AccountsState.offers` asks for them, and `OfferedAccountsAction` shows those that are not connected yet: one as a
+"Continue as" button, several as a `DockedCard` to pick from, with all of them picked at first. The app passes the
+avatars, as for the account page, from `AccountOffers.picture`, which arrives after the accounts. Connecting copies each login in turn, and one that fails does not stop the rest.
+The first that fails fills the form, so it is explained and can be corrected in the same place. Each app
+offers its logins, and `ConnectStep`, the sign-in step of both first runs, shows the other's; see [decision 0023](decisions/0023-copy-sign-in.md).
 
 Saved mail accounts discover sending addresses through `Identity/get`, following
 [RFC 8621, section 6](https://www.rfc-editor.org/rfc/rfc8621.html#section-6). Discovery checks

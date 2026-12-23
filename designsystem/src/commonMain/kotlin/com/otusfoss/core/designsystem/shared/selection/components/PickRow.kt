@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -25,8 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.designsystem.theme.colors.OtusAlpha
@@ -40,7 +39,6 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.selection.PickTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * A choice in a list, sheet, or menu: an optional [leading] avatar or icon, the one-line [title], a
@@ -94,30 +92,16 @@ private fun PickRowText(
     subtitle: String?,
     density: RowDensity,
 ) {
-    Text(title, style = panelTextStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    FadingText(title, Modifier)
     if (subtitle != null) {
-        Text(
-            subtitle,
-            style = panelTextStyle(),
-            color = OtusColors.text2,
-            fontSize = TypeScale.detail,
-            maxLines = if (density == RowDensity.Compact) 1 else Int.MAX_VALUE,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val lines = if (density == RowDensity.Compact) 1 else Int.MAX_VALUE
+        FadingText(subtitle, Modifier, OtusColors.text2, TypeScale.detail, maxLines = lines)
     }
 }
 
 @Composable
 private fun PickDetail(text: String) {
-    Text(
-        text,
-        Modifier.widthIn(max = MenuTokens.detailMaxWidth),
-        style = panelTextStyle(),
-        color = OtusColors.text3,
-        fontSize = TypeScale.detail,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+    FadingText(text, Modifier.widthIn(max = MenuTokens.detailMaxWidth), OtusColors.text3, TypeScale.detail)
 }
 
 /**
@@ -184,7 +168,8 @@ private fun selectionFill(mark: PickMark): Color {
     val target =
         when {
             mark.style == PickStyle.Card && !mark.selected -> OtusColors.bgDark
-            mark.style == PickStyle.CheckCircle || !mark.selected -> Color.Transparent
+            mark.style == PickStyle.CheckCircle || mark.style == PickStyle.Check -> Color.Transparent
+            !mark.selected -> Color.Transparent
             else -> OtusColors.selectedFill
         }
     return animateColorAsState(target, motionTween(MotionSpeed.Fast)).value
@@ -193,6 +178,6 @@ private fun selectionFill(mark: PickMark): Color {
 /** A row's least height for its style: a [PickStyle.Card] row is a touch target tall until it has a subtitle. */
 internal fun PickStyle.rowHeight(hasSubtitle: Boolean): Dp =
     when (this) {
-        PickStyle.CheckCircle, PickStyle.Fill -> PickTokens.optionHeight
+        PickStyle.CheckCircle, PickStyle.Fill, PickStyle.Check -> PickTokens.optionHeight
         PickStyle.Card -> if (hasSubtitle) SheetTokens.rowHeight else Sizes.touchTarget
     }

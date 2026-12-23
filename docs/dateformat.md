@@ -51,8 +51,12 @@ same way:
 - `formatNamedDay(date, withYear)` writes the day with the short English month, such as `Oct 8`,
   `8 Oct`, `Oct 8, 2026`, or `8 Oct 2026`. The day comes first for a day-first format, and for the
   device locale when its numeric day-month order puts the day first, such as en-GB or de-DE.
+- `formatLongDay(date, withYear)` writes a heading, such as `Wednesday, 14 October` or
+  `Wednesday, October 14, 2026`, and `formatDays(first, last)` a run of days, such as
+  `14 to 16 October`. Both order the day and the month like `formatNamedDay`.
 - `shortWeekday(day)` writes `Mon`; `clockTime(time)` writes the 24-hour time with the hour
-  unpadded, such as `8:05`.
+  unpadded, such as `8:05`, and `paddedClockTime(time)` pads it, for times in a column.
+- `firstDayOfWeek(localeIdentifier)` is the day a week starts on in the locale's region.
 - `formatRelative` writes `Today` and `Yesterday`, and `formatRecentDay(date, today)` writes
   `Yesterday` or the weekday of the five days before it, as mail lists name recent days.
 

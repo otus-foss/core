@@ -7,7 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipDivider
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -98,7 +99,8 @@ internal fun PersonPillFrame(
     val small = size == PersonPillSize.Small
     Row(
         modifier
-            .height(size.height)
+            // A minimum, so a large name grows the pill instead of being cut.
+            .heightIn(min = size.height)
             .background(if (small) OtusColors.bgDark else Color.Transparent, CircleShape)
             .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape)
             .then(action)
@@ -108,14 +110,7 @@ internal fun PersonPillFrame(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PersonAvatar(avatar, size.avatar)
-        Text(
-            name,
-            style = panelTextStyle(),
-            color = if (small) OtusColors.text2 else Color.Unspecified,
-            fontSize = size.textSize,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        FadingText(name, Modifier, if (small) OtusColors.text2 else Color.Unspecified, size.textSize)
         if (detail != null) {
             ChipDivider(selected = false)
             Text(

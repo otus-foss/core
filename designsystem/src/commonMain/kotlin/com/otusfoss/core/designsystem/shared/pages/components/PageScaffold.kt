@@ -75,7 +75,7 @@ public class PageBackdrop(
     public val panelOverlay: @Composable BoxScope.() -> Unit = {},
 )
 
-/** The panel's parts: the title, the chevron's label and action, and the optional chips and search. */
+/** The panel's parts: the title, the chevron's label and action, and the optional chips, action, and search. */
 private class PageHeader(
     val title: String,
     val navigationLabel: String,

@@ -13,6 +13,7 @@ import com.otusfoss.core.designsystem.shared.pages.components.PageBackdrop
 import com.otusfoss.core.designsystem.shared.pages.components.PageSection
 import com.otusfoss.core.designsystem.shared.pages.components.Subpage
 import com.otusfoss.core.designsystem.shared.settings.components.ColorSheet
+import com.otusfoss.core.designsystem.shared.settings.components.PhoneExpansion
 import com.otusfoss.core.designsystem.shared.settings.components.ThemePhonePanel
 import com.otusfoss.core.designsystem.shared.settings.components.ThemePhonePreview
 import com.otusfoss.core.designsystem.shared.settings.components.rememberPhoneExpansion
@@ -32,14 +33,17 @@ import com.otusfoss.core.settings.presentation.title
  * Picks the theme the whole app uses. Changing a single color makes a custom theme,
  * which stays until the user deletes it; a theme's actions duplicate, rename, or delete it. The
  * System theme hides the accent and colors, which come from the device. A
- * choice applies at once. A phone at the top shows the app in [preview], the current colors
- * unless [controls], shown below it, are trying others; a tap or drag down grows it and turns the
- * page's panel into the phone's.
+ * choice applies at once. A phone at the top shows the app's [phoneScreen] in [preview], the
+ * current colors unless [controls], shown below it, are trying others; a tap or drag down grows it,
+ * and with a [phonePanel] turns the page's panel into the phone's. Both slots are only pictures, as
+ * [ThemePhonePreview] and [ThemePhonePanel] draw them.
  */
 @Composable
 public fun ThemeSettingsScreen(
     state: ThemeSettingsState,
     onBack: () -> Unit,
+    phoneScreen: @Composable ColumnScope.(OtusPalette, PhoneExpansion) -> Unit,
+    phonePanel: (@Composable (OtusPalette) -> Unit)? = null,
     preview: OtusPalette = state.choice.palette,
     controls: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -48,15 +52,16 @@ public fun ThemeSettingsScreen(
     var editing by rememberSaveable { mutableStateOf<ThemeColor?>(null) }
     var dialog by remember { mutableStateOf<ThemeDialog?>(null) }
     val phone = rememberPhoneExpansion()
-    Subpage(
-        "Theme",
-        onBack,
-        backdrop =
-            PageBackdrop(
-                content = { ThemePhonePreview(preview, phone) },
-                panelOverlay = { ThemePhonePanel(preview, phone, Modifier.matchParentSize()) },
-            ),
-    ) {
+    val backdrop =
+        PageBackdrop(
+            content = { ThemePhonePreview(preview, phone) { phoneScreen(preview, phone) } },
+            panelOverlay = {
+                if (phonePanel != null) {
+                    ThemePhonePanel(preview, phone, Modifier.matchParentSize()) { phonePanel(preview) }
+                }
+            },
+        )
+    Subpage("Theme", onBack, backdrop = backdrop) {
         controls()
         PageSection("Theme") {
             ThemeCards(choice, state::select) { themeActions(it, choice, state::select) { next -> dialog = next } }
