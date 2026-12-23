@@ -115,6 +115,17 @@ class OAuthSignInsTest {
         }
 
     @Test
+    fun aMalformedRedirectIsRefusedAndTheRealOneStillWorks() =
+        runTest {
+            startAtServer()
+            val expired = failed(ConnectFailure.SignInExpired)
+            listOf("code=%ZZ", "code=%", "code=%E0%A4%A", "%ZZ=x").forEach {
+                assertEquals(expired, finish(browser.redirect(it)), it)
+            }
+            assertIs<ConnectOutcome.Connected>(finish(browser.redirect("code=${server.code}")))
+        }
+
+    @Test
     fun aRedirectNoSignInWaitsForDoesNothing() =
         runTest {
             assertNull(finish("com.example.app:/oauth/mail.example.org?code=x&state=y"))

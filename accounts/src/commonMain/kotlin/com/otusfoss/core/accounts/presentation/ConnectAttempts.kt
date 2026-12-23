@@ -54,7 +54,13 @@ internal class ConnectAttempts(
         connecting = scope.launch { signIns.start(provider)?.let { status = ConnectStatus.Failed(it) } }
     }
 
+    /**
+     * Until the page of a new sign-in has opened, a return can only come from the one it replaces.
+     * It must not end the new one, since any app can send a redirect.
+     */
     private fun onReturn(result: BrowserReturn) {
+        val opening = status == ConnectStatus.WaitingForBrowser && connecting?.isActive == true
+        if (opening) return
         when (result) {
             is BrowserReturn.Redirected -> finishSignIn { finish(result.uri) }
             BrowserReturn.Resumed -> if (status == ConnectStatus.WaitingForBrowser) status = UNFINISHED

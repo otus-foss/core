@@ -4,7 +4,10 @@ import com.otusfoss.core.accounts.domain.ConnectFailure
 import com.otusfoss.core.accounts.domain.SignInProvider
 import com.otusfoss.core.jmap.oauth.OAuthServer
 import com.otusfoss.core.storage.storedName
+import io.ktor.http.Parameters
 import io.ktor.http.URLBuilder
+import io.ktor.http.URLDecodeException
+import io.ktor.http.URLParserException
 import io.ktor.http.Url
 import io.ktor.http.takeFrom
 import kotlinx.serialization.Serializable
@@ -59,10 +62,10 @@ internal class PendingSignIn(
         redirect: String,
         now: Instant,
     ): SignInAnswer {
-        val query = Url("https://redirect.invalid/?" + redirect.substringAfter('?', "").substringBefore('#')).parameters
+        val isOurs = redirect.substringBefore('?').substringBefore('#') == redirectUri
+        val query = (if (isOurs) queryOf(redirect) else null) ?: return SignInAnswer.Foreign
         val issuer = query["iss"]
         return when {
-            redirect.substringBefore('?').substringBefore('#') != redirectUri -> SignInAnswer.Foreign
             query.getAll("state") != listOf(state) -> SignInAnswer.Foreign
             issuer != server.issuer && (issuer != null || server.sendsIssuer) -> SignInAnswer.Foreign
             isExpired(now) -> SignInAnswer.Refused(ConnectFailure.SignInExpired)
@@ -73,6 +76,18 @@ internal class PendingSignIn(
     /** A clock set back also ends the wait, since the real age is unknown then. */
     fun isExpired(now: Instant): Boolean = now - Instant.fromEpochMilliseconds(startedAtMillis) !in 0.minutes..LIFETIME
 }
+
+/** What [redirect] says after its `?`; null when that is malformed, since any app can send one. */
+private fun queryOf(redirect: String): Parameters? =
+    try {
+        Url("https://redirect.invalid/?" + redirect.substringAfter('?', "").substringBefore('#')).parameters
+    } catch (expected: URLParserException) {
+        null
+    } catch (expected: URLDecodeException) {
+        null
+    } catch (expected: IllegalArgumentException) {
+        null
+    }
 
 private val LIFETIME = 10.minutes
 private val NO_ANSWER = SignInAnswer.Refused(ConnectFailure.ServerError)

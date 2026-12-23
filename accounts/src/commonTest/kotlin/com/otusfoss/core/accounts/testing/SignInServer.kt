@@ -34,6 +34,7 @@ class SignInServer {
     var tokenError: String? = null
     var acceptsItsTokens = true
     var onApi: suspend () -> Unit = {}
+    var onRegister: suspend () -> Unit = {}
     val requests = mutableListOf<Url>()
     val exchanges = mutableListOf<Parameters>()
     val revoked = mutableListOf<String?>()
@@ -55,6 +56,7 @@ class SignInServer {
             }
 
             "/auth/register" -> {
+                onRegister()
                 registrationError?.let { refuse(it) } ?: json("""{"client_id":"registered"}""")
             }
 
