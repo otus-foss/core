@@ -59,14 +59,15 @@ the checkout by that name.
 ## Changing Core and an app together
 
 Give the Core branch and the app branch the same name. The app's CI checks out core beside
-the app and switches to the branch with the app's branch name when one exists, or stays on Core's
-`main`. Every job does this before it runs a Core action, so the gate, the build, and the
+the app and switches to the branch with the app's branch name. When there is none, it uses the
+Core branch named after the pull request's base, such as `v1-launch`, or else Core's `main`. Every job does this before it runs a Core action, so the gate, the build, and the
 pull-request facts all use the Core that lands with the change, and an app pull request runs
 before its Core partner merges. Core's `quality` workflow does the same the other way round: its
-`apps` job compiles Mail and Calendar at the branch with Core's branch name, or at their `main`,
-against the Core pull request.
+`apps` job compiles Mail and Calendar at the branch with Core's branch name, else at the one named
+after the pull request's base, else at their `main`, against the Core pull request.
 
-Mail and Calendar label such a pull request `needs core`. Merge the Core pull request first, then
+Mail and Calendar label a pull request `needs core` when Core has a branch of the same name; a
+shared base branch adds no label. Merge the Core pull request first, then
 the app's, so the app's `main` always builds against Core's `main`.
 
 ## iOS
