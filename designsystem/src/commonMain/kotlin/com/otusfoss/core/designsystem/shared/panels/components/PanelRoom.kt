@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.shared.panels.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -7,13 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 
 /**
  * The room below the panel's header row: the expanded content, cut to the room, with the grab
@@ -26,25 +27,15 @@ internal fun PanelRoom(motion: PanelMotion) {
     if (!resting && motion.expansion?.expanded != true) return
     Column(Modifier.clipToBounds()) {
         Box(Modifier.weight(1f).fillMaxWidth()) { motion.expanded() }
-        if (resting) GrowingHandle(motion.expansion) else PanelHandle()
+        if (resting) RestingHandle(grows = motion.expansion != null) else PanelHandle()
     }
 }
 
-/** A resting room's handle, which only a grown panel has: it eases in on the way to the first stop. */
+/** A resting room's handle, which fades out while the room does not grow, and keeps its place. */
 @Composable
-private fun GrowingHandle(expansion: PanelExpansion?) {
-    if (expansion == null) return
-    val share = { expansion.heldPosition.coerceIn(0f, 1f) }
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .layout { measurable, constraints ->
-                val handle = measurable.measure(constraints)
-                val height = (handle.height * share()).roundToInt()
-                // Centered in the room as it opens, so the panel's edge never slices it.
-                layout(handle.width, height) { handle.place(0, (height - handle.height) / 2) }
-            }.graphicsLayer { alpha = share() },
-    ) { PanelHandle() }
+private fun RestingHandle(grows: Boolean) {
+    val shown by animateFloatAsState(if (grows) 1f else 0f, motionTween(), label = "Handle")
+    Column(Modifier.fillMaxWidth().graphicsLayer { alpha = shown }) { PanelHandle() }
 }
 
 /**

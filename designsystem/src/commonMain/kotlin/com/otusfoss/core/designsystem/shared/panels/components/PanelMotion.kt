@@ -26,7 +26,8 @@ public class PanelMotion private constructor(
 
     /**
      * This motion with the room below the header row always there, [height] tall, with [expanded]
-     * in it, such as a week of days. The expansion's stops add to it.
+     * in it, such as a week of days, and with the grab handle at its bottom while it has an expansion,
+     * whose stops add to it.
      */
     public fun resting(height: Dp): PanelMotion = PanelMotion(collapse, expansion, keepsAction, expanded, height)
 }
