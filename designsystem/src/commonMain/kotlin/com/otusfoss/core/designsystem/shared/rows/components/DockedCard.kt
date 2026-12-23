@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import com.otusfoss.core.designsystem.theme.OnAccent
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 
@@ -64,9 +65,9 @@ private fun DockedBar(
             .background(if (primary) OtusColors.accentDark else OtusColors.bgLight)
             .border(
                 Sizes.borderWidth,
-                if (primary) OtusColors.accentRegular else OtusColors.strokeBgDark,
+                if (primary) OtusColors.accentDark else OtusColors.strokeBgDark,
                 DockedCardShape,
             ),
         contentAlignment = Alignment.Center,
-    ) { content() }
+    ) { if (primary) OnAccent(content) else content() }
 }

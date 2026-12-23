@@ -85,6 +85,7 @@ private fun CountDot(
         Text(
             count.toString(),
             style = panelTextStyle(),
+            color = OtusColors.onAccent,
             fontSize = ControlTokens.badgeTextSize,
             lineHeight = ControlTokens.badgeTextSize,
             fontWeight = FontWeight.SemiBold,

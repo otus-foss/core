@@ -23,12 +23,16 @@ public data class OtusPalette(
 ) {
     /** Dims the page behind a sheet or the sidebar; callers apply their own alpha. */
     public val scrim: Color
-        get() = if (isLight) text1 else bgDark
+        get() = Color.Black
+
+    /** Text and symbols on [accentDark]: white, or black where the user picked a pale fill. */
+    public val onAccent: Color
+        get() = if (contrast(Color.White, accentDark) >= READABLE_TEXT) Color.White else Color.Black
 
     /**
      * Fills a selected or current control that is not the screen's primary action, such as a
      * filter chip, a menu's current choice, or the sidebar's current folder, with `text1` on it.
-     * The accent stays for primary actions, badges, multi-select rows, switches, and links.
+     * The accent stays for primary actions, badges, the checks of selected rows, switches, and links.
      */
     public val selectedFill: Color
         get() = bgLight
@@ -44,18 +48,9 @@ public data class OtusPalette(
         /** The least contrast at which a surface stands out from the page without an outline. */
         private const val VISIBLE_SURFACE = 1.05f
 
-        public val Otus: OtusPalette =
-            OtusPalette(
-                accentLight = Color(0xFF7099C4),
-                accentRegular = Color(0xFF5A7EA4),
-                accentDark = Color(0xFF435F7C),
-                bgLight = Color(0xFF252628),
-                bgRegular = Color(0xFF161617),
-                bgDark = Color(0xFF111112),
-                text1 = Color(0xFFEBECED),
-                text2 = Color(0xFFC2C2C2),
-                text3 = Color(0xFF8A8A8A),
-                strokeBgDark = Color(0xFF1C1D1F),
-            )
+        /** The least contrast for text, from WCAG AA. */
+        private const val READABLE_TEXT = 4.5f
+
+        public val Otus: OtusPalette = ThemeChoice().palette
     }
 }

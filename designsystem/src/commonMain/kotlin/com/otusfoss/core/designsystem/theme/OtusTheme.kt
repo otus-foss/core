@@ -49,14 +49,14 @@ public fun OtusTheme(
 
 private fun OtusPalette.materialColors(): Colors =
     Colors(
-        primary = accentRegular,
+        primary = accentDark,
         primaryVariant = accentDark,
         secondary = accentLight,
         secondaryVariant = accentDark,
         background = bgRegular,
         surface = bgRegular,
         error = accentLight,
-        onPrimary = text1,
+        onPrimary = onAccent,
         onSecondary = text1,
         onBackground = text1,
         onSurface = text1,

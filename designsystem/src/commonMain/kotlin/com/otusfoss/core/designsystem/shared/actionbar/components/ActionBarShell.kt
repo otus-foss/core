@@ -92,6 +92,10 @@ internal fun PrimaryShell(
                         ),
                 )
             }
+        }
+        CompositionLocalProvider(
+            LocalContentColor provides if (primary.action.enabled) OtusColors.onAccent else OtusColors.text3,
+        ) {
             Action(
                 primary,
                 front.face,

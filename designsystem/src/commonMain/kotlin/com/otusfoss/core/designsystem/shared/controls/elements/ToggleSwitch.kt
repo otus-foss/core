@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
+import com.otusfoss.core.designsystem.theme.colors.OtusAlpha
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -69,9 +70,9 @@ internal fun ToggleSwitch(
             // On `selectedFill` the usual track would be the surface's own color.
             !checked -> if (LocalOnSelectedFill.current) OtusColors.bgDark else OtusColors.bgLight
 
-            enabled -> OtusColors.accentLight
+            enabled -> OtusColors.accentDark
 
-            else -> OtusColors.accentDark
+            else -> OtusColors.accentDark.copy(alpha = OtusAlpha.DISABLED)
         },
         motionTween(MotionSpeed.Fast),
     )
@@ -88,7 +89,13 @@ internal fun ToggleSwitch(
                 .offset(x = thumb)
                 .size(SettingTokens.switchThumb)
                 .clip(CircleShape)
-                .background(if (enabled) OtusColors.text1 else OtusColors.text3),
+                .background(
+                    when {
+                        !enabled -> OtusColors.text3
+                        checked -> OtusColors.onAccent
+                        else -> OtusColors.text1
+                    },
+                ),
         )
     }
 }

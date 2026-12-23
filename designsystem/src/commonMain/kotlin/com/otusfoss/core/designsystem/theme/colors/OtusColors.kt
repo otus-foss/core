@@ -24,6 +24,9 @@ public object OtusColors {
     public val text3: Color get() = palette.text3
     public val strokeBgDark: Color get() = palette.strokeBgDark
 
+    /** See [OtusPalette.onAccent]. */
+    public val onAccent: Color get() = palette.onAccent
+
     /** See [OtusPalette.selectedFill]. */
     public val selectedFill: Color get() = palette.selectedFill
 

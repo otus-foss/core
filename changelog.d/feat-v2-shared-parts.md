@@ -10,3 +10,8 @@
 - Design system: place `PanelSheet` inside the content of an `ActionBarHost`, so the bar stays bright above its
   scrim.
 - Design system: the selected `ThemeCard` has no check. Its outline marks it, and screen readers still hear it as selected.
+- Design system: the Otus and Light themes take the version 2 colors, and Otus blue takes hand-tuned shades on both.
+  Other accents get a strong fill in light themes instead of a pale one.
+- Design system: `OtusPalette.onAccent` and `OtusColors.onAccent`, the color of text and symbols on `accentDark`.
+- Design system: selected rows are neutral with a check in the accent, and primary buttons have no border.
+- Design system: Ink has a darker page, `#09090A`, so it stays darker than Otus.
