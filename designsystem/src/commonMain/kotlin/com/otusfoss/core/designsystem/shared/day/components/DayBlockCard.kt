@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.day.elements.ColorBar
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
@@ -42,15 +43,39 @@ internal class BlockFace(
 )
 
 /** How a card stands on what is beneath it. */
-internal enum class DayBlockLook {
+internal enum class DayBlockLook(
+    val inset: Dp,
+    val barStart: Dp,
+    val textStart: Dp,
+    val textEnd: Dp,
+    val titleLine: TextUnit,
+    val detailLine: TextUnit,
+    val mostTitleLines: Int,
+) {
     /** Tinted over the card it is part of, with a title of two lines at most that may break a word. */
-    Flat,
+    Flat(
+        DayTokens.flatInset,
+        DayTokens.flatBarStart,
+        DayTokens.flatTextStart,
+        DayTokens.flatInset,
+        DayTokens.flatTitleLine,
+        DayTokens.flatDetailLine,
+        mostTitleLines = 2,
+    ),
 
     /**
      * Tinted over the page, with an edge in the page's color that parts blocks lying on each other.
      * Its title takes as many lines as the card has room for.
      */
-    Raised,
+    Raised(
+        DayTokens.blockInset,
+        DayTokens.blockInset,
+        DayTokens.blockTextStart,
+        DayTokens.raisedTextEnd,
+        DayTokens.blockTitleLine,
+        DayTokens.blockDetailLine,
+        mostTitleLines = Int.MAX_VALUE,
+    ),
 }
 
 /** [face] as a card [height] tall. A proposed one is a dashed outline that fills in once accepted. */
@@ -71,23 +96,16 @@ internal fun DayBlockCard(
             .clearAndSetSemantics { contentDescription = face.spoken }
             .blockFrame(color, ground, edged = raised) { proposed },
     ) {
-        ColorBar(face.color, Modifier.padding(DayTokens.blockInset).fillMaxHeight())
-        val most = if (raised) Int.MAX_VALUE else FLAT_TITLE_LINES
-        val lines = with(LocalDensity.current) { blockLines(height, face.detail != null, most) }
-        Column(
-            Modifier.padding(
-                start = DayTokens.blockTextStart,
-                end = if (raised) DayTokens.raisedTextEnd else DayTokens.blockInset,
-                top = DayTokens.blockInset,
-            ),
-        ) {
+        ColorBar(face.color, Modifier.padding(start = look.barStart).padding(vertical = look.inset).fillMaxHeight())
+        val lines = with(LocalDensity.current) { blockLines(height, face.detail != null, look) }
+        Column(Modifier.padding(start = look.textStart, end = look.textEnd, top = look.inset)) {
             FadingText(
                 face.title,
                 Modifier,
                 OtusColors.text1,
                 TypeScale.label,
                 FontWeight.SemiBold,
-                DayTokens.blockTitleLine,
+                look.titleLine,
                 lines.title,
                 wholeWords = raised,
             )
@@ -97,7 +115,7 @@ internal fun DayBlockCard(
                     Modifier,
                     OtusColors.text2,
                     TypeScale.detail,
-                    lineHeight = DayTokens.blockDetailLine,
+                    lineHeight = look.detailLine,
                 )
             }
         }
@@ -114,14 +132,14 @@ private class BlockLines(
 private fun Density.blockLines(
     height: Dp,
     hasDetail: Boolean,
-    mostTitleLines: Int,
+    look: DayBlockLook,
 ): BlockLines {
-    val room = height - DayTokens.blockInset * 2
-    val titleLine = DayTokens.blockTitleLine.toDp()
-    val detailLine = DayTokens.blockDetailLine.toDp()
+    val room = height - look.inset * 2
+    val titleLine = look.titleLine.toDp()
+    val detailLine = look.detailLine.toDp()
     val detail = hasDetail && room >= titleLine + detailLine
     val forTitle = if (detail) room - detailLine else room
-    return BlockLines((forTitle / titleLine).toInt().coerceIn(1, mostTitleLines), detail)
+    return BlockLines((forTitle / titleLine).toInt().coerceIn(1, look.mostTitleLines), detail)
 }
 
 /**
@@ -158,5 +176,3 @@ private fun Modifier.blockFrame(
             if (proposed() > 0f) drawPath(outline, color, proposed(), Stroke(stroke, pathEffect = dashes))
         }
     }
-
-private const val FLAT_TITLE_LINES = 2
