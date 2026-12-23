@@ -8,11 +8,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
+import com.otusfoss.core.designsystem.theme.typography.wholeLineStyle
 
 /** The lines of an [EntryRow] below each other: an [EntryTitle], then [EntryDetail]s. */
 @Composable
@@ -40,20 +39,7 @@ internal fun EntryDetail(
 ) = FadingText(text, modifier, color, maxLines = maxLines, style = entryDetailStyle())
 
 @Composable
-internal fun entryTitleStyle(): TextStyle =
-    panelTextStyle().copy(
-        fontSize = EntryTokens.titleSize,
-        lineHeight = EntryTokens.titleLineHeight,
-        lineHeightStyle = WholeLines,
-    )
+internal fun entryTitleStyle(): TextStyle = wholeLineStyle(EntryTokens.titleSize, EntryTokens.titleLineHeight)
 
 @Composable
-internal fun entryDetailStyle(): TextStyle =
-    panelTextStyle().copy(
-        fontSize = EntryTokens.detailSize,
-        lineHeight = EntryTokens.detailLineHeight,
-        lineHeightStyle = WholeLines,
-    )
-
-/** Compose cuts a text's first and last line to the font's height, which would pull an entry's lines together. */
-private val WholeLines = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+internal fun entryDetailStyle(): TextStyle = wholeLineStyle(EntryTokens.detailSize, EntryTokens.detailLineHeight)
