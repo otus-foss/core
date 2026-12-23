@@ -79,11 +79,19 @@ private fun WholeDays(
         with(density) { DayTokens.blockTitleLine.toDp() + DayTokens.blockInset * 2 }
             .coerceAtLeast(TimeGridTokens.wholeDayHeight)
     val most = row * TimeGridTokens.WHOLE_DAY_ROWS + TimeGridTokens.wholeDayGap * TimeGridTokens.WHOLE_DAY_ROWS
-    Row(Modifier.fillMaxWidth().padding(end = TimeGridTokens.end, bottom = TimeGridTokens.wholeDayBottom)) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(
+                top = TimeGridTokens.wholeDayTop,
+                bottom = TimeGridTokens.wholeDayBottom,
+                end = TimeGridTokens.end,
+            ),
+    ) {
         Box(Modifier.width(gutter).height(row), contentAlignment = Alignment.CenterStart) {
             FadingText(
                 "All day",
-                Modifier.padding(start = TimeGridTokens.wholeDayLabelStart),
+                Modifier.padding(start = TimeGridTokens.labelStart),
                 OtusColors.text2,
                 TypeScale.detail,
                 maxLines = 2,
@@ -98,7 +106,12 @@ private fun WholeDays(
                 .fadeEdges(scroll, Spacing.l)
                 .verticalScroll(scroll),
         ) {
-            SpanLayout(spans, columns, row, Modifier.fillMaxWidth().animateContentSize(motionTween())) { span, at ->
+            SpanLayout(
+                spans,
+                columns,
+                row,
+                Modifier.fillMaxWidth().loneDayInset(columns).animateContentSize(motionTween()),
+            ) { span, at ->
                 card(span.block, row, at)
             }
         }

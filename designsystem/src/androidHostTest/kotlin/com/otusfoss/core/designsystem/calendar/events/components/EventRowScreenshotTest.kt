@@ -1,22 +1,35 @@
 package com.otusfoss.core.designsystem.calendar.events.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.OnPage
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
-import com.otusfoss.core.designsystem.shared.overlays.components.HoldMenu
+import com.otusfoss.core.designsystem.shared.overlays.components.HeldRow
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -84,19 +97,58 @@ class EventRowScreenshotTest {
     }
 
     @Test
-    fun holdingARowOffersItsActionsAndDoesNotOpenIt() {
+    fun holdingARowLiftsItWithItsActionsAndDoesNotOpenIt() {
+        val calls = show("Delete")
+        row(onPage = true).performTouchInput { longClick() }
+        compose.onAllNodesWithText(TITLE).assertCountEquals(2)
+        // The menu takes no tap until it has stood still for a moment.
+        compose.mainClock.advanceTimeBy(SETTLED)
+        compose.onNodeWithText("Delete").performClick()
+        assertEquals(listOf("Delete"), calls)
+        compose.onAllNodesWithText(TITLE).assertCountEquals(1)
+    }
+
+    @Test
+    fun aTapOnTheLiftedRowOpensItOnce() {
+        val calls = show("Delete")
+        row(onPage = true).performTouchInput { longClick() }
+        row(onPage = false).performClick()
+        assertEquals(listOf("opened"), calls)
+    }
+
+    @Test
+    fun aLiftedRowStaysWhereItWas() {
+        show("Delete")
+        val before = row(onPage = true).getUnclippedBoundsInRoot()
+        row(onPage = true).performTouchInput { longClick() }
+        assertEquals(before, row(onPage = false).getUnclippedBoundsInRoot())
+    }
+
+    @Test
+    fun aRowWithoutActionsDoesNotLift() {
+        show()
+        compose.onNodeWithText(TITLE).performTouchInput { longClick() }
+        compose.onAllNodesWithText(TITLE).assertCountEquals(1)
+    }
+
+    private fun row(onPage: Boolean) =
+        compose.onNode(hasText(TITLE) and hasAnyAncestor(isDialog()).let { if (onPage) !it else it })
+
+    /** One row with [actions], and what it is asked to do. */
+    private fun show(vararg actions: String): List<String> {
         val calls = mutableListOf<String>()
+        val open: () -> Unit = { calls += "opened" }
         compose.setContent {
             OtusTheme {
-                HoldMenu(listOf(UiAction("Delete") { calls += "deleted" })) { onHold ->
-                    val open = { calls += "opened" }
-                    EventRow("Client call", "11:15", "Work", FolderColor.Blue, open, onLongClick = onHold)
+                Box(Modifier.fillMaxSize().padding(horizontal = PageTokens.pageInset)) {
+                    val offered = actions.map { UiAction(it) { calls += it } }
+                    HeldRow(TITLE, offered, open, Modifier.padding(top = 100.dp)) { onHold ->
+                        EventRow(TITLE, "11:15", "Work", FolderColor.Blue, open, onLongClick = onHold)
+                    }
                 }
             }
         }
-        compose.onNodeWithText("Client call").performTouchInput { longClick() }
-        compose.onNodeWithText("Delete").performClick()
-        assertEquals(listOf("deleted"), calls)
+        return calls
     }
 
     @Composable
@@ -104,18 +156,24 @@ class EventRowScreenshotTest {
         textScale: Float = 1f,
         direction: LayoutDirection = LayoutDirection.Ltr,
     ) = OnPage(textScale = textScale, direction = direction) {
-        EventGroup(day) { event, neighbors ->
-            EventRow(
-                event.title,
-                event.start,
-                "Work",
-                event.color,
-                onClick = {},
-                end = event.end,
-                place = event.place,
-                proposed = event.proposed,
-                neighbors = neighbors,
-            )
+        Column {
+            day.forEach { event ->
+                EventRow(
+                    event.title,
+                    event.start,
+                    "Work",
+                    event.color,
+                    onClick = {},
+                    end = event.end,
+                    place = event.place,
+                    proposed = event.proposed,
+                )
+            }
         }
+    }
+
+    private companion object {
+        const val TITLE = "Client call"
+        const val SETTLED = 1000L
     }
 }
