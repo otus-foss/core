@@ -36,9 +36,10 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
  * [CompactRowText.description] instead of the visible text, because the marks are icons.
  *
  * A [read] row steps back through weight and color, never opacity, so its avatar stays as bright as
- * an unread one. Only a date that leads, see [CompactRowText.trailingLeads], stays in text1. While selected it keeps its weight but takes the unread colors, so the text reads on
- * the selected fill. Give [leading] an avatar of `EntryTokens.avatarSize`. Screen readers name what
- * holding the row does by [onLongClickLabel].
+ * an unread one. Only a date that leads, see [CompactRowText.trailingLeads], stays in text1. While
+ * selected it keeps its weight but takes the unread colors, so the text reads on the selected fill.
+ * Give [leading] an avatar of `EntryTokens.avatarSize`. Screen readers name what holding the row does
+ * by [onLongClickLabel].
  */
 @Composable
 public fun CompactContentRow(

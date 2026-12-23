@@ -23,15 +23,12 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.controls.components.StripChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -43,7 +40,6 @@ import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
-import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** The card above a mail's text, for its one [MailItem] or its open list of files. */
@@ -61,9 +57,9 @@ public fun MailCard(
  * The one thing about a mail that matters most, such as a parcel or a code: an [icon], a [title] over
  * a short [detail], and at its end an [action], or a chevron while [open] says it has more under it.
  * Text that does not fit fades out. Before that, a [whole] item, such as a code or a day, moves its
- * button under the text, and gives the title and the detail a second row. A [quiet] item is over, such as an expired code, so its symbol and
- * title step back. Tapping the item runs [onClick], which screen readers announce as [onClickLabel];
- * they also hear when the title changes.
+ * button under the text, and gives the title and the detail a second row. A [quiet] item is over, such
+ * as an expired code, so its symbol and title step back. Tapping the item runs [onClick], which screen
+ * readers announce as [onClickLabel]; they also hear when the title changes.
  *
  * The button changes in place. A press runs only the action it began on, and an action that took
  * another's place takes none for the time of a double tap, so a finger held across the change or a
@@ -81,10 +77,36 @@ public fun MailItem(
     quiet: Boolean = false,
     onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
+): Unit =
+    MailItem(
+        icon,
+        title,
+        { detail?.let { ItemText(it, maxLines = itemRows(whole)) } },
+        modifier,
+        action,
+        open,
+        whole,
+        quiet,
+        onClickLabel,
+        onClick,
+    )
+
+/** A [MailItem] with any content as its [detail]. */
+@Composable
+internal fun MailItem(
+    icon: DrawableResource,
+    title: String,
+    detail: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    action: UiAction? = null,
+    open: Boolean? = null,
+    whole: Boolean = false,
+    quiet: Boolean = false,
+    onClickLabel: String? = null,
+    onClick: (() -> Unit)? = null,
 ) {
     val calm by animateFloatAsState(if (quiet) 1f else 0f, motionTween())
     val titleColor = lerp(OtusColors.text1, OtusColors.text3, calm)
-    val rows = if (whole) 2 else 1
     ItemParts(
         symbol = {
             CompositionLocalProvider(LocalContentColor provides titleColor) {
@@ -93,8 +115,8 @@ public fun MailItem(
         },
         words = {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                ItemTitle(title, titleColor, rows)
-                if (detail != null) ItemText(detail, maxLines = rows)
+                ItemTitle(title, titleColor, itemRows(whole))
+                detail()
             }
         },
         end = { if (open == null) ItemButton(action) else StripChevron(up = open) },
@@ -111,53 +133,8 @@ public fun MailItem(
     )
 }
 
-@Composable
-private fun ItemTitle(
-    title: String,
-    color: Color,
-    rows: Int,
-) = FadingText(
-    title,
-    Modifier,
-    color,
-    ReadTokens.itemTitleSize,
-    FontWeight.SemiBold,
-    ReadTokens.itemTitleLineHeight,
-    maxLines = rows,
-)
-
-/**
- * An item's [symbol], its [words], and what stands at its [end], [endGap] after them. Where the words of a [whole] item do
- * not fit beside the end, it takes a row of its own under them.
- */
-@Composable
-private fun ItemParts(
-    symbol: @Composable () -> Unit,
-    words: @Composable () -> Unit,
-    end: @Composable () -> Unit,
-    endGap: Dp,
-    whole: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Layout(listOf(symbol, words, end), modifier) { (symbols, texts, ends), constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val mark = symbols.single().measure(loose)
-        val tail = ends.singleOrNull()?.measure(loose)
-        val start = mark.width + ReadTokens.itemGap.roundToPx()
-        val full = constraints.maxWidth - start
-        val beside = if (tail == null) full else full - endGap.roundToPx() - tail.width
-        val under = whole && tail != null && texts.single().maxIntrinsicWidth(Constraints.Infinity) > beside
-        val room = (if (under) full else beside).coerceAtLeast(0)
-        val text = texts.single().measure(Constraints.fixedWidth(room))
-        val row = max(text.height + ReadTokens.itemTextMargin.roundToPx() * 2, ReadTokens.itemHeight.roundToPx())
-        layout(constraints.maxWidth, if (under) row + tail.height else row) {
-            mark.placeRelative(0, Alignment.CenterVertically.align(mark.height, row))
-            text.placeRelative(start, Alignment.CenterVertically.align(text.height, row))
-            val top = if (under) row else Alignment.CenterVertically.align(tail?.height ?: 0, row)
-            tail?.placeRelative(constraints.maxWidth - tail.width, top)
-        }
-    }
-}
+/** How many rows the title and the detail of an item can each take before they fade out. */
+private fun itemRows(whole: Boolean): Int = if (whole) 2 else 1
 
 /** The heading of a card that grew from a word, such as "6 messages", with the chevron that folds it. */
 @Composable
@@ -202,21 +179,6 @@ public fun MailItemText(
         lineHeight = ReadTokens.lineTextLineHeight,
     )
 }
-
-/** One quiet line of a card, which fades out where it does not fit. */
-@Composable
-internal fun ItemText(
-    text: String,
-    modifier: Modifier = Modifier,
-    maxLines: Int = 1,
-) = FadingText(
-    text,
-    modifier,
-    OtusColors.text2,
-    ReadTokens.lineTextSize,
-    lineHeight = ReadTokens.lineTextLineHeight,
-    maxLines = maxLines,
-)
 
 /**
  * A card grown over the page, so the page behind can dim. [content] grows down from under the [top]
