@@ -31,6 +31,7 @@ import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
+import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 import com.otusfoss.core.designsystem.theme.tokens.content.ThreadTokens
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -138,14 +139,15 @@ private fun StripLine(
 }
 
 /**
- * A message in a list of a thread: avatar, sender, date, and one line of its text, which fades out. The
- * [current] one's name is semibold.
+ * A message in a list of a thread: its sender's avatar, [avatarSize] wide, their name, the date, and
+ * one line of its text, which fades out. A [strong] name is semibold.
  */
 @Composable
 public fun ThreadMessageRow(
     entry: ThreadEntry,
     modifier: Modifier = Modifier,
-    current: Boolean = false,
+    avatarSize: Dp = ThreadTokens.sheetAvatarSize,
+    strong: Boolean = false,
 ) {
     Row(
         modifier.fillMaxWidth().padding(
@@ -155,19 +157,20 @@ public fun ThreadMessageRow(
         horizontalArrangement = Arrangement.spacedBy(ActionBarTokens.contextInset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PersonAvatar(entry.avatar, ThreadTokens.sheetAvatarSize)
+        PersonAvatar(entry.avatar, avatarSize)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FadingText(
                     entry.name,
                     Modifier.weight(1f),
                     OtusColors.text1,
-                    ThreadTokens.nameSize,
-                    if (current) FontWeight.SemiBold else FontWeight.Normal,
+                    ReadTokens.itemTitleSize,
+                    if (strong) FontWeight.SemiBold else FontWeight.Normal,
+                    ReadTokens.itemTitleLineHeight,
                 )
-                Text(entry.date, style = panelTextStyle(), color = OtusColors.text3, fontSize = ThreadTokens.detailSize)
+                ItemText(entry.date)
             }
-            FadingText(entry.preview, Modifier, OtusColors.text2, ThreadTokens.nameSize)
+            ItemText(entry.preview)
         }
     }
 }

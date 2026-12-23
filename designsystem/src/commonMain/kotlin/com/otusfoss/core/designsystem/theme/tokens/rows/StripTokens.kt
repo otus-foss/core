@@ -30,6 +30,9 @@ public object StripTokens {
     /** The outlined button at the end of a strip, with its symbol and label. */
     public val buttonHeight: Dp = 40.dp
     public val buttonPadding: Dp = 12.dp
+
+    /** The padding of the same button without an outline. */
+    internal val plainButtonPadding: Dp = 14.dp
     public val buttonIconSize: Dp = 18.dp
     public val buttonTextSize: TextUnit = 14.sp
 

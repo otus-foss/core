@@ -1,13 +1,12 @@
 package com.otusfoss.core.designsystem.mail.attachments.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.unit.dp
-import com.otusfoss.core.designsystem.mail.read.components.ContextLines
+import com.otusfoss.core.designsystem.mail.read.components.MailWords
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
@@ -18,7 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
-class AttachmentsLineTest {
+class AttachmentWordsTest {
     @get:Rule
     val compose = createComposeRule()
 
@@ -37,39 +36,37 @@ class AttachmentsLineTest {
         )
 
     @Test
-    fun lines() = compose.screenshot("attachments_line") { Lines() }
+    fun files() = compose.screenshot("attachment_words") { Rows() }
 
     @Test
-    fun linesLight() =
-        compose.screenshot("attachments_line_light", palette = ThemeChoice(ThemeBase.Light).palette) { Lines() }
+    fun filesLight() =
+        compose.screenshot("attachment_words_light", palette = ThemeChoice(ThemeBase.Light).palette) { Rows() }
 
     @Test
-    fun oneFileOpensFromItsLineAndSavesFromItsButton() {
-        compose.screenshot("attachments_line_one") { Files(1, open = false) }
+    fun oneFileOpensFromItsNameAndSavesFromItsArrow() {
+        compose.screenshot("attachment_word_one") { Files(1) }
         compose.onNodeWithText("Q4-plan-v3.pdf").performClick()
-        compose.onNodeWithText("Save").performClick()
+        compose.onNodeWithContentDescription("Save Q4-plan-v3.pdf").performClick()
         assertEquals(listOf("open 0", "save 0"), taps)
     }
 
     @Test
     fun severalFilesEachOpenAndSaveTogether() {
-        compose.screenshot("attachments_line_open") { Files(3, open = true) }
+        compose.screenshot("attachment_card") { AttachmentCard(files, actions) }
         compose.onNodeWithText("whiteboard.jpg").performClick()
         compose.onNodeWithText("Save all").performClick()
         assertEquals(listOf("open 1", "save all"), taps)
     }
 
     @Composable
-    private fun Lines() =
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Files(1, open = false)
-            Files(3, open = false)
-            Files(3, open = true)
+    private fun Rows() =
+        Column {
+            Files(1)
+            Files(3)
+            AttachmentCard(files, actions)
         }
 
     @Composable
-    private fun Files(
-        count: Int,
-        open: Boolean,
-    ) = ContextLines { AttachmentsLine(files.take(count), "4.2 MB", open, onToggle = {}, actions) }
+    private fun Files(count: Int) =
+        MailWords(listOf(attachmentWord(files.take(count), "4.2 MB", open = false, onToggle = {}, actions)))
 }

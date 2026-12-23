@@ -32,7 +32,7 @@ import kotlin.test.assertFalse
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ShipmentLineTest {
+class ShipmentItemTest {
     @get:Rule val compose = createComposeRule()
 
     private val status = "Out for delivery"
@@ -42,9 +42,9 @@ class ShipmentLineTest {
     private val track = UiAction("Open tracking") {}
 
     @Test
-    fun aParcelIsOneLineUntilItIsTapped() {
+    fun aParcelIsOneItemUntilItIsTapped() {
         var open by mutableStateOf(false)
-        compose.screenshot("shipment_line") { Parcel(number, open) { open = !open } }
+        compose.screenshot("shipment_item") { Parcel(number, open) { open = !open } }
         compose.onNodeWithText(number).assertDoesNotExist()
         compose.onNodeWithText(status).performClick()
         compose.onNodeWithText(number, useUnmergedTree = true).assertIsDisplayed()
@@ -53,11 +53,11 @@ class ShipmentLineTest {
 
     @Test
     @Config(qualifiers = "w412dp-h892dp-xxhdpi")
-    fun opened() = compose.screenshot("shipment_line_open") { Parcel(number, open = true) {} }
+    fun opened() = compose.screenshot("shipment_item_open") { Parcel(number, open = true) {} }
 
     @Test
     fun openedLight() =
-        compose.screenshot("shipment_line_open_light", palette = ThemeChoice(ThemeBase.Light).palette) {
+        compose.screenshot("shipment_item_open_light", palette = ThemeChoice(ThemeBase.Light).palette) {
             Parcel(number, open = true) {}
         }
 
@@ -65,7 +65,7 @@ class ShipmentLineTest {
     @Config(qualifiers = "w320dp-h800dp-mdpi")
     fun largeTextKeepsTheFullNumberAndButtonLabel() {
         val longNumber = "123456789012345678901234567890"
-        compose.screenshot("shipment_line_large_text") {
+        compose.screenshot("shipment_item_large_text") {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
                 Parcel(longNumber, open = true) {}
             }
@@ -85,5 +85,5 @@ class ShipmentLineTest {
         id: String,
         open: Boolean,
         onToggle: () -> Unit,
-    ) = ContextLines { ShipmentLine(status, id, copy, track, open, onToggle, estimate = arrival) }
+    ) = MailCard { ShipmentItem(status, id, copy, track, open, onToggle, estimate = arrival) }
 }

@@ -30,24 +30,24 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
-class InviteLineTest {
+class InviteItemTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
     @Config(qualifiers = "w360dp-h900dp-xhdpi")
-    fun folded() = compose.screenshot("invite_line") { Lines() }
+    fun folded() = compose.screenshot("invite_item") { Lines() }
 
     @Test
     @Config(qualifiers = "w360dp-h900dp-xhdpi")
     fun foldedLight() =
-        compose.screenshot("invite_line_light", palette = ThemeChoice(ThemeBase.Light).palette) { Lines() }
+        compose.screenshot("invite_item_light", palette = ThemeChoice(ThemeBase.Light).palette) { Lines() }
 
     @Test
     @Config(qualifiers = "w320dp-h800dp-mdpi")
     fun largeText() =
-        compose.screenshot("invite_line_large_text") {
+        compose.screenshot("invite_item_large_text") {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
-                ContextLines { InviteLine(DemoInvite.content(chosen = "Accept"), onOpen = {}) }
+                MailCard { InviteItem(DemoInvite.content(chosen = "Accept"), onOpen = {}) }
             }
         }
 
@@ -68,11 +68,11 @@ class InviteLineTest {
         }
 
     @Test
-    fun theLineOpensTheDayAndTheAnswersKeepTheirOwnTaps() {
+    fun theItemOpensTheDayAndTheAnswersKeepTheirOwnTaps() {
         val taps = mutableListOf<String>()
-        compose.screenshot("invite_line_taps") {
+        compose.screenshot("invite_item_taps") {
             val content = DemoInvite.content("Maybe", onAnswer = { taps += it })
-            ContextLines { InviteLine(content, onOpen = { taps += "open" }) }
+            MailCard { InviteItem(content, onOpen = { taps += "open" }) }
         }
         compose.onNodeWithText("Wed 14 Oct, 14:00 to 15:30").performClick()
         compose.onNodeWithText("Maybe").assertIsSelected()
@@ -129,7 +129,7 @@ private fun Lines() {
             ),
         )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        invites.forEach { ContextLines { InviteLine(it, onOpen = {}) } }
+        invites.forEach { MailCard { InviteItem(it, onOpen = {}) } }
     }
 }
 

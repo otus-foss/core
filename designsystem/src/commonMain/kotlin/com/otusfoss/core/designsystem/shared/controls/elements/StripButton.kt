@@ -33,7 +33,8 @@ import org.jetbrains.compose.resources.DrawableResource
  * pill [height] tall with a `bgLight` border, an optional [icon], and a semibold label. It keeps a
  * 48 dp touch target. [maxLabelWidth] reserves space for the strip's text unless the button
  * can move to a line of its own.
- * [minWidth] keeps the pill one size while its label changes, with the label centered.
+ * [minWidth] keeps the pill one size while its label changes, with the label centered. On a card
+ * it is not [outlined] but filled with `bgLight`, and takes a little more room around its label.
  */
 @Composable
 internal fun StripButton(
@@ -44,6 +45,7 @@ internal fun StripButton(
     modifier: Modifier = Modifier,
     minWidth: Dp = 0.dp,
     maxLabelWidth: Dp = StripTokens.buttonLabelMaxWidth,
+    outlined: Boolean = true,
 ) {
     val interactions = remember { MutableInteractionSource() }
     Box(
@@ -55,15 +57,15 @@ internal fun StripButton(
         Surface(
             Modifier.controlPressFeedback(interactions),
             shape = CircleShape,
-            color = OtusColors.bgRegular,
+            color = if (outlined) OtusColors.bgRegular else OtusColors.bgLight,
             contentColor = OtusColors.text1,
-            border = BorderStroke(Sizes.borderWidth, OtusColors.bgLight),
+            border = if (outlined) BorderStroke(Sizes.borderWidth, OtusColors.bgLight) else null,
         ) {
             Row(
                 Modifier
                     .heightIn(min = height)
                     .widthIn(min = minWidth)
-                    .padding(horizontal = StripTokens.buttonPadding),
+                    .padding(horizontal = if (outlined) StripTokens.buttonPadding else StripTokens.plainButtonPadding),
                 horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

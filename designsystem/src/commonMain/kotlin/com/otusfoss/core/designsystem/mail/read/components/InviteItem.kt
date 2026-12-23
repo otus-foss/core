@@ -33,11 +33,11 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * An invite in one [ContextLine], with the answers in a row under it, or its one step as the line's
- * button. Tapping the line runs [onOpen], which grows it into an [InviteCard].
+ * An invite as a mail's [MailItem], with the answers in a row under it, or its one step as the item's
+ * button. Tapping the item runs [onOpen], which grows it into an [InviteCard].
  */
 @Composable
-public fun InviteLine(
+public fun InviteItem(
     content: InviteContent,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
@@ -49,9 +49,9 @@ public fun InviteLine(
 }
 
 /**
- * An [InviteLine] grown over the page: what else the invite says, then [day], the day it falls on
+ * An [InviteItem] grown over the page: what else the invite says, then [day], the day it falls on
  * with the invite in the middle, above the same answers. [progress] is how far it has grown, and
- * tapping the line runs [onFold]. The day scrolls where it does not fit.
+ * tapping the item runs [onFold]. The day scrolls where it does not fit.
  */
 @Composable
 public fun InviteCard(
@@ -61,10 +61,10 @@ public fun InviteCard(
     onFold: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GrownLine(
+    GrownCard(
         progress,
         modifier,
-        line = { InviteTitle(content, open = true, onFold) },
+        top = { InviteTitle(content, open = true, onFold) },
         footer = { InviteAnswerRow(content.footer) },
     ) {
         Column {
@@ -74,7 +74,7 @@ public fun InviteCard(
     }
 }
 
-/** The line itself. A step's button takes the chevron's place, and the line still opens. */
+/** The item itself. A step's button takes the chevron's place, and the item still opens. */
 @Composable
 private fun InviteTitle(
     content: InviteContent,
@@ -82,7 +82,7 @@ private fun InviteTitle(
     onClick: () -> Unit,
 ) {
     val step = content.footer as? InviteStep
-    ContextLine(
+    MailItem(
         Res.drawable.symbol_event,
         step?.note ?: content.title,
         detail = content.detail,
@@ -98,14 +98,14 @@ private fun InviteAnswerRow(footer: InviteFooter?) {
     if (footer is InviteAnswers) AnswerRow(footer.answers)
 }
 
-/** What the line has no room for: the time where a note took its place, the place, the calendar and the fit. */
+/** What the item has no room for: the time where a note took its place, the place, the calendar and the fit. */
 @Composable
 private fun InviteDetails(content: InviteContent) {
     val fit = content.fit
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(start = lineTextStart, end = ReadTokens.lineStart, bottom = Spacing.s),
+            .padding(start = itemTextStart, end = ReadTokens.itemEnd, bottom = Spacing.s),
         verticalArrangement = Arrangement.spacedBy(InviteTokens.lineGap),
     ) {
         if ((content.footer as? InviteStep)?.note != null) InviteText(content.title)
