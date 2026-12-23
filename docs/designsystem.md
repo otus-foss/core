@@ -31,11 +31,12 @@ shows. Only a change of the images' states builds the page again; on Android the
 to the last scroll position of the same document. The bottom of `insets` is not part of the document,
 so what floats over the message's end can open, close, or grow without building the page. iOS sets
 it as the scroll view's content inset. Android's web view has no inset, so the document keeps 480
-CSS pixels of room under itself, and the view is measured taller than its bounds, and clipped, by
-the part of that room nothing floats in, at the scale the page is zoomed to. A document sized to
-the viewport's height therefore sees the taller view. A `HtmlQuote` folds under the body
-in a `<details>` element, so it unfolds without scripts; the body is sealed first, so an element
-it leaves open, such as `<style>` or `<a>`, cannot swallow or wrap the fold. `HtmlView` prepares
+CSS pixels of room under itself, more on a page wider than the view, which zooms out to fit. The
+view is measured taller than its bounds, and clipped, by the part of that room nothing floats in,
+at the scale the page is zoomed to. A document sized to the viewport's height therefore sees the
+taller view. A `HtmlQuote` folds under the body in a `<details>` element, so it unfolds without
+scripts; the body is sealed first, so an element it leaves open, such as `<style>` or `<a>`, cannot
+swallow or wrap the fold. `HtmlView` prepares
 the page on a background thread, and shows nothing in its place until the first page is ready.
 The preparation reads the sender's markup in one linear scan, as a browser tokenizes it, rather
 than with regular expressions that could backtrack, so no message can stall or crash it. Only real

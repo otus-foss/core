@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,6 +37,16 @@ import kotlin.math.roundToInt
 private const val DOCUMENT_ROOM_BELOW = 480
 
 internal actual val documentRoomBelow: Int = DOCUMENT_ROOM_BELOW
+
+/**
+ * How tall [documentRoomBelow] is on screen, in pixels, at [scale] pixels per CSS pixel. On a page
+ * [pageWidths] times as wide as the view, the document makes that room as much taller, up to where
+ * the page stops zooming out to fit.
+ */
+internal fun roomOnScreen(
+    pageWidths: Float,
+    scale: Float,
+): Float = documentRoomBelow * pageWidths.coerceIn(1f, 1f / MIN_FIT_ZOOM) * scale
 
 @Composable
 internal actual fun SandboxedWebView(
@@ -64,7 +75,7 @@ internal actual fun SandboxedWebView(
             modifier =
                 modifier.reachingBelow {
                     // The document's room as the page is zoomed, less the room something floats in.
-                    val room = documentRoomBelow * (scroll.scale ?: density)
+                    val room = roomOnScreen(session.pageWidths, session.scale ?: density)
                     (room - insets.calculateBottomPadding().toPx()).roundToInt()
                 },
             onRelease = { view ->
@@ -139,19 +150,17 @@ internal fun genericUserAgent(default: String): String =
 private val DEVICE = Regex("""\(Linux; Android[^)]*\)""")
 private val CHROME_VERSION = Regex("""Chrome/(\d+)[\d.]*""")
 
-/**
- * Where an [HtmlView]'s last page of a document was scrolled to, so the next one opens there, and its
- * [scale] in view pixels per CSS pixel, which is null until it zooms from the screen's density.
- */
+/** Where an [HtmlView]'s last page of a document was scrolled to, so the next one opens there. */
 private class ScrollMemory {
     var y: Int = 0
-    var scale: Float? by mutableStateOf(null)
 }
 
 /**
  * One web view's page of the document that [memory] remembers: the scroll position it opens at,
  * [restoreY], used once; whether it is [ready], laid out and scrolled there, so earlier scroll events
  * do not overwrite the position; and whether its view was [released], after which nothing touches it.
+ * Its [scale] is in view pixels per CSS pixel, null until it zooms from the screen's density, and its
+ * content is [pageWidths] times as wide as the view shows without zoom.
  */
 private class PageSession(
     val memory: ScrollMemory,
@@ -159,6 +168,8 @@ private class PageSession(
     var restoreY: Int = memory.y
     var ready: Boolean = false
     var released: Boolean = false
+    var scale: Float? by mutableStateOf(null)
+    var pageWidths: Float by mutableFloatStateOf(1f)
 }
 
 /**
@@ -178,7 +189,7 @@ private class LinkClient(
         oldScale: Float,
         newScale: Float,
     ) {
-        session.memory.scale = newScale
+        if (!session.released) session.scale = newScale
     }
 
     override fun shouldInterceptRequest(
@@ -211,6 +222,7 @@ private class LinkClient(
     /** Fits [view]'s page to its width and scrolls it to where the last page was, once. */
     private fun settle(view: FittingWebView) {
         if (session.released) return
+        session.pageWidths = view.pageWidths(session.scale)
         view.fitWidth()
         if (session.restoreY > 0) view.scrollTo(0, session.restoreY)
         session.restoreY = 0
@@ -226,6 +238,12 @@ private class LinkClient(
 private class FittingWebView(
     context: Context,
 ) : WebView(context) {
+    /** How many times as wide as this view the page is without zoom, at [scale] or else the screen's density. */
+    fun pageWidths(scale: Float?): Float {
+        val zoom = (scale ?: resources.displayMetrics.density) / resources.displayMetrics.density
+        return if (width > 0) computeHorizontalScrollRange() / (width * zoom) else 1f
+    }
+
     fun fitWidth() {
         val content = computeHorizontalScrollRange()
         if (width > 0 && content > width) zoomBy((width.toFloat() / content).coerceAtLeast(MIN_FIT_ZOOM))
