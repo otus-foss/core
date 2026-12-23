@@ -26,8 +26,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 internal fun FadingText(
     text: String,
     modifier: Modifier,
-    color: Color,
-    fontSize: TextUnit,
+    color: Color = Color.Unspecified,
+    fontSize: TextUnit = TextUnit.Unspecified,
     fontWeight: FontWeight = FontWeight.Normal,
     lineHeight: TextUnit = TextUnit.Unspecified,
     maxLines: Int = 1,
