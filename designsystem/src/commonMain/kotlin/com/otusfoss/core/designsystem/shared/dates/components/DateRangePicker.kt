@@ -21,8 +21,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.dateformat.currentLocalDate
+import com.otusfoss.core.dateformat.formatNamedDay
 import com.otusfoss.core.dateformat.formatRelative
-import com.otusfoss.core.dateformat.formatRelativeRange
+import com.otusfoss.core.dateformat.shortWeekday
 import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
@@ -38,19 +39,21 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.yearMonth
 
 /**
- * Picks a range of dates up to today: a summary of the range, shortcuts such as Last 7 days, and a
- * calendar in the rest of its room, where taps pick the start and then the end, and a hold and drag
- * picks a range. [start] and [end] are ISO dates; [onChange] gets the new pair, with a null end
- * while only the start is chosen.
+ * Picks a range of the dates [days] offers: a summary of the range, shortcuts such as Last 7 days
+ * for past ones, and a calendar in the rest of its room, where taps pick the start and then the
+ * end, and a hold and drag picks a range. [start] and [end] are ISO dates; [onChange] gets the
+ * new pair, with a null end while only the start is chosen.
  */
 @Composable
 public fun DateRangePicker(
     start: String?,
     end: String?,
     dateFormatter: DateFormatter,
+    days: RangeDays = RangeDays.UntilToday,
+    today: LocalDate = currentLocalDate(),
     onChange: (String?, String?) -> Unit,
 ) {
-    val calendar = rememberRangeCalendar(start)
+    val calendar = rememberRangeCalendar(start, today, days)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val controlsHeight = maxHeight * CalendarTokens.CONTROLS_HEIGHT_FRACTION
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(SheetTokens.gap)) {
@@ -58,10 +61,12 @@ public fun DateRangePicker(
                 Modifier.heightIn(max = controlsHeight).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
             ) {
-                DateRangeSummary(start, end, dateFormatter, calendar.today)
-                DateRangeShortcuts(calendar.today, start, end) { first, last ->
-                    calendar.goToMonth(calendar.today)
-                    onChange(first, last)
+                DateRangeSummary(start, end, dateFormatter, calendar.today, days)
+                if (days == RangeDays.UntilToday) {
+                    DateRangeShortcuts(calendar.today, start, end) { first, last ->
+                        calendar.goToMonth(calendar.today)
+                        onChange(first, last)
+                    }
                 }
             }
             RangeCalendarBody(calendar, start, end, onChange, Modifier.weight(1f))
@@ -70,31 +75,44 @@ public fun DateRangePicker(
 }
 
 /**
- * Today, the weeks a range calendar shows, and its scroll position, which opens on [start]'s month
- * and moves to another on [scroll].
+ * The weeks a range calendar shows and its scroll position, which opens on the start's month and
+ * moves to another on [scroll].
  */
 private class RangeCalendar(
-    val today: LocalDate,
     val weeks: CalendarWeeks,
     val listState: LazyListState,
     private val scope: CoroutineScope,
     private val scroll: AnimationSpec<Float>,
 ) {
+    val today: LocalDate get() = weeks.today
+
     fun goToMonth(month: LocalDate) {
         scope.launch { listState.animateScrollToItem(weeks.indexOf(month.yearMonth.firstDay), scroll) }
     }
 }
 
 @Composable
-private fun rememberRangeCalendar(start: String?): RangeCalendar {
-    val today = currentLocalDate()
-    val initialMonth = LocalDate.parse((start ?: today.toString()).take(YEAR_MONTH_LENGTH) + "-01")
-    val weeks = remember(today) { CalendarWeeks(today) }
-    val listState = rememberLazyListState(weeks.indexOf(initialMonth))
+private fun rememberRangeCalendar(
+    start: String?,
+    today: LocalDate,
+    days: RangeDays,
+): RangeCalendar {
+    val weeks = remember(today, days) { CalendarWeeks(today, days) }
+    val listState = rememberLazyListState(weeks.indexOf(opensOn(start?.let(LocalDate::parse) ?: today, days)))
     val scope = rememberCoroutineScope()
     val scroll = motionTween<Float>(MotionSpeed.Relaxed)
-    return remember(today, weeks, listState, scope, scroll) { RangeCalendar(today, weeks, listState, scope, scroll) }
+    return remember(weeks, listState, scope, scroll) { RangeCalendar(weeks, listState, scope, scroll) }
 }
+
+/** Past days show the month [date] is in; for later ones the days before it are of no use, so its week comes first. */
+private fun opensOn(
+    date: LocalDate,
+    days: RangeDays,
+): LocalDate =
+    when (days) {
+        RangeDays.UntilToday -> date.yearMonth.firstDay
+        RangeDays.FromToday -> date
+    }
 
 @Composable
 private fun RangeCalendarBody(
@@ -116,7 +134,7 @@ private fun RangeCalendarBody(
             onDate = { chosen, throughToday ->
                 val date = chosen.toString()
                 when {
-                    chosen > today -> Unit
+                    chosen !in calendar.weeks.selectable -> Unit
                     throughToday -> onChange(minOf(chosen, today).toString(), maxOf(chosen, today).toString())
                     start == null || end != null -> onChange(date, null)
                     date < start -> onChange(date, start)
@@ -127,7 +145,6 @@ private fun RangeCalendarBody(
     }
 }
 
-private const val YEAR_MONTH_LENGTH = 7
 private const val WEEK_LENGTH = 7
 private const val THIRTY_DAYS = 30
 
@@ -137,12 +154,21 @@ private fun DateRangeSummary(
     end: String?,
     dateFormatter: DateFormatter,
     today: LocalDate,
+    days: RangeDays,
 ) {
+    fun named(date: String): String =
+        LocalDate.parse(date).let {
+            when (days) {
+                RangeDays.UntilToday -> dateFormatter.formatRelative(it, today)
+                RangeDays.FromToday -> "${shortWeekday(it.dayOfWeek)} ${dateFormatter.formatNamedDay(it)}"
+            }
+        }
+    val separator = if (days == RangeDays.UntilToday) " → " else " to "
     Text(
         when {
             start == null -> "Tap dates or hold and drag to select."
-            end == null -> "${dateFormatter.formatRelative(LocalDate.parse(start), today)} → Choose an end date"
-            else -> dateFormatter.formatRelativeRange(LocalDate.parse(start), LocalDate.parse(end), today)
+            end == null -> "${named(start)} → Choose an end date"
+            else -> named(start) + separator + named(end)
         },
         color = OtusColors.text2,
         maxLines = 2,
