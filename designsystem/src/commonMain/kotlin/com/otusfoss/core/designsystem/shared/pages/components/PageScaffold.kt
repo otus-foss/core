@@ -30,6 +30,10 @@ import androidx.compose.ui.zIndex
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
+import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
+import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.panels.components.ChipPlacement
 import com.otusfoss.core.designsystem.shared.panels.components.ContextPanel
 import com.otusfoss.core.designsystem.shared.panels.components.ContextPanelScope
@@ -61,7 +65,8 @@ public fun PageScaffold(
     search: PageSearch? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    PageLayout(PageHeader(title, navigationLabel, onNavigation, chips, search), footer, backdrop = null, content)
+    val header = PageHeader(title, navigationLabel, onNavigation, chips, search = search)
+    PageLayout(header, footer, backdrop = null, content)
 }
 
 /**
@@ -74,13 +79,14 @@ public class PageBackdrop(
     public val panelOverlay: @Composable BoxScope.() -> Unit = {},
 )
 
-/** The panel's parts: the title, the chevron's label and action, and the optional chips and search. */
+/** The panel's parts: the title, the chevron's label and action, and the optional chips, action, and search. */
 private class PageHeader(
     val title: String,
     val navigationLabel: String,
     val onNavigation: () -> Unit,
     val chips: (@Composable ContextPanelScope.() -> Unit)?,
-    val search: PageSearch?,
+    val action: UiAction? = null,
+    val search: PageSearch? = null,
 )
 
 @Composable
@@ -146,6 +152,7 @@ private fun PagePanel(
     ContextPanel(
         placement = if (header.chips != null) ChipPlacement.Overlapping else ChipPlacement.None,
         navigation = { PanelNavigation(header.navigationLabel, header.onNavigation) },
+        trailingAction = header.action?.let { { PageAction(it) } },
         chips = header.chips ?: {},
     ) {
         val search = header.search
@@ -156,6 +163,12 @@ private fun PagePanel(
         }
     }
 }
+
+@Composable
+private fun PageAction(action: UiAction) =
+    IconButton(action.label, action.onClick, enabled = action.enabled, look = IconButtonLook.Bare) {
+        action.symbol?.let { Symbol(it) }
+    }
 
 /** Moves the body up under the panel's rounded corners and makes it that much taller. */
 private fun Modifier.underPanelCorners(): Modifier =
@@ -184,6 +197,8 @@ private fun BoxScope.SearchDim(
 /**
  * A child page. The chevron and the system back gesture both return to its parent. [chips],
  * [footer], and [search] work as on [PageScaffold]; a [backdrop] runs edge to edge under the panel.
+ * [action] is an icon button at the header's end, for something the page does less often than what
+ * its footer offers.
  */
 @Composable
 public fun Subpage(
@@ -193,13 +208,14 @@ public fun Subpage(
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     search: PageSearch? = null,
     backdrop: PageBackdrop? = null,
+    action: UiAction? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
         onBackCompleted = onBack,
     )
-    PageLayout(PageHeader(title, "Back", onBack, chips, search), footer, backdrop, content)
+    PageLayout(PageHeader(title, "Back", onBack, chips, action, search), footer, backdrop, content)
 }
 
 /** A titled group of rows on a page. */

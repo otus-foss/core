@@ -3,8 +3,10 @@ package com.otusfoss.core.designsystem.shared.pages.components
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
+import com.otusfoss.core.designsystem.resources.symbol_download
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
 import com.otusfoss.core.designsystem.shared.settings.components.SettingRow
 import com.otusfoss.core.designsystem.shared.settings.components.SettingToggleRow
@@ -31,6 +33,15 @@ class PageScaffoldScreenshotTest {
                     SettingRow("Theme", {}) { ValueButton("Otus") }
                 }
                 PageNote("Changes apply to every account on this device.")
+            }
+        }
+
+    @Test
+    fun subpageWithAnAction() =
+        compose.screenshot("page_scaffold_subpage_action") {
+            WithBackDispatcher {
+                val import = UiAction("Import from a file", Res.drawable.symbol_download) {}
+                Subpage("Calendars", onBack = {}, action = import) { SettingToggleRow("Work", checked = true, {}) }
             }
         }
 
