@@ -11,8 +11,9 @@ import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 
 /**
- * Whether the content sits on `selectedFill`, such as inside a selected card or chip. Quiet outlines,
- * switch tracks, and avatars are drawn in that same grey, so there they take a color that shows.
+ * Whether the content sits on `selectedFill`, such as inside a selected card or chip, or a primary button
+ * that waits. Quiet outlines, switch tracks, and avatars are drawn in that same grey, so there they
+ * take a color that shows.
  */
 public val LocalOnSelectedFill: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
 
