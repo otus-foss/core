@@ -9,8 +9,13 @@ import com.otusfoss.core.jmap.contacts.AddressBookRights
 import com.otusfoss.core.jscontact.Card
 import com.otusfoss.core.jscontact.Media
 import com.otusfoss.core.jscontact.MediaKind
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlin.io.encoding.Base64
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * Uses standard contacts capabilities, plus the [AVATAR_STYLE_PROPERTY] Otus writes. Never searches
@@ -20,7 +25,10 @@ import kotlin.io.encoding.Base64
 public class JmapContactAvatarSource(
     private val connections: JmapConnections,
     private val images: AvatarImageLoader,
+    timeSource: TimeSource = TimeSource.Monotonic,
 ) : ContactAvatarSource {
+    private val books = ReadableBooks(timeSource)
+
     override suspend fun avatar(
         request: AvatarRequest,
         allowExternalImages: Boolean,
@@ -30,7 +38,7 @@ public class JmapContactAvatarSource(
             val contacts = connections.account(request.accountKey, JmapCapability.CONTACTS) ?: return@nullOnFailure null
             val connection = contacts.connection
             val account = contacts.id
-            val books = readableBooks(connection, account)
+            val books = books.of(connection, account)
             if (books.isEmpty()) return@nullOnFailure null
             val own = books.filter { it.myRights.mayWrite }.map { it.id }.toSet()
             findContactAvatar(connection, account, request.email, books.map { it.id }.toSet(), own) { card ->
@@ -40,16 +48,6 @@ public class JmapContactAvatarSource(
                     ?: loadCard(connection, account, card, allowExternalImages)
             }
         }
-
-    // Servers such as Stalwart may leave the user's own books unsubscribed (RFC 9610, section 2).
-    private suspend fun readableBooks(
-        connection: JmapConnection,
-        account: String,
-    ): List<LookupBook> =
-        connection
-            .call(GetMethod(LookupBookType, account, properties = listOf("id", "isSubscribed", "myRights")))
-            .list
-            .filter { it.myRights.mayRead && (it.isSubscribed || it.myRights.mayWrite) }
 
     private suspend fun loadCard(
         connection: JmapConnection,
@@ -122,6 +120,54 @@ private fun inlineContactImage(uri: String): AvatarImage? {
 }
 
 /**
+ * The address books lookups search, read once for the senders of a list instead of once for each.
+ * They are kept for [BOOKS_LIFETIME], so a book added or shared since is soon searched too.
+ */
+private class ReadableBooks(
+    private val timeSource: TimeSource,
+) {
+    private val lock = Mutex()
+    private val accounts = mutableMapOf<BooksOwner, KeptBooks>()
+
+    suspend fun of(
+        connection: JmapConnection,
+        account: String,
+    ): List<LookupBook> {
+        val owner = BooksOwner(connection, account)
+        val kept =
+            lock.withLock {
+                accounts.values.removeAll { it.expires.hasPassedNow() }
+                accounts.getOrPut(owner) { KeptBooks(timeSource.markNow() + BOOKS_LIFETIME) }
+            }
+        // Lookups that start together wait for one read; a failed one is not kept.
+        return kept.lock.withLock { kept.books ?: read(connection, account).also { kept.books = it } }
+    }
+
+    // Servers such as Stalwart may leave the user's own books unsubscribed (RFC 9610, section 2).
+    private suspend fun read(
+        connection: JmapConnection,
+        account: String,
+    ): List<LookupBook> =
+        connection
+            .call(GetMethod(LookupBookType, account, properties = listOf("id", "isSubscribed", "myRights")))
+            .list
+            .filter { it.myRights.mayRead && (it.isSubscribed || it.myRights.mayWrite) }
+}
+
+/** A login that connects again gets a new [connection], so its books are read again. */
+private data class BooksOwner(
+    val connection: JmapConnection,
+    val account: String,
+)
+
+private class KeptBooks(
+    val expires: TimeMark,
+) {
+    val lock = Mutex()
+    var books: List<LookupBook>? = null
+}
+
+/**
  * The parts of an AddressBook that avatar lookup reads. RFC 9610 requires `isSubscribed`, but a
  * server that omits it still shows the book's cards, so a missing value counts as subscribed here.
  */
@@ -134,6 +180,7 @@ private data class LookupBook(
 
 private val LookupBookType = JmapType("AddressBook", JmapCapability.CONTACTS, LookupBook.serializer())
 
+private val BOOKS_LIFETIME = 1.minutes
 private const val MAX_INLINE_IMAGE_CHARS = 700_000
 private const val AVATAR_DOWNLOAD_NAME = "avatar"
 private const val DEFAULT_PHOTO_TYPE = "image/jpeg"
