@@ -19,7 +19,7 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 
 /**
  * A dot of [color] before the name in [content], such as a calendar's color before its name. The
- * dot stands by the name's first line, also when the name wraps.
+ * dot stands by the name's first line, also when the name wraps, and goes with it where there is no room.
  */
 @Composable
 internal fun DotLabel(
@@ -34,7 +34,7 @@ internal fun DotLabel(
         },
         modifier = modifier,
     ) { (mark, name), constraints ->
-        val dot = mark.measure(Constraints())
+        val dot = mark.measure(Constraints(maxHeight = constraints.maxHeight))
         val start = dot.width + StripTokens.glyphGap.roundToPx()
         val text = name.measure(constraints.copy(minWidth = 0, minHeight = 0).offset(horizontal = -start))
         // The last baseline sits as far below the first as the lines after the first are tall.
