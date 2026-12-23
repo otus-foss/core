@@ -80,6 +80,15 @@ public sealed class JmapException(
         public val description: String?,
     ) : JmapException("The server rejected a method call: $type")
 
+    /**
+     * An authorization server (RFC 6749) refused a request or gave an unusable answer. [error] is its
+     * error code. After an [isTemporary] refusal the same request may work later.
+     */
+    public class OAuthRefused(
+        public val error: String?,
+        public val isTemporary: Boolean = false,
+    ) : JmapException("The sign-in server refused the request.")
+
     /** The saved secret for a login is missing or cannot be decrypted; the user must sign in again. */
     public class CredentialsUnavailable(
         public val loginId: String,

@@ -1,9 +1,12 @@
 package com.otusfoss.core.jmap
 
+import com.otusfoss.core.jmap.login.AuthMethod
 import com.otusfoss.core.jmap.login.JmapLogin
 import com.otusfoss.core.jmap.login.LoginSecret
 import com.otusfoss.core.jmap.login.LoginStore
 import com.otusfoss.core.jmap.login.LoginStoreException
+import com.otusfoss.core.jmap.oauth.OAuthClient
+import com.otusfoss.core.jmap.oauth.OAuthRenewals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
@@ -11,6 +14,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Clock
 
 /**
  * One shared [JmapConnection] per saved login. Call [forget] after a login is replaced or removed.
@@ -20,7 +24,9 @@ public class JmapConnections(
     private val client: JmapClient,
     private val logins: LoginStore,
     private val io: CoroutineContext = Dispatchers.IO,
+    private val clock: Clock = Clock.System,
 ) {
+    private val renewals = OAuthRenewals(OAuthClient(client, clock), logins, io, clock)
     private val lock = Mutex()
     private val open = mutableMapOf<String, JmapConnection>()
 
@@ -64,7 +70,12 @@ public class JmapConnections(
     private suspend fun create(login: JmapLogin): JmapConnection {
         val secret = withContext(io) { logins.secret(login.id) }
         if (secret !is LoginSecret.Found) throw JmapException.CredentialsUnavailable(login.id)
-        return JmapConnection(client, login.sessionUrl, login.auth(secret.value), login.trustedOrigins)
+        val credentials =
+            when (login.method) {
+                AuthMethod.OAuth -> RenewedCredentials(login.id, renewals) { it.isEnding(clock.now()) }
+                AuthMethod.Basic, AuthMethod.Bearer -> FixedCredentials(login.auth(secret.value))
+            }
+        return JmapConnection(client, login.sessionUrl, credentials, login.trustedOrigins)
     }
 }
 

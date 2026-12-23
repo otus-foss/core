@@ -100,7 +100,7 @@ public class JmapClient(
             .looksLikeSession()
 
     /** The URL that finally answered a GET of [start], and its answer; [auth] picks each hop's credentials. */
-    private suspend fun getFollowingRedirects(
+    internal suspend fun getFollowingRedirects(
         start: Url,
         auth: (Url) -> JmapAuth?,
     ): Pair<Url, RawResponse> {
