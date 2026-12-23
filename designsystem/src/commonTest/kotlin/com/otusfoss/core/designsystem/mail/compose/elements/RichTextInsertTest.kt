@@ -14,7 +14,7 @@ class RichTextInsertTest {
         val text = RichText()
         text.insert(TEMPLATE)
         assertEquals(RichText(TEMPLATE).html, text.html)
-        assertEquals("We're open. Drop by.", text.text)
+        assertEquals("We're open.\nDrop by.", text.text)
         assertEquals(TextRange(text.text.length), text.cursor())
     }
 
@@ -32,7 +32,7 @@ class RichTextInsertTest {
         text.focusAt(5)
         text.insert(TEMPLATE)
         assertEquals("<p>Hello</p><br><p>We're <b>open</b>.</p><p>Drop by.</p><p>Bye</p>", text.html)
-        assertEquals("Hello  We're open. Drop by.", text.text.take(text.cursor().start))
+        assertEquals("Hello\n\nWe're open.\nDrop by.", text.text.take(text.cursor().start))
     }
 
     @Test
