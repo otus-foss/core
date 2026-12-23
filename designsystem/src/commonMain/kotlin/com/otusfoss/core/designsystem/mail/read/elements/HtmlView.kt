@@ -10,6 +10,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.HtmlScan
 import com.otusfoss.core.designsystem.mail.read.html.LocalImage
@@ -21,6 +26,7 @@ import com.otusfoss.core.designsystem.mail.read.html.scanHtml
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /**
  * Shows an HTML document, such as a message body, and scrolls it inside its own bounds. Scripts
@@ -40,7 +46,11 @@ import kotlinx.coroutines.withContext
  * its size, and tapping one runs [onShowRemote]. A [quote] folds under the body with its author
  * and date and unfolds on a tap, without scripts. The top and bottom of [insets] add room above and
  * under the page, so it can scroll clear of parts that float over the view's edges, such as a
- * header, strips, and an action bar.
+ * header and an action bar.
+ *
+ * The room above the page can grow up to [maxTop] and the text slides with it, such as when a part
+ * over it opens. More than that builds the page again. [scroll] says where the page is, so those
+ * parts can scroll with it.
  */
 @Composable
 public fun HtmlView(
@@ -52,10 +62,15 @@ public fun HtmlView(
     quote: HtmlQuote? = null,
     insets: PaddingValues = PaddingValues(),
     localImages: LocalImages? = null,
+    maxTop: Dp = 0.dp,
+    scroll: HtmlScroll = remember { HtmlScroll() },
 ) {
     val renderKey = remember { newRenderKey() }
+    val top = insets.calculateTopPadding()
+    val room = remember(html) { TopRoom() }
+    val spacers = insets.spacers().copy(top = room.spacer(top.value, maxTop.value))
     val page =
-        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, insets, renderKey, localImages?.states)
+        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
     val callbacks =
         HtmlViewCallbacks(
             rememberUpdatedState(onOpenLink),
@@ -67,13 +82,64 @@ public fun HtmlView(
         Box(modifier)
         return
     }
-    SandboxedWebView(page, html, renderKey, callbacks, modifier)
+    room.built = true
+    Box(modifier.clipToBounds()) {
+        SandboxedWebView(
+            page,
+            html,
+            renderKey,
+            callbacks,
+            scroll,
+            Modifier.slidTo(top, insets.calculateBottomPadding(), page, scroll),
+        )
+    }
 }
+
+/**
+ * The room built into the top of a page. It is larger than the view needs, and the view starts that
+ * much higher, above its bounds, so a change of the room moves the view instead of loading the page
+ * again.
+ */
+private class TopRoom {
+    var built: Boolean = false
+    private var height = 0
+
+    /** The spacer for a text that starts at [top] and may move down to [max]; it only grows once built. */
+    fun spacer(
+        top: Float,
+        max: Float,
+    ): Int {
+        // A page wider than the view zooms out, and its spacer with it, so one that moves starts taller.
+        if (!built || top > height) height = (if (max > top) max * FIT_ROOM else top).roundToInt()
+        return height
+    }
+}
+
+/**
+ * Moves the view so its [page]'s text starts at [top] and can scroll [bottom] clear of the bottom edge.
+ * The page's own room at the bottom is smaller once it zoomed out, so the view ends that much higher.
+ */
+private fun Modifier.slidTo(
+    top: Dp,
+    bottom: Dp,
+    page: SandboxedPage,
+    scroll: HtmlScroll,
+): Modifier =
+    layout { measurable, constraints ->
+        val y = (top.toPx() - page.topSpacer.dp.toPx() * scroll.fit).roundToInt()
+        val lost = (bottom.toPx() * (1f - scroll.fit)).roundToInt()
+        val height = (constraints.maxHeight - y - lost).coerceAtLeast(0)
+        val view = measurable.measure(Constraints.fixed(constraints.maxWidth, height))
+        layout(constraints.maxWidth, constraints.maxHeight) { view.place(0, y) }
+    }
+
+/** Room for a 600 px newsletter, which zooms out to about two thirds on a phone. */
+private const val FIT_ROOM = 1.5f
 
 /**
  * The platform's web view of [page], made by render [renderKey] from [html]. A new page gets a new
  * view, so no page or setting of the last one carries over. It hands taps and requests to the latest
- * [callbacks].
+ * [callbacks], and tells [scroll] where its page is.
  */
 @Composable
 internal expect fun SandboxedWebView(
@@ -81,6 +147,7 @@ internal expect fun SandboxedWebView(
     html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
+    scroll: HtmlScroll,
     modifier: Modifier,
 )
 
@@ -105,7 +172,7 @@ private const val SETTLE_FRAMES = 2
 /**
  * [HtmlView]'s page, built off the main thread since a message can be large, or null until the
  * first one is ready. While a change of an argument rebuilds it, the last page stays. Arguments
- * that change frame after frame, such as [insets] being measured, give one page, since each page
+ * that change frame after frame, such as [spacers] being measured, give one page, since each page
  * is a new view that loads the document again.
  */
 @Composable
@@ -114,7 +181,7 @@ internal fun rememberSandboxedPage(
     loadRemote: Boolean,
     placeholders: Boolean,
     quote: HtmlQuote?,
-    insets: PaddingValues,
+    spacers: HtmlSpacers,
     key: RenderKey,
     localImages: Map<String, LocalImageState>? = null,
 ): SandboxedPage? {
@@ -126,7 +193,7 @@ internal fun rememberSandboxedPage(
         palette,
         placeholders,
         quote,
-        insets,
+        spacers,
         key,
         localImages,
     ) {
@@ -135,7 +202,6 @@ internal fun rememberSandboxedPage(
         repeat(SETTLE_FRAMES) { withFrameNanos {} }
         value =
             withContext(Dispatchers.Default) {
-                val spacers = insets.spacers()
                 sandboxedPage(html, loadRemote, palette, key, PageParts(placeholders, quote, spacers, localImages))
             }
     }

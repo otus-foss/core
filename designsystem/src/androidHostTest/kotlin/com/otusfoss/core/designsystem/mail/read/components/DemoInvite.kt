@@ -39,6 +39,7 @@ internal object DemoInvite {
         onAnswer: (String) -> Unit = {},
     ) = InviteContent(
         "Wed 14 Oct, 14:00 to 15:30",
+        detail = if (fit == null) "Work" else "Free",
         lines.map { InviteLine(it) },
         InviteCalendarLabel("Work", FolderColor.Blue, onPick),
         fit,

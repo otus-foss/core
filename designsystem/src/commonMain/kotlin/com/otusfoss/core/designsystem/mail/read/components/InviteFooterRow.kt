@@ -44,18 +44,9 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
-/** The bottom row of an invite card, in the same place folded and open, or its bottom inset without one. */
+/** The [answers] side by side, in the same place while the invite is a line and once it has grown. */
 @Composable
-internal fun InviteFooterRow(footer: InviteFooter?) {
-    when (footer) {
-        null -> Spacer(Modifier.height(InviteTokens.textTop))
-        is InviteAnswers -> AnswerRow(footer.answers)
-        is InviteStep -> StepRow(footer)
-    }
-}
-
-@Composable
-private fun AnswerRow(answers: List<InviteAnswerOption>) {
+internal fun AnswerRow(answers: List<InviteAnswerOption>) {
     BoxWithConstraints(Modifier.padding(horizontal = InviteTokens.answerInset, vertical = Spacing.s)) {
         val width = maxWidth / LocalDensity.current.fontScale
         val textSize = if (width < InviteTokens.answerRegularWidth) TypeScale.detail else StripTokens.buttonTextSize
@@ -103,38 +94,5 @@ private fun AnswerPill(
                 FadingText(answer.label, Modifier, OtusColors.text1, textSize, FontWeight.SemiBold)
             }
         }
-    }
-}
-
-@Composable
-private fun StepRow(step: InviteStep) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(
-                start = InviteTokens.textStart,
-                end = InviteTokens.answerInset,
-                top = Spacing.s,
-                bottom = Spacing.s,
-            ),
-        horizontalArrangement = Arrangement.spacedBy(StripTokens.gap, Alignment.End),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (step.note != null) {
-            Text(
-                step.note,
-                Modifier.weight(1f),
-                color = OtusColors.text2,
-                fontSize = TypeScale.label,
-                style = panelTextStyle(),
-            )
-        }
-        StripButton(
-            step.action.label,
-            step.action.symbol,
-            StripTokens.buttonHeight,
-            step.action.onClick,
-            maxLabelWidth = Dp.Unspecified,
-        )
     }
 }

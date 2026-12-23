@@ -5,6 +5,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.UIKitView
 import com.otusfoss.core.designsystem.mail.read.html.LOCAL_IMAGE_SCHEME
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
@@ -32,19 +33,29 @@ internal actual fun SandboxedWebView(
     html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
+    scroll: HtmlScroll,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current.density
     // WebKit keeps only a weak reference to its delegate.
     val delegate = remember(renderKey) { LinkDelegate(renderKey, callbacks) }
     key(page) {
+        val follower = remember { ScrollFollower(scroll) }
         UIKitView(
             factory = {
                 // WebKit keeps the handler for as long as the view lives.
                 val images = LocalImageHandler(page, renderKey, scope, callbacks::readImage).takeIf { page.localImages }
-                htmlWebView(page.document, page.loadRemote, delegate, images)
+                htmlWebView(page.document, page.loadRemote, delegate, images).apply {
+                    follower.view = scrollView
+                    scrollView.delegate = follower
+                    // A UIKit point is one CSS pixel at the page's natural size.
+                    scroll.follow(follower.scroller, page.topSpacer * density)
+                    scroll.scrolledTo(0f)
+                }
             },
             modifier = modifier,
+            onRelease = { scroll.leave(follower.scroller) },
         )
     }
 }

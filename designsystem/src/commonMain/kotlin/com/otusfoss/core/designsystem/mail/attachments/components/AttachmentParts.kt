@@ -44,50 +44,6 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
-/**
- * Up to [ReadTokens.THUMB_LIMIT] small round thumbnails that overlap, each ringed in the strip's
- * color, as a stack of avatars is.
- */
-@Composable
-internal fun ThumbStack(files: List<AttachmentFile>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(-ReadTokens.thumbOverlap)) {
-        files.take(ReadTokens.THUMB_LIMIT).forEach { file ->
-            Box(Modifier.background(OtusColors.bgDark, CircleShape).padding(ReadTokens.thumbRing)) {
-                FileTile(file, ReadTokens.thumbSize - ReadTokens.thumbRing * 2, ReadTokens.thumbIconSize)
-            }
-        }
-    }
-}
-
-/**
- * A file's thumbnail, or its kind's symbol, on a round `bgRegular` tile with a `bgLight` border,
- * round like the avatars and buttons beside it.
- */
-@Composable
-internal fun FileTile(
-    file: AttachmentFile,
-    size: Dp,
-    iconSize: Dp,
-) {
-    Box(
-        Modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(OtusColors.bgRegular)
-            .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        val thumbnail = file.thumbnail
-        if (thumbnail != null) {
-            Image(thumbnail, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        } else {
-            CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
-                Symbol(file.kind.icon, size = iconSize)
-            }
-        }
-    }
-}
-
 /** The summary, such as "3 attachments · 4.2 MB", with the part after the first dot in `text3`. */
 @Composable
 internal fun SummaryText(
@@ -122,20 +78,20 @@ internal fun FileIcon(
 
 /**
  * One file in a list: tapping it runs [onOpen]; its download button runs [onSave]. The row's
- * content sits [contentPadding] in from its sides, by default as far as a strip card's.
+ * content sits [contentPadding] in from its sides.
  */
 @Composable
 internal fun FileRow(
     file: AttachmentFile,
     onOpen: () -> Unit,
     onSave: () -> Unit,
-    contentPadding: PaddingValues = StripRowPadding,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .heightIn(min = ReadTokens.fileRowHeight)
-            .topHairline(OtusColors.strokeBgDark)
             .clickable(role = Role.Button, onClick = onOpen)
             .padding(contentPadding),
         horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
@@ -174,7 +130,5 @@ internal fun FileRow(
         }
     }
 }
-
-private val StripRowPadding = PaddingValues(start = StripTokens.start + StripTokens.gap / 2, end = StripTokens.end / 2)
 
 private const val SUMMARY_SPLIT = " · "
