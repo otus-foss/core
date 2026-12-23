@@ -16,6 +16,9 @@ public object SheetTokens {
     public val maxWidth: Dp = 560.dp
     public val rowHeight: Dp = 64.dp
 
+    /** A row with a title over one line of preview. */
+    public val previewRowHeight: Dp = 72.dp
+
     /** Above and below a two-line selection row's text. */
     public val rowPadding: Dp = 8.dp
     public val titleSize: TextUnit = 18.sp

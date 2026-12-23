@@ -61,7 +61,8 @@ public fun PageScaffold(
     search: PageSearch? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    PageLayout(PageHeader(title, navigationLabel, onNavigation, chips, search), footer, backdrop = null, content)
+    val header = PageHeader(title, navigationLabel, onNavigation, chips, search)
+    PageLayout(header, footer, backdrop = null, content = content)
 }
 
 /**
@@ -81,6 +82,7 @@ private class PageHeader(
     val onNavigation: () -> Unit,
     val chips: (@Composable ContextPanelScope.() -> Unit)?,
     val search: PageSearch?,
+    val action: (@Composable () -> Unit)? = null,
 )
 
 @Composable
@@ -88,6 +90,7 @@ private fun PageLayout(
     header: PageHeader,
     footer: (@Composable ColumnScope.() -> Unit)?,
     backdrop: PageBackdrop?,
+    scrolls: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val search = header.search
@@ -111,11 +114,16 @@ private fun PageLayout(
                 backdrop?.panelOverlay?.invoke(this)
             }
             Box(Modifier.weight(1f).then(if (backdrop != null) Modifier.underPanelCorners() else Modifier)) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Column(
+                    Modifier.fillMaxSize().then(
+                        if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier,
+                    ),
+                ) {
                     backdrop?.content?.invoke()
                     Column(
                         Modifier
                             .fillMaxWidth()
+                            .then(if (scrolls) Modifier else Modifier.weight(1f))
                             .pageSideInset()
                             .padding(vertical = PageTokens.contentInset),
                         verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
@@ -146,6 +154,7 @@ private fun PagePanel(
     ContextPanel(
         placement = if (header.chips != null) ChipPlacement.Overlapping else ChipPlacement.None,
         navigation = { PanelNavigation(header.navigationLabel, header.onNavigation) },
+        trailingAction = header.action,
         chips = header.chips ?: {},
     ) {
         val search = header.search
@@ -184,6 +193,8 @@ private fun BoxScope.SearchDim(
 /**
  * A child page. The chevron and the system back gesture both return to its parent. [chips],
  * [footer], and [search] work as on [PageScaffold]; a [backdrop] runs edge to edge under the panel.
+ * An [action], such as an add button, ends the header. With [scrolls] false the [content] does not
+ * scroll but fills the page under the panel, such as an empty state that centers itself.
  */
 @Composable
 public fun Subpage(
@@ -193,13 +204,15 @@ public fun Subpage(
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     search: PageSearch? = null,
     backdrop: PageBackdrop? = null,
+    action: (@Composable () -> Unit)? = null,
+    scrolls: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
         onBackCompleted = onBack,
     )
-    PageLayout(PageHeader(title, "Back", onBack, chips, search), footer, backdrop, content)
+    PageLayout(PageHeader(title, "Back", onBack, chips, search, action), footer, backdrop, scrolls, content)
 }
 
 /** A titled group of rows on a page. */

@@ -57,6 +57,10 @@ public class RichText(
     public val html: String
         get() = if (blocks.size == 1 && text.isEmpty()) "" else blocks.joinToString("") { it.html }
 
+    /** [html] without the images, such as to save the writing on its own. */
+    public val htmlWithoutImages: String
+        get() = if (text.isEmpty()) "" else blocks.filterIsInstance<RichBlock.Text>().joinToString("") { it.html }
+
     public val text: String
         get() =
             blocks

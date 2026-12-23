@@ -26,6 +26,19 @@ class RowGroupScreenshotTest {
     @Test
     fun raised() = compose.screenshot("row_group_raised") { Group(raised = true) }
 
+    // A preview longer than its row fades at the end.
+    @Test
+    fun previews() =
+        compose.screenshot("row_group_preview") {
+            RowGroup(
+                listOf(
+                    { PreviewRow("Opening hours", "We're open Monday to Friday, 9:00 to 17:00, and on Saturday.", {}) },
+                    { PreviewRow("Refund", "Your refund is on its way.", {}) },
+                ),
+                Modifier.width(320.dp),
+            )
+        }
+
     /** Rows without icons, the one in use checked. */
     @Test
     fun choices() =

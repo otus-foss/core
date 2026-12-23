@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -30,6 +32,7 @@ import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
+import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -93,6 +96,43 @@ public fun GroupRow(
                 Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true)
             }
         }
+    }
+}
+
+/**
+ * A row of a [RowGroup] for something saved: its [title] over [preview], the start of what it
+ * holds, each on one line that fades out where it does not fit.
+ */
+@Composable
+public fun PreviewRow(
+    title: String,
+    preview: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = SheetTokens.previewRowHeight)
+            .clickable(role = Role.Button, onClick = onClick)
+            .sheetInset()
+            .padding(vertical = SheetTokens.rowPadding),
+        verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap, Alignment.CenterVertically),
+    ) {
+        FadingText(
+            title,
+            Modifier.fillMaxWidth(),
+            OtusColors.text1,
+            SettingTokens.titleSize,
+            lineHeight = SettingTokens.titleLineHeight,
+        )
+        FadingText(
+            preview,
+            Modifier.fillMaxWidth(),
+            OtusColors.text2,
+            SettingTokens.descriptionSize,
+            lineHeight = SettingTokens.descriptionLineHeight,
+        )
     }
 }
 
