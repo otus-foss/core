@@ -44,14 +44,16 @@ class ExpansionSpeedTest {
         return series("${first}T09:00:00", RecurrenceRule(Frequency.Weekly), more)
     }
 
-    // Building every moved occurrence for every page takes several times the limit.
+    // Both times come from the same run, so a slow machine or coverage slows them alike.
     @Test
     fun manyMovedOccurrencesAreOnlyBuiltWhenTheyShow() {
         val event = movedEveryWeek()
-        val (found, took) = measureTimedValue { (1..PAGES).sumOf { event.found("2026-10-26", "2026-11-08").size } }
-        println("$found occurrences from $PAGES pages of a series with $MOVED moved ones in $took")
-        assertEquals(PAGES * 2, found)
-        assertTrue(took < LIMIT, "$took")
+        val (all, whole) = measureTimedValue { (1..ROUNDS).sumOf { event.found("2007-10-01", "2026-12-31").size } }
+        val (found, page) = measureTimedValue { (1..ROUNDS).sumOf { event.found("2026-10-26", "2026-11-08").size } }
+        println("$ROUNDS times the whole series in $whole, one page of it in $page")
+        assertTrue(all >= ROUNDS * MOVED, "$all")
+        assertEquals(ROUNDS * 2, found)
+        assertTrue(page * MUCH_FASTER < whole, "$page against $whole")
     }
 
     // The limits are far above what a jump takes and far below what a walk takes, so machines can differ.
@@ -72,5 +74,6 @@ class ExpansionSpeedTest {
 
 private const val SERIES = 500
 private const val MOVED = 1_000
-private const val PAGES = 300
+private const val ROUNDS = 30
+private const val MUCH_FASTER = 3
 private val LIMIT = 5.seconds
