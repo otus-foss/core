@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -14,6 +15,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
 import platform.CoreGraphics.CGRectZero
 import platform.UIKit.UIContextMenuConfiguration
+import platform.UIKit.UIEdgeInsetsMake
 import platform.UIKit.UIMenu
 import platform.WebKit.WKContentRuleList
 import platform.WebKit.WKContentRuleListStore
@@ -31,12 +33,17 @@ import platform.WebKit.WKWebViewConfiguration
 import platform.WebKit.WKWebsiteDataStore
 import platform.darwin.NSObject
 
+/** None: the scroll view's own inset keeps the room under a page. */
+internal actual val documentRoomBelow: Int = 0
+
+@OptIn(ExperimentalForeignApi::class)
 @Composable
 internal actual fun SandboxedWebView(
     page: SandboxedPage,
     html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
+    insets: PaddingValues,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -50,6 +57,11 @@ internal actual fun SandboxedWebView(
                 htmlWebView(page.document, page.loadRemote, delegate, images)
             },
             modifier = modifier,
+            update = {
+                // Points, which are dp.
+                val bottom = insets.calculateBottomPadding().value.toDouble()
+                it.scrollView.contentInset = UIEdgeInsetsMake(0.0, 0.0, bottom, 0.0)
+            },
         )
     }
 }

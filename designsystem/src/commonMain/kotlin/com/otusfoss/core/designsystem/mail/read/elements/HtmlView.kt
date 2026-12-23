@@ -43,7 +43,8 @@ import kotlinx.coroutines.withContext
  * its size, and tapping one runs [onShowRemote]. A [quote] folds under the body with its author
  * and date and unfolds on a tap, without scripts. The top and bottom of [insets] add room above and
  * under the page, so it can scroll clear of parts that float over the view's edges, such as a
- * header, strips, and an action bar.
+ * header, strips, and an action bar. The bottom one can change, such as when a strip opens or closes,
+ * without loading the page again.
  */
 @Composable
 public fun HtmlView(
@@ -67,16 +68,18 @@ public fun HtmlView(
         )
     // The view keeps its place while the first page is built.
     BoxWithConstraints(modifier, propagateMinConstraints = true) {
-        val spacers = insets.spacers(maxWidth)
+        // The room under the page stays out of the document, so what floats there can change without loading it again.
+        val spacers = insets.spacers(maxWidth).copy(bottom = documentRoomBelow)
         rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
-            ?.let { SandboxedWebView(it, html, renderKey, callbacks, Modifier) }
+            ?.let { SandboxedWebView(it, html, renderKey, callbacks, insets, Modifier) }
     }
 }
 
 /**
  * The platform's web view of [page], made by render [renderKey] from [html]. A new page gets a new
  * view, so no page or setting of the last one carries over. It hands taps and requests to the latest
- * [callbacks].
+ * [callbacks]. The page scrolls until its end clears the bottom of [insets], and a change of that bottom
+ * does not load it again.
  */
 @Composable
 internal expect fun SandboxedWebView(
@@ -84,8 +87,12 @@ internal expect fun SandboxedWebView(
     html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
+    insets: PaddingValues,
     modifier: Modifier,
 )
+
+/** The empty space, in CSS pixels, that a document keeps under itself for this platform's [SandboxedWebView]. */
+internal expect val documentRoomBelow: Int
 
 /** [HtmlView]'s latest callbacks, which a web view made for an earlier composition still reaches. */
 internal class HtmlViewCallbacks(
@@ -111,8 +118,8 @@ private const val SETTLE_FRAMES = 2
 /**
  * [HtmlView]'s page, built off the main thread since a message can be large, or null until the
  * first one is ready. While a change of an argument rebuilds it, the last page stays. Arguments
- * that change frame after frame, such as [spacers] being measured, give one page, since each page
- * is a new view that loads the document again.
+ * that change frame after frame, such as the room in [spacers] being measured, give one page, since
+ * each page is a new view that loads the document again.
  */
 @Composable
 internal fun rememberSandboxedPage(
