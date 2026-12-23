@@ -88,16 +88,14 @@ public class FolderColor private constructor(
         val onDark: Color,
         val onLight: Color,
     ) {
-        Red("Red", Color(0xFFFFB8AC), Color(0xFFE12B2B)),
-        Orange("Orange", Color(0xFFFFB973), Color(0xFFC45205)),
-        Yellow("Yellow", Color(0xFFF2C200), Color(0xFF996B00)),
-        Green("Green", Color(0xFF68DF77), Color(0xFF1D872E)),
-        Teal("Teal", Color(0xFF3CDDCD), Color(0xFF07837F)),
-
-        // Bluer and brighter than the Otus blue accent (hue 210), so a blue folder never reads as selected.
-        Blue("Blue", Color(0xFFAFC7FD), Color(0xFF3D6FE3)),
-        Purple("Purple", Color(0xFFD8BAFF), Color(0xFF9258D5)),
-        Pink("Pink", Color(0xFFFFB0E5), Color(0xFFD42594)),
+        Red("Red", Color(0xFFF58A8A), Color(0xFFC9353B)),
+        Orange("Orange", Color(0xFFF0A35C), Color(0xFFCC5F14)),
+        Yellow("Yellow", Color(0xFFE6BF3C), Color(0xFF8F6C00)),
+        Green("Green", Color(0xFF6CCF7C), Color(0xFF1F8440)),
+        Teal("Teal", Color(0xFF45C9B7), Color(0xFF0C8A80)),
+        Blue("Blue", Color(0xFF7FAAFA), Color(0xFF3D6FE3)),
+        Purple("Purple", Color(0xFFB79CF7), Color(0xFF7A4FD6)),
+        Pink("Pink", Color(0xFFF092CF), Color(0xFFB83A8C)),
     }
 
     public companion object {
