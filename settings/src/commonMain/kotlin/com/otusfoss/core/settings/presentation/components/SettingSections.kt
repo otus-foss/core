@@ -34,9 +34,9 @@ private fun SpecRows(rows: List<SettingRowSpec>) {
 }
 
 /**
- * Shows [row]: a switch, a value that opens its sheet, or a chevron that opens its page. While the
- * row is unavailable it stays in place, dimmed, and names what it waits on. A compact [density]
- * makes switches and values shorter, for a list inside a card.
+ * Shows [row]: a switch, a value that opens its sheet, a chevron that opens its page, or an action.
+ * While the row is unavailable it stays in place, dimmed, and names what it waits on. A compact
+ * [density] makes switches, values, and actions shorter, for a list inside a card.
  */
 @Composable
 public fun SettingSpecRow(
@@ -58,6 +58,7 @@ private fun SpecRow(
         is ToggleRowSpec -> ToggleSpecRow(row, modifier, waiting, density)
         is ChoiceRowSpec -> ChoiceSpecRow(row, modifier, waiting, density)
         is PageRowSpec -> PageSpecRow(row, modifier, waiting)
+        is ActionRowSpec -> ActionSpecRow(row, modifier, waiting, density)
         is WaitingRowSpec -> SpecRow(row.row, modifier, row.reason, density)
     }
 }
@@ -108,5 +109,17 @@ private fun PageSpecRow(
 ) {
     DependentSettings(enabled = waiting == null) {
         SettingPageRow(row.title, { row.open(null) }, modifier, waiting ?: row.value ?: row.description, row.icon)
+    }
+}
+
+@Composable
+private fun ActionSpecRow(
+    row: ActionRowSpec,
+    modifier: Modifier,
+    waiting: String?,
+    density: RowDensity,
+) {
+    DependentSettings(enabled = waiting == null) {
+        SettingRow(row.title, row.onClick, modifier, waiting ?: row.description, row.icon, density)
     }
 }

@@ -46,7 +46,7 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
    and other mail apps see the change.
 7. **Do not assume Stalwart.** Otus is developed against Stalwart, but common flows must not depend
    on its quirks. Record a server quirk in the feature's guide, as the folders guide does for the
-   `vacation` script.
+   reserved `managed` and `vacation` scripts.
 
 ## Capabilities
 
@@ -59,7 +59,7 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
 | `urn:ietf:params:jmap:contacts` | RFC 9610 | Used | Contact photos for inbox senders, and a self card per own address for its avatar. Contact management is planned. The `jmap-contacts` library implements every RFC 9610 method; Mail uses it only for self cards. See [contacts](../contacts.md). |
 | `urn:ietf:params:jmap:calendars` | IETF draft | Partial | Mail reads and answers invitations with it, and saves dates found in mail. The Calendar app is planned. |
 | `urn:ietf:params:jmap:calendars:parse` | IETF draft | Used | Mail reads the iCalendar file of an invitation or a ticket with `CalendarEvent/parse`. |
-| `urn:ietf:params:jmap:vacationresponse` | RFC 8621 | No plan | Rules only detect Stalwart's `vacation` Sieve script. |
+| `urn:ietf:params:jmap:vacationresponse` | RFC 8621 | Used | The out-of-office reply in Mail. |
 | `urn:ietf:params:jmap:quota` | RFC 9425 | No plan | |
 | `urn:ietf:params:jmap:mdn` | RFC 9007 | No plan | |
 | `urn:ietf:params:jmap:websocket` | RFC 8887 | No plan | Push uses Web Push and EventSource. See [push](#push-and-sync). |
@@ -72,8 +72,8 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
 | Feature | Status | Notes |
 | --- | --- | --- |
 | `/.well-known/jmap` discovery, redirects | Used | https only. A redirect to another host asks the user first. |
-| HTTP Basic auth | Used | The only sign-in method. |
-| OAuth | Planned | [Mail #13](https://github.com/otus-foss/mail/issues/13). Do not design OAuth screens until it is decided. |
+| HTTP Basic auth | Used | Sign-in with a server and an app password. |
+| OAuth | Used | Sign-in with Fastmail, or with a server that lets apps register, on Android. Fastmail needs a client id in the build. See [decision 0024](../decisions/0024-provider-sign-in.md). |
 | Result references in one request | Used | `Email/query` then `Email/get`; `ContactCard/query` then `ContactCard/get`. |
 | `ifInState` on `/set` | Used | Saving rules. A `stateMismatch` makes the app reload and ask the user to save again. |
 | Blob upload | Used | Sieve scripts, signature images, attachments on drafts, and own-address avatar photos. |
@@ -154,10 +154,16 @@ app sees Read later as an ordinary folder.
 
 ### VacationResponse
 
-No plan. Otus does not read or write `VacationResponse`. Stalwart stores the vacation reply as a
-Sieve script named `vacation`, so turning on Otus rules turns that reply off, and the rules page
-warns first. An out-of-office setting needs its own issue and a decision on how it coexists with
-the rules script.
+| Method | Status | Notes |
+| --- | --- | --- |
+| `VacationResponse/get` | Used | `isEnabled`, the dates, and both bodies, for each account that offers the capability. |
+| `VacationResponse/set` | Used | Only the properties that changed. Mail writes a text body and never a subject. |
+
+Stalwart runs one Sieve script at a time and builds the reply into its own, named `managed` since
+1.2 and `vacation` before. So that rules keep running, Mail makes the rules script include `managed`
+before it turns the reply on, and checks afterwards. A server that cannot run both keeps the reply
+off while rules run. See Mail's
+[out-of-office guide](https://github.com/otus-foss/mail/blob/main/docs/out-of-office.md).
 
 ## Contacts
 

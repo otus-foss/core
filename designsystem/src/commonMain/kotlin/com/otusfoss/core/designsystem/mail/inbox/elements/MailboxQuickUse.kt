@@ -40,9 +40,9 @@ import com.otusfoss.core.designsystem.theme.typography.growingWithText
 
 /**
  * A small pill that hands over what a message is for straight from the mailbox, without opening
- * it, such as its one-time code to copy. It is as tall as a row's text line at the user's text size,
- * so a row that shows it keeps its height; Compose widens its touch area to the minimum touch target without changing
- * the layout.
+ * it, such as its one-time code to copy. It is as tall as a row's text line, so a row that shows it
+ * keeps its height, and grows with the text size. Compose widens its touch area to the minimum
+ * touch target without changing the layout.
  */
 @Composable
 public fun MailboxQuickUse(

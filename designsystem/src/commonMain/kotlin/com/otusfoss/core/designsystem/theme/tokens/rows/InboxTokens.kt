@@ -24,6 +24,9 @@ public object InboxTokens {
     /** What the second line's text keeps, at normal text size, before marks or a quick use make room. */
     public val leastLineWidth: Dp = 44.dp
 
+    /** Below a strip above the first row, on top of the list's own gap. */
+    public val stripGap: Dp = 10.dp
+
     // MailboxQuickUse, as tall as a row's second line so the row keeps its height.
     public val quickUseHeight: Dp = 20.dp
     public val quickUsePadding: Dp = 8.dp

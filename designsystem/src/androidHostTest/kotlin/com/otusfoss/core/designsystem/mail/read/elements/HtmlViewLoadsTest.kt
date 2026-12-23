@@ -1,5 +1,7 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
+import android.view.View
+import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.PaddingValues
@@ -7,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -14,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.OtusTheme
+import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -26,7 +30,10 @@ import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowWebView
 
-/** How often [HtmlView] loads its page, and how often [HtmlViewWarmUp] starts the web engine. */
+/**
+ * How often [HtmlView] loads its page and how far its view reaches below its box, and how often
+ * [HtmlViewWarmUp] starts the web engine.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [RecordingWebView::class])
 class HtmlViewLoadsTest {
@@ -76,6 +83,104 @@ class HtmlViewLoadsTest {
         assertTrue("The page leaves the room that stayed", room in RecordingWebView.loads.single())
     }
 
+    /** Shows a page with [bottom] dp of room floating under it, and waits for its load. */
+    private fun showUnder(bottom: () -> Int) {
+        compose.setContent {
+            OtusTheme {
+                val insets = PaddingValues(bottom = bottom().dp)
+                HtmlView("<p>Hello</p>", loadRemote = false, {}, Modifier.fillMaxSize(), insets = insets)
+            }
+        }
+        compose.waitUntil(WAIT_MILLIS) { RecordingWebView.loads.isNotEmpty() }
+        settle()
+    }
+
+    /** How far the web view reaches below the screen it fills, in pixels. */
+    private fun reach(): Int {
+        val screen = compose.activity.findViewById<View>(android.R.id.content)
+        // Robolectric's web view is measured but never laid out, so only its measured height says how tall it is.
+        return checkNotNull(screen.webView()).measuredHeight - screen.height
+    }
+
+    private fun View.webView(): WebView? =
+        this as? WebView
+            ?: (this as? ViewGroup)?.let { group ->
+                (0 until group.childCount).firstNotNullOfOrNull { group.getChildAt(it).webView() }
+            }
+
+    @Test
+    fun roomUnderThePageChangingLaterNeverLoadsItAgain() {
+        var bottom by mutableIntStateOf(STEP)
+        showUnder { bottom }
+        val density = compose.density.density
+
+        // A strip under the page opens, grows, and closes.
+        listOf(STRIP, TALL_STRIP, STEP).forEach { next ->
+            compose.runOnUiThread { bottom = next }
+            settle()
+            // The view reaches below the screen by the room nothing floats in, so the page ends above what does.
+            assertEquals("Reach under $next dp", ((documentRoomBelow - next) * density).toInt(), reach())
+        }
+
+        assertEquals("Loads of the page", 1, RecordingWebView.loads.size)
+        assertTrue("The page keeps its room", "height:${documentRoomBelow}px" in RecordingWebView.loads.single())
+    }
+
+    @Test
+    fun aZoomedOutPageStillEndsAboveWhatFloatsUnderIt() {
+        showUnder { STRIP }
+
+        compose.runOnUiThread {
+            val view = checkNotNull(compose.activity.findViewById<View>(android.R.id.content).webView())
+            view.webViewClient.onScaleChanged(view, compose.density.density, ZOOMED_OUT)
+        }
+        settle()
+
+        // The document's room is now drawn at the zoomed scale, and the view reaches down by that much less.
+        val room = documentRoomBelow * ZOOMED_OUT - STRIP * compose.density.density
+        assertEquals("Reach of a zoomed page", room.toInt(), reach())
+    }
+
+    @Test
+    fun aPageLoadedAgainAfterAZoomStartsAtItsOwnScale() {
+        var loadRemote by mutableStateOf(false)
+        compose.setContent { OtusTheme { HtmlView("<p>Hello</p>", loadRemote, {}, Modifier.fillMaxSize()) } }
+        compose.waitUntil(WAIT_MILLIS) { RecordingWebView.loads.isNotEmpty() }
+        settle()
+        val density = compose.density.density
+        val first = checkNotNull(compose.activity.findViewById<View>(android.R.id.content).webView())
+        compose.runOnUiThread { first.webViewClient.onScaleChanged(first, density, ZOOMED_OUT) }
+        settle()
+
+        compose.runOnUiThread { loadRemote = true }
+        settle()
+        assertEquals("Reach of the new page", (documentRoomBelow * density).toInt(), reach())
+    }
+
+    @Test
+    fun aWidePageZoomedOutToFitKeepsItsRoomAsTallOnScreen() {
+        assertEquals(documentRoomBelow * 3f, roomOnScreen(pageWidths = 1f, scale = 3f), 0.01f)
+        assertEquals(documentRoomBelow * 3f, roomOnScreen(pageWidths = 2f, scale = 1.5f), 0.01f)
+    }
+
+    @Test
+    fun aNewBodyImageSettingOrThemeStillLoadsThePageAgain() {
+        var html by mutableStateOf("<p>Hello</p>")
+        var loadRemote by mutableStateOf(false)
+        var palette by mutableStateOf(OtusPalette.Otus)
+        compose.setContent { OtusTheme(palette) { HtmlView(html, loadRemote, {}, Modifier.fillMaxSize()) } }
+        compose.waitUntil(WAIT_MILLIS) { RecordingWebView.loads.isNotEmpty() }
+        settle()
+
+        val changes =
+            listOf({ html = "<p>Bye</p>" }, { loadRemote = true }, { palette = palette.copy(isLight = true) })
+        changes.forEachIndexed { index, change ->
+            compose.runOnUiThread(change)
+            settle()
+            assertEquals("Loads after change ${index + 1}", index + 2, RecordingWebView.loads.size)
+        }
+    }
+
     @Test
     fun theWarmUpStartsTheEngineOnceHoweverOftenItIsComposed() {
         compose.setContent {
@@ -92,6 +197,9 @@ class HtmlViewLoadsTest {
         const val WAIT_MILLIS = 5_000L
         const val MEASURED_FRAMES = 3
         const val STEP = 10
+        const val STRIP = 140
+        const val TALL_STRIP = 220
+        const val ZOOMED_OUT = 1.25f
         const val SETTLE_ROUNDS = 12
         const val ROUND_MILLIS = 100L
         const val ROUND_SLEEP_MILLIS = 25L

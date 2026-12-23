@@ -40,7 +40,8 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
  * [CompactRowText.trailingLeads], which stays in text1 and takes a line of its own where it would
  * leave the first line too little, see [LeadingDateLine]. While selected the row keeps its weight but
  * takes the unread colors, so the text reads on the accent fill. Give [leading] an avatar of [size]'s
- * [EntrySize.avatarSize]. [neighbors] rounds the card less where other rows touch it.
+ * [EntrySize.avatarSize]. [neighbors] rounds the card less where other rows touch it. Screen
+ * readers name what holding the row does by [onLongClickLabel].
  */
 @Composable
 public fun CompactContentRow(
@@ -52,10 +53,11 @@ public fun CompactContentRow(
     neighbors: EntryNeighbors = EntryNeighbors(),
     size: EntrySize = EntrySize.Compact,
     onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
     leading: @Composable () -> Unit,
 ) {
     EntryCard(
-        EntryTaps(onClick, onLongClick),
+        EntryTaps(onClick, onLongClick, onLongClickLabel),
         leading,
         modifier.semantics(mergeDescendants = true) {
             contentDescription = text.description

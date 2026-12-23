@@ -43,7 +43,9 @@ import org.jetbrains.compose.resources.DrawableResource
  * Back, and swiping down anywhere on it all slide it away; then [done] runs its action and the
  * others run [onDismiss]. Without a [closeButton], the title is centered and [done] is [doneIcon]
  * at the header's end, or its label without an icon, as for an Undo that a check would misname,
- * with [leadingAction] opposite it on the same slide-away-then-done path. With a [closeButton], the
+ * with [leadingAction] opposite it on the same slide-away-then-done path. A tap on [done] first asks
+ * [beforeDone], and the sheet stays while that is false, such as when what it saves could not be
+ * saved. With a [closeButton], the
  * title starts the header and a ✕ ends it, for choices that act at once, and [done] becomes a full-
  * width primary button under [content]. The sheet is as tall as its content, up to most of the
  * screen; content with a weighted child fills that height. The keyboard lifts the content, and the
@@ -59,17 +61,19 @@ public fun SheetFrame(
     closeButton: Boolean = false,
     leadingAction: (@Composable (done: () -> Unit) -> Unit)? = null,
     doneIcon: DrawableResource? = Res.drawable.symbol_check,
+    beforeDone: () -> Boolean = { true },
     content: @Composable ColumnScope.() -> Unit,
 ) {
     SheetSurface(title, onDismiss, onDone = { done?.onClick?.invoke() }) { close, finish, closing ->
+        val confirm = { if (beforeDone()) finish() }
         if (closeButton) {
             ClosableHeader(title, close)
             content()
-            if (done != null) ConfirmButton(done, finish, closing)
+            if (done != null) ConfirmButton(done, confirm, closing)
         } else {
             SheetHeader(
                 title,
-                onDone = done?.let { finish },
+                onDone = done?.let { confirm },
                 doneLabel = done?.label.orEmpty(),
                 doneEnabled = done?.enabled != false && !closing,
                 doneIcon = doneIcon,
