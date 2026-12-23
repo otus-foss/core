@@ -61,6 +61,13 @@ public class SubscriptionText(
     public val detailDescription: String,
 )
 
+/** The whole row for a screen reader, which hears a description in place of all text in the row. */
+private fun SubscriptionText.description(status: SubscriptionStatus): String =
+    listOfNotNull(name, detailDescription, UNSUBSCRIBED.takeIf { status == SubscriptionStatus.Unsubscribed })
+        .joinToString()
+
+private const val UNSUBSCRIBED = "Unsubscribed"
+
 /**
  * One newsletter on an [EntryCard], as mail is in the inbox: the [avatar], the [text]'s name over
  * its `text2` detail, then Unsubscribe, or a quiet Unsubscribed once [status] says so. A row too
@@ -88,6 +95,7 @@ public fun SubscriptionEntry(
         EntryCard(
             EntryTaps(onOpen),
             { BadgedAvatar(badge?.let { { PersonBadge(it) } }) { PersonAvatar(avatar, EntryTokens.avatarSize) } },
+            Modifier.semantics(mergeDescendants = true) { contentDescription = text.description(status) },
             neighbors = neighbors,
             verticalAlignment = if (stacked) Alignment.Top else Alignment.CenterVertically,
         ) {
@@ -119,7 +127,7 @@ private fun NameAndDetail(
         )
         FadingText(
             text.detail,
-            Modifier.semantics { contentDescription = text.detailDescription },
+            Modifier,
             OtusColors.text2,
             InboxTokens.compactLineSize,
             lineHeight = InboxTokens.compactLineHeight,
@@ -171,7 +179,7 @@ private fun UnsubscribeButton(
 private fun UnsubscribedLabel() {
     Box(Modifier.heightIn(min = Sizes.touchTarget), contentAlignment = Alignment.Center) {
         Text(
-            "Unsubscribed",
+            UNSUBSCRIBED,
             Modifier.padding(horizontal = StripTokens.buttonPadding),
             style = panelTextStyle(),
             color = OtusColors.text2,
