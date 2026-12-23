@@ -31,7 +31,7 @@ lander updates that comment as the state changes. Pull requests without the labe
   request to a maintainer's change. The workflows never check out pull request code, which keeps
   `pull_request_target` safe. A fork's own workflow files run its checks, so it can make them pass;
   read a fork's `.github/` changes before adding the label. A fork's app pull request always builds
-  against Core's `main`, since its Core branch is not in core.
+  against Core's branch named after its base, or `main`, since its Core branch is not in core.
 - **A partial landing stops.** If Core merges and Mail then fails, the lander stops, says so in the
   comment, and fails its run. Merge the rest by hand.
 
