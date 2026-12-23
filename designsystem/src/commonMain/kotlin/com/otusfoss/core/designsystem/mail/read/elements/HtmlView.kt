@@ -1,6 +1,6 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -68,30 +68,20 @@ public fun HtmlView(
     val renderKey = remember { newRenderKey() }
     val top = insets.calculateTopPadding()
     val room = remember(html) { TopRoom() }
-    val spacers = insets.spacers().copy(top = room.spacer(top.value, maxTop.value))
-    val page =
-        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
     val callbacks =
         HtmlViewCallbacks(
             rememberUpdatedState(onOpenLink),
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
         )
-    if (page == null) {
-        // The view keeps its place while the first page is built.
-        Box(modifier)
-        return
-    }
-    room.built = true
-    Box(modifier.clipToBounds()) {
-        SandboxedWebView(
-            page,
-            html,
-            renderKey,
-            callbacks,
-            scroll,
-            Modifier.slidTo(top, insets.calculateBottomPadding(), page, scroll),
-        )
+    // The view keeps its place while the first page is built.
+    BoxWithConstraints(modifier.clipToBounds(), propagateMinConstraints = true) {
+        val spacers = insets.spacers(maxWidth).copy(top = room.spacer(top.value, maxTop.value))
+        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
+            ?.let { page ->
+                room.built = true
+                SandboxedWebView(page, html, renderKey, callbacks, scroll, Modifier.slidTo(top, page))
+            }
     }
 }
 
@@ -109,32 +99,22 @@ private class TopRoom {
         top: Float,
         max: Float,
     ): Int {
-        // A page wider than the view zooms out, and its spacer with it, so one that moves starts taller.
-        if (!built || top > height) height = (if (max > top) max * FIT_ROOM else top).roundToInt()
+        if (!built || top > height) height = maxOf(top, max).roundToInt()
         return height
     }
 }
 
-/**
- * Moves the view so its [page]'s text starts at [top] and can scroll [bottom] clear of the bottom edge.
- * The page's own room at the bottom is smaller once it zoomed out, so the view ends that much higher.
- */
+/** Moves the view so its [page]'s text starts at [top]. */
 private fun Modifier.slidTo(
     top: Dp,
-    bottom: Dp,
     page: SandboxedPage,
-    scroll: HtmlScroll,
 ): Modifier =
     layout { measurable, constraints ->
-        val y = (top.toPx() - page.topSpacer.dp.toPx() * scroll.fit).roundToInt()
-        val lost = (bottom.toPx() * (1f - scroll.fit)).roundToInt()
-        val height = (constraints.maxHeight - y - lost).coerceAtLeast(0)
+        val y = (top - page.topSpacer.dp).roundToPx()
+        val height = (constraints.maxHeight - y).coerceAtLeast(0)
         val view = measurable.measure(Constraints.fixed(constraints.maxWidth, height))
         layout(constraints.maxWidth, constraints.maxHeight) { view.place(0, y) }
     }
-
-/** Room for a 600 px newsletter, which zooms out to about two thirds on a phone. */
-private const val FIT_ROOM = 1.5f
 
 /**
  * The platform's web view of [page], made by render [renderKey] from [html]. A new page gets a new

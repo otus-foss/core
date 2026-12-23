@@ -20,6 +20,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
@@ -39,8 +40,8 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
 /**
  * A small pill that hands over what a message is for straight from the mailbox, without opening
  * it, such as its one-time code to copy. It is as tall as a row's text line, so a row that shows it
- * keeps its height; Compose widens its touch area to the minimum touch target without changing
- * the layout.
+ * keeps its height, and grows with the text size. Compose widens its touch area to the minimum
+ * touch target without changing the layout.
  */
 @Composable
 public fun MailboxQuickUse(
@@ -64,7 +65,7 @@ public fun MailboxQuickUse(
     ) {
         Row(
             Modifier
-                .height(InboxTokens.quickUseHeight)
+                .height(InboxTokens.quickUseHeight * LocalDensity.current.fontScale.coerceAtLeast(1f))
                 .padding(horizontal = InboxTokens.quickUsePadding),
             horizontalArrangement = Arrangement.spacedBy(InboxTokens.markGap),
             verticalAlignment = Alignment.CenterVertically,

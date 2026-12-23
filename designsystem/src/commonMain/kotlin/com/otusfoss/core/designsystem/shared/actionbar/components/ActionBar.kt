@@ -103,6 +103,7 @@ public fun ActionBarHost(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     var barHeight by remember { mutableIntStateOf(0) }
+    val host = rememberBarHost()
     Box(modifier) {
         val bottom = if (bar == null) 0 else barHeight
         val density = LocalDensity.current
@@ -122,7 +123,7 @@ public fun ActionBarHost(
                         // open message, has empty bounds at the top and would claim the whole height.
                         reach = (it.findRootCoordinates().size.height - it.positionInRoot().y).roundToInt()
                     }.actionBarInset(),
-            ) { CompositionLocalProvider(LocalHostedBar provides true) { bar() } }
+            ) { CompositionLocalProvider(LocalBarHost provides host) { bar() } }
         }
     }
 }

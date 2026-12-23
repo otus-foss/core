@@ -22,14 +22,12 @@ public class HtmlScroll private constructor(
         private set
 
     /** How far the view zoomed its page out to fit a layout wider than the screen; 1 when it did not. */
-    internal var fit: Float by mutableFloatStateOf(1f)
-        private set
-
+    private var fit = 1f
     private var spacer = 0f
     private var y = 0f
     private var zoom = 1f
 
-    /** Follows a new [view], whose page starts with [spacer] pixels of room at its natural size. */
+    /** Follows a new [view], whose page starts with [spacer] pixels of room once it fits. */
     internal fun follow(
         view: HtmlScroller,
         spacer: Float,
@@ -61,9 +59,9 @@ public class HtmlScroll private constructor(
         update()
     }
 
-    /** The view already sits where its fitted room ends, so only zooming past that moves the text. */
+    /** The room grows with the zoom, and only zooming past the one that fits moves the text. */
     private fun update() {
-        offset = y - spacer * (zoom - fit)
+        offset = y - spacer * (zoom / fit - 1f)
     }
 }
 

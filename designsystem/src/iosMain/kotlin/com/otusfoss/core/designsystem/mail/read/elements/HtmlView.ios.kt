@@ -49,7 +49,7 @@ internal actual fun SandboxedWebView(
                 htmlWebView(page.document, page.loadRemote, delegate, images).apply {
                     follower.view = scrollView
                     scrollView.delegate = follower
-                    // A UIKit point is one CSS pixel at the page's natural size.
+                    // A UIKit point is one dp, as the room at the top is measured once the page fits.
                     scroll.follow(follower.scroller, page.topSpacer * density)
                     scroll.scrolledTo(0f)
                 }

@@ -19,6 +19,9 @@ public object OnboardingTokens {
     public val stepTitleLineHeight: TextUnit = 34.sp
     public val cardPadding: Dp = 16.dp
 
+    /** The least height of a step at which its footer stays at the bottom while the rest scrolls. */
+    public val pinnedFooterFrom: Dp = 240.dp
+
     /**
      * A preset's marks: the circle each icon sits in, its icon, the gap to its words, and the line
      * that strikes out what is off.
