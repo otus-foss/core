@@ -78,7 +78,7 @@ dependency rules.
 | `shared/dates` | Calendars, wheel pickers, and date sheets |
 | `shared/feedback` | Empty states, info strips and tips, pull to refresh, and toasts |
 | `shared/filters` | The filter panel and its rows |
-| `shared/folders` | Folder glyphs, paths, stacks, and color swatches |
+| `shared/folders` | Folder glyphs, paths, and color swatches |
 | `shared/input` | Text fields and search fields |
 | `shared/overlays` | Sheets (`SheetFrame`, `ListSheet`, `InputSheet`), dialogs, menus, the preview of a held row, and popup placement |
 | `shared/pages` | Page scaffolds, slides, insets, and pinned chrome |
@@ -90,14 +90,14 @@ dependency rules.
 | `shared/settings` | Setting rows and sections, theme cards, and the change log |
 | `shared/sidebar` | The sidebar, its header, entries, folders, and footer |
 | `shared/swipe` | Swipe actions on rows and swipe to dismiss |
-| `mail/attachments` | Attachment chips and strips |
+| `mail/attachments` | Attachment chips, rows, and the files line |
 | `mail/brand` | Mail's app icon |
 | `mail/compose` | Compose fields, rich text, the formatting and image bars, and the From pill |
 | `mail/folders` | Folder rows, rules, hints, destination pills, and folder symbols |
 | `mail/inbox` | The compact conversation row and the header of its preview |
 | `mail/launch` | Mail's launch animation and its art |
 | `mail/quickview` | The quick view's modules |
-| `mail/read` | Read view strips, quotes, threads, and `HtmlView` |
+| `mail/read` | The lines above a mail's text, quotes, threads, and `HtmlView` |
 | `mail/read/html` | Plain Kotlin: the HTML scanner, sanitizer, quote folds, and CSP pieces `HtmlView` uses |
 | `mail/sidebar` | Mailbox tiles and the Pinned tile editor |
 | `mail/subscriptions` | A mailing list's row on the Subscriptions page |

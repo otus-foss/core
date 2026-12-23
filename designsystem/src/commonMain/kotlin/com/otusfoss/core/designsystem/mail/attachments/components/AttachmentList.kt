@@ -20,7 +20,7 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 /**
  * The files of a message as an open list that sits straight on a panel: the [summary], such as
  * "3 attachments · 4.2 MB", with "Save all", then one row per file, which run the [actions]. It
- * draws no card and does not fold; an [AttachmentStrip] does both.
+ * draws no card and does not fold; an [AttachmentsLine] does both.
  */
 @Composable
 public fun AttachmentList(
@@ -38,7 +38,12 @@ public fun AttachmentList(
             if (files.size > 1) PlainAction("Save all", Res.drawable.symbol_download, actions.onSaveAll)
         }
         files.forEachIndexed { index, file ->
-            FileRow(file, { actions.onOpen(index) }, { actions.onSave(index) }, PaddingValues(0.dp))
+            FileRow(
+                file,
+                { actions.onOpen(index) },
+                { actions.onSave(index) },
+                Modifier.topHairline(OtusColors.strokeBgDark),
+            )
         }
     }
 }

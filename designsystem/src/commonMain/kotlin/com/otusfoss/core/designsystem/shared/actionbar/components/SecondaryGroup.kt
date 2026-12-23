@@ -80,7 +80,7 @@ private fun GroupIcons(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         actions.forEach {
-            BarIconButton(it.action.label, it.symbol, { onClick(it) }, enabled = it.action.enabled, on = it.on)
+            BarIconButton(it.action.label, it.symbol, { onClick(it) }, enabled = it.action.enabled)
         }
         if (onAdd != null) BarAddButton("Add action", onAdd)
     }

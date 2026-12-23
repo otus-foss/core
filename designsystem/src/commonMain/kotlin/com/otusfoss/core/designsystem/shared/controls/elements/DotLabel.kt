@@ -12,6 +12,7 @@ import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.offset
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
@@ -35,13 +36,15 @@ internal fun DotLabel(
     ) { (mark, name), constraints ->
         val dot = mark.measure(Constraints())
         val start = dot.width + StripTokens.glyphGap.roundToPx()
-        val text = name.measure(constraints.copy(minWidth = 0).offset(horizontal = -start))
+        val text = name.measure(constraints.copy(minWidth = 0, minHeight = 0).offset(horizontal = -start))
         // The last baseline sits as far below the first as the lines after the first are tall.
         val firstLine = text.height - (text[LastBaseline] - text[FirstBaseline])
-        val height = maxOf(text.height, dot.height)
+        val label = maxOf(text.height, dot.height)
+        val height = constraints.constrainHeight(label)
+        val top = Alignment.CenterVertically.align(label, height)
         layout(start + text.width, height) {
-            dot.placeRelative(0, Alignment.CenterVertically.align(dot.height, maxOf(firstLine, dot.height)))
-            text.placeRelative(start, Alignment.CenterVertically.align(text.height, height))
+            dot.placeRelative(0, top + Alignment.CenterVertically.align(dot.height, maxOf(firstLine, dot.height)))
+            text.placeRelative(start, top + Alignment.CenterVertically.align(text.height, label))
         }
     }
 }

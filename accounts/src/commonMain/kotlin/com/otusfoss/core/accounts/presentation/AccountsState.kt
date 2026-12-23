@@ -98,6 +98,13 @@ public class AccountsState(
             scope.launch {
                 loading = true
                 try {
+                    // The saved accounts end [loading], since a slow server must not hold back the app.
+                    // An account already shown keeps the addresses its server told.
+                    val saved = repository.savedOrNone()
+                    if (saved.isNotEmpty()) {
+                        accounts = saved.map { account -> accounts.firstOrNull { it.id == account.id } ?: account }
+                        loading = false
+                    }
                     readAccounts()
                 } finally {
                     // A cancelled load finishes after its replacement started; only the latest load ends loading.
@@ -143,3 +150,11 @@ public class AccountsState(
 
 /** Waits between asks for addresses a server could not tell, longer each time. */
 private val ADDRESS_RETRY_DELAYS = listOf(5.seconds, 30.seconds, 2.minutes, 10.minutes)
+
+/** The saved accounts, or none while they cannot be read, which reading the accounts reports. */
+private suspend fun AccountRepository.savedOrNone(): List<ConnectedAccount> =
+    try {
+        savedAccounts()
+    } catch (expected: AccountStorageException) {
+        emptyList()
+    }

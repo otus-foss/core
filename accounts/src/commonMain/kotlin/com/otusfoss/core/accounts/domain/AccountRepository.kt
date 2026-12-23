@@ -66,6 +66,12 @@ public sealed interface ConnectOutcome {
 public interface AccountRepository {
     public suspend fun accounts(): List<ConnectedAccount>
 
+    /**
+     * The [accounts] as the device knows them, without asking a server, so their addresses count as
+     * missing. Empty when a repository cannot tell them apart from [accounts].
+     */
+    public suspend fun savedAccounts(): List<ConnectedAccount> = emptyList()
+
     /** Verifies the server and credentials before anything is saved. */
     public suspend fun connect(draft: JmapAccountDraft): ConnectOutcome
 

@@ -106,6 +106,10 @@ The app supplies its login store, transport, connection cache, coroutine scope, 
 `AccountService`, and the `LoginLifecycle`s that follow each login. Screen titles are app
 supplied.
 
+`AccountsState` shows the saved accounts at once and asks their servers for the sending addresses
+behind. Until those come, `ConnectedAccount.addressesMissing` is true. Wait for it to clear before
+removing anything saved for an address.
+
 `LoginLifecycle` (in `jmap`) has four steps, each a no-op unless overridden: `connected` after a
 login is saved, `removing` while its credentials still exist, `removeFailed` when a removal stopped
 and the login is still saved, and `removed` once it is gone. A `removing` that throws

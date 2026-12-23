@@ -1,25 +1,25 @@
 package com.otusfoss.core.designsystem.shared.feedback.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.LocalContentColor
+import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
+import androidx.compose.ui.text.style.TextOverflow
+import com.otusfoss.core.designsystem.shared.controls.elements.StripButton
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.rows.components.StripCard
@@ -27,22 +27,13 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
+import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * A strip that says what a message is and offers one step, such as a newsletter's name and
  * "Mailing list · about once a week" with Unsubscribe. The same strip confirms in place after the
- * step, with new text and the next [action]. A tap anywhere outside the button runs [open], whose
- * label screen readers announce and the strip never shows. A [quiet] strip is for something that is
- * over, such as an expired code: its symbol and title step back and its subtitle comes forward.
- * Without [framed], the card, symbol and text fade away and only the button stays, in the same
- * place, until the strip is gone, and the strip takes no taps.
- *
- * The button changes in place. A press runs only the action it began on, and an action that took
- * another's place takes none for the time of a double tap, so a finger held across the change or a
- * quick second tap never runs what was not there to see. An [action] that goes fades out, and where
- * the strip changes height, such as when the button leaves a line of its own, it does so on the
- * layout-change motion, its bottom edge staying put.
+ * step, with new text and the next [action].
  */
 @Composable
 public fun InfoStrip(
@@ -51,62 +42,57 @@ public fun InfoStrip(
     subtitle: String?,
     action: UiAction?,
     modifier: Modifier = Modifier,
-    framed: Boolean = true,
-    open: UiAction? = null,
-    quiet: Boolean = false,
 ) {
-    val frame by animateFloatAsState(if (framed) 1f else 0f, motionTween())
-    val calm by animateFloatAsState(if (quiet) 1f else 0f, motionTween())
-    val iconColor = lerp(OtusColors.text2, OtusColors.text3, calm)
-    val button = rememberStripButton(action)
-    StripCard(modifier, frame, resizes = false) {
-        StripParts(
-            symbol = {
-                CompositionLocalProvider(LocalContentColor provides iconColor) {
-                    Box(Modifier.alpha(frame)) { Symbol(icon, size = StripTokens.iconSize) }
-                }
-            },
-            text = {
-                // Faded text keeps its room, so the button stays where it is, but screen readers skip it.
-                val spoken = if (frame > 0f) Modifier else Modifier.clearAndSetSemantics {}
-                StripText(title, subtitle, calm, spoken.alpha(frame))
-            },
-            button = button,
-            leaving = action == null,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = StripTokens.height)
-                    .opens(open.takeIf { framed })
-                    .padding(start = StripTokens.start + StripTokens.gap / 2, end = StripTokens.end),
-        )
+    StripCard(modifier) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = StripTokens.height)
+                .padding(start = StripTokens.start + StripTokens.gap / 2, end = StripTokens.end),
+            horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
+                Symbol(icon, size = StripTokens.iconSize)
+            }
+            StripText(title, subtitle, Modifier.weight(1f))
+            if (action != null) {
+                StripButton(
+                    action.label,
+                    action.symbol,
+                    StripTokens.buttonHeight,
+                    action.onClick,
+                    minWidth = StripTokens.buttonMinWidth,
+                )
+            }
+        }
     }
 }
 
-private fun Modifier.opens(open: UiAction?): Modifier =
-    if (open == null) {
-        this
-    } else {
-        clickable(enabled = open.enabled, onClickLabel = open.label, role = Role.Button, onClick = open.onClick)
-    }
-
-/** The strip's two texts, on their way to a quiet strip's colors as [calm] goes from 0 to 1. */
 @Composable
 private fun StripText(
     title: String,
     subtitle: String?,
-    calm: Float,
     modifier: Modifier,
 ) {
-    val titleColor = lerp(OtusColors.text1, OtusColors.text3, calm)
-    val subtitleColor = lerp(OtusColors.text3, OtusColors.text2, calm)
-    // Someone who picked a larger text size gets a second line before anything fades out.
-    val lines = if (LocalDensity.current.fontScale > 1f) 2 else 1
     Column(modifier) {
-        FadingText(title, Modifier, titleColor, StripTokens.titleSize, FontWeight.SemiBold, maxLines = lines)
+        Text(
+            title,
+            style = panelTextStyle(),
+            fontSize = StripTokens.titleSize,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         if (subtitle != null) {
-            val lineHeight = StripTokens.detailLineHeight
-            FadingText(subtitle, Modifier, subtitleColor, TypeScale.detail, lineHeight = lineHeight, maxLines = lines)
+            Text(
+                subtitle,
+                style = panelTextStyle(),
+                color = OtusColors.text3,
+                fontSize = TypeScale.detail,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

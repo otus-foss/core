@@ -48,7 +48,20 @@ public class JmapCall<out T> internal constructor(
     public val method: JmapMethod<T>,
     internal val id: String,
 ) {
+    private var read: Pair<JmapResponse, Result<T>>? = null
+
     public fun resultOf(path: String): JmapReference = JmapReference(id, method.name, path)
+
+    /** Decodes this call's result now, so [resultIn] costs its caller nothing, even on the UI thread. */
+    internal fun readFrom(response: JmapResponse) {
+        read = response to runCatching { response.decoded(this) }
+    }
+
+    /** This call's result in [response], or its failure. */
+    internal fun resultIn(response: JmapResponse): T {
+        val done = read
+        return if (done != null && done.first === response) done.second.getOrThrow() else response.decoded(this)
+    }
 }
 
 /** A result reference (RFC 8620, section 3.7). */

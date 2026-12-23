@@ -1,9 +1,14 @@
-- Design system: `InfoStrip` takes `open: UiAction?`, which a tap anywhere outside the button runs.
-  Screen readers announce its label, which never shows, and an unframed strip takes no taps.
-- Design system: `InfoStrip` takes `quiet`, for something that is over, such as an expired code: the
-  symbol and title draw in `text3` and the subtitle in `text2`.
-- Design system: an `InfoStrip` title or subtitle that does not fit fades out instead of ending in
-  an ellipsis.
+- Design system: `ContextLine` takes `wholeTitle`, for a title such as a code or a day, which is never
+  cut while there is room under it: a detail that does not fit beside it goes under it, within the same
+  height, and the button takes a row of its own rather than cut the title. On a narrow line or at a
+  large text size any line's button does, so large text no longer hides a code or ends "Copy" in an
+  ellipsis.
+- Design system: `ContextLine` takes `quiet`, for something that is over, such as an expired code: the
+  symbol and title draw in `text3`.
+- Design system: a `ContextLine` changes in place. Its texts and height ease to where they belong, and a
+  button that goes fades out. A press on its button runs only the action it began on, and an action
+  that took another's place takes no tap for the time of a double tap, so tapping Copy twice no longer
+  runs the Delete that took its place.
 - Design system: `CompactRowText.marks` now show before a `quickUse`, which takes the place of only
   the folders and "+N". An app that wants no marks on such a row passes none. In a narrow row the
   text keeps a least width, then the first marks make room, then the quick use takes its own line.
@@ -23,20 +28,8 @@
   its start and fades at the left, and it is right from its first frame. A last line in one script
   fades at its own end, such as an English one under Hebrew.
 - Design system: `MailboxQuickUse` and count pills grow with the text size, so large text is not cut.
-- Design system: the button of an `InfoStrip` gives up its spare width and then its symbol before the
-  text beside it is cut. On a narrow strip or at a large text size it takes a line of its own, and at
-  text sizes above normal a title or subtitle may take a second line.
 - Design system: `TimeWheelPicker` offers the minute of an `initial` time that is on no five-minute
   step, such as 18:23, so confirming keeps the time it was given.
-- Design system: a press on an `InfoStrip` button runs only the action it began on, and an action
-  that took another's place takes no tap for the time of a double tap. An open press no longer
-  turns Copy into Delete.
-- Design system: a strip button whose action changed in place no longer ignores the first
-  screen-reader click after a key's release was lost. A change of focus no longer lets a finger
-  that stays down run the new action. Nor does a key that is still down after a tap or a
-  screen-reader click run it, and a window change under a finger costs no click.
-- Design system: an `InfoStrip` that changes height, such as when its button leaves a line of its
-  own, eases into it with its bottom edge in place, and a button that goes fades out.
 - Design system: an `InputBox`, and so an `InputField`, whose text does not fit fades on the side
   where it is hidden. It follows its cursor, which the fade never covers, and a tap leaves the text
   under the finger.

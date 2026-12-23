@@ -5,13 +5,14 @@ import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 
 /**
- * What an invite card says: its [title], such as "Wed 14 Oct, 14:00 to 15:30", the [lines] under
- * it, the [calendar] it belongs to, how it [fit]s into the day, and what the user can do in the
- * [footer].
+ * What an invite says: its [title], such as "Wed 14 Oct, 14:00 to 15:30", with a short [detail]
+ * beside it, such as "Free", then, once opened, the [lines] under it, the [calendar] it belongs to and
+ * how it [fit]s into the day, and what the user can do in the [footer].
  */
 @Immutable
 public class InviteContent(
     public val title: String,
+    public val detail: String?,
     public val lines: List<InviteLine>,
     public val calendar: InviteCalendarLabel?,
     public val fit: InviteFit?,
@@ -57,7 +58,7 @@ public class InviteAnswerOption(
     public val onClick: () -> Unit,
 )
 
-/** One [action], such as "Remove from calendar", after an optional [note] that says why it is there. */
+/** One [action], such as Remove. A [note] that says why it is there takes the title's place. */
 @Immutable
 public class InviteStep(
     public val action: UiAction,

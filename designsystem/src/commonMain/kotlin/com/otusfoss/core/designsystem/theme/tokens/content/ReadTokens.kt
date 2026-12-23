@@ -16,70 +16,55 @@ public object ReadTokens {
     /** The closed attachment strip, and the header of the opened one. */
     public val attachmentHeight: Dp = 52.dp
 
-    /** The "Also in" strip, and its wider inset, since its text has no avatar or icon before it. */
-    public val slimHeight: Dp = 48.dp
-    public val slimStart: Dp = 24.dp
-
-    /** A strip's avatar, its title, and the small line under it. */
-    public val stripAvatarSize: Dp = 32.dp
+    /** The small second line of a file or mail row. */
     public val detailSize: TextUnit = TypeScale.detail
 
-    /** Between the dots and the position text under a strip's title. */
-    public val dotsGap: Dp = 8.dp
+    /** The folder names beside other text. */
+    public val hintSize: TextUnit = 15.sp
 
-    /** The shipment card steps its text down a size before it drops the weekday. */
-    internal val shipmentRegularWidth: Dp = 368.dp
-    internal val shipmentWeekdayWidth: Dp = 336.dp
+    /** Between a parcel update and its date. */
+    internal val dotsGap: Dp = 8.dp
+
     internal val shipmentCopySize: Dp = 14.dp
 
     /** The earlier updates of a parcel the card lists before it folds the rest into one row. */
     internal const val SHIPMENT_UPDATE_ROWS: Int = 3
     internal val shipmentUpdateHeight: Dp = 32.dp
-    internal val shipmentUpdateGap: Dp = 4.dp
 
-    /** The pill that shows the dots during a swipe while the strips are hidden. */
-    public val turnPillHeight: Dp = 28.dp
-    public val turnPillInset: Dp = 12.dp
-
-    /** The grown thread list: its header, its rows, their avatar, and the row text. */
-    public val listHeaderHeight: Dp = 56.dp
-    public val listAvatarSize: Dp = 26.dp
-    public val previewSize: TextUnit = 14.sp
-    public val dateSize: TextUnit = 13.sp
-
-    /** The tallest the grown thread list gets, header included, before its rows scroll. */
-    public val threadListMaxHeight: Dp = 360.dp
-
-    /** The folder names in a strip, and the gap between a glyph and its name. */
-    public val hintSize: TextUnit = 15.sp
-
-    /** The closed attachment strip's overlapping thumbnails. */
-    public val thumbSize: Dp = 28.dp
-    public val thumbOverlap: Dp = 8.dp
-    public val thumbRing: Dp = 2.dp
-    public val thumbIconSize: Dp = 16.dp
-    public const val THUMB_LIMIT: Int = 3
-
-    /** The closed attachment summary. */
-    public val summarySize: TextUnit = 14.sp
+    /** A row of the message history, which fits two lines of text. */
+    public val historyRowHeight: Dp = 56.dp
 
     /** A file row in the opened attachment strip, and its thumbnail tile. */
     public val fileRowHeight: Dp = 60.dp
     public val fileTileSize: Dp = 40.dp
 
-    /** The tallest the opened attachment rows get before they scroll. */
-    public val openStripMaxHeight: Dp = 320.dp
-
     /**
-     * The remote images banner, its text, and its button. It is a pill like the strips it lines up
-     * with, so its corners stay concentric with its pill buttons, which sit [bannerEnd] in.
+     * A line about the mail above its text: its height, the corner and inset of the surface it sits
+     * on, and its text. A button at its end sits [lineEnd] in, so its corners stay concentric with the
+     * surface's.
      */
-    public val bannerHeight: Dp = 48.dp
-    public val bannerRadius: Dp = bannerHeight / 2
-    public val bannerStart: Dp = 16.dp
-    public val bannerEnd: Dp = 6.dp
+    public val lineHeight: Dp = 48.dp
+    public val lineRadius: Dp = lineHeight / 2
+    public val lineStart: Dp = 16.dp
+    public val lineEnd: Dp = 6.dp
+    public val lineGap: Dp = 12.dp
+    public val lineTextSize: TextUnit = 14.sp
+    public val lineButtonHeight: Dp = 36.dp
+
+    /** The text of a banner above a list, which shares the size and insets of a line. */
     public val bannerTextSize: TextUnit = 13.sp
-    public val bannerButtonHeight: Dp = 36.dp
+
+    /** Of a line's title and of a detail under it: two fit the height of a line at the normal text size. */
+    internal val lineTextHeight: TextUnit = 18.sp
+
+    /** The narrowest line, at normal text size, whose text and button always share a row. */
+    internal val lineBesideWidth: Dp = 260.dp
+
+    /** The widest a line's detail gets, so its title keeps most of the room. */
+    internal val lineDetailMaxWidth: Dp = 180.dp
+
+    /** From an opened file row's save target to the surface's end, which puts its symbol under the chevron. */
+    internal val lineSaveEnd: Dp = 4.dp
 
     /** The quote fold: its start border, the inset after it, and its text. */
     public val quoteBorder: Dp = 2.dp

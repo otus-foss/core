@@ -29,7 +29,8 @@ import kotlin.time.Duration.Companion.seconds
  * A [sandboxedHtml] [document] and whether it may load remote content, so its view can match it.
  * With [localImages], it shows remote images from the device, and [imageAddresses] holds the remote
  * address of each image it loads under its render key's image addresses, by index. [linkTexts]
- * holds what each of its marked links shows, by index; see [withLinkMarks].
+ * holds what each of its marked links shows, by index; see [withLinkMarks]. Its text starts
+ * [topSpacer] dp down, also once it zoomed out to fit.
  */
 internal data class SandboxedPage(
     val document: String,
@@ -37,6 +38,7 @@ internal data class SandboxedPage(
     val localImages: Boolean = false,
     val imageAddresses: List<String> = emptyList(),
     val linkTexts: List<String?> = emptyList(),
+    val topSpacer: Int = 0,
 )
 
 /**
@@ -131,7 +133,14 @@ internal fun sandboxedPage(
             spacer(parts.spacers.top, width) +
             body +
             spacer(parts.spacers.bottom, width)
-    return SandboxedPage(page, remote, shown != null, shown?.addresses.orEmpty(), links.texts)
+    return SandboxedPage(
+        page,
+        remote,
+        shown != null,
+        shown?.addresses.orEmpty(),
+        links.texts,
+        topSpacer = parts.spacers.top,
+    )
 }
 
 /**

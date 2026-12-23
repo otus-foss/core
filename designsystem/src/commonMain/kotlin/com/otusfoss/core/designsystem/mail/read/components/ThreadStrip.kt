@@ -19,10 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_unfold_more
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.people.components.AvatarStack
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
@@ -135,11 +137,15 @@ private fun StripLine(
     )
 }
 
-/** A message in the thread sheet: avatar, sender, date, and one line of its text. */
+/**
+ * A message in a list of a thread: avatar, sender, date, and one line of its text, which fades out. The
+ * [current] one's name is semibold.
+ */
 @Composable
 public fun ThreadMessageRow(
     entry: ThreadEntry,
     modifier: Modifier = Modifier,
+    current: Boolean = false,
 ) {
     Row(
         modifier.fillMaxWidth().padding(
@@ -152,23 +158,16 @@ public fun ThreadMessageRow(
         PersonAvatar(entry.avatar, ThreadTokens.sheetAvatarSize)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                FadingText(
                     entry.name,
                     Modifier.weight(1f),
-                    style = panelTextStyle(),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    OtusColors.text1,
+                    ThreadTokens.nameSize,
+                    if (current) FontWeight.SemiBold else FontWeight.Normal,
                 )
                 Text(entry.date, style = panelTextStyle(), color = OtusColors.text3, fontSize = ThreadTokens.detailSize)
             }
-            Text(
-                entry.preview,
-                style = panelTextStyle(),
-                color = OtusColors.text2,
-                fontSize = ThreadTokens.nameSize,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            FadingText(entry.preview, Modifier, OtusColors.text2, ThreadTokens.nameSize)
         }
     }
 }
