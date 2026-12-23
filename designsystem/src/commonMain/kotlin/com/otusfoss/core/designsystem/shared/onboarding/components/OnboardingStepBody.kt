@@ -1,8 +1,10 @@
 package com.otusfoss.core.designsystem.shared.onboarding.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -19,7 +21,8 @@ import com.otusfoss.core.designsystem.theme.tokens.onboarding.OnboardingTokens
 
 /**
  * One step inside an [OnboardingFrame]: a large [title], the scrolling [content], and the [footer]
- * with the step's button, which stays at the bottom.
+ * with the step's button, which stays at the bottom. In a window too short for both, such as a phone
+ * on its side with the keyboard up, the footer follows the content and scrolls with it.
  */
 @Composable
 public fun ColumnScope.OnboardingStepBody(
@@ -27,13 +30,24 @@ public fun ColumnScope.OnboardingStepBody(
     footer: @Composable ColumnScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = PageTokens.rowGap),
-        verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
-    ) {
-        StepTitle(title)
-        content()
+    BoxWithConstraints(Modifier.weight(1f)) {
+        val pinned = maxHeight >= OnboardingTokens.pinnedFooterFrom
+        Column(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = PageTokens.rowGap),
+                verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
+            ) {
+                StepTitle(title)
+                content()
+                if (!pinned) StepFooter(footer)
+            }
+            if (pinned) StepFooter(footer)
+        }
     }
+}
+
+@Composable
+private fun StepFooter(footer: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(top = PageTokens.rowGap),
         verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),

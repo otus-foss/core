@@ -32,6 +32,8 @@ More modules follow as code moves out of the apps. See
 - [Mail design foundations](suite/mail-design.md): the palette and Figma reference used by both apps.
 - [JMAP features in Otus](suite/jmap-features.md): which capabilities and methods the apps use,
   build, plan, or leave out. Read it before designing a screen or setting.
+- [Server compatibility](suite/server-compatibility.md): what was tested against which JMAP
+  server.
 - [Roadmap](https://github.com/otus-foss/mail/issues/9): the v1 JMAP suite and v2 protocol plan.
 
 ## Libraries
