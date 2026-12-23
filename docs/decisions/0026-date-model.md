@@ -8,7 +8,7 @@ part, and the line in mail#28 that leaves one out of the first version.
 
 ## Problem
 
-Decision 0023 lets a date show only beside words the finder knows. That works for companies, which
+Decision 0025 lets a date show only beside words the finder knows. That works for companies, which
 write alike: on mail nobody tuned it for, the finder read 58 of 70 dates. In mail from people it
 read 6 of 30, because people write a date into any sentence. More phrases would not close that gap.
 Each one catches a few mails and adds a way to be wrong.
@@ -29,7 +29,7 @@ A wrong date is still worse than none, and mail still must not leave the device.
    with.
 4. **The rules go first.** The model gets only mail in which the finder found nothing, and none from
    mailing lists, unverified senders, or with booking data. Its answer stands in for the known phrase
-   of decision 0023, point 2. A day must still read only one way, and points 3 to 8 hold for its
+   of decision 0025, point 2. A day must still read only one way, and points 3 to 8 hold for its
    dates too. One thing differs: in a conversation, a date the user set stays when the model finds
    another in a newer mail.
 5. **Nobody waits for it.** It runs in quiet moments while the app is on screen, never while a mail
