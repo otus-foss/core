@@ -33,7 +33,17 @@ public data class OtusPalette(
     public val selectedFill: Color
         get() = bgLight
 
+    /**
+     * The outline of the control panel and the action bar. They stand out from the page by their
+     * color, so it is `bgDark` too, except in a theme whose surfaces look like its page, such as Black.
+     */
+    public val surfaceEdge: Color
+        get() = if (contrast(bgDark, bgRegular) < VISIBLE_SURFACE) strokeBgDark else bgDark
+
     public companion object {
+        /** The least contrast at which a surface stands out from the page without an outline. */
+        private const val VISIBLE_SURFACE = 1.05f
+
         public val Otus: OtusPalette =
             OtusPalette(
                 accentLight = Color(0xFF7099C4),

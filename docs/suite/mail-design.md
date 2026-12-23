@@ -121,7 +121,7 @@ decisions, not verified Figma values, and no Figma frame for the bar has been in
 | Property | Value |
 | --- | --- |
 | Gap between group and shell | 8 dp |
-| Corner radius | 30 dp, the same as the control panel's bottom corners |
+| Corner radius | 30 dp |
 | Group horizontal padding | 7 dp |
 | Gap between secondary slots | 2 dp |
 | Symbol size | 24 dp |
@@ -130,14 +130,20 @@ decisions, not verified Figma values, and no Figma frame for the bar has been in
 | Token size | 36 dp |
 | Gap after the token | 10 dp |
 | Avatar and count overlap | 12 dp |
+| Overlap of two avatars | 6 dp |
 | Ring around the count | 2 dp |
 | Date token radius | 14 dp |
 | Title text | 18 sp |
 | Subtitle text | 14 sp |
 
-The group and shell use `bg-dark` with a `stroke-bg-dark` border. The primary action is
-`accent-dark` with an `accent-regular` border, and a disabled one is `bg-dark` with a `stroke-bg-dark` border. Selected list rows
-use an `accent-dark` tint. The palette is unchanged.
+The main button with a context is a neutral shell with a colored round end. It shows a token on the
+left (a person, two people, a number, or a date), the action in bold, and one small line under it that
+says who, how many, or when. Without a context the whole button is colored.
+
+The group and shell use `bg-dark`, with an outline only in themes that need one; see
+[panel and bar surfaces](../designsystem.md#panel-and-bar-surfaces). The primary action is
+`accent-dark` without a border. While it is disabled it has no fill, so the button is gray. Text that
+does not fit fades out. Selected list rows use an `accent-dark` tint. The palette is unchanged.
 
 ## Selected states
 

@@ -1,26 +1,18 @@
 package com.otusfoss.core.designsystem.shared.actionbar.components
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Transition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -36,21 +28,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.shared.controls.elements.RollingWords
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
-import com.otusfoss.core.designsystem.shared.controls.elements.textEnterSpec
-import com.otusfoss.core.designsystem.shared.controls.elements.textExitSpec
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import kotlin.math.roundToInt
 
@@ -86,8 +72,8 @@ internal fun PrimaryShell(
             .background(OtusColors.bgDark, shape)
             .primaryButton(primary, context, menu, shape),
     ) {
-        // Drawn before the action, so the action's accent border covers it where the two meet.
-        Box(Modifier.matchParentSize().strokeBorder(Sizes.borderWidth, OtusColors.strokeBgDark, shape))
+        // Drawn before the action, so the colored end covers a theme's outline where the two meet.
+        Box(Modifier.matchParentSize().raisedSurface(shape))
         CompositionLocalProvider(
             LocalContentColor provides if (primary.action.enabled) OtusColors.text1 else OtusColors.text3,
         ) {
@@ -187,7 +173,10 @@ private fun rememberCollapse(
     return animation
 }
 
-/** The filled action, at the shell's end; [modifier] sets its width. */
+/**
+ * The filled action, at the shell's end; [modifier] sets its width. A disabled one has no fill, so
+ * the gray shell shows through.
+ */
 @Composable
 private fun Action(
     primary: BarAction,
@@ -201,13 +190,7 @@ private fun Action(
                 .align(Alignment.CenterEnd)
                 .fillMaxHeight()
                 .fillMaxWidth()
-                .background(if (primary.action.enabled) OtusColors.accentDark else OtusColors.bgDark, shape)
-                // A disabled action loses its accent entirely, so it reads as part of the shell.
-                .strokeBorder(
-                    Sizes.borderWidth,
-                    if (primary.action.enabled) OtusColors.accentRegular else OtusColors.strokeBgDark,
-                    shape,
-                ),
+                .background(if (primary.action.enabled) OtusColors.accentDark else Color.Transparent, shape),
         ) {
             Box(
                 Modifier.align(Alignment.CenterEnd).width(ActionBarTokens.collapsedActionWidth).fillMaxHeight(),
@@ -248,52 +231,3 @@ private fun Modifier.heightFollowing(progress: () -> Float): Modifier =
         val height = (placeable.height * progress()).roundToInt()
         layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
     }
-
-@Composable
-private fun ContextContent(
-    title: String,
-    context: BarContext,
-    subtitleColor: Color,
-    modifier: Modifier,
-) {
-    Row(
-        modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(ActionBarTokens.tokenGap),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val motionScale = LocalMotionScale.current
-        AnimatedContent(
-            context.token,
-            contentKey = { it.key },
-            transitionSpec = { crossfade(motionScale) },
-            label = "Bar token",
-        ) { BarTokenView(it) }
-        Column {
-            val lead = context.lead
-            if (lead == null) {
-                FadingText(title, ActionBarTokens.titleSize, FontWeight.SemiBold, LocalContentColor.current)
-                FadingText(context.subtitle, ActionBarTokens.subtitleSize, FontWeight.Normal, subtitleColor)
-            } else {
-                FadingText(lead, ActionBarTokens.subtitleSize, FontWeight.Normal, subtitleColor)
-                FadingText(context.subtitle, ActionBarTokens.titleSize, FontWeight.Normal, LocalContentColor.current)
-            }
-        }
-    }
-}
-
-/** Crossfades between texts with the [com.otusfoss.core.designsystem.shared.controls.elements.AnimatedText] timings. */
-@Composable
-private fun FadingText(
-    text: String,
-    size: TextUnit,
-    weight: FontWeight,
-    color: Color,
-) {
-    val motionScale = LocalMotionScale.current
-    AnimatedContent(text, transitionSpec = { crossfade(motionScale) }, label = "Bar text") {
-        Text(it, color = color, fontSize = size, fontWeight = weight, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-private fun crossfade(motionScale: Float) =
-    fadeIn(textEnterSpec(motionScale)) togetherWith fadeOut(textExitSpec(motionScale))

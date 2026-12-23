@@ -20,7 +20,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
@@ -44,7 +44,7 @@ public fun BarNotice(
     Row(
         modifier
             .fillMaxWidth()
-            .darkSurface(SmoothCornerShape(ActionBarTokens.radius))
+            .raisedSurface(SmoothCornerShape(ActionBarTokens.radius))
             .padding(start = ActionBarTokens.contextInset, end = buttonInset),
         horizontalArrangement = Arrangement.spacedBy(ActionBarTokens.tokenGap),
         verticalAlignment = Alignment.CenterVertically,

@@ -45,7 +45,7 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -95,7 +95,7 @@ internal fun TabGroup(
         modifier
             .heightIn(min = ActionBarTokens.height)
             .clip(shape)
-            .darkSurface(shape),
+            .raisedSurface(shape),
         contentAlignment = Alignment.CenterStart,
     ) {
         val position =

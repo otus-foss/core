@@ -169,7 +169,7 @@ private fun SketchBar(palette: OtusPalette) {
             Modifier
                 .fillMaxHeight()
                 .background(palette.bgDark, CircleShape)
-                .strokeBorder(Sizes.borderWidth, palette.strokeBgDark, CircleShape)
+                .strokeBorder(Sizes.borderWidth, palette.surfaceEdge, CircleShape)
                 .padding(horizontal = ThemeTokens.previewBarPadding),
             horizontalArrangement = Arrangement.spacedBy(ThemeTokens.previewBarPadding),
             verticalAlignment = Alignment.CenterVertically,
@@ -182,7 +182,6 @@ private fun SketchBar(palette: OtusPalette) {
                 .weight(1f)
                 .fillMaxHeight()
                 .background(palette.accentDark, CircleShape)
-                .strokeBorder(Sizes.borderWidth, palette.accentRegular, CircleShape)
                 .padding(horizontal = ThemeTokens.previewBarPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
