@@ -50,7 +50,7 @@ internal fun DatePickerDialog(
                         .fillMaxWidth()
                         .height(pickerHeight),
                     SmoothCornerShape(topStart = SheetTokens.radius, topEnd = SheetTokens.radius),
-                    content,
+                    content = content,
                 )
             }
         }

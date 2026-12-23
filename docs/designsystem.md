@@ -183,7 +183,8 @@ When two components do the same job, keep one and give it the parameter the othe
 parameter only when a caller needs it.
 
 - **Sheet or popup.** Tasks and choices open a sheet. A popup is only for a warning or an
-  irreversible confirmation (`ConfirmDialog`, `Confirmation`).
+  irreversible confirmation (`ConfirmDialog`, `Confirmation`). Its two buttons are a `ButtonPair`: equally
+  wide, with the way forward in the accent.
 - **Sheets.** `SheetFrame` is the one sheet chrome: a grab handle over a centered title, with the word
   that finishes the sheet at the end, such as Done, Save, or Add 2, in the accent. A sheet has no ✕. One
   whose answer is a pair of buttons, such as a warning, passes `done = null`. `ListSheet` adds a search slot and Clear for sheets that
