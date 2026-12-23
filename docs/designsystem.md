@@ -28,14 +28,30 @@ or solid border and its own mark; one never queued shows the blocked placeholder
 blocked one links to `onShowRemote`. `shownImageAddresses` gives the addresses the states are
 keyed by, from the same scan the view uses, so an app asks about exactly the images the page
 shows. Only a change of the images' states builds the page again; on Android the new view returns
-to the last scroll position of the same document. A `HtmlQuote` folds under the body
-in a `<details>` element, so it unfolds without scripts; the body is sealed first, so an element
-it leaves open, such as `<style>` or `<a>`, cannot swallow or wrap the fold. `HtmlView` prepares
+to the last scroll position of the same document. The bottom of `insets` is not part of the document,
+so what floats over the message's end can open, close, or grow without building the page. iOS sets
+it as the scroll view's content inset. Android's web view has no inset, so the document keeps 480
+CSS pixels of room under itself, more on a page wider than the view, which zooms out to fit. The
+view is measured taller than its bounds, and clipped, by the part of that room nothing floats in,
+at the scale the page is zoomed to. A document sized to the viewport's height therefore sees the
+taller view. A `HtmlQuote` folds under the body in a `<details>` element, so it unfolds without
+scripts; the body is sealed first, so an element it leaves open, such as `<style>` or `<a>`, cannot
+swallow or wrap the fold. `HtmlView` prepares
 the page on a background thread, and shows nothing in its place until the first page is ready.
 The preparation reads the sender's markup in one linear scan, as a browser tokenizes it, rather
 than with regular expressions that could backtrack, so no message can stall or crash it. Only real
 tags count: an `<img>` or a `color` attribute inside a comment, a style sheet, or an attribute
 value is left alone.
+
+Each link that leaves the page carries a mark of its render at the end of its address, after a `#`,
+since the web view reports a tapped or held link only by its address. `HtmlView` takes the mark off
+and hands over an `HtmlLink`: the address as the browser engine resolved it, and the text the link
+shows. A null text means the scan did not see the link, as in a `<style>` inside an `<svg>`, or that
+a part its inline style or `hidden` attribute hides may show after all, so the caller should treat it
+with care. A hold goes to `onHoldLink` for web links only. Android gives the
+platform's long-press haptic; on iOS the hold replaces WebKit's own menu, whose preview would open
+the link. `LinkSheet` and `LinkWarningSheet` show a link's address with its site in bold.
+
 A page wider than the screen shrinks to fit, down to `MIN_FIT_ZOOM`, and scrolls sideways below that.
 The room `HtmlView` leaves for the header and the bar grows by as much as the page shrinks, so
 both stay clear. Only a table that needs the width or fixed sizes make a page wide: a long word in a

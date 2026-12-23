@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import com.otusfoss.core.designsystem.mail.read.html.HtmlLink
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.HtmlScan
 import com.otusfoss.core.designsystem.mail.read.html.LocalImage
@@ -25,7 +26,9 @@ import kotlinx.coroutines.withContext
 /**
  * Shows an HTML document, such as a message body, and scrolls it inside its own bounds. Scripts
  * never run, and frames, forms, and plugins stay blocked. A tapped web, mail, or phone link goes
- * to [onOpenLink] instead of opening in the view; other links do nothing. Remote images, styles,
+ * to [onOpenLink] instead of opening in the view; other links do nothing. A held web link goes to
+ * [onHoldLink], and holding anything else selects text as usual. Both get the text the link shows
+ * with its address. Remote images, styles,
  * and fonts load only while [loadRemote] is true, and no DNS prefetch or preconnect hint is
  * followed without it, so a message cannot report that it was read.
  * Colors follow the theme the user picked, not the platform's dark mode.
@@ -40,14 +43,16 @@ import kotlinx.coroutines.withContext
  * its size, and tapping one runs [onShowRemote]. A [quote] folds under the body with its author
  * and date and unfolds on a tap, without scripts. The top and bottom of [insets] add room above and
  * under the page, so it can scroll clear of parts that float over the view's edges, such as a
- * header, strips, and an action bar.
+ * header, strips, and an action bar. The bottom one can change, such as when a strip opens or closes,
+ * without loading the page again.
  */
 @Composable
 public fun HtmlView(
     html: String,
     loadRemote: Boolean,
-    onOpenLink: (String) -> Unit,
+    onOpenLink: (HtmlLink) -> Unit,
     modifier: Modifier = Modifier,
+    onHoldLink: (HtmlLink) -> Unit = {},
     onShowRemote: (() -> Unit)? = null,
     quote: HtmlQuote? = null,
     insets: PaddingValues = PaddingValues(),
@@ -57,21 +62,24 @@ public fun HtmlView(
     val callbacks =
         HtmlViewCallbacks(
             rememberUpdatedState(onOpenLink),
+            rememberUpdatedState(onHoldLink),
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
         )
     // The view keeps its place while the first page is built.
     BoxWithConstraints(modifier, propagateMinConstraints = true) {
-        val spacers = insets.spacers(maxWidth)
+        // The room under the page stays out of the document, so what floats there can change without loading it again.
+        val spacers = insets.spacers(maxWidth).copy(bottom = documentRoomBelow)
         rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
-            ?.let { SandboxedWebView(it, html, renderKey, callbacks, Modifier) }
+            ?.let { SandboxedWebView(it, html, renderKey, callbacks, insets, Modifier) }
     }
 }
 
 /**
  * The platform's web view of [page], made by render [renderKey] from [html]. A new page gets a new
  * view, so no page or setting of the last one carries over. It hands taps and requests to the latest
- * [callbacks].
+ * [callbacks]. The page scrolls until its end clears the bottom of [insets], and a change of that bottom
+ * does not load it again.
  */
 @Composable
 internal expect fun SandboxedWebView(
@@ -79,16 +87,23 @@ internal expect fun SandboxedWebView(
     html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
+    insets: PaddingValues,
     modifier: Modifier,
 )
 
+/** The empty space, in CSS pixels, that a document keeps under itself for this platform's [SandboxedWebView]. */
+internal expect val documentRoomBelow: Int
+
 /** [HtmlView]'s latest callbacks, which a web view made for an earlier composition still reaches. */
 internal class HtmlViewCallbacks(
-    private val openLink: State<(String) -> Unit>,
+    private val openLink: State<(HtmlLink) -> Unit>,
+    private val holdLink: State<(HtmlLink) -> Unit>,
     private val showRemote: State<(() -> Unit)?>,
     private val readImage: State<(suspend (String) -> LocalImage?)?>,
 ) {
-    fun openLink(url: String) = openLink.value(url)
+    fun openLink(link: HtmlLink) = openLink.value(link)
+
+    fun holdLink(link: HtmlLink) = holdLink.value(link)
 
     fun showRemote() {
         showRemote.value?.invoke()
@@ -103,8 +118,8 @@ private const val SETTLE_FRAMES = 2
 /**
  * [HtmlView]'s page, built off the main thread since a message can be large, or null until the
  * first one is ready. While a change of an argument rebuilds it, the last page stays. Arguments
- * that change frame after frame, such as [spacers] being measured, give one page, since each page
- * is a new view that loads the document again.
+ * that change frame after frame, such as the room in [spacers] being measured, give one page, since
+ * each page is a new view that loads the document again.
  */
 @Composable
 internal fun rememberSandboxedPage(
