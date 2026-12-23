@@ -19,14 +19,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_attach_file
 import com.otusfoss.core.designsystem.resources.symbol_close
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -42,9 +44,9 @@ import com.otusfoss.core.designsystem.theme.tokens.editing.ComposeTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * A file attached to a message being written: its [name], and a [detail] under it such as its
- * size or "Uploading…". Tapping the chip opens [actions] in a [ContextMenu] under it, such as
- * Retry or Show in message, when there are any; ✕ runs [onRemove].
+ * A file attached to a message being written: its [name], which fades out where it does not fit,
+ * and a [detail] under it such as its size or "Uploading…". Tapping the chip opens [actions] in a
+ * [ContextMenu] under it, such as Retry or Show in message, when there are any; ✕ runs [onRemove].
  */
 @Composable
 public fun AttachmentChip(
@@ -79,7 +81,7 @@ public fun AttachmentChip(
             Symbol(Res.drawable.symbol_attach_file)
         }
         Column(Modifier.weight(1f, fill = false)) {
-            Text(name, style = panelTextStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FadingText(name, Modifier, Color.Unspecified, TextUnit.Unspecified)
             Text(
                 detail,
                 style = panelTextStyle(),
