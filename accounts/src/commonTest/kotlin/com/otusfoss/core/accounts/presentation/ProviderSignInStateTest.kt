@@ -45,13 +45,11 @@ class ProviderSignInStateTest {
      * the one that listens to the browser still runs.
      */
     private suspend fun awaitPage(before: Int) =
-        withTimeout(5.seconds) {
-            while (setup.browser.pages.size == before || scope.coroutineContext.job.children
-                    .count() > 1
-            ) {
-                yield()
-            }
-        }
+        withTimeout(5.seconds) { while (setup.browser.pages.size == before || running() > 1) yield() }
+
+    private fun running() =
+        scope.coroutineContext.job.children
+            .count()
 
     private fun redirect(answer: String) =
         BrowserReturn.Redirected(setup.browser.redirect(answer, issuer = "https://api.fastmail.com"))
