@@ -43,7 +43,7 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 /**
  * A theme to pick: [sketch]'s colors as rings above [title]. The
  * selected card has an accent ring and a check; the card is one radio button.
- * With [actions], a long press opens them in a [HoldMenu], and the selected
+ * With [actions], a long press opens them in a [HoldMenu] that leaves the page undimmed, and the selected
  * card shows a more button that opens them in place of the check.
  */
 @Composable
@@ -57,7 +57,7 @@ public fun ThemeCard(
 ) {
     val shape = SmoothCornerShape(ThemeTokens.cardRadius)
     val interactions = remember { MutableInteractionSource() }
-    HoldMenu(actions, modifier) { openMenu ->
+    HoldMenu(actions, modifier, dimsApp = false) { openMenu ->
         Column(
             Modifier
                 .semantics { this.selected = selected }

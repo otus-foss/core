@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.otusfoss.core.designsystem.shared.overlays.elements.Scrim
+import com.otusfoss.core.designsystem.theme.LocalMenuDim
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -46,7 +47,7 @@ internal fun DialogFrame(
 ) {
     val density = LocalDensity.current
     Dialog(onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        CompositionLocalProvider(LocalDensity provides density) {
+        CompositionLocalProvider(LocalDensity provides density, LocalMenuDim provides null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Scrim("Dismiss $title", visible = 1f, onClick = onDismiss)
                 DialogSurface(title, content)
