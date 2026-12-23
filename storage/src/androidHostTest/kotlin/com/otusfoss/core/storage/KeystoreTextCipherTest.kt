@@ -40,6 +40,28 @@ class KeystoreTextCipherTest {
     }
 
     @Test
+    fun aTextThatDoesNotOpenLeavesTheNextOnesReadable() {
+        val sealed = cipher.seal("secret", "login/Email/1")
+
+        assertNull(cipher.open(sealed, "login/Email/2"))
+        assertEquals("secret", cipher.open(sealed, "login/Email/1"))
+        assertEquals("next", cipher.open(cipher.seal("next", "a"), "a"))
+    }
+
+    @Test
+    fun manyThreadsSealAndOpenAtOnce() {
+        val texts = List(500) { "text $it ".repeat(it) }
+
+        val opened =
+            texts
+                .parallelStream()
+                .map { cipher.open(cipher.seal(it, "context"), "context") }
+                .toList()
+
+        assertEquals<List<String?>>(texts, opened)
+    }
+
+    @Test
     fun theStorageKeyIsMadeOnceAndReadBackWrapped() {
         val preferences = Saved()
         val wrap = XorWrap()
