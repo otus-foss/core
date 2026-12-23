@@ -16,7 +16,7 @@ public object PageTokens {
     public val rowGap: Dp = 8.dp
 
     /** Above a page's large heading, which sets it apart from what comes before. */
-    public val headingGap: Dp = contentInset + rowGap
+    public val headingGap: Dp = 20.dp
     public val captionSize: TextUnit = 14.sp
 
     /** A text link is one touch target tall. */

@@ -193,6 +193,8 @@ parameter only when a caller needs it.
 - **Holding.** `HoldMenu` opens an element's actions where the finger is when it is held.
 - **Previews.** `PreviewOverlay` shows a held row's item over its list, with its actions in a menu.
   A tap on its card opens the item, so nothing inside the card takes taps of its own.
+- **Held rows.** `HeldRow` lifts a flat row off its dimmed page while it is held, with its actions in a
+  menu under it. Its text stays where it is, so give the row the page's side inset.
 - **Dismissing.** Sheets, previews, panel sheets, and toasts close by one `DismissRule`: past a distance or
   faster than a fling.
 - **Chips.** `Chip` is the one selectable chip. Its `ChipStyle` sets how it toggles (`ChipRole`)
@@ -385,10 +387,10 @@ The parts the Calendar screens are built from; see
 - **Words in the bar.** A secondary `BarAction` without a symbol shows its label as a word, such as
   Decline and Maybe beside Accept; `on` marks the chosen one with a pill. When the words leave the
   primary no room for its label, as at large text, the group moves to a row above it.
-- **Events.** `EventRow` is one event of a list, with a bar in its calendar's color, hollow while
-  the event is only proposed. `EventGroup` joins the rows of one day. `HoldMenu` gives a row its
-  actions when it is held; a `TimeGrid` takes them as `blockActions`. `InvitationEntry` is one
-  invitation of a list, with its organizer's avatar.
+- **Events.** `EventRow` is one event of a list, flat on its page, with a bar in its calendar's color,
+  hollow while the event is only proposed. `HeldRow` gives it its actions when it is held; a
+  `TimeGrid` takes them as `blockActions`. `EventGroup` joins cards, such as the people of an event.
+  `InvitationEntry` is one invitation of a list, with its organizer's avatar.
 - **Calendars.** `CalendarChip` names a calendar across the panel's edge: a label, or with
   `onClick` a button that picks another. A `ChoiceSheet` with `PickStyle.Check` picks a calendar or
   its color, each `swatch` as a dot. A calendar's color is a `FolderColor`; draw bars and dots in
@@ -469,7 +471,7 @@ per calendar with events on a day, and whether the selection is filled.
 | `WeekStrip`, `MonthGrid` | One view each. A sideways swipe pages it |
 | `DateRoom` | Week, month, and year as the stops of a control panel, in one drawing that follows the drag |
 | `MonthPill` | The header pill, with a chevron over a `DateRoom` or with arrows over a month on a page. Where the full name has no room it says "Oct 2026" |
-| `MonthCard` | A `MonthGrid` in a card on a page |
+| `MonthCard` | A `MonthGrid` in a card on a page, for a window too short for a month in the panel |
 | `DateSheet` | A sheet that picks one day |
 
 A page puts the room in its control panel like this:
@@ -490,7 +492,13 @@ open room keeps that month by saving `state.stop` and passing it as `startsAt`, 
 from its first frame. A page with its own month swipe turns by the same rule through `pageTurn`.
 
 The room rests under the header row because of `PanelMotion.resting(height)`, and the expansion's
-stops count from that height. A panel without it looks and behaves as before.
+stops count from that height. The grab handle stands at its bottom while the motion has an expansion.
+A panel without it looks and behaves as before.
+
+A page that always shows its month passes `restsAt = DateStop.Month`. The strip then unfolds into the
+month and stays there. Give that panel `PanelMotion(expanded = …).resting(room.motion {}.restingHeight)`
+without an expansion, since it does not grow, and collapse `room.expansion` on the way there.
+
 `rememberPanelExpansion(skips = false)` lets a drag reach every stop, and `startsAt` puts a panel at a
 stop from its first frame, such as a search room a screen comes back to.
 

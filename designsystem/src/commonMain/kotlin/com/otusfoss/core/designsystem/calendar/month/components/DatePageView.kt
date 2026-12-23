@@ -96,7 +96,7 @@ internal class DatePoses(
         val position = stage.position()
         val grid = DateGeometry(density, scene.sizes, width, rtl, stage.side, stage.top, scene.focusRow)
         // Never less than legible months take: what does not fit is scrolled to.
-        val year = with(density) { maxOf(stage.yearHeight?.toPx() ?: height, scene.sizes.year.toPx()) }
+        val year = with(density) { maxOf(stage.yearHeight?.toPx() ?: height, scene.sizes.leastYear.toPx()) }
         return DatePose(
             grid,
             YearGeometry(density, grid, scene.monthIndex, year, scene.sizes.miniTitle),
