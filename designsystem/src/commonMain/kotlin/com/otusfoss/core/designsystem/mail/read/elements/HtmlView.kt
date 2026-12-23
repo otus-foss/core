@@ -1,6 +1,6 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -58,8 +58,6 @@ public fun HtmlView(
     localImages: LocalImages? = null,
 ) {
     val renderKey = remember { newRenderKey() }
-    val page =
-        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, insets, renderKey, localImages?.states)
     val callbacks =
         HtmlViewCallbacks(
             rememberUpdatedState(onOpenLink),
@@ -67,12 +65,12 @@ public fun HtmlView(
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
         )
-    if (page == null) {
-        // The view keeps its place while the first page is built.
-        Box(modifier)
-        return
+    // The view keeps its place while the first page is built.
+    BoxWithConstraints(modifier, propagateMinConstraints = true) {
+        val spacers = insets.spacers(maxWidth)
+        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
+            ?.let { SandboxedWebView(it, html, renderKey, callbacks, Modifier) }
     }
-    SandboxedWebView(page, html, renderKey, callbacks, modifier)
 }
 
 /**
@@ -113,7 +111,7 @@ private const val SETTLE_FRAMES = 2
 /**
  * [HtmlView]'s page, built off the main thread since a message can be large, or null until the
  * first one is ready. While a change of an argument rebuilds it, the last page stays. Arguments
- * that change frame after frame, such as [insets] being measured, give one page, since each page
+ * that change frame after frame, such as [spacers] being measured, give one page, since each page
  * is a new view that loads the document again.
  */
 @Composable
@@ -122,7 +120,7 @@ internal fun rememberSandboxedPage(
     loadRemote: Boolean,
     placeholders: Boolean,
     quote: HtmlQuote?,
-    insets: PaddingValues,
+    spacers: HtmlSpacers,
     key: RenderKey,
     localImages: Map<String, LocalImageState>? = null,
 ): SandboxedPage? {
@@ -134,7 +132,7 @@ internal fun rememberSandboxedPage(
         palette,
         placeholders,
         quote,
-        insets,
+        spacers,
         key,
         localImages,
     ) {
@@ -143,7 +141,6 @@ internal fun rememberSandboxedPage(
         repeat(SETTLE_FRAMES) { withFrameNanos {} }
         value =
             withContext(Dispatchers.Default) {
-                val spacers = insets.spacers()
                 sandboxedPage(html, loadRemote, palette, key, PageParts(placeholders, quote, spacers, localImages))
             }
     }

@@ -8,12 +8,14 @@ package com.otusfoss.core.designsystem.mail.read.html
 internal fun scanHtml(html: String): HtmlScan = HtmlScanner(html).scan()
 
 /**
- * What [scanHtml] found: the [tags] in order, the [rawTexts] they enclose, and where the
- * [comments] are, along with the other markup that a browser reads as one. Markup cut off at the
- * end starts at [keep], and [tail] closes a comment or raw text element left open there.
+ * What [scanHtml] found: the [tags] in order, the ranges of [text] between them, the [rawTexts]
+ * they enclose, and where the [comments] are, along with the other markup that a browser reads as
+ * one. Markup cut off at the end starts at [keep], and [tail] closes a comment or raw text element
+ * left open there.
  */
 internal class HtmlScan(
     val tags: List<HtmlTag>,
+    val text: List<IntRange>,
     val rawTexts: List<HtmlRawText>,
     val comments: List<IntRange>,
     val keep: Int,
@@ -96,6 +98,7 @@ private class HtmlScanner(
     private val html: String,
 ) {
     private val tags = mutableListOf<HtmlTag>()
+    private val text = mutableListOf<IntRange>()
     private val rawTexts = mutableListOf<HtmlRawText>()
     private val comments = mutableListOf<IntRange>()
     private var keep = html.length
@@ -104,13 +107,14 @@ private class HtmlScanner(
     fun scan(): HtmlScan {
         var index: Int? = 0
         while (index != null) index = next(index)
-        return HtmlScan(tags, rawTexts, comments, keep, tail)
+        return HtmlScan(tags, text, rawTexts, comments, keep, tail)
     }
 
     /** Scans the markup from [from], and returns where to go on, or null at the end. */
     private fun next(from: Int): Int? {
         val start = html.indexOf('<', from)
         val kind = html.getOrNull(start + 1)
+        text += from until if (start < 0) html.length else start
         return when {
             start < 0 -> null
 
