@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 
 /** A [surface], a page's by default, [width] wide, for pictures of parts that sit on it. */
@@ -31,6 +32,7 @@ internal fun OnPage(
     CompositionLocalProvider(
         LocalDensity provides Density(density, textScale),
         LocalLayoutDirection provides direction,
+        LocalOnSurface provides (surface != OtusColors.bgRegular),
     ) {
         Column(
             Modifier.width(width).background(surface).padding(vertical = 8.dp),
