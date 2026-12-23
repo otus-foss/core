@@ -54,7 +54,6 @@ import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.toPath
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
-import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -63,9 +62,12 @@ import kotlin.math.roundToInt
 /**
  * The control panel unfolded into a surface for a task, such as filters or the account switcher.
  * It grows down from the panel's [collapsedHeight] on the same full-bleed surface over a scrim,
- * with a grab handle at its bottom. Place it where the control panel sits; [modifier] sets the
- * room it may fill. While [open] it handles system back; back, a tap on the scrim, and an upward
- * swipe call [onDismiss]. The [header], usually a [PanelSheetHeader] in the panel's own header
+ * with a grab handle at its bottom. Place it where the control panel sits, inside the content of an
+ * [ActionBarHost][com.otusfoss.core.designsystem.shared.actionbar.components.ActionBarHost], so the
+ * page's bar stays bright above the scrim; [modifier] sets the room it may fill.
+ *
+ * While [open] it handles system back; back, a tap on the scrim, and an upward swipe call
+ * [onDismiss]. The [header], usually a [PanelSheetHeader] in the panel's own header
  * row, stays in place and fades in over the panel's; the [content] below it fades in while it
  * slides down.
  */
@@ -94,8 +96,7 @@ public fun PanelSheet(
         Box(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = progress }
-                .background(OtusColors.scrim.copy(alpha = SheetTokens.SCRIM_ALPHA))
+                .panelDim { progress }
                 .pointerInput(onDismiss) { detectTapGestures { onDismiss() } },
         )
         SheetSurface(progress, collapsedHeight, onDismiss, modifier) {
@@ -227,7 +228,7 @@ private class SheetLift(
 
 /**
  * The control panel's full-bleed surface on any shape that grows from it: square at the top and
- * sides, rounded at the bottom corners, and stroked along the bottom edge only.
+ * sides, rounded at the bottom corners, and outlined along the bottom edge only.
  */
 internal fun Modifier.panelEdge(): Modifier =
     clip(PanelTokens.bottomShape).drawBehind {
@@ -238,7 +239,7 @@ internal fun Modifier.panelEdge(): Modifier =
         clipRect {
             drawPath(
                 PanelTokens.bottomShape.toPath(edge, layoutDirection, this),
-                OtusColors.strokeBgDark,
+                OtusColors.surfaceEdge,
                 style = Stroke(border),
             )
         }

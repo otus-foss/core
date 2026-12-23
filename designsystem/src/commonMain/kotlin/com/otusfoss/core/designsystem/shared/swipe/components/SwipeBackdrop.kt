@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.theme.OnAccent
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.Motion
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
@@ -66,15 +67,15 @@ internal fun SwipeBackdrop(
             horizontalArrangement = Arrangement.spacedBy(SwipeTokens.gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (!fromStart) Text(action.action.label, color = OtusColors.text1, maxLines = 1)
+            if (!fromStart) Text(action.action.label, color = OtusColors.onAccent, maxLines = 1)
             Box(
                 Modifier.graphicsLayer {
                     scaleX = scale
                     scaleY = scale
                     translationX = shift
                 },
-            ) { Symbol(action.symbol) }
-            if (fromStart) Text(action.action.label, color = OtusColors.text1, maxLines = 1)
+            ) { OnAccent { Symbol(action.symbol) } }
+            if (fromStart) Text(action.action.label, color = OtusColors.onAccent, maxLines = 1)
         }
     }
 }

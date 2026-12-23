@@ -41,7 +41,7 @@ public data class ThemeChoice(
     public val shades: AccentShades
         get() {
             val derived =
-                accentShades(
+                origin.accentShades(
                     accent,
                     color(ThemeColor.Page),
                     color(ThemeColor.Raised),

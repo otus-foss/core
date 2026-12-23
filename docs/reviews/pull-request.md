@@ -79,7 +79,8 @@ Missing roadmap work is not a regression unless the PR promises or depends on it
 ## Validate and finish
 
 - Run validation according to the shared guide and selected mode at the frozen revisions. Mail
-  builds against Core's source: the Core branch with the PR's branch name, else `main`.
+  builds against Core's source: the Core branch with the PR's branch name, else the one named after
+  the PR's base, else `main`.
 - Map CI results to the tested head or synthetic merge SHA and effective Core SHA. Check whether
   later commits arrived after the one-time CI run. Report disabled/missing platform checks.
 - Re-read the diff and candidate findings after validation. Recheck PR heads and bases. If they

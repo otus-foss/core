@@ -39,6 +39,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.overlays.elements.AtPoint
+import com.otusfoss.core.designsystem.theme.DimsApp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -50,22 +51,23 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * A small menu of [actions] that opens at [at], a point inside the element it is called from, such
- * as where the user long-pressed. It leaves the screen behind it as it is. It flips above or to the
+ * as where the user long-pressed. The app dims behind it when it [dimsApp]. It flips above or to the
  * left of the point when it would not fit, and a tap outside it or Back runs [onDismiss].
  */
 @Composable
 internal fun ContextMenu(
     actions: List<UiAction>,
     at: Offset,
+    dimsApp: Boolean = true,
     onDismiss: () -> Unit,
 ) {
     val edge = with(LocalDensity.current) { MenuTokens.edge.roundToPx() }
-    ContextMenu(actions, remember(at, edge) { AtPoint(at.round(), edge) }, onDismiss)
+    ContextMenu(actions, remember(at, edge) { AtPoint(at.round(), edge) }, onDismiss, dimsApp = dimsApp)
 }
 
 /**
  * A [ContextMenu] at [position]; its rows scroll once it reaches [MenuTokens.dropdownMaxHeight].
- * It unrolls as it opens while [unrolls] is true.
+ * It unrolls as it opens while [unrolls] is true, and the app dims behind it when it [dimsApp].
  */
 @Composable
 internal fun ContextMenu(
@@ -73,7 +75,9 @@ internal fun ContextMenu(
     position: PopupPositionProvider,
     onDismiss: () -> Unit,
     unrolls: Boolean = true,
+    dimsApp: Boolean = true,
 ) {
+    if (dimsApp) DimsApp()
     MenuPopup(position, onDismiss, unrolls = unrolls) { MenuRows(actions, onDismiss, Modifier.menuSurface()) }
 }
 

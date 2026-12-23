@@ -40,7 +40,7 @@ public fun ThemePhonePanel(
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = expansion::collapse)
                 .phoneSides(palette)
                 .background(palette.bgDark, PanelTokens.bottomShape)
-                .edge(PanelTokens.bottomShape, palette.strokeBgDark, sides = false),
+                .edge(PanelTokens.bottomShape, palette.surfaceEdge, sides = false),
             contentAlignment = Alignment.BottomStart,
         ) {
             PhonePicture(Modifier.padding(ThemeTokens.previewPadding)) { content() }

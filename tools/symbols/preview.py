@@ -12,7 +12,7 @@ import sys
 from glyph import BACK_ALPHA, build, path
 from glyphs import load
 
-THEMES = (("#161617", "#EBECED"), ("#F1F1F2", "#1B1B1C"))
+THEMES = (("#0E0E10", "#F4F4F5"), ("#FFFFFF", "#17171A"))
 CSS = (
     "<style>body{margin:0}.box{border-radius:12px;padding:16px;margin-bottom:12px}"
     "svg{fill:currentColor}.g{display:grid;gap:12px 4px;"

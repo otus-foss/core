@@ -36,6 +36,9 @@ internal object CornerTokens {
     /** The control panel at the top of a page, and the filter panel that grows out of it. */
     val panel: Dp = 16.dp
 
+    /** The lower corners of the control panel, which runs across the whole page. */
+    val page: Dp = 26.dp
+
     /** Rows and cards inside pages, menus, and sheets, and sidebar entries. */
     val row: Dp = 18.dp
 

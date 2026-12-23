@@ -217,12 +217,8 @@ public fun CompactSendButton(
             Modifier.fillMaxSize().controlPressFeedback(interactions, shape),
             shape = shape,
             color = if (enabled) OtusColors.accentDark else OtusColors.bgDark,
-            contentColor = if (enabled) OtusColors.text1 else OtusColors.text3,
-            border =
-                BorderStroke(
-                    Sizes.borderWidth,
-                    if (enabled) OtusColors.accentRegular else OtusColors.strokeBgDark,
-                ),
+            contentColor = if (enabled) OtusColors.onAccent else OtusColors.text3,
+            border = if (enabled) null else BorderStroke(Sizes.borderWidth, OtusColors.strokeBgDark),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Symbol(icon, mirrorInRtl = true, size = ActionBarTokens.symbolSize)

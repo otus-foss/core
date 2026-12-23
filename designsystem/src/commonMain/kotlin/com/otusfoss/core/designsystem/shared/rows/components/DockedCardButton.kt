@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -40,7 +41,7 @@ public fun DockedCardButton(
             .padding(horizontal = SheetTokens.inset, vertical = Spacing.iconGap),
         contentAlignment = Alignment.Center,
     ) {
-        val color = if (enabled) OtusColors.text1 else OtusColors.text3
+        val color = if (enabled) LocalContentColor.current else OtusColors.text3
         Text(label, style = panelTextStyle(), color = color, textAlign = TextAlign.Center)
     }
 }

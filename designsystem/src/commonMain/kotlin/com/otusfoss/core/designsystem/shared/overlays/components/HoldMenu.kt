@@ -13,12 +13,14 @@ import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 /**
  * Opens [actions] in a [ContextMenu] where the finger is when [content] is held. [content] gives
  * the `onHold` it gets to its own long press, or to a button that does the same; it is null without
- * [actions], so an element with nothing to offer does not answer to a hold.
+ * [actions], so an element with nothing to offer does not answer to a hold. The app dims behind the
+ * menu unless [dimsApp] is false, for a page whose own colors the user is judging.
  */
 @Composable
 public fun HoldMenu(
     actions: List<UiAction>,
     modifier: Modifier = Modifier,
+    dimsApp: Boolean = true,
     content: @Composable (onHold: (() -> Unit)?) -> Unit,
 ) {
     var press by remember { mutableStateOf(Offset.Zero) }
@@ -26,6 +28,6 @@ public fun HoldMenu(
     // The menu opens in this box, which has no padding, so a press point maps onto it directly.
     Box(modifier.onPressDown { press = it }) {
         content({ menuAt = press }.takeIf { actions.isNotEmpty() })
-        menuAt?.let { at -> ContextMenu(actions, at) { menuAt = null } }
+        menuAt?.let { at -> ContextMenu(actions, at, dimsApp) { menuAt = null } }
     }
 }

@@ -152,6 +152,23 @@ down for that, and code that draws its own rounded rectangles caps the radius it
 | `row` | 18 dp | Rows and cards inside pages, menus, and sheets |
 | `large` | 20 dp | Nudge cards |
 | `surface` | 22 dp | Menus, dropdowns, and the top corners of sheets and dialogs |
+| `page` | 26 dp | The lower corners of the control panel |
+
+Where a pill cuts into the control panel's edge, the points left between them round by
+`PanelTokens.tipRadius`, 6 dp.
+
+## Panel and bar surfaces
+
+The control panel and the action bar are `bgDark` and have no outline: their color sets them apart
+from the page. A theme whose surface looks like its page, such as Black, gets one, because
+`OtusPalette.surfaceEdge` is `strokeBgDark` while the two have less than 1.05:1 contrast. Draw such a
+surface with `Modifier.raisedSurface`.
+
+An open control panel dims the page and leaves the action bar bright and usable. `PanelScrim` and
+`PanelSheet` do this when they sit inside the content of an `ActionBarHost`. An open `ContextMenu` or
+`OptionsMenu`, or the bar's own menu, dims the whole app with the bar. `OtusTheme` draws that dim, so it
+fades out after the menu has gone. Cards that open over the page dim the bar too. A theme card's menu
+is the exception: it leaves the page undimmed, as ADR 0014 says.
 
 ## One component per job
 
