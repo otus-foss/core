@@ -15,6 +15,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +36,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.ToggleSwitch
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoText
 import com.otusfoss.core.designsystem.shared.feedback.components.InfoTip
+import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.designsystem.shared.rows.components.topHairline
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -183,13 +185,38 @@ private fun SettingRowLayout(
         val content = if (LocalSettingsEnabled.current) LocalContentColor.current else OtusColors.text3
         CompositionLocalProvider(LocalContentColor provides content) {
             leading?.invoke()
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap)) {
+            Column(Modifier.weight(1f)) {
                 SettingTitle(title, compact)
-                if (description != null) SettingDescription(description, fadesDescription)
+                SettingDescription(description, fadesDescription)
             }
             // The row pads its content, so the control may only claim the height inside that padding.
             val inner = Sizes.compactRowHeight - SettingTokens.compactRowPadding * 2
             if (compact) Box(Modifier.overlapHeight(inner)) { trailing() } else trailing()
+        }
+    }
+}
+
+/**
+ * The row's [text], whose space opens and closes when it appears or goes, still showing the last one.
+ * One that [fades] stays on one line and fades out where it does not fit.
+ */
+@Composable
+private fun SettingDescription(
+    text: String?,
+    fades: Boolean,
+) {
+    var last by remember { mutableStateOf(text) }
+    SideEffect { if (text != null) last = text }
+    Collapsible(text != null) {
+        val shown = text ?: last.orEmpty()
+        val place = Modifier.padding(top = SettingTokens.textGap)
+        val color = OtusColors.text2
+        val size = SettingTokens.descriptionSize
+        val lineHeight = SettingTokens.descriptionLineHeight
+        if (fades) {
+            FadingText(shown, place.fillMaxWidth(), color, size, lineHeight = lineHeight)
+        } else {
+            Text(shown, place, color = color, fontSize = size, lineHeight = lineHeight)
         }
     }
 }
@@ -213,21 +240,6 @@ private class RowTitle(
 )
 
 @Composable
-private fun SettingDescription(
-    text: String,
-    fades: Boolean,
-) {
-    val color = OtusColors.text2
-    val size = SettingTokens.descriptionSize
-    val lineHeight = SettingTokens.descriptionLineHeight
-    if (fades) {
-        FadingText(text, Modifier.fillMaxWidth(), color, size, lineHeight = lineHeight)
-    } else {
-        Text(text, color = color, fontSize = size, lineHeight = lineHeight)
-    }
-}
-
-@Composable
 private fun SettingTitle(
     title: RowTitle,
     compact: Boolean,
@@ -236,6 +248,8 @@ private fun SettingTitle(
         Text(
             title.text,
             Modifier.weight(1f, fill = false),
+            // Named, because a page's text style brings its own color, which would keep a disabled title bright.
+            color = LocalContentColor.current,
             fontSize = SettingTokens.titleSize,
             lineHeight = SettingTokens.titleLineHeight,
             maxLines = if (compact) 1 else Int.MAX_VALUE,

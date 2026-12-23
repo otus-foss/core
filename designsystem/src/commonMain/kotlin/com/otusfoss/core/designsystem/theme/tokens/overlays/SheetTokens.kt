@@ -24,6 +24,10 @@ public object SheetTokens {
     public val titleSize: TextUnit = 18.sp
     public val detailSize: TextUnit = TypeScale.detail
 
+    /** A form field of several lines: its height while its text is short, and the inset above and below the text. */
+    public val multilineHeight: Dp = 120.dp
+    public val multilinePadding: Dp = 15.dp
+
     /** Between the sheet's edge and an icon button in its header, so the icon lines up with the rows. */
     public val headerIconInset: Dp = 4.dp
 

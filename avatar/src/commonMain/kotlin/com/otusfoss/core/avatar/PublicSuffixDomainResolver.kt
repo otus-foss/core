@@ -16,19 +16,37 @@ public class PublicSuffixDomainResolver(
     private val lock = Mutex()
     private var rules: PublicSuffixRules? = null
 
-    override suspend fun resolve(host: String): String? =
-        lock
-            .withLock {
-                val cached = rules
-                if (cached != null) {
-                    cached
-                } else {
-                    val loaded = withContext(Dispatchers.Default) { PublicSuffixRules(loadRules()) }
-                    rules = loaded
-                    loaded
-                }
-            }.registrableDomain(host)
+    override suspend fun resolve(host: String): String? = loadedRules().registrableDomain(host)
+
+    /**
+     * The site that the ASCII [host] of any web address belongs to, or null for an IP address, a
+     * name of one label, or a public suffix itself. Unlike [resolve], which answers only for hosts
+     * the avatar loader may contact, it also takes private names and any label a browser opens.
+     */
+    public suspend fun site(host: String): WebSite? = loadedRules().site(host)
+
+    private suspend fun loadedRules(): PublicSuffixRules =
+        lock.withLock {
+            val cached = rules
+            if (cached != null) {
+                cached
+            } else {
+                val loaded = withContext(Dispatchers.Default) { PublicSuffixRules(loadRules()) }
+                rules = loaded
+                loaded
+            }
+        }
 }
+
+/**
+ * The registrable [domain] a web address belongs to, such as `example.co.uk`. Its ending is
+ * [known] when it is on the Public Suffix List or kept for private and special use, and not when
+ * it is only shaped like one, as in `notes.txt`.
+ */
+public data class WebSite(
+    public val domain: String,
+    public val known: Boolean,
+)
 
 /** The Public Suffix List snapshot in this module's resources; see docs/avatar.md. */
 internal suspend fun bundledPublicSuffixRules(): String = Res.readBytes("files/public_suffix_list.dat").decodeToString()
@@ -50,6 +68,19 @@ internal class PublicSuffixRules(
     fun registrableDomain(host: String): String? {
         // A longer name is no DNS name (RFC 1035, section 2.3.4), and the suffixes below cost its length squared.
         if (host.length > MAX_HOST_LENGTH || !isPublicAvatarHost(host)) return null
+        return domainOf(host)
+    }
+
+    fun site(host: String): WebSite? {
+        val name = host.lowercase()
+        val topLevel = name.substringAfterLast('.')
+        val isName = name.length <= MAX_HOST_LENGTH && name.split('.').none(String::isEmpty)
+        if (!isName || !isTopLevelLabel(topLevel)) return null
+        val known = topLevel in exact || topLevel in wildcards || topLevel in PRIVATE_SUFFIXES
+        return domainOf(name)?.let { WebSite(it, known) }
+    }
+
+    private fun domainOf(host: String): String? {
         val labels = host.lowercase().split('.')
         // Each suffix of the host, longest first: "a.b.c", "b.c", "c".
         val suffixes = labels.indices.map { labels.drop(it).joinToString(".") }

@@ -3,6 +3,7 @@
 plugins {
     id("otus.kmp-compose-library")
     id("otus.screenshots")
+    alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {
@@ -10,6 +11,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.jmap)
             api(projects.designsystem)
+            api(projects.storage)
             implementation(libs.compose.resources)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)

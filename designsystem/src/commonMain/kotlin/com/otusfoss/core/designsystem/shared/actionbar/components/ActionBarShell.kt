@@ -91,8 +91,8 @@ internal fun PrimaryShell(
                     shown.title,
                     shown.context,
                     if (primary.action.enabled) OtusColors.text2 else OtusColors.text3,
-                    Modifier
-                        .align(Alignment.CenterStart)
+                    // Only the bar's own context may grow the shell, not one still fading out.
+                    (if (context != null) Modifier.align(Alignment.CenterStart) else Modifier.matchParentSize())
                         .graphicsLayer { alpha = ((progress() - fadeStart) / (1f - fadeStart)).coerceIn(0f, 1f) }
                         .padding(
                             start = ActionBarTokens.contextInset,

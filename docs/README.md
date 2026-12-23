@@ -80,5 +80,6 @@ More modules follow as code moves out of the apps. See
 - [0019: Landing partner pull requests together](decisions/0019-linked-landing.md), proposed
 - [0020: Core publishes no artifacts](decisions/0020-no-library-publishing.md)
 - [0021: One rule system for filing, notifications, and categories](decisions/0021-one-rule-system.md), proposed
+- [0024: Sign-in with a provider, and how its tokens are kept and renewed](decisions/0024-provider-sign-in.md)
 
 Decisions 0001 to 0004 were made in the app repositories and apply to every Otus repository.

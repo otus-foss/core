@@ -10,6 +10,7 @@ import com.otusfoss.core.designsystem.theme.colors.ThemeColor
 import com.otusfoss.core.storage.inMemoryChoice
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class ThemeSettingsStateTest {
     @Test
@@ -66,6 +67,15 @@ class ThemeSettingsStateTest {
                 "otus #4D6F92 custom=2 1:ink 1:page=#101011 1:glow=#000000 1:text=blue 2:sepia 3:page=#000000",
             ),
         )
+    }
+
+    @Test
+    fun textOfAnUnknownThemeDoesNotParseButKeepsItsStoredThemes() {
+        val state = ThemeSettingsState(inMemoryChoice("graphite #3F8F6B 1:ink"))
+        assertEquals(listOf(CustomTheme(1, ThemeBase.Ink, accent = Color(0xFF3F8F6B))), state.choice.customThemes)
+        assertNull(state.parse(""))
+        assertNull(state.parse("sepia #3F8F6B"))
+        assertEquals(state.choice, state.parse(state.text))
     }
 
     @Test

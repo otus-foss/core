@@ -38,7 +38,8 @@ public fun FilterPanelFooter(
 
 /**
  * An [ActionBar] in place of a page's own while filters fill the page's grown control panel: Show
- * as its primary, and Reset as its one icon, greyed out while [resetEnabled] is false.
+ * as its primary, and Reset as its first icon, greyed out while [resetEnabled] is false. Up to two
+ * [more] actions follow it, such as one that saves the filters.
  */
 @Composable
 public fun FilterShowBar(
@@ -47,6 +48,7 @@ public fun FilterShowBar(
     onReset: () -> Unit,
     applyEnabled: Boolean = true,
     resetEnabled: Boolean = true,
+    more: List<UiAction> = emptyList(),
 ) {
     ActionBar(
         BarAction(UiAction(applyLabel, Res.drawable.symbol_filter_list, enabled = applyEnabled, onClick = onApply)),
@@ -60,7 +62,7 @@ public fun FilterShowBar(
                         onClick = onReset,
                     ),
                 ),
-            ),
+            ) + more.map { BarAction(it) },
     )
 }
 

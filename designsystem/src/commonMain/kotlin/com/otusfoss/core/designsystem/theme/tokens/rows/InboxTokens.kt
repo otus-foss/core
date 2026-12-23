@@ -21,6 +21,9 @@ public object InboxTokens {
     public val compactDateSize: TextUnit = 13.sp
     public val moreFoldersSize: TextUnit = 11.sp
 
+    /** Below a strip above the first row, on top of the list's own gap. */
+    public val stripGap: Dp = 10.dp
+
     // MailboxQuickUse, as tall as a row's second line so the row keeps its height.
     public val quickUseHeight: Dp = 20.dp
     public val quickUsePadding: Dp = 8.dp
