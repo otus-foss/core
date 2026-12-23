@@ -1,13 +1,16 @@
 package com.otusfoss.core.designsystem.calendar.month.components
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.coerceAtMost
@@ -23,6 +26,7 @@ import com.otusfoss.core.designsystem.shared.panels.components.PanelMotion
 import com.otusfoss.core.designsystem.shared.panels.components.grownPanelHeight
 import com.otusfoss.core.designsystem.shared.panels.components.grownStopHeight
 import com.otusfoss.core.designsystem.shared.panels.components.rememberPanelExpansion
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.calendar.DateRoomTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
@@ -39,9 +43,9 @@ public enum class DateStop { Week, Month, Year }
  */
 @Stable
 public class DateRoomState internal constructor(
-    /** The panel's growth past the week strip, such as for a page that dims while it is open. */
+    /** The panel's growth past its resting height, such as for a page that dims while it is open. */
     public val expansion: PanelExpansion,
-    private val strip: Dp,
+    private val rest: DateRest,
     internal val yearHeight: Dp,
     private val monthShort: Dp,
     private val yearShort: Dp,
@@ -59,8 +63,11 @@ public class DateRoomState internal constructor(
             when (expansion.stop) {
                 GROWN_EXPANDED_STOP -> DateStop.Month
                 GROWN_LAST_STOP -> DateStop.Year
-                else -> DateStop.Week
+                else -> rest.stop
             }
+
+    /** How far the room is open: 0 for the week, 1 for the month, and 2 for the year. */
+    internal val position: Float get() = rest.position(expansion)
 
     public fun show(stop: DateStop): Unit = expansion.expandTo(stop.ordinal)
 
@@ -69,44 +76,82 @@ public class DateRoomState internal constructor(
 
     /** The control panel's motion with [content], a [DateRoom], in its resting room. */
     public fun motion(content: @Composable () -> Unit): PanelMotion =
-        PanelMotion(expansion = expansion, expanded = content).resting(strip)
+        PanelMotion(expansion = expansion, expanded = content).resting(rest.height)
+}
+
+/**
+ * How a [DateRoom] stands while its panel is not grown: at its [stop], the week or the month, and
+ * at [share] from 0 to 1 on its way between the two. The heights are those of the panel's room.
+ */
+internal class DateRest(
+    val stop: DateStop,
+    private val density: Density,
+    private val strip: Dp,
+    private val month: () -> Dp,
+    private val year: Dp,
+    private val share: () -> Float,
+) {
+    val height: Dp get() = lerp(strip, month(), share())
+
+    /**
+     * The room's position by its whole height, so a room that is already open holds still while its
+     * resting height takes over from the [expansion].
+     */
+    fun position(expansion: PanelExpansion): Float {
+        if (share() == 0f) return expansion.heldPosition
+        val month = month()
+        val room = height + with(density) { expansion.height.toDp() }
+        return if (room <= month) (room - strip) / (month - strip) else 1f + (room - month) / (year - month)
+    }
 }
 
 /**
  * The state of a [DateRoom] that shows [month] in weeks starting on [weekStart]. The month stop
- * fits the month's weeks, and the year stop fills the window down to the action bar. In a window too
+ * fits the month's weeks, and the year stop its months, down to the action bar at most. In a window too
  * short for either, such as a phone on its side, its days keep their height and scroll, and a drag
  * past the last one moves the panel. The room stands at [startsAt] from its first frame, such as one
  * a screen comes back to.
+ *
+ * With [restsAt] the month, the room rests there and the week strip unfolds into it, for a page
+ * that always shows its month. Collapse the [expansion][DateRoomState.expansion] on the way there and
+ * keep it out of the panel's motion, since that room does not grow.
  */
 @Composable
 public fun rememberDateRoomState(
     month: YearMonth,
     weekStart: DayOfWeek,
     startsAt: DateStop = DateStop.Week,
+    restsAt: DateStop = DateStop.Week,
 ): DateRoomState {
     val sizes = rememberDateSizes()
     val rows = remember(month, weekStart) { monthWeeks(month, weekStart).size }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val bar = ActionBarTokens.height + ActionBarTokens.barInset * 2
-    val full = grownPanelHeight(above = top + PanelTokens.headerRowHeight, below = bottom + bar)
+    val most = grownPanelHeight(above = top + PanelTokens.headerRowHeight, below = bottom + bar)
+    val full = grownStopHeight(sizes.year).coerceAtMost(most)
     // A month that does not fit stops under the year, so a drag still moves between the two.
     val natural = monthRoom(sizes, rows)
     val monthRoom = natural.coerceAtMost(full - DateRoomTokens.shortStopStep)
+    val strip = grownStopHeight(sizes.strip)
+    val resting = restsAt == DateStop.Month
     val expansion =
         rememberPanelExpansion(
-            listOf(monthRoom - sizes.strip, full - sizes.strip).map { it.coerceAtLeast(0.dp) },
+            listOf(monthRoom - strip, full - strip).map { it.coerceAtLeast(0.dp) },
             content = rows,
             skips = false,
-            startsAt = startsAt.ordinal,
+            startsAt = if (resting) 0 else startsAt.ordinal,
         )
     // The year's days keep clear of the handle under them.
     val year = full - grownStopHeight(0.dp)
     val monthShort = (natural - monthRoom).coerceAtLeast(0.dp)
-    val yearShort = (sizes.year - year).coerceAtLeast(0.dp)
-    return remember(expansion, sizes.strip, year, monthShort, yearShort) {
-        DateRoomState(expansion, sizes.strip, year, monthShort, yearShort)
+    val yearShort = (sizes.leastYear - year).coerceAtLeast(0.dp)
+    val density = LocalDensity.current
+    val restingMonth = animateDpAsState(monthRoom, motionTween(), "Resting month")
+    val share = animateFloatAsState(if (resting) 1f else 0f, motionTween(), label = "Resting stop")
+    return remember(expansion, density, restsAt, strip, year, monthShort, yearShort) {
+        val rest = DateRest(restsAt, density, strip, restingMonth::value, full, share::value)
+        DateRoomState(expansion, rest, year, monthShort, yearShort)
     }
 }
 
