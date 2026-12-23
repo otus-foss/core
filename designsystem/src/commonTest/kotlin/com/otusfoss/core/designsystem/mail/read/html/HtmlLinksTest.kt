@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 class HtmlLinksTest {
     private val key = RenderKey("n")
 
-    private fun texts(html: String) = withLinkMarks(html, key).texts.map { it.trim() }
+    private fun texts(html: String) = withLinkMarks(html, key).texts.map { it?.trim() }
 
     /** The text of the one link around [content]. */
     private fun textOf(content: String) = texts("<a href=\"https://e.example\">$content</a> after").single()
@@ -96,6 +96,36 @@ class HtmlLinksTest {
     }
 
     @Test
+    fun hiddenPartsThatMayShowLeaveTheTextUnknown() {
+        listOf(
+            "<span style=\"visibility:hidden\"><span style=\"visibility:visible\">companya.example</span></span>",
+            "<span style=\"font-size:0\"><span style=\"font-size:16px\">companya.example</span></span>",
+            "<span style=\"font-size:0\"><font size=\"4\">companya.example</font></span>",
+            "<span style=\"font-size:0;font:16px Arial\">companya.example</span>",
+            "<span style=\"display:none;display:inline\">companya.example</span>",
+            "<span style=\"font-family:';display:none;'\">companya.example</span>",
+            "<span hidden style=\"display:inline\">companya.example</span>",
+            "<p style=\"display:none\"><p>companya.example</p>",
+            "<p style=\"display:none\"><div>companya.example</div>",
+            "<p style=\"display:none\"><hr>companya.example",
+            "<div><span hidden></div>companya.example",
+            "<td hidden>companya.example</td>",
+            "<table hidden>companya.example</table>",
+        ).forEach { assertNull(textOf(it), it) }
+    }
+
+    @Test
+    fun hiddenPartsThatStayHiddenKeepTheTextKnown() {
+        listOf(
+            "<span style=\"display:none;font-size:0;display:none !important\">a</span>",
+            "<div style=\"display:none;font:1px 'Arial';color:rgb(0,0,0)\">a<img><b style=\"color:red\">b</b></div>",
+            "<span style=\"visibility:hidden\"><b>a</b></span>",
+            "<template><p>a</template>",
+            "<span hidden style=\"display:none\">a</span>",
+        ).forEach { assertEquals("companya.example", textOf("companya$it.example"), it) }
+    }
+
+    @Test
     fun aLinkEndsWhereABrowserEndsIt() {
         assertEquals(
             listOf("one", "two"),
@@ -103,7 +133,7 @@ class HtmlLinksTest {
         )
         assertEquals(listOf("one"), texts("<table><tr><td><a href=\"https://e.example\">one</td><td>two</td></table>"))
         val button = "<table><tr><td>one</td></tr></table>two"
-        assertEquals("one  two".filterNot { it == ' ' }, textOf(button).filterNot { it == ' ' })
+        assertEquals("one  two".filterNot { it == ' ' }, textOf(button)?.filterNot { it == ' ' })
         assertEquals(listOf("one"), texts("<a href=\"https://e.example\">one"))
     }
 

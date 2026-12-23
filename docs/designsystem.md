@@ -40,8 +40,9 @@ value is left alone.
 Each link that leaves the page carries a mark of its render at the end of its address, after a `#`,
 since the web view reports a tapped or held link only by its address. `HtmlView` takes the mark off
 and hands over an `HtmlLink`: the address as the browser engine resolved it, and the text the link
-shows. A null text means the scan did not see the link, as in a `<style>` inside an `<svg>`, so the
-caller should treat it with care. A hold goes to `onHoldLink` for web links only. Android gives the
+shows. A null text means the scan did not see the link, as in a `<style>` inside an `<svg>`, or that
+a part its inline style or `hidden` attribute hides may show after all, so the caller should treat it
+with care. A hold goes to `onHoldLink` for web links only. Android gives the
 platform's long-press haptic; on iOS the hold replaces WebKit's own menu, whose preview would open
 the link. `LinkSheet` and `LinkWarningSheet` show a link's address with its site in bold.
 

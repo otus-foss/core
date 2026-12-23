@@ -133,7 +133,7 @@ private class PageSession(
  */
 private class LinkClient(
     private val key: RenderKey,
-    private val linkTexts: List<String>,
+    private val linkTexts: List<String?>,
     private val callbacks: HtmlViewCallbacks,
     private val images: LocalImageResponses?,
     private val session: PageSession,

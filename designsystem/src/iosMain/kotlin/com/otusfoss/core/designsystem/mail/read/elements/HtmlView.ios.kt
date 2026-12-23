@@ -94,7 +94,7 @@ private fun htmlWebView(
  */
 private class LinkDelegate(
     private val key: RenderKey,
-    private val linkTexts: List<String>,
+    private val linkTexts: List<String?>,
     private val callbacks: HtmlViewCallbacks,
 ) : NSObject(),
     WKNavigationDelegateProtocol,

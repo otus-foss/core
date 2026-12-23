@@ -4,13 +4,14 @@ package com.otusfoss.core.designsystem.mail.read.html
  * The visible text of each `<a>` in [scan], a scan of [html], with its character references read.
  * Comments, hidden elements, and markup add nothing, and a line break or block reads as a space.
  * The link ends where a browser ends it: at its end tag, at the next `<a>`, or with the table cell
- * it was opened in. It is one pass, since a message's markup comes from its sender.
+ * it was opened in. The text is null when a hidden part of the link may show after all; see
+ * [HiddenPart]. It is one pass, since a message's markup comes from its sender.
  */
 internal fun linkTexts(
     html: String,
     scan: HtmlScan,
-): Map<HtmlTag, String> {
-    val texts = mutableMapOf<HtmlTag, String>()
+): Map<HtmlTag, String?> {
+    val texts = mutableMapOf<HtmlTag, String?>()
     var open: OpenLink? = null
     var from = 0
     val spans = scan.tags.map { Span(it.start, it.end, it) } + scan.comments.map { Span(it.first, it.last + 1, null) }
@@ -47,11 +48,12 @@ private class OpenLink(
     private val text = StringBuilder()
     private var tables = 0
 
-    /** The name of the hidden element being passed, and how many of that name are open in it. */
-    private var hidden: String? = null
-    private var hiddenDepth = 0
+    /** The hidden element being passed. */
+    private var hidden: HiddenPart? = null
+    private var unsure = false
 
-    fun text(): String = text.toString()
+    /** The text, or null when some of what it leaves out may show. */
+    fun text(): String? = text.toString().takeUnless { unsure }
 
     fun add(
         html: String,
@@ -68,43 +70,35 @@ private class OpenLink(
     fun pass(next: HtmlTag) {
         val step = if (next.closing) -1 else 1
         if (next.name in TABLE_PARTS) tables = (tables + step).coerceAtLeast(0)
+        val part = hidden
         when {
-            hidden == next.name -> closeHidden(step)
-            hidden != null -> Unit
-            !next.closing && next.name !in VOID && hides(next) -> openHidden(next.name)
+            part != null -> pass(next, part)
+            !next.closing && next.name !in VOID && hides(next) -> open(HiddenPart(next))
             next.name in BREAKS -> text.append(' ')
         }
     }
 
-    private fun openHidden(name: String) {
-        hidden = name
-        hiddenDepth = 1
+    private fun open(part: HiddenPart) {
+        hidden = part
+        unsure = unsure || part.unsure
     }
 
-    private fun closeHidden(step: Int) {
-        hiddenDepth += step
-        if (hiddenDepth == 0) hidden = null
+    private fun pass(
+        next: HtmlTag,
+        part: HiddenPart,
+    ) {
+        part.pass(next)
+        unsure = unsure || part.unsure
+        if (part.ended) hidden = null
     }
 }
 
-/** Whether nothing inside [tag] shows, by its name, its `hidden` attribute, or its inline style. */
-private fun hides(tag: HtmlTag): Boolean =
-    tag.name in UNSEEN || "hidden" in tag.attributes ||
-        tag.attributes["style"]?.let { HIDING_STYLE.containsMatchIn(decodedReferences(it)) } == true
-
-private val HIDING_STYLE =
-    Regex(
-        """(?i)(?:^|[;\s])(?:display\s*:\s*none|visibility\s*:\s*hidden|""" +
-            """(?:opacity|font-size)\s*:\s*0(?:\.0+)?(?:px|pt|em|rem|%)?\s*(?:[;!]|$))""",
-    )
-
-private val UNSEEN = setOf("style", "script", "title", "template", "noembed", "noframes")
-private val TABLE_PARTS = setOf("table", "td", "th", "caption")
+internal val TABLE_PARTS = setOf("table", "td", "th", "caption")
 
 /** Elements without an end tag. */
-private val VOID = setOf("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr")
+internal val VOID = setOf("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr")
 
 /** Elements that end the line before or after them. */
-private val BREAKS =
+internal val BREAKS =
     setOf("br", "p", "div", "table", "tr", "td", "th", "li", "ul", "ol", "hr", "blockquote", "center", "pre") +
         setOf("section", "article", "header", "footer", "h1", "h2", "h3", "h4", "h5", "h6")

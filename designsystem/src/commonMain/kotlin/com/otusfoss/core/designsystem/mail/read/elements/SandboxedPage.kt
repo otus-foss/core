@@ -36,7 +36,7 @@ internal data class SandboxedPage(
     val loadRemote: Boolean,
     val localImages: Boolean = false,
     val imageAddresses: List<String> = emptyList(),
-    val linkTexts: List<String> = emptyList(),
+    val linkTexts: List<String?> = emptyList(),
 )
 
 /**

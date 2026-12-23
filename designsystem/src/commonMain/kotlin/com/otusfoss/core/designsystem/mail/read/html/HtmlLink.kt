@@ -3,8 +3,8 @@ package com.otusfoss.core.designsystem.mail.read.html
 /**
  * A link tapped or held in an `HtmlView`: the [url] it opens, as the browser engine resolved it,
  * and the visible [text] it shows, empty for one without text, such as an image. A null [text]
- * means the page has a link that its markup hides from `HtmlView`, as a crafted message can do, so
- * nothing is known about what it shows.
+ * means that `HtmlView` cannot tell what the link shows, because its markup hides the link, or hides
+ * parts of its text in a way that a browser may not follow, as a crafted message can do.
  */
 public data class HtmlLink(
     public val url: String,
@@ -17,7 +17,7 @@ public data class HtmlLink(
 /** [html] whose links carry a mark in their address, and the visible [texts] of the marked links, by index. */
 internal class MarkedLinks(
     val html: String,
-    val texts: List<String>,
+    val texts: List<String?>,
 )
 
 /**
@@ -38,13 +38,13 @@ internal fun withLinkMarks(
     if (links.isEmpty()) return MarkedLinks(html, emptyList())
     val texts = linkTexts(html, scan)
     val edits = links.mapIndexed { index, tag -> HtmlEdit(tag.start, tag.end, markedTag(tag, key.linkMark(index))) }
-    return MarkedLinks(html.withEdits(edits), links.map { texts[it].orEmpty() })
+    return MarkedLinks(html.withEdits(edits), links.map { if (it.name == "a") texts[it] else "" })
 }
 
 /** The link behind [url], reported by a page of render [key] whose marked links show [texts]. */
 internal fun linkOf(
     url: String,
-    texts: List<String>,
+    texts: List<String?>,
     key: RenderKey,
 ): HtmlLink {
     val (address, index) = key.withoutLinkMark(url) ?: return HtmlLink(url, text = null)
