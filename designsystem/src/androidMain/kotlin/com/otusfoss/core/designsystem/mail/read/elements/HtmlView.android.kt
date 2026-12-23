@@ -3,6 +3,8 @@ package com.otusfoss.core.designsystem.mail.read.elements
 import android.content.Context
 import android.graphics.Color
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.webkit.WebResourceRequest
@@ -27,6 +29,7 @@ import androidx.compose.ui.unit.offset
 import androidx.compose.ui.viewinterop.AndroidView
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
+import com.otusfoss.core.designsystem.mail.read.html.linkOf
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import kotlin.math.roundToInt
 
@@ -66,9 +69,10 @@ internal actual fun SandboxedWebView(
         AndroidView(
             factory = { context ->
                 val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
-                val links = LinkClient(renderKey, callbacks, images, session)
+                val links = LinkClient(renderKey, page.linkTexts, callbacks, images, session)
                 sandboxedWebView(context, page, darken = !palette.isLight, links).apply {
                     setOnScrollChangeListener { _, _, y, _, _ -> if (session.ready) scroll.y = y }
+                    setOnLongClickListener { links.hold(this) }
                     loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
                 }
             },
@@ -174,11 +178,13 @@ private class PageSession(
 
 /**
  * Keeps every navigation out of the view; a tapped openable link goes to the [callbacks]' link
- * opener, and a tapped image placeholder to their show remote. With [images], the page's requests
- * go to them. Once the page lays out, it scrolls as its [session] says.
+ * opener with its text from [linkTexts], a held web link to their hold, and a tapped image
+ * placeholder to their show remote. With [images], the page's requests go to them. Once the page
+ * lays out, it scrolls as its [session] says.
  */
 private class LinkClient(
     private val key: RenderKey,
+    private val linkTexts: List<String?>,
     private val callbacks: HtmlViewCallbacks,
     private val images: LocalImageResponses?,
     private val session: PageSession,
@@ -205,8 +211,38 @@ private class LinkClient(
         val tapped = request.isForMainFrame && request.hasGesture()
         when {
             tapped && isShowImagesLink(url, key) -> callbacks.showRemote()
-            tapped && isOpenableLink(url) -> callbacks.openLink(url)
+            tapped && isOpenableLink(url) -> callbacks.openLink(linkOf(url, linkTexts, key))
         }
+        return true
+    }
+
+    /**
+     * Passes on the web link held in [view], and returns whether there is one, so holding anything
+     * else still selects text. The view answers a handled hold with the platform's haptic.
+     */
+    fun hold(view: WebView): Boolean {
+        val held = view.hitTestResult
+        return when (held.type) {
+            WebView.HitTestResult.SRC_ANCHOR_TYPE -> hold(held.extra.orEmpty())
+            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> holdImageLink(view)
+            else -> false
+        }
+    }
+
+    private fun hold(url: String): Boolean {
+        val link = linkOf(url, linkTexts, key)
+        if (link.isWeb) callbacks.holdLink(link)
+        return link.isWeb
+    }
+
+    /** For an image in a link, the hit test names the image, and the view reports the link's address later. */
+    private fun holdImageLink(view: WebView): Boolean {
+        val answer =
+            Handler(Looper.getMainLooper()) { message ->
+                if (!session.released) hold(message.data.getString("url").orEmpty())
+                true
+            }
+        view.requestFocusNodeHref(answer.obtainMessage())
         return true
     }
 

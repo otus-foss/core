@@ -10,18 +10,23 @@ import androidx.compose.ui.viewinterop.UIKitView
 import com.otusfoss.core.designsystem.mail.read.html.LOCAL_IMAGE_SCHEME
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
+import com.otusfoss.core.designsystem.mail.read.html.linkOf
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
 import platform.CoreGraphics.CGRectZero
+import platform.UIKit.UIContextMenuConfiguration
 import platform.UIKit.UIEdgeInsetsMake
+import platform.UIKit.UIMenu
 import platform.WebKit.WKContentRuleList
 import platform.WebKit.WKContentRuleListStore
+import platform.WebKit.WKContextMenuElementInfo
 import platform.WebKit.WKNavigationAction
 import platform.WebKit.WKNavigationActionPolicy
 import platform.WebKit.WKNavigationActionPolicy.WKNavigationActionPolicyAllow
 import platform.WebKit.WKNavigationActionPolicy.WKNavigationActionPolicyCancel
 import platform.WebKit.WKNavigationDelegateProtocol
 import platform.WebKit.WKNavigationTypeLinkActivated
+import platform.WebKit.WKUIDelegateProtocol
 import platform.WebKit.WKURLSchemeHandlerProtocol
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
@@ -42,8 +47,8 @@ internal actual fun SandboxedWebView(
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
-    // WebKit keeps only a weak reference to its delegate.
-    val delegate = remember(renderKey) { LinkDelegate(renderKey, callbacks) }
+    // WebKit keeps only a weak reference to its delegates.
+    val delegate = remember(renderKey, page) { LinkDelegate(renderKey, page.linkTexts, callbacks) }
     key(page) {
         UIKitView(
             factory = {
@@ -65,7 +70,7 @@ internal actual fun SandboxedWebView(
 private fun htmlWebView(
     document: String,
     loadRemote: Boolean,
-    delegate: WKNavigationDelegateProtocol,
+    delegate: LinkDelegate,
     images: WKURLSchemeHandlerProtocol?,
 ): WKWebView {
     val configuration =
@@ -80,6 +85,7 @@ private fun htmlWebView(
         }
     return WKWebView(CGRectZero.readValue(), configuration).apply {
         navigationDelegate = delegate
+        UIDelegate = delegate
         setOpaque(false)
         if (loadRemote) {
             loadHTMLString(document, baseURL = null)
@@ -95,13 +101,16 @@ private fun htmlWebView(
 
 /**
  * Allows only the document's own load; a tapped openable link goes to the [callbacks]' link
- * opener, and a tapped image placeholder of this render, by its [key], to their show remote.
+ * opener with its text from [linkTexts], a held web link to their hold, and a tapped image
+ * placeholder of this render, by its [key], to their show remote.
  */
 private class LinkDelegate(
     private val key: RenderKey,
+    private val linkTexts: List<String?>,
     private val callbacks: HtmlViewCallbacks,
 ) : NSObject(),
-    WKNavigationDelegateProtocol {
+    WKNavigationDelegateProtocol,
+    WKUIDelegateProtocol {
     override fun webView(
         webView: WKWebView,
         decidePolicyForNavigationAction: WKNavigationAction,
@@ -114,10 +123,28 @@ private class LinkDelegate(
         val tapped = decidePolicyForNavigationAction.navigationType == WKNavigationTypeLinkActivated
         when {
             tapped && isShowImagesLink(url, key) -> callbacks.showRemote()
-            tapped && isOpenableLink(url) -> callbacks.openLink(url)
+            tapped && isOpenableLink(url) -> callbacks.openLink(linkOf(url, linkTexts, key))
         }
         val ownLoad = url == "about:blank"
         decisionHandler(if (ownLoad) WKNavigationActionPolicyAllow else WKNavigationActionPolicyCancel)
+    }
+
+    /**
+     * A held web link shows no menu of WebKit's own, whose preview would open the link. Any other
+     * link keeps the menu.
+     */
+    override fun webView(
+        webView: WKWebView,
+        contextMenuConfigurationForElement: WKContextMenuElementInfo,
+        completionHandler: (UIContextMenuConfiguration?) -> Unit,
+    ) {
+        val url = contextMenuConfigurationForElement.linkURL?.absoluteString
+        val link = url?.let { linkOf(it, linkTexts, key) }?.takeIf { it.isWeb }
+        if (link != null) callbacks.holdLink(link)
+        val menu = { suggested: List<*>? -> UIMenu.menuWithChildren(suggested.orEmpty()) }
+        completionHandler(
+            if (link != null) null else UIContextMenuConfiguration.configurationWithIdentifier(null, null, menu),
+        )
     }
 }
 

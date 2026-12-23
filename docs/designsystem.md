@@ -42,6 +42,16 @@ The preparation reads the sender's markup in one linear scan, as a browser token
 than with regular expressions that could backtrack, so no message can stall or crash it. Only real
 tags count: an `<img>` or a `color` attribute inside a comment, a style sheet, or an attribute
 value is left alone.
+
+Each link that leaves the page carries a mark of its render at the end of its address, after a `#`,
+since the web view reports a tapped or held link only by its address. `HtmlView` takes the mark off
+and hands over an `HtmlLink`: the address as the browser engine resolved it, and the text the link
+shows. A null text means the scan did not see the link, as in a `<style>` inside an `<svg>`, or that
+a part its inline style or `hidden` attribute hides may show after all, so the caller should treat it
+with care. A hold goes to `onHoldLink` for web links only. Android gives the
+platform's long-press haptic; on iOS the hold replaces WebKit's own menu, whose preview would open
+the link. `LinkSheet` and `LinkWarningSheet` show a link's address with its site in bold.
+
 A page wider than the screen shrinks to fit, down to `MIN_FIT_ZOOM`, and scrolls sideways below that.
 The room `HtmlView` leaves for the header and the bar grows by as much as the page shrinks, so
 both stay clear. Only a table that needs the width or fixed sizes make a page wide: a long word in a
