@@ -22,8 +22,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
 import com.otusfoss.core.designsystem.shared.controls.elements.sidewaysFade
-import com.otusfoss.core.designsystem.shared.day.components.fadeEdges
 import com.otusfoss.core.designsystem.theme.tokens.content.TimeGridTokens
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime

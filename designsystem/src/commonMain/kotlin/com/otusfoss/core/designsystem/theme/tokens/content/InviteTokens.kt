@@ -9,19 +9,15 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 
 /** The invite card above the read view's action bar. The day it unfolds into is in [DayTokens]. */
 internal object InviteTokens {
-    /** The text's inset, matching the shipment card, and the height of one line of it. */
-    val textStart: Dp = StripTokens.start + StripTokens.glyphGap
-    val textEnd: Dp = 14.dp
-    val textTop: Dp = 14.dp
+    /** One line of the invite's text, and the gap between two. */
     val lineHeight: TextUnit = 20.sp
     val lineGap: Dp = Spacing.xs
 
     /** The bar before the line that says how the invite fits into the day. */
     val barHeight: Dp = 16.dp
 
-    /** The calendar's dot and the widest its name gets before it fades out. */
+    /** The calendar's dot. */
     val calendarDot: Dp = 8.dp
-    val calendarNameMaxWidth: Dp = 120.dp
 
     /** The answers: their inset from the card, the gap between them, and the padding in each. */
     val answerInset: Dp = 10.dp

@@ -212,6 +212,16 @@ class ActionBarTest {
         assertEquals(shell.center.y, group.center.y, 1f)
     }
 
+    @Test
+    fun aContextThatLeftNoLongerGrowsTheShell() {
+        fontScale = 2f
+        val before = shellBounds("Move")
+        context = contexts.getValue("people")
+        assertTrue(shellBounds("Move, 5 people").height > before.height)
+        context = null
+        assertEquals(before, shellBounds("Move"))
+    }
+
     private fun shellBounds(description: String): Rect =
         compose
             .onNode(hasContentDescription(description) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Role))

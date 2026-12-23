@@ -9,8 +9,6 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_archive
 import com.otusfoss.core.designsystem.resources.symbol_flag
 import com.otusfoss.core.designsystem.resources.symbol_forward
-import com.otusfoss.core.designsystem.resources.symbol_hide_image
-import com.otusfoss.core.designsystem.resources.symbol_image
 import com.otusfoss.core.designsystem.resources.symbol_notifications_off
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
@@ -33,23 +31,6 @@ import kotlin.test.Test
 class ReadBodyScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
-
-    @Test
-    fun banner() =
-        compose.screenshot("image_banner") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ImageBanner(
-                    Res.drawable.symbol_hide_image,
-                    "Images blocked for privacy",
-                    listOf(UiAction("Show") {}),
-                )
-                ImageBanner(
-                    Res.drawable.symbol_image,
-                    "Images shown",
-                    listOf(UiAction("Hide") {}, UiAction("Always") {}),
-                )
-            }
-        }
 
     @Test
     fun details() =

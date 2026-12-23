@@ -51,15 +51,16 @@ internal class FrontBar(
 internal fun rememberFrontBar(primary: BarAction): FrontBar {
     val symbol = requireNotNull(primary.symbol) { "A primary action needs a symbol" }
     val own = PrimaryFace(symbol, primary.action.label)
-    val hosted = LocalHostedBar.current
+    val host = LocalBarHost.current
+    val hosted = host != null
     val slot = remember { FrontBars.Slot(own) }
     // This bar's own face while it is in front, since its slot catches up only after composing.
     val front = FrontBars.slots.lastOrNull().takeIf { hosted && it !== slot }
     val face = front?.face ?: own
     val state = remember { MutableTransitionState(face) }
     SideEffect { slot.face = own }
-    DisposableEffect(slot, hosted) {
-        if (hosted) FrontBars.slots += slot
+    DisposableEffect(slot, host) {
+        if (host != null) FrontBars.add(slot, host)
         onDispose { FrontBars.slots -= slot }
     }
     state.targetState = face
@@ -69,8 +70,12 @@ internal fun rememberFrontBar(primary: BarAction): FrontBar {
     )
 }
 
-/** Whether a bar sits in an [ActionBarHost], so it takes part in [FrontBars]. */
-internal val LocalHostedBar = staticCompositionLocalOf { false }
+/** The [ActionBarHost] a bar sits in, by its number, so it takes part in [FrontBars]; null outside one. */
+internal val LocalBarHost = staticCompositionLocalOf<Int?> { null }
+
+/** A new [ActionBarHost]'s number, higher than that of every page it opens over. */
+@Composable
+internal fun rememberBarHost(): Int = remember { FrontBars.nextHost() }
 
 /**
  * Draws [content] for the current face. When the symbol changes, the old content fades and scales
@@ -97,15 +102,29 @@ internal fun Transition<PrimaryFace>.Swapping(
 }
 
 /**
- * Every bar on screen, in the order they appeared; the last one is in front. It is app-wide
- * because each page has its own [ActionBarHost], and a page can open over another.
+ * Every bar on screen, a page's before those of the pages over it and in the order they appeared
+ * within it; the last one is in front. It is app-wide because each page has its own
+ * [ActionBarHost], and a page can open over another.
  */
 private object FrontBars {
     val slots = mutableStateListOf<Slot>()
+    private var hosts = 0
+
+    fun nextHost(): Int = hosts++
+
+    /** Adds [slot] in front of its [host]'s bars, but behind those of a page that covers it. */
+    fun add(
+        slot: Slot,
+        host: Int,
+    ) {
+        slot.host = host
+        slots.add(slots.indexOfLast { it.host <= host } + 1, slot)
+    }
 
     class Slot(
         face: PrimaryFace,
     ) {
         var face by mutableStateOf(face)
+        var host = 0
     }
 }

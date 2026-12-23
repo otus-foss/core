@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.ProvideTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,10 +85,23 @@ public fun ContextPanel(
     val geometry = remember { PanelLayoutState() }
     val scope = remember(geometry) { ContextPanelScope(geometry) }
     val railShown = placement != ChipPlacement.None
+    val railGone by remember(motion) {
+        derivedStateOf {
+            motion.keepsAction &&
+                CollapseSteps.pills(motion.collapse()) >= 1f
+        }
+    }
     Layout(
         contents =
             listOf(
-                { PanelHeader(navigation, HeaderAction(trailingAction, shown = !railShown), null, content) },
+                {
+                    PanelHeader(
+                        navigation,
+                        HeaderAction(trailingAction, shown = !railShown || railGone),
+                        null,
+                        content,
+                    )
+                },
                 { PanelRail(railShown, geometry, scope, trailingAction, chips) },
                 { PanelRoom(motion) },
             ),

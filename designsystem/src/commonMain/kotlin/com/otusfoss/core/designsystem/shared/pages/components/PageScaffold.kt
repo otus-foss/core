@@ -30,10 +30,6 @@ import androidx.compose.ui.zIndex
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
-import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
-import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
-import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.panels.components.ChipPlacement
 import com.otusfoss.core.designsystem.shared.panels.components.ContextPanel
 import com.otusfoss.core.designsystem.shared.panels.components.ContextPanelScope
@@ -65,8 +61,8 @@ public fun PageScaffold(
     search: PageSearch? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val header = PageHeader(title, navigationLabel, onNavigation, chips, search = search)
-    PageLayout(header, footer, backdrop = null, content)
+    val header = PageHeader(title, navigationLabel, onNavigation, chips, search)
+    PageLayout(header, footer, backdrop = null, content = content)
 }
 
 /**
@@ -85,8 +81,8 @@ private class PageHeader(
     val navigationLabel: String,
     val onNavigation: () -> Unit,
     val chips: (@Composable ContextPanelScope.() -> Unit)?,
-    val action: UiAction? = null,
-    val search: PageSearch? = null,
+    val search: PageSearch?,
+    val action: (@Composable () -> Unit)? = null,
 )
 
 @Composable
@@ -94,6 +90,7 @@ private fun PageLayout(
     header: PageHeader,
     footer: (@Composable ColumnScope.() -> Unit)?,
     backdrop: PageBackdrop?,
+    scrolls: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val search = header.search
@@ -117,11 +114,16 @@ private fun PageLayout(
                 backdrop?.panelOverlay?.invoke(this)
             }
             Box(Modifier.weight(1f).then(if (backdrop != null) Modifier.underPanelCorners() else Modifier)) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Column(
+                    Modifier.fillMaxSize().then(
+                        if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier,
+                    ),
+                ) {
                     backdrop?.content?.invoke()
                     Column(
                         Modifier
                             .fillMaxWidth()
+                            .then(if (scrolls) Modifier else Modifier.weight(1f))
                             .pageSideInset()
                             .padding(vertical = PageTokens.contentInset),
                         verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
@@ -152,7 +154,7 @@ private fun PagePanel(
     ContextPanel(
         placement = if (header.chips != null) ChipPlacement.Overlapping else ChipPlacement.None,
         navigation = { PanelNavigation(header.navigationLabel, header.onNavigation) },
-        trailingAction = header.action?.let { { PageAction(it) } },
+        trailingAction = header.action,
         chips = header.chips ?: {},
     ) {
         val search = header.search
@@ -163,12 +165,6 @@ private fun PagePanel(
         }
     }
 }
-
-@Composable
-private fun PageAction(action: UiAction) =
-    IconButton(action.label, action.onClick, enabled = action.enabled, look = IconButtonLook.Bare) {
-        action.symbol?.let { Symbol(it) }
-    }
 
 /** Moves the body up under the panel's rounded corners and makes it that much taller. */
 private fun Modifier.underPanelCorners(): Modifier =
@@ -197,8 +193,8 @@ private fun BoxScope.SearchDim(
 /**
  * A child page. The chevron and the system back gesture both return to its parent. [chips],
  * [footer], and [search] work as on [PageScaffold]; a [backdrop] runs edge to edge under the panel.
- * [action] is an icon button at the header's end, for something the page does less often than what
- * its footer offers.
+ * An [action], such as an add button, ends the header. With [scrolls] false the [content] does not
+ * scroll but fills the page under the panel, such as an empty state that centers itself.
  */
 @Composable
 public fun Subpage(
@@ -208,14 +204,15 @@ public fun Subpage(
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     search: PageSearch? = null,
     backdrop: PageBackdrop? = null,
-    action: UiAction? = null,
+    action: (@Composable () -> Unit)? = null,
+    scrolls: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
         onBackCompleted = onBack,
     )
-    PageLayout(PageHeader(title, "Back", onBack, chips, action, search), footer, backdrop, content)
+    PageLayout(PageHeader(title, "Back", onBack, chips, search, action), footer, backdrop, scrolls, content)
 }
 
 /** A titled group of rows on a page. */

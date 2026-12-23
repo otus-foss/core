@@ -28,16 +28,14 @@ public class ConnectDraft internal constructor(
     internal var password by mutableStateOf("")
 
     private val address: JmapServerAddress get() = parseJmapServer(server)
+    internal val sessionUrl: String? get() = (address as? JmapServerAddress.Valid)?.sessionUrl
 
     /** Whether there is enough to try a sign-in with. */
     internal val ready: Boolean
-        get() = address is JmapServerAddress.Valid && isValidUsername(username.trim()) && password.isNotEmpty()
+        get() = sessionUrl != null && isValidUsername(username.trim()) && password.isNotEmpty()
 
     internal fun connect(state: AccountsState) {
-        val address = address
-        if (address is JmapServerAddress.Valid) {
-            state.connect(JmapAccountDraft(address.sessionUrl, username.trim(), password))
-        }
+        sessionUrl?.let { state.connect(JmapAccountDraft(it, username.trim(), password)) }
     }
 
     /** Leaves only the password of [account] to type. */

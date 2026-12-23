@@ -14,6 +14,8 @@ private const val UNREACHABLE_MESSAGE =
 private const val NOT_JMAP_MESSAGE =
     "No JMAP service was found at this address. Check it, or enter the full JMAP session URL."
 
+private const val PASSWORD_ADVICE = "Try again, or connect with an app password."
+
 public fun ConnectFailure.message(service: AccountService): String =
     when (this) {
         ConnectFailure.WrongCredentials -> WRONG_CREDENTIALS_MESSAGE
@@ -25,10 +27,14 @@ public fun ConnectFailure.message(service: AccountService): String =
         ConnectFailure.Insecure -> "The server tried to use an insecure connection, so it was stopped."
         ConnectFailure.ServerError -> "The server returned an error. Try again later."
         ConnectFailure.StorageFailed -> "The account couldn't be saved on this device. Try again."
+        ConnectFailure.SignInDenied -> "Access was denied in the browser. $PASSWORD_ADVICE"
+        ConnectFailure.SignInUnfinished -> "The sign-in in the browser wasn't finished. $PASSWORD_ADVICE"
+        ConnectFailure.SignInExpired -> "The sign-in took too long or was replaced by another. $PASSWORD_ADVICE"
+        ConnectFailure.ClientRefused -> "The server doesn't accept sign-ins from this app. $PASSWORD_ADVICE"
     }
 
 private fun notPermittedMessage(service: AccountService): String =
     "The server accepted the sign-in but doesn't allow this account to use JMAP ${service.name}."
 
 public fun confirmHostMessage(host: String): String =
-    "This server hands sign-in to $host. Your password will be sent there. Continue only if you trust it."
+    "This server hands sign-in to $host. Your sign-in will be sent there. Continue only if you trust it."

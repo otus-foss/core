@@ -46,15 +46,18 @@ class ShipmentUpdatesTest {
 
     @Composable
     private fun Card(updates: List<ShipmentUpdate>) {
-        ShipmentStrip(
-            "99.35.123456.12345678",
-            "Out for delivery",
-            copy,
-            track,
-            estimate = "18 Oct · 10:00–12:00",
-            weekday = "Sun",
-            updates = updates,
-        )
+        ContextLines {
+            ShipmentLine(
+                "Out for delivery",
+                "99.35.123456.12345678",
+                copy,
+                track,
+                open = true,
+                onToggle = {},
+                estimate = "Sun 18 Oct, 10:00 to 12:00",
+                updates = updates,
+            )
+        }
     }
 
     @Test

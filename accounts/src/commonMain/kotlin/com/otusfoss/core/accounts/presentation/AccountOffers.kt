@@ -12,7 +12,7 @@ import com.otusfoss.core.accounts.domain.OfferedAccounts
  */
 public class AccountOffers internal constructor(
     private val source: OfferedAccounts?,
-    private val signIn: AccountSignIn,
+    private val attempts: ConnectAttempts,
     private val isConnected: (id: String) -> Boolean,
 ) {
     private var offered: List<OfferedAccount> by mutableStateOf(emptyList())
@@ -46,7 +46,7 @@ public class AccountOffers internal constructor(
         picked: List<OfferedAccount>,
         onUnfinished: (OfferedAccount) -> Unit = {},
     ) {
-        signIn.start {
+        attempts.start {
             val results = picked.map { it to signInTo(it) }
             val (account, status) = results.firstOrNull { it.second !is ConnectStatus.Connected } ?: results.last()
             if (status !is ConnectStatus.Connected) onUnfinished(account)
@@ -55,5 +55,5 @@ public class AccountOffers internal constructor(
     }
 
     private suspend fun signInTo(account: OfferedAccount): ConnectStatus =
-        source?.draft(account.id)?.let { signIn.attempt(it) } ?: ConnectStatus.Idle
+        source?.draft(account.id)?.let { attempts.attempt(it) } ?: ConnectStatus.Idle
 }

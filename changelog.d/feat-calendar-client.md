@@ -129,7 +129,6 @@
 - Design system: `CalendarAppIcon` shows Calendar's app icon, and `MailAppIcon` takes a `size`.
 - Design system: `isShortWindow` says when tall parts that stay in place belong in the scrolling part of a page.
 - Design system: `PersonActionButton` is an `ActionButton` with a person's avatar and name after its words.
-- Design system: a `Subpage` takes an `action`, an icon button at its header's end.
 - JMAP: a `JmapMethod` names the capabilities its own one `extends`, and a request uses those too. `ParseEventsMethod`
   failed on Stalwart when it was a request's only calendar call.
 - JMAP calendars: `CalendarEvent.storableProperties` is what `CalendarEvent/set` takes of a parsed event.

@@ -28,6 +28,9 @@ public object JmapCapability {
     /** Sieve script management (RFC 9661). */
     public const val SIEVE: String = "urn:ietf:params:jmap:sieve"
 
+    /** The automatic reply to new mail (RFC 8621, section 8). */
+    public const val VACATION_RESPONSE: String = "urn:ietf:params:jmap:vacationresponse"
+
     /** The server signs Web Push messages with VAPID (RFC 9749). */
     public const val WEBPUSH_VAPID: String = "urn:ietf:params:jmap:webpush-vapid"
 }
@@ -64,6 +67,10 @@ public data class JmapSession(
     /** The most method calls one request may hold (section 2), if the server says. */
     public val maxCallsInRequest: Long?
         get() = capabilityObjects[JmapCapability.CORE]?.unsigned("maxCallsInRequest")
+
+    /** The most API requests the server takes at the same time (section 2), if the server says. */
+    public val maxConcurrentRequests: Long?
+        get() = capabilityObjects[JmapCapability.CORE]?.unsigned("maxConcurrentRequests")
 
     /** Objects per `/get` call, which also sizes a page of `/query` ids: [maxObjectsInGet] up to [BATCH]. */
     public val getBatch: Int get() = batch(maxObjectsInGet, BATCH)

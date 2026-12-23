@@ -22,6 +22,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
@@ -51,7 +53,9 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * A [FormRow] of people, such as To: a chip for each of [recipients], wrapping as needed, and the
  * [input] field for the next address. Tapping a chip runs [onChipClick] with its index. Past
- * [collapsedAfter] people, only that many show, then a "+3 more" chip that shows the rest.
+ * [collapsedAfter] people, only that many show, then a "+3 more" chip that shows the rest. A line
+ * that holds text, or that the user has typed in, stays open, so it never folds away its field.
+ * [focus] moves the cursor to that field.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -63,10 +67,11 @@ public fun RecipientLine(
     modifier: Modifier = Modifier,
     collapsedAfter: Int = Int.MAX_VALUE,
     style: FormRowStyle = FormRowStyle.Compact,
+    focus: FocusRequester = remember { FocusRequester() },
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     // One more person fits in place of a "+1 more" chip. Subtracting keeps Int.MAX_VALUE from overflowing.
-    val folded = !expanded && recipients.size - 1 > collapsedAfter
+    val folded = !expanded && input.text.isEmpty() && recipients.size - 1 > collapsedAfter
     val shown = if (folded) recipients.take(collapsedAfter) else recipients
     FormRow(label, modifier, style, topAligned = true) {
         FlowRow(
@@ -81,7 +86,7 @@ public fun RecipientLine(
             if (folded) {
                 MoreChip(recipients.size - shown.size) { expanded = true }
             } else {
-                AddressField(label, input, Modifier.weight(1f))
+                AddressField(label, input, onFocus = { expanded = true }, Modifier.weight(1f).focusRequester(focus))
             }
         }
     }
@@ -108,11 +113,13 @@ private fun MoreChip(
 private fun AddressField(
     label: String,
     input: AddressInput,
+    onFocus: () -> Unit,
     modifier: Modifier,
 ) {
     val text = input.text
     // Text the caller puts there, such as a chip taken back, is there to go on typing.
     val edited = remember { EditedText(text, atEnd = true) }
+    var focused by remember { mutableStateOf(false) }
     BasicTextField(
         value = edited.shown(text),
         onValueChange = { edited.type(it, input.onTextChange) },
@@ -121,8 +128,12 @@ private fun AddressField(
                 .widthIn(min = FormTokens.minAddressWidth)
                 .heightIn(min = PersonPillTokens.recipientHeight)
                 .semantics { contentDescription = label }
-                .onFocusChanged { if (!it.isFocused) input.onCommit() }
-                .onPreviewKeyEvent { event ->
+                .onFocusChanged {
+                    // A field that just appeared reports no focus either, and has nothing to commit.
+                    if (focused && !it.isFocused) input.onCommit()
+                    if (it.isFocused) onFocus()
+                    focused = it.isFocused
+                }.onPreviewKeyEvent { event ->
                     val backspace = event.key == Key.Backspace && event.type == KeyEventType.KeyDown
                     val removesLast = backspace && text.isEmpty()
                     if (removesLast) input.onRemoveLast()

@@ -95,6 +95,6 @@ private fun GroupButton(
     if (symbol == null) {
         BarTextButton(action.action.label, onClick, enabled = action.action.enabled, on = action.on)
     } else {
-        BarIconButton(action.action.label, symbol, onClick, enabled = action.action.enabled, on = action.on)
+        BarIconButton(action.action.label, symbol, onClick, enabled = action.action.enabled)
     }
 }

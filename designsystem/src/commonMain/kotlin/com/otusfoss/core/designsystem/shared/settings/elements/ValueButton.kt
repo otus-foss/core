@@ -37,11 +37,12 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
- * The current value of a setting in an outlined chip, such as a choice or the word "Edit". A
- * [swatch] puts a dot of that color before the value, such as the current accent. A [fill] colors
- * the whole chip, such as a color shown by its hex code, and the text takes whichever of `text1`
- * and `bgDark` reads better on it. [outline] strokes it, such as `text3` on a `selectedFill` row.
- * It only shows [value]; the enclosing row acts and supplies the accessible name.
+ * The current value of a setting in an outlined chip, such as a choice or the word "Edit"; a
+ * [value] that does not fit fades out. A [swatch] puts a dot of that color before it, such as the
+ * current accent. A [fill] colors the whole chip, such as a color shown by its hex code, and the
+ * text takes whichever of `text1` and `bgDark` reads better on it. [outline] strokes it, such as
+ * `text3` on a `selectedFill` row. It only shows the value; the enclosing row acts and supplies
+ * the accessible name.
  */
 @Composable
 public fun ValueButton(

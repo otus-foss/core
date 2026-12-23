@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -45,12 +44,9 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.tokens.overlays.ChoiceSheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -81,11 +77,7 @@ internal fun SheetSurface(
     val currentOnDone by rememberUpdatedState(onDone)
     val close: () -> Unit = { scope.launch { position.hide { currentOnDismiss() } } }
     val done: () -> Unit = { scope.launch { position.hide { currentOnDone() } } }
-    val pull = LocalSheetPull.current
-    val flingVelocity = with(density) { ChoiceSheetTokens.dismissVelocity.toPx() }
-    LaunchedEffect(Unit) {
-        if (pull == null) position.show(MotionCurve.Enter) else position.follow(pull, flingVelocity, close)
-    }
+    LaunchedEffect(Unit) { position.show(MotionCurve.Enter) }
     // Back closes the open page first, then the sheet.
     Dialog({ pages.closeTop?.invoke() ?: close() }, properties = sheetDialogProperties()) {
         CompositionLocalProvider(LocalDensity provides density) {
@@ -128,7 +120,7 @@ private fun SheetBody(
                 .swipeToDismiss(position, close)
                 .sheetInsetsPadding(),
         ) {
-            CompositionLocalProvider(LocalSheetPull provides null) { content() }
+            content()
         }
     }
 }
@@ -163,10 +155,11 @@ private val BottomAndSides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizo
 /**
  * The tallest a sheet has been, in px, while [holding]. It grows during layout, which must not
  * write snapshot state. A page change lets go of it, so the sheet can fit a shorter page.
+ * [holding] is snapshot state, so letting go measures the sheet again.
  */
 internal class HeldHeight {
     var px: Int = 0
-    var holding: Boolean = true
+    var holding: Boolean by mutableStateOf(true)
         private set
 
     fun release() {
@@ -177,23 +170,6 @@ internal class HeldHeight {
     fun hold() {
         holding = true
     }
-}
-
-/**
- * Rises with the finger behind [pull], then settles once it lets go: open after an upward fling of
- * [flingVelocity] or more than half shown, else [close].
- */
-private suspend fun SheetPosition.follow(
-    pull: SheetPull,
-    flingVelocity: Float,
-    close: () -> Unit,
-) {
-    val released =
-        snapshotFlow { Triple(pull.pulled, pull.releasedAt, height) }
-            .onEach { (pulled) -> pullTo(pulled) }
-            .mapNotNull { (_, released) -> released }
-            .first()
-    releasePull(released, flingVelocity, close)
 }
 
 /** Android's window-inset option is absent from the iOS dialog API. */

@@ -149,6 +149,8 @@ public class PanelExpansion internal constructor(
                             next.coerceIn(target, maxOf(height, target))
                         }
                 }
+                // A stop can move in the last frame, such as when its content is measured late.
+                if (abs(stops[index] - height) >= TIE) return@launch moveTo(index, spec)
                 if (index == 0) direct = false
                 skipping = direct
                 moving = false

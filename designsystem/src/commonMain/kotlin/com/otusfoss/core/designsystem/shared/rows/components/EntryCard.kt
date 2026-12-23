@@ -76,10 +76,14 @@ internal fun EntryCard(
     }
 }
 
-/** What tapping an [EntryCard] does, and holding it, such as starting a selection. */
+/**
+ * What tapping an [EntryCard] does, and holding it, such as starting a selection. Screen readers
+ * name the hold by [onLongClickLabel].
+ */
 public class EntryTaps(
     public val onClick: () -> Unit,
     public val onLongClick: (() -> Unit)? = null,
+    public val onLongClickLabel: String? = null,
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -87,7 +91,12 @@ private fun Modifier.entryTaps(taps: EntryTaps?): Modifier =
     if (taps == null) {
         semantics(mergeDescendants = true) {}
     } else {
-        combinedClickable(role = Role.Button, onLongClick = taps.onLongClick, onClick = taps.onClick)
+        combinedClickable(
+            role = Role.Button,
+            onLongClickLabel = taps.onLongClickLabel,
+            onLongClick = taps.onLongClick,
+            onClick = taps.onClick,
+        )
     }
 
 /**

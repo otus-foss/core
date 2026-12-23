@@ -29,7 +29,10 @@ public fun Modifier.ignoreSecondTap(page: Any): Modifier {
     return ignoreTouches(settled != page)
 }
 
-/** Keeps touches from everything inside while [ignored]. */
+/**
+ * Keeps touches from everything inside while [ignored], so a surface that is on its way out after
+ * one action, such as Save, cannot take a second one, such as Delete.
+ */
 internal fun Modifier.ignoreTouches(ignored: Boolean): Modifier =
     if (!ignored) {
         this

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -21,23 +20,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.LeadingSymbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarBadge
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * One mailbox in a [com.otusfoss.core.designsystem.mail.sidebar.components.SidebarMailboxGrid], equally
  * tall at every size. A [SidebarTileSize.Small] tile shows [icon] over a small [label], with
  * [count] in a badge on the icon's top-end corner. A wider tile shows them in one line, with the
- * badge at the end. The caller shortens a large count, such as "999+". The current mailbox gets a
- * `selectedFill` fill.
+ * badge at the end. A label too long for its tile fades out at its right edge. The caller shortens a
+ * large count, such as "999+". The current mailbox gets a `selectedFill` fill.
  */
 @Composable
 public fun SidebarMailboxTile(
@@ -76,14 +74,11 @@ public fun SidebarMailboxTile(
                     count?.let { SidebarBadge(it, surface = fill) }
                 }
             }
-            Text(
+            FadingText(
                 label,
                 Modifier.padding(horizontal = SidebarTokens.inset),
-                style = panelTextStyle(),
                 fontSize = SidebarTokens.tileLabelSize,
                 lineHeight = SidebarTokens.tileLabelLineHeight,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     } else {
@@ -93,13 +88,7 @@ public fun SidebarMailboxTile(
             horizontalArrangement = Arrangement.spacedBy(SidebarTokens.entryPadding),
         ) {
             LeadingSymbol(icon)
-            Text(
-                label,
-                Modifier.weight(1f),
-                style = panelTextStyle(),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            FadingText(label, Modifier.weight(1f))
             count?.let { SidebarBadge(it, surface = fill) }
         }
     }

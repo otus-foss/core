@@ -22,8 +22,9 @@ rows such as `appIconRow`, so `AppearanceSettingsScreen` and the app's index sho
 
 A page can declare its searchable rows once, so its screen and the index cannot drift apart. It
 builds a list of `SettingsSectionSpec`s from its state, each with a heading (or none) and rows:
-`ToggleRowSpec` for a switch, `ChoiceRowSpec` for a value that opens a sheet, and `PageRowSpec`
-for a row that opens a page, whose `content` lists that page's rows for search. Each row holds its
+`ToggleRowSpec` for a switch, `ChoiceRowSpec` for a value that opens a sheet, `ActionRowSpec` for
+a row that acts at once, such as Export settings, and `PageRowSpec` for a row that opens a page,
+whose `content` lists that page's rows for search. Each row holds its
 title, icon, description, and keywords with its action; `row.waitingOn(reason)` dims a row that
 waits on another setting and shows the reason in place of its description. The screen shows the
 list with `SettingSections`, or one row with `SettingSpecRow`, and the index walks the same list
@@ -43,7 +44,8 @@ The theme, app icon, animation speed, and date format are each a `StoredChoiceSt
 `DateFormatSettingsState`. Each takes a `StoredChoice` from `com.otusfoss.core:storage`, one text value
 under a key in a `KeyValueStore`. The app chooses the file and key; `SharedPreferenceValues` keeps
 them in Android shared preferences and `UserDefaultsValues` in iOS user defaults. Previews and
-tests pass `inMemoryChoice()`.
+tests pass `inMemoryChoice()`. `text` is the choice as the store keeps it and `parse` reads such
+text back, so an app can write a choice to a settings file and restore it with `select`.
 
 Selection writes the choice before showing it, so a store that throws leaves the shown choice
 unchanged. The platform stores save in the background, with `SharedPreferences.apply()` and
@@ -108,6 +110,10 @@ The app supplies its login store, transport, connection cache, coroutine scope, 
 `AccountService`, and the `LoginLifecycle`s that follow each login. Screen titles are app
 supplied.
 
+`AccountsState` shows the saved accounts at once and asks their servers for the sending addresses
+behind. Until those come, `ConnectedAccount.addressesMissing` is true. Wait for it to clear before
+removing anything saved for an address.
+
 `LoginLifecycle` (in `jmap`) has four steps, each a no-op unless overridden: `connected` after a
 login is saved, `removing` while its credentials still exist, `removeFailed` when a removal stopped
 and the login is still saved, and `removed` once it is gone. A `removing` that throws
@@ -125,6 +131,14 @@ account capability and verifies
 [RFC 8621](https://www.rfc-editor.org/rfc/rfc8621.html#section-2).
 No calendar or contact service is assumed. The generic contract lets a future consumer choose
 its own capability and probe without introducing a provider-specific account flow.
+
+An app that passes `ProviderSignIns` to `AccountsState` also offers sign-in with a provider.
+`OAuthSignIns` implements it over a `SignInBrowser`, which the platform supplies, and a protected
+`StringMapStore` for the sign-in that waits. Each declared provider, such as `fastmail(clientId)`, is
+a button above the fields. A typed server that supports it adds its own button below the Server field.
+A failed sign-in says why under its button, which then tries again. The password fields work the whole
+time. Without `ProviderSignIns` the form has a server and a password only, as in an app without a
+browser. The rules are in [decision 0024](decisions/0024-provider-sign-in.md).
 
 HTTPS discovery, HTTP Basic authentication, explicit consent for a redirect, API endpoint, or
 blob endpoint on another host, credential redaction, and app-private protected storage retain the existing Mail behavior.

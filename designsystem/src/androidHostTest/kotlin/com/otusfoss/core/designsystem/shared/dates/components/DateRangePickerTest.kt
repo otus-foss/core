@@ -72,7 +72,9 @@ internal class DateRangePickerTest {
         Box(Modifier.fillMaxSize()) {
             PageText {
                 val formatter = DateFormatter(DateFormatPreference.YearMonthDayDashes)
-                DateRangePicker(start, null, formatter, latest, shortcuts) { first, end -> picked += first to end }
+                DateRangePicker(start, null, formatter, latest = latest, shortcuts = shortcuts) { first, end ->
+                    picked += first to end
+                }
             }
         }
     }

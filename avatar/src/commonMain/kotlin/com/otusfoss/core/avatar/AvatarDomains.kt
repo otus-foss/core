@@ -45,7 +45,7 @@ private fun isAsciiLabel(label: String): Boolean =
  * Real top-level domains are alphabetic or IDN A-labels. Resolvers read a numeric last label as IPv4,
  * so this refuses forms such as `127.1` and `0x7f.0x1`; IPv6 literals already fail the label check.
  */
-private fun isTopLevelLabel(label: String): Boolean = label.all { it in 'a'..'z' } || label.startsWith("xn--")
+internal fun isTopLevelLabel(label: String): Boolean = label.all { it in 'a'..'z' } || label.startsWith("xn--")
 
 private const val MAX_LABEL_LENGTH = 63
 
@@ -54,7 +54,7 @@ private const val MAX_LABEL_LENGTH = 63
  * `arpa`, and widely used private top-level names. None hosts a public website; a name under them that
  * resolves at all usually points into the user's network.
  */
-private val PRIVATE_SUFFIXES =
+internal val PRIVATE_SUFFIXES =
     setOf(
         "alt",
         "arpa",

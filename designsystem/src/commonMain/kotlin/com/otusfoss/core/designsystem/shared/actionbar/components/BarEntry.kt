@@ -113,7 +113,7 @@ internal class BarEntry(
 
 @Composable
 internal fun rememberBarEntry(front: FrontBar): BarEntry {
-    val hosted = LocalHostedBar.current
+    val hosted = LocalBarHost.current != null
     val entry = remember { BarEntry(hosted) }
     entry.follow(front.inFront)
     val move = motionTween<Float>(MotionSpeed.Fast)

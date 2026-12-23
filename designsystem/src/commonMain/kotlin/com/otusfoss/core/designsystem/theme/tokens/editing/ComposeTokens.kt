@@ -35,6 +35,9 @@ public object ComposeTokens {
     /** The widest an attachment chip grows before its name ends in an ellipsis. */
     public val attachmentMaxWidth: Dp = 280.dp
 
+    /** A box of formatted text in a form, before what is written makes it grow. */
+    public val textFieldMinHeight: Dp = 160.dp
+
     /** The collapsed quote at the end of a reply. */
     public val quoteRadius: Dp = CornerTokens.chip
 }

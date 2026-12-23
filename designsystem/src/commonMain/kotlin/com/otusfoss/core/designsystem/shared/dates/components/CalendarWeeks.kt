@@ -9,11 +9,27 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
-/** One Monday-based timeline; only the outer limits can contain empty cells. */
+/**
+ * One Monday-based timeline around [today]; only the outer limits can contain empty cells. Of the
+ * days it shows, only the [selectable] ones can be picked. [latest] ends it on another day than
+ * [days] would.
+ */
 internal class CalendarWeeks(
-    val last: LocalDate,
+    val today: LocalDate,
+    days: RangeDays = RangeDays.UntilToday,
+    latest: LocalDate? = null,
 ) {
-    val first = LocalDate(CalendarTokens.MIN_YEAR, Month.JANUARY, 1)
+    val first =
+        when (days) {
+            RangeDays.UntilToday -> LocalDate(CalendarTokens.MIN_YEAR, Month.JANUARY, 1)
+            RangeDays.FromToday -> today.yearMonth.firstDay
+        }
+    val last =
+        latest ?: when (days) {
+            RangeDays.UntilToday -> today
+            RangeDays.FromToday -> today.plus(1, DateTimeUnit.YEAR)
+        }
+    val selectable: ClosedRange<LocalDate> = (if (days == RangeDays.FromToday) today else first)..last
     private val firstMonday = first.startOfWeek()
     val count = firstMonday.daysUntil(last) / CalendarTokens.DAYS_PER_WEEK + 1
 

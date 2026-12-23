@@ -9,9 +9,9 @@ import org.jetbrains.compose.resources.DrawableResource
  * label as a word in the group, such as an answer to an invitation. The primary needs a symbol and
  * shows its label when the bar has no context. A disabled action keeps its place. An action
  * with a [menu] opens it in a [ContextMenu][com.otusfoss.core.designsystem.shared.overlays.components.ContextMenu]
- * above the button instead of running its own click. A toggle says whether it is [on], such as zen
- * mode; null means the action is no toggle. A secondary shows it with a `selectedFill` behind its
- * symbol or word, and accessibility services read either slot as selected.
+ * above the button instead of running its own click. A choice says whether it is [on], such as the
+ * answer already given; null means the action is none. A word shows it with a `selectedFill` behind
+ * it, and accessibility services read it as selected.
  */
 public class BarAction(
     public val action: UiAction,

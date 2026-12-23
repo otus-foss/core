@@ -28,7 +28,7 @@ class OfferedAccountsTest {
     @Test
     fun theOtherAppIsAskedOnlyOnceAPageWantsItsAccounts() =
         runTest {
-            val state = AccountsState(repository, this, offers(ada, grace))
+            val state = AccountsState(repository, this, offered = offers(ada, grace))
             runCurrent()
             assertEquals(emptyList(), state.offers.accounts)
             picture.complete(null)
@@ -39,7 +39,7 @@ class OfferedAccountsTest {
     @Test
     fun anAccountShowsBeforeItsPicture() =
         runTest {
-            val state = AccountsState(repository, this, offers(grace))
+            val state = AccountsState(repository, this, offered = offers(grace))
             val loading = launch { state.offers.load() }
             runCurrent()
             assertEquals(listOf(offeredGrace), state.offers.accounts)
@@ -52,7 +52,7 @@ class OfferedAccountsTest {
     @Test
     fun aCopyCarriesThePasswordAndTheHostsTheUserApproved() =
         runTest {
-            val state = AccountsState(repository, this, offers(grace))
+            val state = AccountsState(repository, this, offered = offers(grace))
             state.offers.connect(listOf(offeredGrace))
             runCurrent()
             val draft = repository.drafts.single()
@@ -64,7 +64,7 @@ class OfferedAccountsTest {
     @Test
     fun withoutThePasswordNothingIsTried() =
         runTest {
-            val state = AccountsState(repository, this, offers(grace) { null })
+            val state = AccountsState(repository, this, offered = offers(grace) { null })
             state.offers.connect(listOf(offeredGrace))
             runCurrent()
             assertEquals(ConnectStatus.Idle, state.status)
@@ -75,7 +75,7 @@ class OfferedAccountsTest {
     fun leavingWhileTheOtherAppAnswersConnectsNothing() =
         runTest {
             val answer = CompletableDeferred<String?>()
-            val state = AccountsState(repository, this, offers(grace) { answer.await() })
+            val state = AccountsState(repository, this, offered = offers(grace) { answer.await() })
             state.offers.connect(listOf(offeredGrace))
             runCurrent()
             state.cancelConnect()
@@ -88,7 +88,8 @@ class OfferedAccountsTest {
     @Test
     fun oneThatFailsDoesNotKeepTheRestFromConnecting() =
         runTest {
-            val state = AccountsState(repository, this, offers(ada, grace) { id -> "secret".takeIf { id == "b" } })
+            val state =
+                AccountsState(repository, this, offered = offers(ada, grace) { id -> "secret".takeIf { id == "b" } })
             val unfinished = mutableListOf<OfferedAccount>()
             state.offers.connect(listOf(offeredAda, offeredGrace), unfinished::add)
             runCurrent()
@@ -101,7 +102,7 @@ class OfferedAccountsTest {
     fun severalAccountsReportTheirChangeOnce() =
         runTest {
             var changes = 0
-            val state = AccountsState(repository, this, offers(ada, grace)) { changes++ }
+            val state = AccountsState(repository, this, offered = offers(ada, grace)) { changes++ }
             state.offers.connect(listOf(offeredAda, offeredGrace))
             runCurrent()
             assertEquals(listOf("ada", "grace"), repository.drafts.map { it.username })
@@ -111,7 +112,7 @@ class OfferedAccountsTest {
     @Test
     fun trustingAHostAnswersTheQuestionThatWasAsked() =
         runTest {
-            val state = AccountsState(repository, this, offers(ada, grace))
+            val state = AccountsState(repository, this, offered = offers(ada, grace))
             repository.answers += ConnectOutcome.ConfirmHost("one.example", "https://one.example")
             repository.answers += ConnectOutcome.ConfirmHost("two.example", "https://two.example")
             state.offers.connect(listOf(offeredAda, offeredGrace))

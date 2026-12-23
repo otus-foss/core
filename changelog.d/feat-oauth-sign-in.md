@@ -1,0 +1,6 @@
+- JMAP: `OAuthClient`, `OAuthServer`, and `OAuthGrant` for sign-in with OAuth. `AuthMethod.OAuth` logins renew their tokens through `JmapConnections`.
+- JMAP: `LoginStore.replaceSecret`, which every implementation must add, swaps a secret only while the saved one is unchanged.
+- JMAP: `JmapException.OAuthRefused` for a refusal by an authorization server.
+- Accounts: `ProviderSignIns`, `OAuthSignIns`, `SignInBrowser`, and `fastmail(clientId)` offer sign-in with a provider in account setup. Pass `signIns` to `AccountsState` to show it.
+- Accounts: `ConnectFailure` and `ConnectStatus` have new cases for sign-in in the browser.
+- Accounts: removing or replacing an account revokes its OAuth tokens.
