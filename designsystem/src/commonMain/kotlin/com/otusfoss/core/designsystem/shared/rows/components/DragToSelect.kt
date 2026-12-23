@@ -20,11 +20,14 @@ import kotlinx.coroutines.launch
  * row's own long press toggles it and holds the touch, so the list neither scrolls nor swipes; this
  * only follows the finger, and scrolls the list while the finger is near its top or bottom edge.
  * Only the rows of [ids] take part; other items, such as a notice or the loading footer, do not.
+ * [startsAt] says, as the finger goes down, whether holding that row selects it; a drag from any
+ * other row, such as one whose hold opens a preview, selects nothing.
  */
 public fun Modifier.dragToSelect(
     listState: LazyListState,
     ids: () -> List<String>,
     selectedIds: () -> Set<String>,
+    startsAt: (id: String) -> Boolean,
     onSelect: (Set<String>) -> Unit,
 ): Modifier =
     pointerInput(listState) {
@@ -34,7 +37,7 @@ public fun Modifier.dragToSelect(
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val anchor = listState.rowAt(down.position.y, ids(), clamp = false)
-                if (anchor == null || !awaitHold(down)) return@awaitEachGesture
+                if (anchor == null || !startsAt(anchor) || !awaitHold(down)) return@awaitEachGesture
                 val drag = RowDrag(listState, anchor, ids, { DragSelection(ids(), anchor, selectedIds()) }, onSelect)
                 var scroll: Job? = null
                 while (true) {

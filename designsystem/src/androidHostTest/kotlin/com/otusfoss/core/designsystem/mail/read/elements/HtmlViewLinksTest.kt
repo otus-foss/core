@@ -28,7 +28,7 @@ class HtmlViewLinksTest {
     private val opened = mutableListOf<HtmlLink>()
     private val held = mutableListOf<HtmlLink>()
 
-    private fun show(): WebView {
+    private fun show(preview: Boolean = false): WebView {
         compose.setContent {
             OtusTheme {
                 HtmlView(
@@ -37,6 +37,7 @@ class HtmlViewLinksTest {
                     { opened += it },
                     Modifier.fillMaxSize(),
                     onHoldLink = { held += it },
+                    preview = preview,
                 )
             }
         }
@@ -86,6 +87,14 @@ class HtmlViewLinksTest {
         assertFalse(view.holding(HitTestResult.SRC_ANCHOR_TYPE, "otus-images:show?k=1"))
         assertEquals(1, held.size)
         assertTrue(opened.isEmpty())
+    }
+
+    @Test
+    fun aHoldOnAPreviewNeitherReportsALinkNorSelectsText() {
+        val view = show(preview = true)
+        assertTrue(view.holding(HitTestResult.SRC_ANCHOR_TYPE, view.linkAddress()))
+        assertTrue("Nothing selects", view.holding(HitTestResult.UNKNOWN_TYPE, ""))
+        assertTrue(held.isEmpty())
     }
 
     private class TappedLink(

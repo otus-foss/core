@@ -45,6 +45,10 @@ import kotlinx.coroutines.withContext
  * under the page, so it can scroll clear of parts that float over the view's edges, such as a
  * header, strips, and an action bar. The bottom one can change, such as when a strip opens or closes,
  * without loading the page again.
+ *
+ * As a [preview], such as in a card over a list, the view only scrolls: it is as tall as its page
+ * up to the height it may take, holding it selects no text and opens no link, and a downward drag
+ * that starts at its top goes to the scrolling parent, which can close the card.
  */
 @Composable
 public fun HtmlView(
@@ -57,17 +61,21 @@ public fun HtmlView(
     quote: HtmlQuote? = null,
     insets: PaddingValues = PaddingValues(),
     localImages: LocalImages? = null,
+    preview: Boolean = false,
 ) {
     val renderKey = remember { newRenderKey() }
+    val scroll = remember(preview) { if (preview) HtmlScroll() else null }
     val callbacks =
         HtmlViewCallbacks(
             rememberUpdatedState(onOpenLink),
             rememberUpdatedState(onHoldLink),
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
+            scroll,
         )
+    val pulls = if (scroll == null) modifier else modifier.pullsParentAtTop(scroll)
     // The view keeps its place while the first page is built.
-    BoxWithConstraints(modifier, propagateMinConstraints = true) {
+    BoxWithConstraints(pulls, propagateMinConstraints = true) {
         // The room under the page stays out of the document, so what floats there can change without loading it again.
         val spacers = insets.spacers(maxWidth).copy(bottom = documentRoomBelow)
         rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
@@ -94,12 +102,16 @@ internal expect fun SandboxedWebView(
 /** The empty space, in CSS pixels, that a document keeps under itself for this platform's [SandboxedWebView]. */
 internal expect val documentRoomBelow: Int
 
-/** [HtmlView]'s latest callbacks, which a web view made for an earlier composition still reaches. */
+/**
+ * [HtmlView]'s latest callbacks, which a web view made for an earlier composition still reaches. A
+ * preview's view reports to [scroll], which is null for any other.
+ */
 internal class HtmlViewCallbacks(
     private val openLink: State<(HtmlLink) -> Unit>,
     private val holdLink: State<(HtmlLink) -> Unit>,
     private val showRemote: State<(() -> Unit)?>,
     private val readImage: State<(suspend (String) -> LocalImage?)?>,
+    val scroll: HtmlScroll?,
 ) {
     fun openLink(link: HtmlLink) = openLink.value(link)
 

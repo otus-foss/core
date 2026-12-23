@@ -71,8 +71,10 @@ internal actual fun SandboxedWebView(
                 val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
                 val links = LinkClient(renderKey, page.linkTexts, callbacks, images, session)
                 sandboxedWebView(context, page, darken = !palette.isLight, links).apply {
+                    callbacks.scroll?.let(::tellOffset)
                     setOnScrollChangeListener { _, _, y, _, _ -> if (session.ready) scroll.y = y }
-                    setOnLongClickListener { links.hold(this) }
+                    // Holding a preview selects nothing and opens nothing.
+                    setOnLongClickListener { callbacks.scroll != null || links.hold(this) }
                     loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
                 }
             },
@@ -89,6 +91,11 @@ internal actual fun SandboxedWebView(
             },
         )
     }
+}
+
+/** Tells [scroll] where this view is scrolled to. */
+private fun WebView.tellOffset(scroll: HtmlScroll) {
+    scroll.offset = { scrollY.toFloat() }
 }
 
 /**

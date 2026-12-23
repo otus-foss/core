@@ -32,7 +32,8 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
  * A [read] row steps back through weight and color, its text, icons, and count all in text3, never
  * opacity, so its avatar stays as bright as an unread one. While selected it keeps its weight but takes the unread
  * colors, so the text reads on the accent fill. Give [leading] an avatar of [size]'s
- * [EntrySize.avatarSize]. [neighbors] rounds the card less where other rows touch it.
+ * [EntrySize.avatarSize]. [neighbors] rounds the card less where other rows touch it. Screen
+ * readers name what holding the row does by [onLongClickLabel].
  */
 @Composable
 public fun CompactContentRow(
@@ -44,10 +45,11 @@ public fun CompactContentRow(
     neighbors: EntryNeighbors = EntryNeighbors(),
     size: EntrySize = EntrySize.Compact,
     onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
     leading: @Composable () -> Unit,
 ) {
     EntryCard(
-        EntryTaps(onClick, onLongClick),
+        EntryTaps(onClick, onLongClick, onLongClickLabel),
         leading,
         modifier.semantics(mergeDescendants = true) {
             contentDescription = text.description
