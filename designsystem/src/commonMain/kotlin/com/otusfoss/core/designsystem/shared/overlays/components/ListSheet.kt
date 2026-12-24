@@ -66,7 +66,7 @@ public fun ListSheet(
 public fun SheetFootnote(text: String) {
     Text(
         text,
-        Modifier.padding(horizontal = SheetTokens.gap, vertical = SheetTokens.gap),
+        Modifier.padding(vertical = SheetTokens.gap),
         color = OtusColors.text2,
         fontSize = SheetTokens.detailSize,
     )

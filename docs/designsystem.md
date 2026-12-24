@@ -175,8 +175,9 @@ is the exception: it leaves the page undimmed, as ADR 0014 says.
 
 Rows lie flat on the page or the sheet: no card, outline, or line between them, and only a selected row
 has a fill. A control that holds a value, such as a `ValueButton` or an `InputField`, is filled one step
-up from what it lies on: `bgDark` on a page and `bgLight` on a sheet, a dialog, or a card. The parts do
-this themselves, through `Modifier.controlSurface`.
+up from what it lies on: `bgDark` on a page and `bgLight` on a sheet, a dialog, a card, or the control
+panel. Chips, pills, and round buttons follow the same rule. The parts do this themselves, through
+`Modifier.controlSurface`.
 
 ## One component per job
 
@@ -207,9 +208,12 @@ parameter only when a caller needs it.
   menu under it. Its text stays where it is, so give the row the page's side inset.
 - **Dismissing.** Sheets, previews, panel sheets, and toasts close by one `DismissRule`: past a distance or
   faster than a fling.
-- **Chips.** `Chip` is the one selectable chip. Its `ChipStyle` sets how it toggles (`ChipRole`)
-  and its fill (`ChipLook.Raised` sits on a `bgDark` surface); a `ChipLabel` can carry a prefix and
-  a detail after a divider line.
+- **Chips.** `Chip` is the one selectable chip. It has no outline: it is filled one step up from what it
+  lies on, and with the accent while it is selected. `ChipRole` sets how it toggles; a `ChipLabel` can
+  carry a prefix and a detail after a divider line. A `Symbol` inside takes the chip's icon size.
+- **Filters.** `FilterSection` puts chips under a small label, and `FilterGroup` one wide control, such as a
+  `SegmentedToggle` or a `FilterCard` with lines to type into. `FilterRows` stacks the `FilterValueRow`s that
+  open a page.
 
 ## Motion
 

@@ -117,7 +117,7 @@ internal fun PersonPillFrame(
         }
         FadingText(name, Modifier, if (small) OtusColors.text2 else Color.Unspecified, size.textSize)
         if (detail != null) {
-            ChipDivider(selected = false)
+            ChipDivider()
             Text(
                 detail.text,
                 style = panelTextStyle(),

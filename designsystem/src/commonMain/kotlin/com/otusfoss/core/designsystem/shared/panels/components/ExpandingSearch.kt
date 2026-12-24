@@ -128,7 +128,7 @@ internal fun SearchFill(progress: () -> Float) {
         Modifier
             .layoutId(SearchPart.Fill)
             .graphicsLayer { alpha = SearchSteps.fill(progress()) }
-            .background(OtusColors.bgRegular, CircleShape),
+            .background(OtusColors.bgLight, CircleShape),
     )
 }
 

@@ -43,7 +43,12 @@ public object PanelTokens {
     public val sheetCloseFling: Dp = 800.dp
     public val handleWidth: Dp = 36.dp
     public val handleHeight: Dp = 4.dp
-    public val handlePadding: Dp = 12.dp
+    public val handleTop: Dp = 8.dp
+    public val handleBottom: Dp = 12.dp
+
+    /** The height the handle takes in a panel, its room above and below included. */
+    public val handleRoom: Dp = handleTop + handleHeight + handleBottom
+    internal const val HANDLE_ALPHA: Float = 0.55f
 
     /**
      * Where the header's 48 dp chevron target starts. The glyph sits at the target's start, so its
@@ -61,7 +66,14 @@ public object PanelTokens {
     public val textActionInset: Dp = headerInset - panelInset
 
     /** The gap between header content and the account stack. */
-    public val headerGap: Dp = 6.dp
+    public val headerGap: Dp = 12.dp
+
+    /** The rail's inset from the screen edge, and the gap between its pills, which each keep a cutout around them. */
+    public val railInset: Dp = 14.dp
+    public val railGap: Dp = 12.dp
+
+    /** The gap between pills inside the panel. */
+    public val pillGap: Dp = 8.dp
 
     /** How far below the header row the panel's edge, and the pills across it, sit at the top of a list. */
     public val railDrop: Dp = 30.dp
@@ -79,24 +91,26 @@ public object PanelTokens {
     /** The inbox's search pill, the same height whether the panel is expanded or collapsed. */
     public val searchPillHeight: Dp = 44.dp
 
-    /** Insets inside the search pill, the gap after its icon, and its filter button's size as it starts growing in. */
+    /** The search pill's inset, its icon, the gap after it, and its filter button's size as it starts growing in. */
     public val searchPillStart: Dp = 16.dp
-    public val searchPillEnd: Dp = 6.dp
+    public val searchIconSize: Dp = 18.dp
     public val searchIconGap: Dp = 10.dp
     public const val FILTER_START_SCALE: Float = 0.7f
 
-    /** The header's account stack: avatar size, how far each covers the one before, and its ring. */
+    /** The header's account stack: avatar size, how far each covers the one before, and the ring around it. */
     public val stackAvatarSize: Dp = 34.dp
-    public val stackAvatarOverlap: Dp = 12.dp
+    public val stackAvatarOverlap: Dp = 6.dp
     public val stackRing: Dp = 2.dp
 
-    /** Room after the stack, so its last avatar ends [headerInset] from the screen edge. */
-    public val stackEnd: Dp = headerInset - panelInset
+    /** Room after the stack in a header that already keeps [panelInset] there. */
+    public val stackEnd: Dp = 4.dp
 
-    /** The "+N" badge on a folded stack: its offset past the avatar, padding, text, and starting scale. */
-    public val badgeOffset: Dp = 8.dp
+    /** The "+N" badge on a folded stack: its size, how far it hangs below the avatar, its text, and starting scale. */
+    public val badgeWidth: Dp = 26.dp
+    public val badgeHeight: Dp = 18.dp
+    public val badgeOverhang: Dp = badgeHeight / 2
     public val badgePadding: Dp = 4.dp
-    public val badgeTextSize: TextUnit = TypeScale.badge
+    public val badgeTextSize: TextUnit = TypeScale.detail
     public const val BADGE_START_SCALE: Float = 0.6f
 
     /** A page title beside the chevron. */

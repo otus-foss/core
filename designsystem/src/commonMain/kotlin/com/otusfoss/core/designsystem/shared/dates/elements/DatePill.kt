@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
-import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrameStyle
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
@@ -28,7 +27,6 @@ public fun DatePill(
         modifier.semantics { contentDescription = description },
         selected = null,
         enabled = true,
-        style = ChipFrameStyle(OtusColors.bgDark),
     ) {
         Text(label, style = panelTextStyle(), color = OtusColors.text2, maxLines = 1, softWrap = false)
     }

@@ -15,9 +15,7 @@ import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.components.SegmentedToggle
 import com.otusfoss.core.designsystem.shared.controls.elements.Chip
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLabel
-import com.otusfoss.core.designsystem.shared.controls.elements.ChipLook
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipRole
-import com.otusfoss.core.designsystem.shared.controls.elements.ChipStyle
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderGlyph
 import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
@@ -59,8 +57,8 @@ class FilterPanelScreenshotTest {
                     footer = { FilterPanelFooter("Show 30 conversations", {}) },
                 ) {
                     FilterSection("Type", Modifier.padding(horizontal = FilterTokens.bodyInset)) {
-                        Chip("Newsletters", {}, selected = false, style = ChipStyle(look = ChipLook.Raised))
-                        Chip("Calendar invites", {}, selected = true, style = ChipStyle(look = ChipLook.Raised))
+                        Chip("Newsletters", {}, selected = false)
+                        Chip("Calendar invites", {}, selected = true)
                     }
                 }
             }
@@ -89,7 +87,7 @@ class FilterPanelScreenshotTest {
                     FolderCheck.On,
                     {},
                     expansion = FolderExpansion(expanded = true) {},
-                    subrow = { Chip("Only this folder", {}, style = ChipStyle(look = ChipLook.Raised)) },
+                    subrow = { Chip("Only this folder", {}) },
                 ) { FolderGlyph(FolderColor.Blue, size = ControlTokens.chipIconSize) }
                 FilterFolderRow(
                     TreeFolder("Acme", depth = 1),
@@ -109,19 +107,19 @@ class FilterPanelScreenshotTest {
 private fun Sections() {
     Column(Modifier.padding(horizontal = FilterTokens.bodyInset)) {
         FilterSection("Show") {
-            Chip("Unread", {}, selected = true, style = ChipStyle(look = ChipLook.Raised))
-            Chip("Flagged", {}, selected = false, style = ChipStyle(look = ChipLook.Raised))
-            Chip("Waiting for reply", {}, selected = false, style = ChipStyle(look = ChipLook.Raised))
+            Chip("Unread", {}, selected = true)
+            Chip("Flagged", {}, selected = false)
+            Chip("Waiting for reply", {}, selected = false)
         }
         FilterSection("In folder", Modifier.padding(top = FilterTokens.sectionGap)) {
             Chip(ChipLabel("Acme", "Clients"), {
-            }, selected = true, style = ChipStyle(look = ChipLook.Raised)) {
+            }, selected = true) {
                 FolderGlyph(
                     FolderColor.Blue,
                     size = ControlTokens.chipIconSize,
                 )
             }
-            Chip("All folders…", {}, selected = false, style = ChipStyle(ChipRole.Button, ChipLook.Raised)) {
+            Chip("All folders…", {}, selected = false, role = ChipRole.Button) {
                 FolderGlyph(FolderColor.Default, size = ControlTokens.chipIconSize)
             }
         }

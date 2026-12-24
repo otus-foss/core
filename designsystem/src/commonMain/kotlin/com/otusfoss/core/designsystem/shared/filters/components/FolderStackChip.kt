@@ -22,8 +22,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * A selected pill for chosen folders: up to [FilterTokens.FOLDER_STACK_LIMIT] overlapping
- * [folders], the first folder's [label] with its `text3` prefix, such as "Freelancing / Invoices",
- * and an optional `text2` [more] count, such as "+2". Screen readers hear [description].
+ * [folders], the first folder's [label] with its prefix, such as "Freelancing / Invoices",
+ * and an optional, smaller [more] count, such as "+2". Screen readers hear [description].
  */
 @Composable
 public fun FolderStackChip(
@@ -46,7 +46,7 @@ public fun FolderStackChip(
             }
             Text(label.annotated(), style = panelTextStyle().copy(color = Color.Unspecified), maxLines = 1)
             if (more != null) {
-                Text(more, style = panelTextStyle(), color = OtusColors.text2, fontSize = TypeScale.label)
+                Text(more, style = panelTextStyle(), color = OtusColors.onAccent, fontSize = TypeScale.label)
             }
         }
     }

@@ -28,12 +28,15 @@ internal fun quietFill(): Color {
     return lerp(OtusColors.bgLight, OtusColors.bgRegular, onGray)
 }
 
-/** Whether entries sit on a raised surface, such as a grown control panel, rather than on the page. */
-public val LocalEntriesOnRaised: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
-
 /**
  * Whether the content sits on a `bgDark` surface, such as a sheet, a dialog, a grown panel, or a raised
  * card, and not on the page. Value buttons and text fields are `bgDark` on a page, so on a surface they
  * take `bgLight`.
  */
 internal val LocalOnSurface: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
+
+/**
+ * Whether the content sits on the accent, such as in a chip that is on. A part that is the accent
+ * elsewhere, such as an unread count, swaps its two colors there.
+ */
+internal val LocalOnAccent: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
