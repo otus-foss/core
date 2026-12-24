@@ -37,13 +37,14 @@ import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * A person in a sheet, without a card: the [avatar], the [title] over a `text2` [subtitle] such
- * as their preferred address. In a list to pick people from, [picked] says whether this one is, with
- * a check at the end. A list of people on a page uses [ContactEntry] instead.
+ * as their preferred address, which is null while the title already is it. In a list to pick people
+ * from, [picked] says whether this one is, with a check at the end. A list of people on a page uses
+ * [ContactEntry] instead.
  */
 @Composable
 public fun ContactRow(
     title: String,
-    subtitle: String,
+    subtitle: String?,
     avatar: ChipAvatar,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -61,7 +62,7 @@ public fun ContactRow(
         PersonAvatar(avatar, ContactTokens.avatarSize)
         Column(Modifier.weight(1f)) {
             FadingText(title, Modifier)
-            FadingText(subtitle, Modifier, OtusColors.text2, SheetTokens.detailSize)
+            if (subtitle != null) FadingText(subtitle, Modifier, OtusColors.text2, SheetTokens.detailSize)
         }
         if (picked != null) PickMarkView(PickMark(picked, multiple = true, PickStyle.Check))
     }

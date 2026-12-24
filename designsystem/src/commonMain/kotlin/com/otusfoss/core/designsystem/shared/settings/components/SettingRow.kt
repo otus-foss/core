@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -51,6 +52,7 @@ import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
+import com.otusfoss.core.designsystem.theme.tokens.selection.PickTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import org.jetbrains.compose.resources.DrawableResource
 import kotlin.math.min
@@ -79,10 +81,13 @@ public fun SettingRow(
 ) {
     val enabled = LocalSettingsEnabled.current
     val leading: (@Composable () -> Unit)? = icon?.let { { LeadingSymbol(it, SettingTokens.iconSize, enabled) } }
-    SettingRow(title, onClick, leading, modifier, description, density, fadesDescription, trailing)
+    SettingRow(title, onClick, leading, modifier, description, density, fadesDescription, trailing = trailing)
 }
 
-/** A [SettingRow] with [leading] before its text in place of an icon, such as an avatar. */
+/**
+ * A [SettingRow] with [leading] before its text in place of an icon, such as an avatar. With [names]
+ * the title is the name of what the row holds, such as an account's, and is bold.
+ */
 @Composable
 public fun SettingRow(
     title: String,
@@ -92,10 +97,11 @@ public fun SettingRow(
     description: String? = null,
     density: RowDensity = RowDensity.Regular,
     fadesDescription: Boolean = false,
+    names: Boolean = false,
     trailing: @Composable () -> Unit = {},
 ) {
     SettingRowLayout(
-        RowTitle(title),
+        RowTitle(title, bold = names),
         description,
         leading,
         trailing,
@@ -168,7 +174,12 @@ private fun SettingRowLayout(
     fadesDescription: Boolean = false,
 ) {
     val compact = density == RowDensity.Compact
-    val height = if (compact) Sizes.compactRowHeight else SettingTokens.rowHeight
+    val height =
+        when (density) {
+            RowDensity.Regular -> SettingTokens.rowHeight
+            RowDensity.Sheet -> PickTokens.rowHeight
+            RowDensity.Compact -> Sizes.compactRowHeight
+        }
     val verticalPadding = if (compact) SettingTokens.compactRowPadding else SettingTokens.rowPadding
     Row(
         modifier
@@ -252,10 +263,11 @@ internal fun Modifier.overlapHeight(height: Dp): Modifier =
         layout(placeable.width, shown) { placeable.place(0, (shown - placeable.height) / 2) }
     }
 
-/** A row's title and the [info] button after it, if any. */
+/** A row's title, which is [bold] for a name, and the [info] button after it, if any. */
 private class RowTitle(
     val text: String,
     val info: InfoText? = null,
+    val bold: Boolean = false,
 )
 
 @Composable
@@ -271,6 +283,7 @@ private fun SettingTitle(
             color = LocalContentColor.current,
             fontSize = SettingTokens.titleSize,
             lineHeight = SettingTokens.titleLineHeight,
+            fontWeight = if (title.bold) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = if (compact) 1 else Int.MAX_VALUE,
             overflow = TextOverflow.Ellipsis,
         )

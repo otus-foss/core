@@ -1,8 +1,10 @@
 package com.otusfoss.core.designsystem.mail.sidebar.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.animateIntOffsetAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +16,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -23,20 +26,23 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
+import com.otusfoss.core.designsystem.mail.sidebar.elements.RemovePinButton
 import com.otusfoss.core.designsystem.mail.sidebar.elements.SidebarTileSize
-import com.otusfoss.core.designsystem.mail.sidebar.elements.TileRemoveBadge
 import com.otusfoss.core.designsystem.mail.sidebar.elements.TileResizeHandle
 import com.otusfoss.core.designsystem.shared.reorder.components.detectLongPressDrag
+import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
+import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
 
 /**
  * One tile of a [SidebarTileEditor] at [bounds], or at [lifted] while the user drags it. It slides
- * to new bounds. A long press lifts it, the bottom-end arc resizes it, and the top-start minus
- * removes it. Accessibility services get Move and Resize actions.
+ * to new bounds. A long press lifts it, which brightens and tilts it. The bottom-end arc resizes it,
+ * and the top-start minus removes it. Accessibility services get Move and Resize actions.
  */
 @Composable
 internal fun EditorTile(
@@ -52,6 +58,7 @@ internal fun EditorTile(
     val offset by animateIntOffsetAsState(lifted ?: bounds.topLeft, if (lifted != null) snap() else motion)
     val width by animateIntAsState(bounds.width, motionTween(MotionSpeed.Fast))
     val height by animateIntAsState(bounds.height, motionTween(MotionSpeed.Fast))
+    val lift by animateFloatAsState(if (lifted != null) 1f else 0f, motionTween(MotionSpeed.Fast))
     val density = LocalDensity.current
     Box(
         Modifier
@@ -65,21 +72,28 @@ internal fun EditorTile(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val scale = if (lifted != null) SidebarTokens.LIFTED_SCALE else 1f
-                    scaleX = scale
-                    scaleY = scale
-                }.semantics(mergeDescendants = true) { customActions = edits.actions() },
+                    scaleX = lerp(1f, SidebarTokens.LIFTED_SCALE, lift)
+                    scaleY = scaleX
+                    rotationZ = SidebarTokens.LIFTED_TILT * lift
+                }.background(lerp(OtusColors.bgDark, OtusColors.bgLight, lift), tileShape)
+                .semantics(mergeDescendants = true) { customActions = edits.actions() },
             propagateMinConstraints = true,
         ) { content() }
         TileResizeHandle(
             edits.label,
             modifier = Modifier.align(Alignment.BottomEnd).resizeOnDrag(towardEnd, { latestWidth }) { latest },
         )
-        // Centered just inside the tile's corner, like Control Center's minus.
-        val pull = (Sizes.touchTarget - SidebarTokens.removeBadge) / 2 + SidebarTokens.inset
-        TileRemoveBadge(edits.label, { latest.onRemove() }, Modifier.offset(-pull, -pull))
+        // The minus itself starts at the tile's edge and sticks out above it; its touch target is larger.
+        val margin = (Sizes.touchTarget - SidebarTokens.removeBadge) / 2
+        RemovePinButton(
+            edits.label,
+            { latest.onRemove() },
+            Modifier.offset(-margin, -margin - SidebarTokens.removeRise),
+        )
     }
 }
+
+private val tileShape = SmoothCornerShape(SidebarTokens.editorTileRadius)
 
 /** It sees each touch before the resize arc and the minus, so once the hold is long enough the drag is its own. */
 private fun Modifier.liftOnLongPress(edits: () -> TileEdits): Modifier =

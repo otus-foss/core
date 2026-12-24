@@ -72,6 +72,12 @@ public object PanelTokens {
     public val railInset: Dp = 14.dp
     public val railGap: Dp = 12.dp
 
+    /**
+     * The rail's inset before a trailing action. The row's gap and the action's touch target, which ends
+     * [panelInset] from the screen edge and draws at [railInset], already hold the rest of [railGap].
+     */
+    public val railActionInset: Dp = railGap - Spacing.iconGap - (railInset - panelInset)
+
     /** The gap between pills inside the panel. */
     public val pillGap: Dp = 8.dp
 

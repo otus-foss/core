@@ -25,6 +25,7 @@ import com.otusfoss.core.designsystem.shared.controls.components.SegmentedToggle
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetHeaderAction
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
@@ -87,13 +88,24 @@ public fun AvatarSheet(
             },
     ) {
         Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(SheetTokens.inset),
-            verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+                .padding(top = PageTokens.rowGap, bottom = SheetTokens.inset),
         ) {
-            PersonAvatar(draft.preview(shown), AvatarTokens.editorSize)
-            Text(label, color = OtusColors.text2, textAlign = TextAlign.Center)
-            SegmentedToggle(kinds.map { it.label }, kinds.indexOf(draft.kind), { draft = draft.copy(kind = kinds[it]) })
+            Column(
+                Modifier.sheetInset().padding(bottom = AvatarTokens.editorGap),
+                verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PersonAvatar(draft.preview(shown), AvatarTokens.editorSize)
+                Text(label, color = OtusColors.text2, textAlign = TextAlign.Center)
+                SegmentedToggle(
+                    kinds.map { it.label },
+                    kinds.indexOf(draft.kind),
+                    { draft = draft.copy(kind = kinds[it]) },
+                )
+            }
             AvatarChoices(
                 draft,
                 domain,

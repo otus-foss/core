@@ -3,6 +3,8 @@ package com.otusfoss.core.avatar.ui.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,9 +22,12 @@ import com.otusfoss.core.avatar.ui.presentation.folderColor
 import com.otusfoss.core.designsystem.shared.controls.elements.SymbolSwatch
 import com.otusfoss.core.designsystem.shared.input.elements.InputField
 import com.otusfoss.core.designsystem.shared.input.elements.InputNote
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetFieldInset
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.shared.people.elements.AvatarSymbols
 import com.otusfoss.core.designsystem.shared.selection.components.PickMark
 import com.otusfoss.core.designsystem.shared.selection.components.PickRow
+import com.otusfoss.core.designsystem.shared.selection.components.PickStyle
 import com.otusfoss.core.designsystem.shared.settings.components.ColorSheet
 import com.otusfoss.core.designsystem.shared.settings.elements.AddSwatch
 import com.otusfoss.core.designsystem.shared.settings.elements.ColorSwatch
@@ -52,7 +57,7 @@ internal fun AvatarChoices(
         }
         ColorChoices(draft.color) { onChange(draft.copy(color = it)) }
         if (draft.kind == AvatarKind.Icon) {
-            FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ThemeTokens.swatchGap)) {
+            SwatchGrid {
                 AvatarSymbols.icons.forEach { (name, symbol) ->
                     SymbolSwatch(symbol, name, name == draft.icon, { onChange(draft.copy(icon = name)) })
                 }
@@ -63,6 +68,7 @@ internal fun AvatarChoices(
                 draft.letters,
                 { onChange(draft.copy(letters = avatarLetters(it))) },
                 note = InputNote("Up to $MAX_AVATAR_LETTERS characters."),
+                modifier = Modifier.sheetFieldInset(),
             )
         }
     }
@@ -81,7 +87,7 @@ private fun PhotoSources(
             PickRow(
                 "Your photo",
                 if (hasPhoto) "Tap again to choose another." else "Choose one from your photos.",
-                PickMark(draft.source == PhotoSource.Upload),
+                PickMark(draft.source == PhotoSource.Upload, style = PickStyle.Check),
                 {
                     if (hasPhoto && draft.source != PhotoSource.Upload) {
                         onChange(draft.copy(source = PhotoSource.Upload))
@@ -94,10 +100,21 @@ private fun PhotoSources(
         PickRow(
             "Website icon",
             "The icon of $domain.",
-            PickMark(draft.source == PhotoSource.Website),
+            PickMark(draft.source == PhotoSource.Website, style = PickStyle.Check),
             { onChange(draft.copy(source = PhotoSource.Website)) },
         )
     }
+}
+
+/** Colors or symbols to pick, in as many columns as the sheet has room for. */
+@Composable
+private fun SwatchGrid(content: @Composable FlowRowScope.() -> Unit) {
+    FlowRow(
+        Modifier.sheetInset().padding(top = PageTokens.rowGap).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ThemeTokens.swatchGap),
+        verticalArrangement = Arrangement.spacedBy(ThemeTokens.swatchGap),
+        content = content,
+    )
 }
 
 /** The preset colors, the custom [color] when it is one, and a swatch that picks a custom color. */
@@ -108,7 +125,7 @@ private fun ColorChoices(
 ) {
     var custom by remember { mutableStateOf(false) }
     val customColor = parseHexColor(color)
-    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ThemeTokens.swatchGap)) {
+    SwatchGrid {
         AvatarColor.entries.forEach { preset ->
             val folderColor = preset.folderColor
             val tint = folderColor.tint ?: return@forEach

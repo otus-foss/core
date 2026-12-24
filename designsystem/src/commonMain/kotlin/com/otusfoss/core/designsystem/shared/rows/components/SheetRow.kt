@@ -25,9 +25,9 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
-import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.shared.controls.elements.DotLabel
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
+import com.otusfoss.core.designsystem.shared.controls.elements.RowChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -83,13 +83,14 @@ public fun SheetRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) RowSymbol(icon, color, SettingTokens.iconSize)
+        val textArea = Modifier.weight(1f).padding(vertical = SheetTokens.rowPadding)
         if (value == null) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap)) {
+            Column(textArea, verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap)) {
                 RowLabel(label, color, adds)
                 if (detail != null) RowDetail(detail)
             }
         } else {
-            LabelAndValue({ RowLabel(label, color, adds) }, { RowValue(value, valueTint) }, Modifier.weight(1f))
+            LabelAndValue({ RowLabel(label, color, adds) }, { RowValue(value, valueTint) }, textArea)
         }
         if (checked || last != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -97,14 +98,7 @@ public fun SheetRow(
                 last?.invoke()
             }
         }
-        if (opens) {
-            RowSymbol(
-                Res.drawable.symbol_chevron_right,
-                OtusColors.text2,
-                SettingTokens.chevronSize,
-                mirrored = true,
-            )
-        }
+        if (opens) RowChevron()
     }
 }
 
@@ -165,10 +159,9 @@ private fun LabelAndValue(
                 detail.placeRelative(width - detail.width, Alignment.CenterVertically.align(detail.height, height))
             }
         } else {
-            val inset = SheetTokens.rowPadding.roundToPx()
-            layout(width, inset + name.height + detail.height + inset) {
-                name.placeRelative(0, inset)
-                detail.placeRelative(0, inset + name.height)
+            layout(width, name.height + detail.height) {
+                name.placeRelative(0, 0)
+                detail.placeRelative(0, name.height)
             }
         }
     }
@@ -192,9 +185,8 @@ private fun RowSymbol(
     icon: DrawableResource,
     color: Color,
     size: Dp,
-    mirrored: Boolean = false,
 ) {
-    CompositionLocalProvider(LocalContentColor provides color) { Symbol(icon, mirrorInRtl = mirrored, size = size) }
+    CompositionLocalProvider(LocalContentColor provides color) { Symbol(icon, size = size) }
 }
 
 /**

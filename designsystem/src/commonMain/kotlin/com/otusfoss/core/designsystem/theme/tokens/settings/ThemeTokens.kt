@@ -29,15 +29,15 @@ public object ThemeTokens {
     /** The dot of a color on the row that changes it. */
     public val colorDot: Dp = 28.dp
 
-    public val swatchSize: Dp = 30.dp
-    public val swatchTargetWidth: Dp = 40.dp
+    public val swatchSize: Dp = 36.dp
     public val swatchRing: Dp = 2.dp
-
-    /** The ring and the gap between it and the swatch. */
-    public val swatchRingSpace: Dp = 4.dp
-    public val swatchCheck: Dp = 16.dp
+    public val swatchCheck: Dp = 18.dp
     public val swatchAddIcon: Dp = 18.dp
-    public val swatchGap: Dp = 2.dp
+    public val swatchGap: Dp = 8.dp
+
+    /** A [SymbolSwatch][com.otusfoss.core.designsystem.shared.controls.elements.SymbolSwatch] and its symbol. */
+    public val symbolSwatch: Dp = 52.dp
+    public val symbolSwatchIcon: Dp = 24.dp
 
     /** The phone preview above the theme cards: its card, pills, message rows, and action bar. */
     public val phoneWidth: Dp = 313.dp
@@ -66,9 +66,6 @@ public object ThemeTokens {
     public val colorGap: Dp = 6.dp
     public val customPillHeight: Dp = 28.dp
     public val customPillPadding: Dp = 10.dp
-
-    /** The check on a selected swatch; it sits on the accent itself, never on the page. */
-    public val onSwatch: Color = Color(0xFFFFFFFF)
 
     /** The colored dot inside a value button, such as the current accent. */
     public val valueDot: Dp = 18.dp

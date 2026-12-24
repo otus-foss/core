@@ -9,7 +9,10 @@ public object SubscriptionTokens {
      * The narrowest row, at the default text size, that keeps the button beside the name. A
      * narrower one, or one with larger text, puts the button under the text.
      */
-    public val sideBySideMinWidth: Dp = 280.dp
+    public val sideBySideMinWidth: Dp = 306.dp
+
+    /** The button, as tall as the avatar at the other end of the row. */
+    internal val buttonHeight: Dp = EntryTokens.avatarSize
 
     /** The space between the text and the button under it. */
     public val stackGap: Dp = 4.dp

@@ -223,6 +223,12 @@ parameter only when a caller needs it.
   lies on, and with the accent while it is selected. `ChipRole` sets how it toggles; a `ChipLabel` can
   carry a prefix and a detail after a divider line. A `Symbol` inside takes the chip's icon size.
   `ChipLook.Quiet` keeps the selection gray, for a panel that already has a button in the accent.
+- **Buttons at the end of a sheet.** A wide `ActionButton` is the thing to do, and a `PlainButton` under it, without a
+  fill, the second one, such as "Changelog" under "Install update".
+- **Toggles.** The selected part of a `SegmentedToggle` takes the accent, as a selected chip does, and
+  its track the color of a control on what it lies on.
+- **Nothing to list.** `EmptyNote` is one line in the middle of a page, such as "No matching settings". A page with more
+  to say, or something to do, shows an `EmptyState`.
 - **Captions.** `RowCaption` names a few rows inside a page or a sheet, and `ListCaption` a letter or a day in a
   long list. `SectionCaption` names a section of cards or settings.
 - **Loading and empty lists.** `LoadingRows` holds the place of rows that are on their way. `EmptyState` says
@@ -397,6 +403,14 @@ focus, and a screen reader hears the phone alone. A list on the phone grows with
 `ThemeTokens.previewScale`. Those parts take the app's theme, so this screen cannot show colors that are only being
 tried.
 
+## First run
+
+`OnboardingFrame` keeps the back chevron and the progress on screen while its steps change. A step is an
+`OnboardingStepBody`, a title over its content with the buttons at the bottom, or an `OnboardingHeroBody` for the first
+and the last one. The last one shows `OnboardingAnswers`, what each step was answered with, and a tap on a line goes
+back to its step. Buttons at the bottom take `Modifier.wideButtonSize()`, as wide as their place and as tall as the
+main button. What stands alone in the room above them rests at `PageTokens.CENTER_BIAS`, a little above the middle.
+
 ## Notification picture
 
 `NotificationStack` is the picture on the notification step of both first runs. Two example notifications drop in from
@@ -430,7 +444,10 @@ The parts the Calendar screens are built from; see
 - **Forms.** `FormRow`, `FormField`, `FormSwitchRow`, and `RecipientLine` take a `FormRowStyle`:
   `Compact` for a message's header lines, `Regular` for a form such as an event's, with quieter
   labels. A line that opens and closes is a row inside `Collapsible`. A value that opens a picker is
-  a `ValueButton` with a description. `DetailRows(density = RowDensity.Regular)` leaves room for such buttons.
+  a `ValueButton` with a description. `DetailRows` shows the same values on a page of their own, lined up
+  with the form's, and leaves room for such buttons.
+- **Under the panel.** `PageNotice` says in place why something isn't as it should be, such as a draft that
+  waits for the connection. Open and close its room with `CollapsibleValue`.
 - **Above the bar.** `BarNotice` says what keeps the main action from running, with one way past it.
   `BarSummary` sums up what the action takes along and opens all of it. Show one of them at a time.
 - **Sidebar.** `SidebarEntry` is a destination, with a `CountBadge` at its end when something in it

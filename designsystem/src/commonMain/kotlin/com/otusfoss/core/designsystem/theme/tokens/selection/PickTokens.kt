@@ -8,7 +8,7 @@ internal object PickTokens {
     public val markSize: Dp = 22.dp
     public val markStroke: Dp = 2.dp
 
-    /** A row that fills while selected, or is marked with a check circle. */
+    /** A row that fills while selected, or is marked with a check circle, and a folder in a sheet. */
     public val rowHeight: Dp = 56.dp
 
     /** From a row's top and bottom to its fill, and to what lies in it. */
