@@ -38,7 +38,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * Plain calendar cell on a range band, which rounds at its ends and at the edges of a week, with its
- * endpoints in the accent. A [quiet] one is outside the shown month. One that is not [enabled] is dimmed and ignores taps.
+ * endpoints in the accent. A [quiet] one is outside the shown month. One that is not [enabled] is dimmed
+ * and ignores taps.
  */
 @Composable
 internal fun CalendarDay(
