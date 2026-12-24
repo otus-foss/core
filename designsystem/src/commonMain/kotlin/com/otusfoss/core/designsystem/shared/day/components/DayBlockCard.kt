@@ -90,7 +90,7 @@ internal fun DayBlockCard(
 
 /**
  * Tinted in [color] over [ground], or, by how much it is [proposed], a dashed outline on it. An
- * [edged] one has a line of [ground] just inside, which shows where it lies on another block.
+ * [edged] one keeps a line of [ground] around its tint, which shows where it lies on another block.
  */
 private fun Modifier.blockFrame(
     color: Color,
@@ -110,16 +110,16 @@ private fun Modifier.blockFrame(
             )
         val stroke = DayTokens.proposedBorder.toPx()
         val edge = Sizes.borderWidth.toPx()
-        val fill = inside(0f)
+        val card = inside(0f)
+        // Stops short of the edge: a line drawn over the tint leaves its soft pixels showing outside.
+        val fill = if (edged) inside(edge) else card
         val outline = inside(stroke / 2)
-        val edgeLine = inside(edge / 2)
         val dashes =
             PathEffect.dashPathEffect(floatArrayOf(DayTokens.dash.toPx(), DayTokens.dashGap.toPx()))
         val tinted = color.copy(alpha = tint).compositeOver(ground)
         onDrawBehind {
-            drawPath(fill, ground)
+            drawPath(card, ground)
             drawPath(fill, tinted, alpha = 1f - proposed())
-            if (edged) drawPath(edgeLine, ground, style = Stroke(edge))
             if (proposed() > 0f) drawPath(outline, color, proposed(), Stroke(stroke, pathEffect = dashes))
         }
     }
