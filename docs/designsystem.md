@@ -164,6 +164,10 @@ from the page. A theme whose surface looks like its page, such as Black, gets on
 `OtusPalette.surfaceEdge` is `strokeBgDark` while the two have less than 1.05:1 contrast. Draw such a
 surface with `Modifier.raisedSurface`.
 
+An `ActionBarHost` fades the page out over the 48 dp above its bar, and its padding lets the last
+item scroll clear of that fade. A page whose control panel grows down to the bar passes
+`fades = false` and places a `BarFade` over its body and under its panel.
+
 An open control panel dims the page and leaves the action bar bright and usable. `PanelScrim` and
 `PanelSheet` do this when they sit inside the content of an `ActionBarHost`. An open `ContextMenu` or
 `OptionsMenu`, or the bar's own menu, dims the whole app with the bar. `OtusTheme` draws that dim, so it

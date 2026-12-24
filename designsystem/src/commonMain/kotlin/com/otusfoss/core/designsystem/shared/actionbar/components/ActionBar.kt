@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.actionbar.elements.BarAddButton
+import com.otusfoss.core.designsystem.shared.actionbar.elements.BarFade
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.pages.components.PageChrome
 import com.otusfoss.core.designsystem.shared.pages.components.ReportClearance
@@ -148,23 +149,28 @@ public const val MAX_SECONDARY: Int = 3
 
 /**
  * Places [bar] over the bottom of [content] at [actionBarInset]. [content] receives bottom padding
- * that lets its last item scroll above the bar; a null [bar] leaves the page as it is. How high
- * the bar reaches goes to
+ * that lets its last item scroll clear of the bar and its fade; a null [bar] leaves the page as it
+ * is. How high the bar reaches goes to
  * [LocalBottomClearance][com.otusfoss.core.designsystem.shared.pages.components.LocalBottomClearance], so
  * toasts float above it.
+ *
+ * The page fades out behind the bar. A page whose control panel grows down to the bar turns [fades]
+ * off and places a [BarFade] under that panel, or the fade would cover the panel's end.
  */
 @Composable
 public fun ActionBarHost(
     bar: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
+    fades: Boolean = true,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     var barHeight by remember { mutableIntStateOf(0) }
     val host = rememberBarHost()
     Box(modifier) {
-        val bottom = if (bar == null) 0 else barHeight
         val density = LocalDensity.current
-        content(PaddingValues(bottom = with(density) { bottom.toDp() }))
+        val bottom = if (bar == null || barHeight == 0) 0.dp else with(density) { barHeight.toDp() } + FadeRoom
+        content(PaddingValues(bottom = bottom))
+        if (fades) BarFade(bottom)
         if (bar != null) {
             // Measured from the window's bottom, since padding around the host, such as for the
             // system bars, keeps the bar's own size from saying how high it reaches.
@@ -184,6 +190,12 @@ public fun ActionBarHost(
         }
     }
 }
+
+/** What the fade behind a bar takes of the page, beyond the bar and the gap above it. */
+private val FadeRoom = ActionBarTokens.fadeAbove - ActionBarTokens.barInset
+
+/** How high a hosted bar and the gap above it reach, of the bottom padding that an [ActionBarHost] gives its page. */
+public fun PaddingValues.barReach(): Dp = (calculateBottomPadding() - FadeRoom).coerceAtLeast(0.dp)
 
 /**
  * Keeps a hosted bar, or what floats above it, [ActionBarTokens.barInset] above the navigation bar
