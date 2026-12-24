@@ -53,7 +53,8 @@ cannot double it.
 
 - `time` keeps the zone the event is in and writes the given times there. A floating event stays
   floating. A new event, and one that was whole days, takes the given zone. Whole days have no zone.
-  The same period sends nothing.
+  The same period sends nothing, and the same start sends only the new length, so a start that the
+  clock skips stays as it is written.
 - `place` names the first named location, or removes it for a blank name. The others stay.
 - `repeat` sets or drops the rule. Dropping it drops the exceptions too.
 - `reminders` replaces the alerts that are reminders with ones before the start. Email alerts, other
@@ -62,8 +63,9 @@ cannot double it.
 - `people` sets who is invited, by address, and adds the organizer when nobody leads. Participants
   without an address, such as rooms, stay. The event's `organizerCalendarAddress`, when it has one,
   says who leads.
-- A new participant gets a key made from their address, such as `p_mara_studio_test`, so two
-  devices that each invite someone do not write the same path. Someone who has one key on every date
+- A new participant gets a key made from their address, such as `p_mara_40_studio_2e_test` for
+  `mara@studio.test`. Every sign but letters, digits, and `-` is its code in hex, so two devices that
+  each invite someone do not write the same path. Someone who has one key on every date
   keeps it. A new location or alert takes no key that an override uses.
 - `answer` sets the user's status, also in the occurrences that only an override invites them to.
   `askAgain` sets everyone but the organizer back to unanswered, also the guests that only one date

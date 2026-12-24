@@ -44,7 +44,7 @@ public fun CalendarEvent.splitAt(
     uid: String,
 ): SeriesSplit {
     val series = series()
-    val ending = endedBefore(recurrenceId) ?: return SeriesSplit(patchedSeries(recurrenceId, changes), null)
+    val ending = endedBefore(recurrenceId) ?: return SeriesSplit(series.fromFirst(recurrenceId, changes), null)
     val rest =
         if (changes[RULE] is JsonNull) {
             series.alone(
@@ -65,10 +65,22 @@ private fun Series.rest(
     recurrenceId: LocalDateTime,
     changes: JsonObject,
 ): JsonObject {
-    val restarted = restartedAt(recurrenceId, keepsRule = changes[RULE] == null)
+    val newRule = changes[RULE] != null
+    val later = if (newRule) withOverridesFrom(recurrenceId) else restartedAt(recurrenceId)
     val shown = startOf(recurrenceId)
-    val patch = restarted.rewritten(recurrenceId, changes, shown, movedFrom = recurrenceId, wholeSeries = false)
-    return requireNotNull(restarted.event.json.patched(patch)) { "the changes do not fit" }
+    val movedFrom = if (newRule) shown else recurrenceId
+    val patch = later.rewritten(recurrenceId, changes, shown, movedFrom, wholeSeries = false)
+    return requireNotNull(later.event.json.patched(patch)) { "the changes do not fit" }
+}
+
+// Nothing comes before the occurrence, so the event itself changes. A new rule still starts where it does.
+private fun Series.fromFirst(
+    recurrenceId: LocalDateTime,
+    changes: JsonObject,
+): JsonObject {
+    val shown = startOf(recurrenceId)
+    val wholeSeries = changes[RULE] !is JsonObject
+    return rewritten(recurrenceId, changes, shown, movedFrom = shown, wholeSeries)
 }
 
 // Without a rule, only the occurrence itself goes on, as it looks now.

@@ -11,6 +11,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /** When an event starts and ends, as local times in the zone it was asked for. */
 public data class EventPeriod(
@@ -24,12 +25,19 @@ public data class EventPeriod(
  * read, since a guess would show a wrong time.
  */
 public fun CalendarEvent.period(zone: TimeZone): EventPeriod? {
-    val start = json.text("start")?.let(LocalDateTime.Formats.ISO::parseOrNull)
+    val start = localStart
     val duration = duration
     val shown = shownIn(zone)
     val own = clock(shown)
     return if (start == null || duration == null || own == null) null else duration.from(start, own, shown)
 }
+
+/** The moment it starts for someone in [zone]; null when the start or its time zone does not read. */
+internal fun CalendarEvent.startsAt(zone: TimeZone): Instant? =
+    clock(shownIn(zone))?.let { own -> localStart?.toInstant(own) }
+
+private val CalendarEvent.localStart: LocalDateTime?
+    get() = json.text("start")?.let(LocalDateTime.Formats.ISO::parseOrNull)
 
 /** How long it lasts; no time without a duration, and null when that does not read. */
 internal val CalendarEvent.duration: EventDuration? get() = eventDuration(json.text("duration") ?: NO_TIME)

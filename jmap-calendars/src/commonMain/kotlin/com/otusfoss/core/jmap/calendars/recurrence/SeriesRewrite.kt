@@ -15,7 +15,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * occurrence at [recurrenceId]. Its new `start` moves the series by the days between [movedFrom] and
  * it, to its time of day; [shown] is where that occurrence starts now, so the same start moves nothing.
  * With [wholeSeries], a rule whose days cannot move keeps the series on its dates, and a new rule
- * starts on its first date.
+ * starts on its first date. Without it, a new rule starts where that occurrence does.
  */
 internal fun Series.rewritten(
     recurrenceId: LocalDateTime,
@@ -30,18 +30,21 @@ internal fun Series.rewritten(
     // People go by person and not by path, so they are done before the rest.
     val peopled = withPeople(recurrenceId, changes)
     val move =
-        SeriesMove(peopled, recurrenceId, movedFrom, asked, (asked ?: shown).date, changes[RULE], wholeSeries)
-    // A new start is written in the occurrence's own zone and kind of day, so those hold for all too.
-    val own = if (asked == null) emptyMap() else timingOf(recurrenceId)
-    val others = own + changes.filterKeys { tokensOf(it).firstOrNull() != PARTICIPANTS } - RULE - START
+        SeriesMove(peopled, recurrenceId, movedFrom, asked, asked ?: shown, changes[RULE], wholeSeries)
+    // The occurrence's start is in its own zone and kind of day, so where it leads, those hold for all too.
+    val leads = asked != null || (changes[RULE] != null && !wholeSeries)
+    val own = if (leads) timingOf(recurrenceId) else emptyMap()
+    val wanted = changes.filterKeys { tokensOf(it).firstOrNull() != PARTICIPANTS } - RULE - START
+    val others = own + wanted
     val newStart = START to JsonPrimitive(move.newStart.toJsonText())
     val patch = peopled.basePatch(recurrenceId, JsonObject(if (move.newStart == start) others else others + newStart))
     patch += patchEntries(PARTICIPANTS, event.json[PARTICIPANTS], peopled.event.json[PARTICIPANTS], PARTICIPANT_DEPTH)
     move.rule?.let { patch[RULE] = it }
     val after = CalendarEvent(requireNotNull(event.json.patched(patch)) { "the changes do not fit" })
     // Only a start the user set takes moved occurrences back to the series' time.
-    val changed = if (asked == null) others else others + newStart
-    patch += overrideEntries(event.json[OVERRIDES], move.overrides(changed, Series(after, move.newStart)))
+    val changed = if (asked == null) wanted else others + newStart
+    val before = own.mapValues { (key, _) -> event.json[key] ?: JsonNull }
+    patch += overrideEntries(event.json[OVERRIDES], move.overrides(changed, before, Series(after, move.newStart)))
     return JsonObject(patch)
 }
 
@@ -75,24 +78,12 @@ private fun Series.basePatch(
 /**
  * This series as if it started at the occurrence at [id], with the same occurrences from there on:
  * the rule keeps what the old start gave it, its `count` loses what came before, and earlier
- * overrides go. Without [keepsRule] a new rule follows, so it starts at [id] itself.
+ * overrides go.
  */
-internal fun Series.restartedAt(
-    id: LocalDateTime,
-    keepsRule: Boolean,
-): Series {
+internal fun Series.restartedAt(id: LocalDateTime): Series {
     val old = rule?.takeIf { expansion.expands }
     // A date that skip moved into the next month would shift every step of a longer interval.
-    val anchor =
-        old?.let {
-            if (keepsRule) {
-                expansion.from(id).firstOrNull { date ->
-                    it.keepsStep(start.date, date.date)
-                }
-            } else {
-                id
-            }
-        }
+    val anchor = old?.let { expansion.from(id).firstOrNull { date -> it.keepsStep(start.date, date.date) } }
     val newStart = anchor ?: id
     val json = event.json.toMutableMap()
     json[START] = JsonPrimitive(newStart.toJsonText())
@@ -103,11 +94,17 @@ internal fun Series.restartedAt(
     // The rule cannot give the dates before its new start, so those stay as added dates.
     val passed = if (old == null) emptySequence() else expansion.from(id).takeWhile { it != anchor }
     val added = passed.filter { it != newStart && it !in overrides }
-    val later = overrides.filterKeys { it >= id }.values.associate { it.key to it.patch }
-    val kept = added.associate { it.toJsonText() to JsonObject(emptyMap()) } + later
+    val kept = added.associate { it.toJsonText() to JsonObject(emptyMap()) } + overridesFrom(id)
     if (kept.isEmpty()) json.remove(OVERRIDES) else json[OVERRIDES] = JsonObject(kept)
     return Series(CalendarEvent(JsonObject(json)), newStart)
 }
+
+/** This series with its rule and start, and only the overrides from [id] on. */
+internal fun Series.withOverridesFrom(id: LocalDateTime): Series =
+    Series(CalendarEvent(JsonObject(event.json + (OVERRIDES to JsonObject(overridesFrom(id))))), start)
+
+private fun Series.overridesFrom(id: LocalDateTime): Map<String, JsonObject> =
+    overrides.filterKeys { it >= id }.values.associate { it.key to it.patch }
 
 private fun RecurrenceRule.startingAt(
     newStart: LocalDateTime,

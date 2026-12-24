@@ -120,6 +120,9 @@ changes set `recurrenceRule` as a whole, not a path into it.
   the chosen day what the rule leaves out. Overrides on dates it no longer gives are dropped. Added
   dates stay.
 - `{"recurrenceRule": null}` leaves one event at the series' start, without overrides.
+- A series keeps one meeting for each `recurrenceId`. A move that brings two to the same one, such as a
+  9:00 meeting to 10:00 on a day with an added one at 10:00, throws `IllegalArgumentException`, because
+  one of them would be lost. A deleted date gives way to the added one.
 
 ### This and future events
 
@@ -150,6 +153,10 @@ other in `relatedTo`, with `next` on the old one and `first` on the new one.
   it as added dates.
 - A rule whose days cannot move keeps them. The edited occurrence goes where the user put it, in
   place of the rule's date.
+- With a new rule, the series starts where the edited occurrence is seen, also when it was moved or
+  added, and takes its zone, kind of day, and length. A daily series whose Wednesday was moved to
+  Thursday at noon goes on every Thursday at noon. The old rule's dates end there. Later overrides stay
+  on their day at the new time while the rule gives that day, and added dates stay where they are.
 - `{"recurrenceRule": null}` makes the new event the one occurrence.
 - At the first occurrence there is nothing to end, so `following` is null and `patch` changes all
-  events.
+  events. A new rule starts where that occurrence is seen, as above.

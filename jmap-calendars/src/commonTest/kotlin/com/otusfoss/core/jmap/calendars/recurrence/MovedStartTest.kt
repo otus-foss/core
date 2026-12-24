@@ -1,5 +1,7 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
+import com.otusfoss.core.jmap.calendars.edited
+import com.otusfoss.core.jmap.calendars.eventPatch
 import com.otusfoss.core.jmap.calendars.text
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
@@ -100,5 +102,34 @@ class MovedStartTest {
         val moved = standup(movedBefore).allOccurrences("2026-10-23T15:00:00", changes)
         val extra = moved.titled("2026-10-01", "2026-11-05").filter { it.endsWith("Extra") }
         assertEquals(listOf("2026-10-25T16:00 Extra"), extra)
+    }
+
+    // Sundays at 2:30. The clocks skip that time on 28 March 2027, so the app shows 3:30 to 4:30.
+    @Test
+    fun aNewEndOnTheDayTheClockSkipsLeavesEveryStart() {
+        val sundays =
+            series(
+                "2027-03-07T02:30:00",
+                weekly,
+                """
+                {"timeZone": "Europe/Zurich",
+                 "recurrenceOverrides": {"2027-03-14T02:30:00": {"start": "2027-03-14T08:00:00"}}}
+                """,
+            )
+        val shown = sundays.found("2027-03-28", "2027-03-28").single()
+        val longer = shown.event.edited { time(shown.start, at("2027-03-28T05:00:00"), ZURICH) }
+        val changed =
+            sundays.applying(
+                sundays.patchedSeries(at("2027-03-28T02:30:00"), eventPatch(shown.event, longer)),
+            )
+        assertEquals(
+            listOf(
+                "2027-03-07T02:30 2027-03-07T04:00",
+                "2027-03-14T08:00 2027-03-14T09:30",
+                "2027-03-21T02:30 2027-03-21T04:00",
+                "2027-03-28T03:30 2027-03-28T05:00",
+            ),
+            changed.found("2027-03-01", "2027-03-28").map { "${it.start} ${it.end}" },
+        )
     }
 }

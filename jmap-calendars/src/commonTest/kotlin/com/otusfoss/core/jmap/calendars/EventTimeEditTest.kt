@@ -1,5 +1,6 @@
 package com.otusfoss.core.jmap.calendars
 
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -72,5 +73,25 @@ class EventTimeEditTest {
     fun plainUtcGetsAZoneNameServersTake() {
         val new = newEvent("b") { time(at(14, 9), at(14, 10), TimeZone.UTC) }
         assertEquals("Etc/UTC", new.timeZone)
+    }
+
+    // The clocks skip 02:30 on 28 March 2027, so the app shows 03:30 to 04:30.
+    @Test
+    fun aNewEndLeavesAStartTheClockSkips() {
+        assertEquals(
+            parse("""{"duration": "PT1H30M"}"""),
+            timed("PT1H", "Europe/Zurich", "2027-03-28T02:30:00").patchFor {
+                time(LocalDateTime(2027, 3, 28, 3, 30), LocalDateTime(2027, 3, 28, 5, 0), zurich)
+            },
+        )
+    }
+
+    // 01:30 UTC is the second 02:30 in Zurich on 25 October 2026.
+    @Test
+    fun aNewEndLeavesAStartInTheHourThatComesTwice() {
+        assertEquals(
+            parse("""{"duration": "PT2H"}"""),
+            timed("PT1H", "Etc/UTC", "2026-10-25T01:30:00").patchFor { time(at(25, 2, 30), at(25, 4, 30), zurich) },
+        )
     }
 }
