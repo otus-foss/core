@@ -54,17 +54,11 @@ internal fun <T> DateSlider(
     LaunchedEffect(page) { slider.follow(page, turns.order) }
     // The same place in the order shows the newest page at once, such as with another day selected.
     val shown = if (turns.order(page) == turns.order(slider.shown)) page else slider.shown
-    val turn = { direction: Int -> onTurn(slider.turn(shown, direction, turns.step)) }
+    val turn = { direction: Int -> slider.turn(shown, direction, turns.step)?.let(onTurn) != null }
     val actions =
         listOf(
-            CustomAccessibilityAction("Previous ${turns.unit}") {
-                turn(-1)
-                true
-            },
-            CustomAccessibilityAction("Next ${turns.unit}") {
-                turn(1)
-                true
-            },
+            CustomAccessibilityAction("Previous ${turns.unit}") { turn(-1) },
+            CustomAccessibilityAction("Next ${turns.unit}") { turn(1) },
         )
     Box(
         modifier
@@ -115,7 +109,7 @@ private class Slider<T>(
     fun drag(
         delta: Float,
         current: T,
-        step: (T, Int) -> T,
+        step: (T, Int) -> T?,
     ) {
         // A turn cut short may hold a page far from this one beside it, so its neighbor takes over.
         val interrupted = running?.isActive == true
@@ -127,6 +121,8 @@ private class Slider<T>(
             otherSide = side
             other = step(current, side)
         }
+        // There is no page on this side to uncover, so this one holds still.
+        if (other == null) offset = 0f
     }
 
     /** Turns to the other page when the swipe went far or fast enough, and gives it; else returns. */
@@ -141,15 +137,15 @@ private class Slider<T>(
         return next.takeIf { turned }
     }
 
-    /** Turns one page in [direction] on request, such as from a screen reader, and gives it. */
+    /** Turns one page in [direction] on request, such as from a screen reader, and gives it if there is one. */
     fun turn(
         current: T,
         direction: Int,
-        step: (T, Int) -> T,
-    ): T {
+        step: (T, Int) -> T?,
+    ): T? {
+        val next = step(current, direction) ?: return null
         running?.cancel()
         offset = 0f
-        val next = step(current, direction)
         swap(current, next, direction)
         settle()
         return next

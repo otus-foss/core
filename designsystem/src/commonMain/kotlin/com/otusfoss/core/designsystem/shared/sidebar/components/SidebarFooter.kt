@@ -58,7 +58,7 @@ public fun SidebarFooter(
     iconStyle: AppIconStyle = AppIconStyle.Accent,
 ) {
     Row(
-        modifier.fillMaxWidth().padding(bottom = SidebarTokens.owlBottomGap),
+        modifier.fillMaxWidth().padding(start = SidebarTokens.owlStartGap, bottom = SidebarTokens.owlBottomGap),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SidebarTokens.inset),
     ) {
@@ -105,7 +105,7 @@ private fun Modifier.updateButton(
 }
 
 /**
- * The `bgRegular` circle, the mailbox tiles' fill, with a `text2` arrow, the version's color,
+ * The `bgLight` circle, the fill of controls, with a `text2` arrow, the version's color,
  * ringed in `accentLight` by the download's [progress] while there is one.
  */
 @Composable
@@ -115,7 +115,7 @@ private fun UpdateBadge(progress: Float?) {
         Modifier
             .size(SidebarTokens.updateBadge)
             .progressRing(progress, ring)
-            .background(OtusColors.bgRegular, CircleShape),
+            .background(OtusColors.bgLight, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {

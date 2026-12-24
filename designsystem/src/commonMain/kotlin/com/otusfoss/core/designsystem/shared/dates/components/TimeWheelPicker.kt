@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.shared.dates.components
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -8,17 +7,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import kotlinx.datetime.LocalTime
 import kotlin.math.abs
 
 /**
- * Chooses a time of day on two wheels, hours and minutes in five-minute steps, laid out like the
- * date chooser. Only times within [allowed] show, such as none before now for a message sent
- * today; a range without a five-minute step, such as 10:01 to 10:04, offers its start alone.
+ * A sheet that chooses a time of day on two wheels, hours and minutes in five-minute steps. Only times
+ * within [allowed] show, such as none before now for a message sent today; a range without a
+ * five-minute step, such as 10:01 to 10:04, offers its start alone.
  * An [initial] time between two steps, such as 18:23, adds its minute to every hour, so that
  * confirming gives the same time back and another hour keeps the minute.
- * [title] heads it; [confirmLabel] runs [onConfirm] with the chosen time.
+ * [title] heads it, and [confirmLabel], at the header's end, runs [onConfirm] with the chosen time.
  */
 @Composable
 public fun TimeWheelPicker(
@@ -34,9 +34,8 @@ public fun TimeWheelPicker(
     val hours = times.map { it.hour }.distinct()
     val time = times[chosen.coerceIn(times.indices)]
     val minutes = times.filter { it.hour == time.hour }
-    DatePickerDialog(onDismiss) {
-        PickerTitle(title, "Close time chooser", onDismiss)
-        DateWheels(Modifier.weight(1f)) {
+    SheetFrame(title, onDismiss, done = UiAction(confirmLabel) { onConfirm(time) }) {
+        DateWheels {
             DatePickerColumn(
                 "Hour",
                 hours.map(::twoDigits),
@@ -53,7 +52,6 @@ public fun TimeWheelPicker(
                 Modifier.weight(1f),
             )
         }
-        ActionButton(confirmLabel, { onConfirm(time) }, Modifier.fillMaxWidth(), primary = true)
     }
 }
 

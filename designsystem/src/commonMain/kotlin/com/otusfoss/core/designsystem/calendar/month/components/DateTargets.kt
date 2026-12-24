@@ -17,6 +17,7 @@ import com.otusfoss.core.designsystem.calendar.month.elements.DatePose
 import com.otusfoss.core.designsystem.calendar.month.elements.DateScene
 import com.otusfoss.core.designsystem.calendar.month.elements.DateTarget
 import com.otusfoss.core.designsystem.calendar.month.elements.DateTargetLook
+import com.otusfoss.core.designsystem.calendar.month.elements.allows
 import com.otusfoss.core.designsystem.calendar.month.elements.spoken
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.calendar.DateRoomTokens
@@ -55,7 +56,8 @@ internal fun DayTargets(
         days.forEach { (_, _, day) ->
             key(day) {
                 val selected = scene.dates.showsSelection && day in scene.page.selected
-                val look = DateTargetLook(scene.dates.spoken(day), selected, shape, press, taps.turns)
+                val enabled = scene.dates.allows(day)
+                val look = DateTargetLook(scene.dates.spoken(day), selected, shape, press, taps.turns, enabled)
                 DateTarget(look, { taps.onDay(day) })
             }
         }

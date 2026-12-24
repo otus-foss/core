@@ -17,7 +17,8 @@ import kotlinx.datetime.plus
  * What a week, month, or year of days shows: [today], the [selected] days, such as one day or
  * three in a row, the day the week starts on, and the [dots] of each day, one color per calendar
  * with events that day. The [formatter] names the days for screen readers. With [showsSelection]
- * off, no day is filled, such as on a month page that lists the coming days instead of one.
+ * off, no day is filled, such as on a month page that lists the coming days instead of one. Only
+ * the days in [allowed] can be picked, or every day without it, and no page turns past its months.
  */
 @Immutable
 public data class CalendarDates(
@@ -27,7 +28,13 @@ public data class CalendarDates(
     public val formatter: DateFormatter,
     public val dots: Map<LocalDate, List<FolderColor>> = emptyMap(),
     public val showsSelection: Boolean = true,
+    public val allowed: ClosedRange<LocalDate>? = null,
 )
+
+internal fun CalendarDates.allows(day: LocalDate): Boolean = allowed == null || day in allowed
+
+internal fun CalendarDates.allows(month: YearMonth): Boolean =
+    allowed == null || (month.lastDay >= allowed.start && month.firstDay <= allowed.endInclusive)
 
 internal const val MONTHS_IN_YEAR = 12
 

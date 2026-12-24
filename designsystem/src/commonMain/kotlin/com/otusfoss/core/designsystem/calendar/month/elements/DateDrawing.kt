@@ -126,6 +126,7 @@ private fun DrawScope.drawNumber(
     val outside = day.yearMonth != scene.page.month
     val color =
         when {
+            !scene.dates.allows(day) -> OtusColors.text3
             day == scene.dates.today -> OtusColors.accentLight
             outside -> lerp(OtusColors.text1, OtusColors.text3, pose.open)
             else -> lerp(OtusColors.text1, OtusColors.text2, pose.shrunk)
