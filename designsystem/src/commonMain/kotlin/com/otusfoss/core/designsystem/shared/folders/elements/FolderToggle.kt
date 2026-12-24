@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_folder
 import com.otusfoss.core.designsystem.resources.symbol_folder_open
@@ -23,7 +24,7 @@ import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * A folder icon in a target 48 dp wide and one compact row tall. With a non-null [expanded], it
+ * A folder icon in a target 48 dp wide and as tall as its row, [height]. With a non-null [expanded], it
  * folds the subfolders of the folder named [label] and shows an open folder while expanded.
  * Otherwise it shows [closed], such as a shared folder's icon. The icon takes [LocalIconTint], and
  * a tinted folder is filled.
@@ -34,6 +35,7 @@ internal fun FolderToggle(
     expanded: Boolean?,
     onExpandedChange: (Boolean) -> Unit,
     closed: DrawableResource = Res.drawable.symbol_folder,
+    height: Dp = Sizes.compactRowHeight,
 ) {
     val interactions = remember { MutableInteractionSource() }
     val toggle =
@@ -43,13 +45,16 @@ internal fun FolderToggle(
                 .toggleable(it, interactions, indication = null, role = Role.Button, onValueChange = onExpandedChange)
         } ?: Modifier
     Box(
-        Modifier.size(Sizes.touchTarget, Sizes.compactRowHeight).then(toggle),
+        Modifier.size(Sizes.touchTarget, height).then(toggle),
         contentAlignment = Alignment.Center,
     ) {
         Box(
             Modifier.size(SidebarTokens.expandButton).controlPressFeedback(interactions),
             contentAlignment = Alignment.Center,
-        ) { LeadingSymbol(folderSymbol(expanded == true, closed, filled = LocalIconTint.current != null)) }
+        ) {
+            val symbol = folderSymbol(expanded == true, closed, filled = LocalIconTint.current != null)
+            LeadingSymbol(symbol, SidebarTokens.iconSize)
+        }
     }
 }
 

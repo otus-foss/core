@@ -2,6 +2,8 @@ package com.otusfoss.core.designsystem.shared.sidebar.elements
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.LocalContentAlpha
 import androidx.compose.material.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -24,8 +27,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
-import com.otusfoss.core.designsystem.resources.symbol_circle_fill
-import com.otusfoss.core.designsystem.resources.symbol_radio_button_unchecked
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.SymbolTone
@@ -33,7 +34,6 @@ import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
 
 /**
@@ -58,12 +58,12 @@ public fun SidebarCalendarEntry(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = Sizes.compactRowHeight)
+            .heightIn(min = SidebarTokens.entryHeight)
             .toggleable(shown, interactions, indication = null, role = Role.Checkbox, onValueChange = onShownChange)
             .sidebarRow(Color.Transparent, interactions)
             .padding(horizontal = SidebarTokens.entryPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SidebarTokens.entryPadding),
+        horizontalArrangement = Arrangement.spacedBy(SidebarTokens.iconGap),
     ) {
         ShownMark(color, shown)
         FadingText(name, Modifier.weight(1f), text, TextUnit.Unspecified)
@@ -77,24 +77,22 @@ private fun ShownMark(
     shown: Boolean,
 ) {
     Crossfade(shown, animationSpec = motionTween(MotionSpeed.Quick), label = "Calendar shown") { filled ->
-        Box(Modifier.size(Sizes.iconSize), contentAlignment = Alignment.Center) {
+        val mark =
             if (filled) {
-                Painted(color.mark) { Symbol(Res.drawable.symbol_circle_fill, tone = SymbolTone.Solid) }
-                Painted(OtusColors.bgDark) {
-                    Symbol(Res.drawable.symbol_check, size = SidebarTokens.calendarTick, tone = SymbolTone.Solid)
-                }
+                Modifier.background(color.mark, CircleShape)
             } else {
-                Painted(color.mark) { Symbol(Res.drawable.symbol_radio_button_unchecked, tone = SymbolTone.Solid) }
+                Modifier.border(SidebarTokens.calendarRing, color.mark, CircleShape)
             }
+        Box(Modifier.size(SidebarTokens.iconSize).then(mark), contentAlignment = Alignment.Center) {
+            if (filled) Tick()
         }
     }
 }
 
-/** The symbols inside draw in [color] at full strength. */
+/** Cut out of the disc in the sidebar's own color. */
 @Composable
-private fun Painted(
-    color: Color,
-    content: @Composable () -> Unit,
-) {
-    CompositionLocalProvider(LocalContentColor provides color, LocalContentAlpha provides 1f, content = content)
+private fun Tick() {
+    CompositionLocalProvider(LocalContentColor provides OtusColors.bgDark, LocalContentAlpha provides 1f) {
+        Symbol(Res.drawable.symbol_check, size = SidebarTokens.calendarTick, tone = SymbolTone.Solid)
+    }
 }

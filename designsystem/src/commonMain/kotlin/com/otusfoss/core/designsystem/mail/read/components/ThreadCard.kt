@@ -50,9 +50,9 @@ public fun ThreadCard(
                     Modifier
                         .background(if (index == current) OtusColors.selectedFill else Color.Transparent)
                         .selectable(index == current, role = Role.Button) { onSelect(index) }
-                        .heightIn(min = ReadTokens.historyRowHeight)
-                        .padding(horizontal = ReadTokens.historyInset),
-                    ReadTokens.historyAvatarSize,
+                        .heightIn(min = ReadTokens.historyRowHeight),
+                    inset = ReadTokens.historyInset,
+                    avatarSize = ReadTokens.historyAvatarSize,
                     strong = true,
                 )
             }

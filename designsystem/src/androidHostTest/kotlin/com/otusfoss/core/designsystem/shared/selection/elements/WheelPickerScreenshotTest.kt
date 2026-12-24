@@ -1,12 +1,10 @@
 package com.otusfoss.core.designsystem.shared.selection.elements
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -21,19 +19,19 @@ class WheelPickerScreenshotTest {
     @Test
     fun middle() =
         compose.screenshot("wheel_picker_middle") {
-            WheelPicker("Snooze", OPTIONS, 3, {}, Modifier.size(200.dp, 240.dp).background(OtusColors.bgRegular))
+            WheelPicker("Snooze", OPTIONS, 3, {}, Modifier.size(200.dp, 240.dp))
         }
 
     @Test
     fun first() =
         compose.screenshot("wheel_picker_first") {
-            WheelPicker("Snooze", OPTIONS, 0, {}, Modifier.size(200.dp, 240.dp).background(OtusColors.bgRegular))
+            WheelPicker("Snooze", OPTIONS, 0, {}, Modifier.size(200.dp, 240.dp))
         }
 
     @Test
     fun longOption() =
         compose.screenshot("wheel_picker_long_option") {
-            WheelPicker("Snooze", LONG, 1, {}, Modifier.size(160.dp, 240.dp).background(OtusColors.bgRegular))
+            WheelPicker("Snooze", LONG, 1, {}, Modifier.size(160.dp, 240.dp))
         }
 
     @Test

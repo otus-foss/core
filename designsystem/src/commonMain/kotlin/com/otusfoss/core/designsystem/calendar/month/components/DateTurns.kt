@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.calendar.month.components
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
 import com.otusfoss.core.designsystem.calendar.month.elements.DatePage
 import com.otusfoss.core.designsystem.calendar.month.elements.MONTHS_IN_YEAR
+import com.otusfoss.core.designsystem.calendar.month.elements.allows
 import com.otusfoss.core.designsystem.calendar.month.elements.monthNumber
 import com.otusfoss.core.designsystem.calendar.month.elements.pageOf
 import com.otusfoss.core.designsystem.shared.dates.elements.startOfWeek
@@ -13,13 +14,13 @@ import kotlinx.datetime.yearMonth
 
 /**
  * How pages follow each other: [order] sorts them, so a greater one comes in from the end, and
- * [step] gives the page one before (-1) or after (1). The [unit], such as "week", names the turns
- * for screen readers.
+ * [step] gives the page one before (-1) or after (1), or null at the last one. The [unit], such as
+ * "week", names the turns for screen readers.
  */
 internal class DateTurns<T>(
     val unit: String,
     val order: (T) -> Int,
-    val step: (T, Int) -> T,
+    val step: (T, Int) -> T?,
 )
 
 /**
@@ -31,9 +32,19 @@ internal fun dateTurns(
     dates: CalendarDates,
 ): DateTurns<DatePage> =
     when (level) {
-        DateStop.Week -> DateTurns("week", { it.weekNumber(dates) }, { page, by -> page.weeksOn(by, dates) })
-        DateStop.Month -> DateTurns("month", { it.month.monthNumber }, { page, by -> page.monthsOn(by, dates) })
-        DateStop.Year -> DateTurns("year", { it.month.year }, { page, by -> page.monthsOn(by * MONTHS_IN_YEAR, dates) })
+        DateStop.Week -> {
+            DateTurns("week", { it.weekNumber(dates) }, { page, by -> page.weeksOn(by, dates) })
+        }
+
+        DateStop.Month -> {
+            DateTurns("month", {
+                it.month.monthNumber
+            }, { page, by -> page.monthsOn(by, dates).takeIf { dates.allows(it.month) } })
+        }
+
+        DateStop.Year -> {
+            DateTurns("year", { it.month.year }, { page, by -> page.monthsOn(by * MONTHS_IN_YEAR, dates) })
+        }
     }
 
 private fun DatePage.weekNumber(dates: CalendarDates): Int =
