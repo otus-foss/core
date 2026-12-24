@@ -30,7 +30,7 @@ internal fun Modifier.hourLines(gutter: Dp): Modifier {
             lineHeight = TextUnit.Unspecified,
             color = OtusColors.text3,
         )
-    val line = OtusColors.bgLight
+    val line = OtusColors.strokeBgDark
     return drawWithCache {
         val labels = List(HOURS) { measurer.measure(clock(it * MINUTES_PER_HOUR), style) }
         val rtl = layoutDirection == LayoutDirection.Rtl
@@ -54,7 +54,7 @@ internal fun Modifier.hourLines(gutter: Dp): Modifier {
 /** A line between each two of [columns] equal columns. */
 @Composable
 internal fun Modifier.columnLines(columns: Int): Modifier {
-    val line = OtusColors.bgLight
+    val line = OtusColors.strokeBgDark
     return drawBehind {
         val stroke = Sizes.borderWidth.toPx()
         for (column in 1 until columns) {

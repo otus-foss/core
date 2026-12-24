@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.mail.folders.components
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -26,6 +25,7 @@ import com.otusfoss.core.designsystem.shared.people.components.PersonChip
 import com.otusfoss.core.designsystem.shared.people.components.Recipient
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
+import com.otusfoss.core.designsystem.theme.shapes.controlSurface
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.editing.ComposeTokens
@@ -66,7 +66,7 @@ public fun SuggestedFolderRow(
     }
 }
 
-/** The folder in the same outlined pill as a [PersonChip]: its glyph, then its path. */
+/** The folder in the same filled pill as a [PersonChip]: its glyph, then its path. */
 @Composable
 private fun FolderPill(
     folder: FolderName,
@@ -75,7 +75,7 @@ private fun FolderPill(
     Row(
         modifier
             .height(PersonPillTokens.recipientHeight)
-            .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape)
+            .controlSurface(CircleShape)
             .padding(horizontal = ControlTokens.chipPadding),
         horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap),
         verticalAlignment = Alignment.CenterVertically,

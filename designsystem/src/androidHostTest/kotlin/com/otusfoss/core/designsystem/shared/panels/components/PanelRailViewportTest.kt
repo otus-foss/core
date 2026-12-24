@@ -73,6 +73,24 @@ class PanelRailViewportTest {
         assertEquals("The chip changed its width: $widths", 1, widths.size)
     }
 
+    @Test
+    fun aChipThatFillsTheRailEndsOneGapBeforeTheAction() {
+        compose.setContent {
+            OtusTheme {
+                ContextPanel(
+                    placement = ChipPlacement.Overlapping,
+                    trailingAction = { IconButton("More filters", {}) { BasicText("+") } },
+                    chips = { Box(Modifier.fillRail().testTag("chip")) { Chip("Grace", {}) } },
+                ) { BasicText("Notes") }
+            }
+        }
+        val chip = compose.onNodeWithTag("chip").fetchSemanticsNode().boundsInRoot
+        val action = compose.onNodeWithContentDescription("More filters").fetchSemanticsNode().boundsInRoot
+        val drawnInset = PanelTokens.railInset - PanelTokens.panelInset
+
+        assertEquals(PanelTokens.railGap.value, action.left + drawnInset.value - chip.right, 0.5f)
+    }
+
     private fun assertScrolledEdge(direction: LayoutDirection) {
         showPanel(direction)
         val panel = compose.onNodeWithTag("panel").fetchSemanticsNode().boundsInRoot
