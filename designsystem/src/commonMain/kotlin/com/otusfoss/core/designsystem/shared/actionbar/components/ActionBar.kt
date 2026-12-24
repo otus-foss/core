@@ -21,10 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
-import androidx.compose.ui.layout.findRootCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -32,8 +29,8 @@ import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.actionbar.elements.BarFade
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.pages.components.PageChrome
-import com.otusfoss.core.designsystem.shared.pages.components.ReportClearance
 import com.otusfoss.core.designsystem.shared.pages.components.pinnedChrome
+import com.otusfoss.core.designsystem.shared.pages.components.reportClearance
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import kotlin.math.roundToInt
@@ -173,20 +170,13 @@ public fun ActionBarHost(
         content(PaddingValues(bottom = bottom))
         if (fades) BarFade(bottom)
         if (bar != null) {
-            // Measured from the window's bottom, since padding around the host, such as for the
-            // system bars, keeps the bar's own size from saying how high it reaches.
-            var reach by remember { mutableIntStateOf(0) }
-            ReportClearance(with(density) { reach.toDp() })
             Box(
                 Modifier
                     .align(Alignment.BottomCenter)
                     .pinnedChrome(PageChrome.ActionBar)
                     .onSizeChanged { barHeight = it.height }
-                    .onGloballyPositioned {
-                        // Not boundsInRoot: a bar clipped out of view, such as the list's under an
-                        // open message, has empty bounds at the top and would claim the whole height.
-                        reach = (it.findRootCoordinates().size.height - it.positionInRoot().y).roundToInt()
-                    }.actionBarInset(),
+                    .actionBarInset()
+                    .reportClearance(),
             ) { CompositionLocalProvider(LocalBarHost provides host) { bar() } }
         }
     }

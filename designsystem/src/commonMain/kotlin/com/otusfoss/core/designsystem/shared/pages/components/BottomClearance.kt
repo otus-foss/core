@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -19,6 +18,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
@@ -29,7 +32,7 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
  * How far up from the window's bottom the bars on screen reach, so parts that float over every
  * page, such as toasts, can sit above them. Each
  * [ActionBarHost][com.otusfoss.core.designsystem.shared.actionbar.components.ActionBarHost] with a bar
- * reports its height here while it is composed. Provide one with [LocalBottomClearance] around
+ * and each page with a footer reports its height here while it is composed. Provide one with [LocalBottomClearance] around
  * the pages and what floats over them.
  */
 @Stable
@@ -54,13 +57,24 @@ public class BottomClearance {
 public val LocalBottomClearance: ProvidableCompositionLocal<BottomClearance?> =
     staticCompositionLocalOf { null }
 
-/** Reports [height] to the [LocalBottomClearance] until this leaves the composition. */
+/**
+ * Reports a bar's top edge and the [ActionBarTokens.barInset] above it to the [LocalBottomClearance]
+ * until the bar leaves the composition. Use it on the bar itself, inside the padding around it.
+ */
 @Composable
-internal fun ReportClearance(height: Dp) {
-    val clearance = LocalBottomClearance.current ?: return
+internal fun Modifier.reportClearance(): Modifier {
+    val clearance = LocalBottomClearance.current ?: return this
     val key = remember { Any() }
-    SideEffect { clearance.report(key, height) }
+    val density = LocalDensity.current
     DisposableEffect(clearance) { onDispose { clearance.remove(key) } }
+    // Measured from the window's bottom, since padding around the bar, such as for the system
+    // bars, keeps its own size from saying how high it reaches. Not boundsInRoot: a bar clipped
+    // out of view, such as the list's under an open message, has empty bounds at the top and
+    // would claim the whole height.
+    return onGloballyPositioned {
+        val reach = it.findRootCoordinates().size.height - it.positionInRoot().y
+        clearance.report(key, with(density) { reach.toDp() } + ActionBarTokens.barInset)
+    }
 }
 
 /**

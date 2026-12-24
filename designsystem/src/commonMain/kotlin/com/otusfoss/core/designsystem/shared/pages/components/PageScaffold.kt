@@ -129,7 +129,8 @@ private fun PageLayout(
                     Modifier
                         .pageSideInset()
                         .padding(horizontal = PageTokens.floatInset - PageTokens.pageInset)
-                        .padding(bottom = PageTokens.floatInset),
+                        .padding(bottom = PageTokens.floatInset)
+                        .reportClearance(),
                     verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
                     content = footer,
                 )

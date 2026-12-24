@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.shared.pages.components
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +36,7 @@ import com.otusfoss.core.designsystem.shared.feedback.components.captureWindow
 import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -77,6 +79,31 @@ class BottomClearanceTest {
         compose.mainClock.advanceTimeBy(SETTLE)
         // Over the bar it keeps the bar's inset above it; without one, the same inset from the edge.
         assertEquals(BAR + ActionBarTokens.barInset + HOST_PADDING, textBottom() - aboveBar)
+    }
+
+    @Test
+    fun aToastRisesAboveAPagesFooter() {
+        val state = ToastState().apply { show(ToastMessage("Sent")) }
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            OtusTheme {
+                CompositionLocalProvider(
+                    LocalNavigationEventDispatcherOwner provides rememberNavigationEventDispatcherOwner(parent = null),
+                    LocalBottomClearance provides remember { BottomClearance() },
+                ) {
+                    Box(Modifier.fillMaxSize()) {
+                        val footer: @Composable ColumnScope.() -> Unit = { Box(Modifier.fillMaxWidth().height(BAR)) }
+                        Subpage("Calendars", onBack = {}, footer = footer.takeIf { withBar }) {}
+                        ToastHost(state, Modifier.align(Alignment.BottomCenter))
+                    }
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(SETTLE)
+        val aboveFooter = textBottom()
+        withBar = false
+        compose.mainClock.advanceTimeBy(SETTLE)
+        assertEquals(BAR + PageTokens.floatInset, textBottom() - aboveFooter)
     }
 
     @Test
