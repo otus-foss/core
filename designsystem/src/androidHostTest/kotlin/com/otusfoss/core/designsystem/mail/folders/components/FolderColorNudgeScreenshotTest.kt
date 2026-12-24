@@ -17,8 +17,8 @@ class FolderColorNudgeScreenshotTest {
     fun nudge() =
         compose.pageScreenshot("folder_color_nudge") {
             FolderColorNudge(
-                title = "Receipts has no colour yet.",
-                body = "Coloured folders are easier to spot next to each mail.",
+                title = "Receipts has no color yet.",
+                body = "Colored folders are easier to spot next to each mail.",
                 colors = FolderColor.entries - FolderColor.Default,
                 onPick = {},
                 onDismiss = {},

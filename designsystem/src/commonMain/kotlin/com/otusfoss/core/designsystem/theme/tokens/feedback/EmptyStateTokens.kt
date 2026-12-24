@@ -8,7 +8,7 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 
 /**
  * An empty state: its inset from the page's edges, the widest its text gets, its symbol, the gap between its
- * parts, the line of its description, and the room beside its button's label.
+ * parts, and the line of its description.
  */
 internal object EmptyStateTokens {
     val inset: Dp = Spacing.gutter
@@ -16,5 +16,4 @@ internal object EmptyStateTokens {
     val iconSize: Dp = 48.dp
     val itemGap: Dp = 8.dp
     val descriptionLineHeight: TextUnit = 20.sp
-    val buttonInset: Dp = 18.dp
 }
