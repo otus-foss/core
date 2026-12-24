@@ -397,6 +397,14 @@ focus, and a screen reader hears the phone alone. A list on the phone grows with
 `ThemeTokens.previewScale`. Those parts take the app's theme, so this screen cannot show colors that are only being
 tried.
 
+## First run
+
+`OnboardingFrame` keeps the back chevron and the progress on screen while its steps change. A step is an
+`OnboardingStepBody`, a title over its content with the buttons at the bottom, or an `OnboardingHeroBody` for the first
+and the last one. The last one shows `OnboardingAnswers`, what each step was answered with, and a tap on a line goes
+back to its step. Buttons at the bottom take `Modifier.wideButtonSize()`, as wide as their place and as tall as the
+main button. What stands alone in the room above them rests at `PageTokens.CENTER_BIAS`, a little above the middle.
+
 ## Notification picture
 
 `NotificationStack` is the picture on the notification step of both first runs. Two example notifications drop in from

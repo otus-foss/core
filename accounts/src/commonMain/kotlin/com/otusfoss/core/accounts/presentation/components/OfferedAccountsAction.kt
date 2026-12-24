@@ -1,11 +1,11 @@
 package com.otusfoss.core.accounts.presentation.components
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.otusfoss.core.accounts.domain.OfferedAccount
 import com.otusfoss.core.accounts.presentation.AccountsState
 import com.otusfoss.core.accounts.presentation.ConnectStatus
+import com.otusfoss.core.designsystem.shared.controls.elements.wideButtonSize
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.NamedAvatar
 import com.otusfoss.core.designsystem.shared.people.components.PersonActionButton
@@ -38,7 +38,7 @@ public fun OfferedAccountsAction(
         } else {
             people.forEach { (account, person) ->
                 val onClick = { connect(listOf(account)) }
-                PersonActionButton("Continue as", person, onClick, Modifier.fillMaxWidth(), primary, enabled)
+                PersonActionButton("Continue as", person, onClick, Modifier.wideButtonSize(), primary, enabled)
             }
         }
     }

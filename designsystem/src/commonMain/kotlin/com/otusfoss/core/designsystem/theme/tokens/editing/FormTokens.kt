@@ -18,10 +18,11 @@ internal object FormTokens {
     const val STACK_FONT_SCALE: Float = 1.5f
     val stackedPadding: Dp = Spacing.s
 
-    /** A text field's box, its inset, and the gap to the label above it. */
+    /** A text field's box, its inset, the gap to the label above it, and the label's height. */
     val fieldHeight: Dp = 56.dp
     val fieldInset: Dp = Spacing.xl
     val fieldGap: Dp = Spacing.s
+    val fieldLabelHeight: Dp = 20.dp
 
     val recipientGap: Dp = Spacing.s
 
