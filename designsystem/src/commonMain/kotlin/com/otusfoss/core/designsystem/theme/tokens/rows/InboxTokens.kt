@@ -16,6 +16,12 @@ public object InboxTokens {
     /** Before what ends a line, such as the date. */
     public val endGap: Dp = 10.dp
 
+    /** What a line's text keeps, at normal text size, before the end of the line goes under it. */
+    internal val leastLineWidth: Dp = 44.dp
+
+    /** From a line to an end that went under it, enough for a quick use, which is taller than its line. */
+    internal val wrappedGap: Dp = 8.dp
+
     /** Below a strip above the first row, on top of the list's own gap. */
     public val stripGap: Dp = 10.dp
 

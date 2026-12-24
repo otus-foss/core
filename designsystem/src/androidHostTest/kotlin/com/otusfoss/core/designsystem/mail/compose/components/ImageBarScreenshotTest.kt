@@ -44,7 +44,6 @@ class ImageBarScreenshotTest {
                 ImageSizing(width, PRESETS, onWidthChange = {}),
                 listOf(
                     OptionsItem.Action(UiAction("Replace image", Res.drawable.symbol_edit) {}),
-                    OptionsItem.Divider,
                     OptionsItem.Action(UiAction("Remove image", Res.drawable.symbol_delete) {}),
                 ),
                 onDone = {},

@@ -15,9 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
-import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
@@ -45,7 +45,7 @@ public fun FormRow(
     val values = Arrangement.spacedBy(style.labelGap)
     if (style.followsTextSize && fontScale >= FormTokens.STACK_FONT_SCALE) {
         Column(frame.padding(vertical = FormTokens.stackedPadding), verticalArrangement = Arrangement.Center) {
-            FormLabel(label)
+            FormLabel(label, style.labelSize)
             Row(
                 horizontalArrangement = values,
                 verticalAlignment = Alignment.CenterVertically,
@@ -60,7 +60,11 @@ public fun FormRow(
         horizontalArrangement = values,
         verticalAlignment = if (topAligned) Alignment.Top else Alignment.CenterVertically,
     ) {
-        FormLabel(label, Modifier.heightIn(min = style.minHeight).widthIn(min = style.labelWidth * columnScale))
+        FormLabel(
+            label,
+            style.labelSize,
+            Modifier.heightIn(min = style.minHeight).widthIn(min = style.labelWidth * columnScale),
+        )
         content()
     }
 }
@@ -68,10 +72,11 @@ public fun FormRow(
 @Composable
 private fun FormLabel(
     label: String,
+    size: TextUnit,
     modifier: Modifier = Modifier,
 ) {
     // The value names itself, so the label is not read twice.
     Box(modifier.clearAndSetSemantics {}, contentAlignment = Alignment.CenterStart) {
-        Text(label, style = panelTextStyle(), color = OtusColors.text2, fontSize = TypeScale.label)
+        Text(label, style = panelTextStyle(), color = OtusColors.text2, fontSize = size)
     }
 }

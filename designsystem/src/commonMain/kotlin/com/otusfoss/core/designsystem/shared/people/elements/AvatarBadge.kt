@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.otusfoss.core.designsystem.theme.colors.LocalEntriesOnRaised
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
@@ -47,7 +47,7 @@ public fun BadgedAvatar(
 
 /**
  * A small avatar for a [BadgedAvatar]'s badge, such as the account a mail arrived in. A ring in the
- * color of the page, or of a raised surface under [LocalEntriesOnRaised], cuts it out of the avatar
+ * color of the page, or of a sheet or panel under [LocalOnSurface], cuts it out of the avatar
  * under it, and its `bgDark` fill sets it apart from that avatar. It has room for the first of its
  * [initials]. It is decoration: the row's description names the account.
  */
@@ -63,7 +63,7 @@ internal fun AvatarBadge(
     Box(
         modifier
             .size(AvatarTokens.badgeSize)
-            .background(if (LocalEntriesOnRaised.current) OtusColors.bgDark else OtusColors.bgRegular, CircleShape)
+            .background(if (LocalOnSurface.current) OtusColors.bgDark else OtusColors.bgRegular, CircleShape)
             .padding(AvatarTokens.badgeRing)
             .border(Sizes.borderWidth, OtusColors.surfaceEdge, CircleShape)
             .padding(Sizes.borderWidth)

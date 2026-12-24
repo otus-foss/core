@@ -37,6 +37,10 @@ is, draws its title, icon, value, and switch dimmed, and ignores taps; give it a
 says what it waits on. Prefer it to hiding the row, so the page keeps its shape and search still
 finds the setting.
 
+A row whose description changes while it is on screen, such as one that tells how far a download is,
+needs nothing for it: the new words fade in as the row grows or shrinks to them, and a number that
+counts changes in place.
+
 ### Stored choices
 
 The theme, app icon, animation speed, and date format are each a `StoredChoiceState<T>`:

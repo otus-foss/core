@@ -39,6 +39,6 @@ class IconButtonScreenshotTest {
     @Composable
     private fun Close(
         enabled: Boolean = true,
-        look: IconButtonLook = IconButtonLook.Outlined,
+        look: IconButtonLook = IconButtonLook.Filled,
     ) = Row { IconButton("Close", {}, enabled = enabled, look = look) { Symbol(Res.drawable.symbol_close) } }
 }

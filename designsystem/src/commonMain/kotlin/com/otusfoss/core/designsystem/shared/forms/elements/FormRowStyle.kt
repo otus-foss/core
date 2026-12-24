@@ -2,8 +2,11 @@ package com.otusfoss.core.designsystem.shared.forms.elements
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
+import com.otusfoss.core.designsystem.theme.tokens.selection.FilterTokens
+import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
  * How a [FormRow] is laid out: at least [minHeight] tall, [inset] from both sides, with a label
@@ -19,6 +22,7 @@ public data class FormRowStyle(
     public val labelGap: Dp,
     public val inset: Dp,
     public val followsTextSize: Boolean,
+    public val labelSize: TextUnit = TypeScale.label,
 ) {
     public companion object {
         /** The header lines of a message being written. */
@@ -39,6 +43,17 @@ public data class FormRowStyle(
                 labelGap = FormTokens.labelGap,
                 inset = FormTokens.inset,
                 followsTextSize = true,
+            )
+
+        /** A line of a gray card to type into, such as the From and To of a filter panel. */
+        public val Card: FormRowStyle =
+            FormRowStyle(
+                minHeight = FilterTokens.cardLineHeight,
+                labelWidth = FilterTokens.cardLabelWidth,
+                labelGap = FormTokens.labelGap,
+                inset = FilterTokens.cardInset,
+                followsTextSize = false,
+                labelSize = TypeScale.body,
             )
     }
 }

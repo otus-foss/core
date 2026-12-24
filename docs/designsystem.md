@@ -79,7 +79,7 @@ dependency rules.
 | `shared/feedback` | Empty states, info strips and tips, pull to refresh, and toasts |
 | `shared/filters` | The filter panel and its rows |
 | `shared/folders` | Folder glyphs, paths, and color swatches |
-| `shared/forms` | Form lines: a label column with a slot, and text field, switch, and recipient lines |
+| `shared/forms` | Form lines: a label column with a slot, and text field, switch, recipient, and folded recipient lines |
 | `shared/input` | Text fields and search fields |
 | `shared/overlays` | Sheets (`SheetFrame`, `ListSheet`, `InputSheet`), dialogs, menus, the preview of a held row, and popup placement |
 | `shared/pages` | Page scaffolds, slides, insets, and pinned chrome |
@@ -121,8 +121,9 @@ token objects, never a token object named after another screen.
   `iconGap` (4 dp), and `inlineGap` (6 dp, between chips or an avatar and a name). A feature
   token that means one of these roles is defined as it, such as `PageTokens.contentInset = Spacing.gutter`.
 - **Sizes.** `theme/tokens/core/Sizes.kt` has the touch target (48 dp), icon (20 dp), border
-  (1 dp), chip (36 dp), compact row (36 dp), and edge fade (24 dp). `Modifier.fadeEdges` applies
-  the edge fade to a column that scrolls between fixed parts, such as a sheet's title and button.
+  (1 dp), chip (36 dp), compact row (36 dp), color dot (8 dp), and edge fade (24 dp).
+  `Modifier.fadeEdges` applies the edge fade to a column that scrolls between fixed parts, such as
+  a sheet's title and button.
 - **Type.** `theme/typography/TypeScale.kt` has five roles: `title` (20 sp), `body` (16 sp, the
   size of `panelTextStyle`), `label` (14 sp), `detail` (12 sp), and `badge` (11 sp). A secondary
   line under a title is `detail` on every surface.
@@ -175,8 +176,9 @@ theme card's menu is the exception: it leaves the page undimmed, as ADR 0014 say
 
 Rows lie flat on the page or the sheet: no card, outline, or line between them, and only a selected row
 has a fill. A control that holds a value, such as a `ValueButton` or an `InputField`, is filled one step
-up from what it lies on: `bgDark` on a page and `bgLight` on a sheet, a dialog, or a card. The parts do
-this themselves, through `Modifier.controlSurface`.
+up from what it lies on: `bgDark` on a page and `bgLight` on a sheet, a dialog, a card, or the control
+panel. Chips, pills, and round buttons follow the same rule. The parts do this themselves, through
+`Modifier.controlSurface`.
 
 ## One component per job
 
@@ -209,9 +211,12 @@ parameter only when a caller needs it.
   as far from the screen's sides as the action bar, `PageTokens.floatInset`.
 - **Dismissing.** Sheets, previews, panel sheets, and toasts close by one `DismissRule`: past a distance or
   faster than a fling.
-- **Chips.** `Chip` is the one selectable chip. Its `ChipStyle` sets how it toggles (`ChipRole`)
-  and its fill (`ChipLook.Raised` sits on a `bgDark` surface); a `ChipLabel` can carry a prefix and
-  a detail after a divider line.
+- **Chips.** `Chip` is the one selectable chip. It has no outline: it is filled one step up from what it
+  lies on, and with the accent while it is selected. `ChipRole` sets how it toggles; a `ChipLabel` can
+  carry a prefix and a detail after a divider line. A `Symbol` inside takes the chip's icon size.
+- **Filters.** `FilterSection` puts chips under a small label, and `FilterGroup` one wide control, such as a
+  `SegmentedToggle` or a `FilterCard` with lines to type into. `FilterRows` stacks the `FilterValueRow`s that
+  open a page.
 
 ## Motion
 

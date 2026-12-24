@@ -4,10 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -25,6 +27,15 @@ class PersonPillScreenshotTest {
                 PersonPill(DemoPeople.mira.name, DemoPeople.mira.avatar, PersonPillSize.Regular)
                 PersonPill(DemoPeople.tomas.name, DemoPeople.tomas.avatar, PersonPillSize.Small)
                 PersonPill(DemoPeople.lena.name, DemoPeople.lena.avatar, PersonPillSize.Regular, onClick = {})
+            }
+        }
+
+    // The pill turns gray on a surface, where its avatar takes the page's color.
+    @Test
+    fun onASurface() =
+        compose.screenshot("person_pill_surface") {
+            CompositionLocalProvider(LocalOnSurface provides true) {
+                PersonPill(DemoPeople.mira.name, DemoPeople.mira.avatar, PersonPillSize.Regular)
             }
         }
 

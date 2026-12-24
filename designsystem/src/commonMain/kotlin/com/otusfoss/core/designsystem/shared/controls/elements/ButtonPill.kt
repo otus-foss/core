@@ -5,11 +5,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 
 /**
- * A pill that acts, such as "+ Cc", with an optional [leading] icon, filled with [fill]. Screen
- * readers read [description].
+ * A pill that acts, such as "+ Cc", with an optional [leading] icon, filled with [fill], or like the
+ * chips beside it. Screen readers read [description].
  */
 @Composable
 public fun ButtonPill(
@@ -17,7 +17,7 @@ public fun ButtonPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     description: String = label,
-    fill: Color = OtusColors.bgDark,
+    fill: Color? = null,
     leading: (@Composable () -> Unit)? = null,
 ) {
     ChipFrame(
@@ -25,7 +25,8 @@ public fun ButtonPill(
         modifier.semantics { contentDescription = description },
         selected = null,
         enabled = true,
-        style = ChipFrameStyle(fill),
+        fill = fill,
+        layout = if (leading == null) ChipLayout(start = ControlTokens.chipEnd) else ChipLayout(),
     ) {
         leading?.invoke()
         ChipText(label)

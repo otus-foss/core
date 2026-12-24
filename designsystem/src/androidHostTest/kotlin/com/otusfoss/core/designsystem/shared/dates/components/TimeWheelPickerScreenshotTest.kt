@@ -25,4 +25,11 @@ class TimeWheelPickerScreenshotTest {
         compose.screenScreenshot("time_wheel_picker_later_today") {
             TimeWheelPicker("Send at", LocalTime(14, 0), LocalTime(14, 17)..LocalTime(23, 59), "Schedule", {}, {})
         }
+
+    /** A time between two steps shows its own minute between its neighbors. */
+    @Test
+    fun betweenSteps() =
+        compose.screenScreenshot("time_wheel_picker_between_steps") {
+            TimeWheelPicker("Send at", LocalTime(18, 23), LocalTime(0, 0)..LocalTime(23, 59), "Schedule", {}, {})
+        }
 }

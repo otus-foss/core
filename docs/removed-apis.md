@@ -7,6 +7,10 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `RecipientLine(collapsedAfter)` | `designsystem` | 2026-12-23 | `fb433303` on `v1-launch` | The first people of a long line and "+3 more"; `FoldedRecipients` names everyone a message goes to on one line instead. |
+| `ChipStyle`, `ChipLook` | `designsystem` | 2026-12-23 | `017136fe` on `v1-launch` | A chip's role and its fill; `Chip` takes the `ChipRole`, and finds its fill from what it lies on. |
+| `FilterRowCard`, `PeopleLine`, `RemovablePersonChip` | `designsystem` | 2026-12-23 | `017136fe` on `v1-launch` | An outlined card around filter rows, and its line of people with a button to add more; `FilterRows` and `FilterCard` replace the card, and `RecipientLine` in the `FormRowStyle.Card` style replaces the line. |
+| `LocalEntriesOnRaised` | `designsystem` | 2026-12-23 | `017136fe` on `v1-launch` | Whether a list lies on a raised panel; panels and sheets now say so themselves. |
 | `InviteFit` | `designsystem` | 2026-12-23 | `159badd4` on `v1-launch` | How an invitation fits into the day, with the color of the event it names; `InviteContent.fit` is now the text alone. |
 | `CompactRowText.marks`, `folders`, `moreFolders`, `quickUse`, `quickUseDescription`, `RowTextPart`, `RowMark.Answered`, `InboxTokens.moreFoldersSize` | `designsystem` | 2026-12-23 | `159badd4` on `v1-launch` | Several marks, two folder icons with "+N", and a shortcut at once in a mail's row, and an arrow before "You"; `CompactRowText.end` is the one mark a row shows. |
 | `EventGroup`, `EntryNeighbors`, `entryNeighbors`, `EntryTokens.outline`, `EntrySize.avatarSize`, `EntryTokens.comfortableAvatarSize`, `paddingStart`, `paddingEnd`, `selectionRadius`, `CompactDateSize` | `designsystem` | 2026-12-23 | `159badd4` on `v1-launch` | The cards that entries of a list sat on, joined in groups, and their sizes; an entry's avatar is now `EntryTokens.avatarSize` in both sizes. |
@@ -74,5 +78,6 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 | `QuickPerson`, `QuickViewTokens.personStart`, `personEnd`, `personGap`, `personNameSize`, `personAddressSize` | `designsystem` | 2026-11-07 | `2b8a290b` | A quick view module for one person, such as who sent the open message; the Read view's expanded stop shows the message details instead. |
 | `DetailsTable` | `designsystem` | 2026-11-07 | `2b8a290b` | Detail rows on a raised card; the Read view draws `DetailRows` straight on its panel at both stops. |
 | `ContactCardPatch`, `CardPatchProperty`, `CardPatchMap`, `CardPatchSet` | `jmap-contacts` | 2026-11-06 | `2b8a290b` | Built a ContactCard PatchObject from typed handles; `cardPatch(before, after)` replaces them. |
+| `OptionsItem.Divider` | `designsystem` | 2026-12-24 | `fb433303` on `v1-launch` | Drew a line between groups of options; `OptionsItem.Space` sets them apart with room alone. |
 
 `ContactCardFilter` stays: the `avatar` module searches cards with it.
