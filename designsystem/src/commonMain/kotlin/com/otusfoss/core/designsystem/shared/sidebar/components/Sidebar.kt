@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
@@ -28,8 +29,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -40,20 +39,22 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
+import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
 import kotlinx.coroutines.launch
 
 /**
  * App-independent navigation sidebar: a [header], such as [SidebarHeader], over the scrolling
  * [content], over a [footer], such as [SidebarFooter], that stays at the bottom. [title] names
- * the pane for screen readers. It is 336 dp wide, or narrower when that would leave less than
+ * the pane for screen readers. It is 340 dp wide, or narrower when that would leave less than
  * 56 dp of the page visible. It half-opens from the leading edge over the current page, and a
  * swipe back toward that edge closes it. Wrap the page in [SidebarSwipeArea] to open it by swiping.
  */
@@ -126,14 +127,14 @@ public fun Sidebar(
     }
 }
 
-/** Flush with the top, leading, and bottom screen edges, so only the trailing edge, mid-screen, gets a stroke. */
-private fun Modifier.trailingStroke(): Modifier =
-    drawWithContent {
-        drawContent()
-        val width = Sizes.borderWidth.toPx()
-        val x = if (layoutDirection == LayoutDirection.Rtl) width / 2 else size.width - width / 2
-        drawLine(OtusColors.strokeBgDark, Offset(x, 0f), Offset(x, size.height), width)
-    }
+/** Flush with the top, leading, and bottom screen edges, so only the corners at the open side round. */
+private val sidebarShape =
+    SmoothCornerShape(
+        topStart = CornerSize(0.dp),
+        topEnd = CornerSize(CornerTokens.page),
+        bottomEnd = CornerSize(CornerTokens.page),
+        bottomStart = CornerSize(0.dp),
+    )
 
 /** The trailing edge sits mid-screen, so it needs no system-bar or cutout padding. */
 private val sidebarInsetSides = WindowInsetsSides.Top + WindowInsetsSides.Bottom + WindowInsetsSides.Start
@@ -146,7 +147,8 @@ private fun SidebarSurface(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
-        Modifier.fillMaxSize().semantics { paneTitle = title }.trailingStroke(),
+        Modifier.fillMaxSize().semantics { paneTitle = title },
+        sidebarShape,
         color = OtusColors.bgDark,
         contentColor = OtusColors.text1,
     ) {

@@ -63,6 +63,14 @@ class MonthCardScreenshotTest {
             WithBackDispatcher { DateSheet(sampleDates(), onDismiss = {}, onConfirm = {}) }
         }
 
+    /** The days before the first allowed one are muted, and no arrow leads to the month before. */
+    @Test
+    fun dateSheetWithLimits() =
+        compose.screenScreenshot("date_sheet_limits") {
+            val dates = sampleDates(dots = emptyMap()).copy(allowed = TODAY..LocalDate(2027, 10, 12))
+            WithBackDispatcher { DateSheet(dates, onDismiss = {}, onConfirm = {}, "Choose date") }
+        }
+
     @Composable
     private fun MonthView(
         selected: LocalDate,

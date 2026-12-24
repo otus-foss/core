@@ -6,3 +6,4 @@
 - Design system: `MailLineRow` is public, and a `MailLine` without a preview takes one line.
 - Design system: `PickerSearch` has the fill of any other control instead of an outline. Controls in a
   `Dropdown` now take the color that shows on it.
+- Design system: `RowCaption`, the regular caption over a few rows, such as a person's recent mail.

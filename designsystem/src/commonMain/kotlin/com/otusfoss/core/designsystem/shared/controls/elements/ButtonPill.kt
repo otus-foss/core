@@ -8,8 +8,8 @@ import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 
 /**
- * A pill that acts, such as "+ Cc", with an optional [leading] icon, filled with [fill], or like the
- * chips beside it. Screen readers read [description].
+ * A pill that acts, such as "Try again", with an optional [leading] icon, filled with [fill], or like
+ * the chips beside it. Screen readers read [description].
  */
 @Composable
 public fun ButtonPill(

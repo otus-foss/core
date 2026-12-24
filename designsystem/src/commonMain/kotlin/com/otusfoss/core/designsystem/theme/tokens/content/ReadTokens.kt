@@ -33,11 +33,11 @@ public object ReadTokens {
     internal val shipmentUpdateHeight: Dp = 32.dp
 
     /**
-     * A row of the message history, which fits two lines of text, the inset it adds to a message row's
-     * own, its avatar, and the space under the last row.
+     * A row of the message history, which fits two lines of text, its inset, its avatar, and the space
+     * under the last row.
      */
     internal val historyRowHeight: Dp = 64.dp
-    internal val historyInset: Dp = Spacing.xs
+    internal val historyInset: Dp = Spacing.xl
     internal val historyAvatarSize: Dp = 36.dp
     internal val historyBottom: Dp = 8.dp
 
@@ -112,23 +112,35 @@ public object ReadTokens {
     /** The text of a banner above a list, which shares the size and insets of a line. */
     public val bannerTextSize: TextUnit = 13.sp
 
-    /** The quote fold: its start border, the inset after it, and its text. */
-    public val quoteBorder: Dp = 2.dp
-    public val quoteInset: Dp = 12.dp
+    /**
+     * The quote fold: its start border, how far in from the border's outer edge its text starts, the
+     * smaller step of each deeper level, its text, and the author, date, and toggle around it.
+     */
+    public val quoteBorder: Dp = 3.dp
+    public val quoteInset: Dp = 20.dp
+    internal val deeperQuoteInset: Dp = 12.dp
 
-    public val quoteTextSize: TextUnit = 14.sp
-    public val quoteLineHeight: TextUnit = 21.sp
+    public val quoteTextSize: TextUnit = TypeScale.body
+    internal val quoteLabelSize: TextUnit = TypeScale.label
+    public val quoteLineHeight: TextUnit = 24.sp
     public const val QUOTE_FOLDED_LINES: Int = 3
 
     /** Where the fade over a folded quote starts, as a share of its height. */
     public const val QUOTE_FADE_START: Float = 0.3f
 
-    public val quoteToggleIcon: Dp = 16.dp
+    public val quoteToggleIcon: Dp = 18.dp
 
-    /** In an HTML body: the space above the quote fold, between its header and text, and the initials size. */
-    public val quoteGap: Dp = 16.dp
+    /** A quote's header, its author's avatar, and the gap between the header's parts and under it. */
+    internal val quoteHeaderHeight: Dp = 32.dp
+    internal val quoteAvatarSize: Dp = 24.dp
     public val quoteHeaderGap: Dp = 8.dp
-    public val quoteInitialsSize: TextUnit = 9.sp
+
+    /** The chevron after a quote's date that shows the full date and time. */
+    internal val quoteDateToggle: Dp = 16.dp
+
+    /** In an HTML body: the space above the quote fold, and the initials size. */
+    public val quoteGap: Dp = 16.dp
+    public val quoteInitialsSize: TextUnit = TypeScale.badge
 
     /** Space between the parts of a Read page: the header, the body, and the files under it. */
     public val partGap: Dp = Spacing.l

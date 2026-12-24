@@ -12,6 +12,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -67,6 +68,20 @@ public class ContextPanelScope internal constructor(
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
         }
 
+    /**
+     * Chips in one row as wide as the rail, which does not scroll: a chip with a weight, such as a long
+     * address, gives way to the buttons beside it. Each chip still needs its own [item].
+     */
+    @Composable
+    public fun fittedRow(content: @Composable RowScope.() -> Unit) {
+        Row(
+            Modifier.fillRail(),
+            horizontalArrangement = Arrangement.spacedBy(PanelTokens.railGap),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
+
     /** Crossfade and resize pill groups around one rail anchor. Cutouts stay on their pills. */
     @Composable
     public fun transition(
@@ -117,6 +132,7 @@ internal fun PanelChipRail(
 ) {
     Box(
         modifier
+            .measuresRail(geometry)
             .onGloballyPositioned(geometry::trackViewport)
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithContent {
@@ -141,3 +157,14 @@ internal fun PanelChipRail(
         ) { content() }
     }
 }
+
+/**
+ * Tells the chips how wide the rail is before they are measured. Reading the width from the finished
+ * layout would give a chip that fills the rail one frame without it, in which pills wrap that fit.
+ */
+private fun Modifier.measuresRail(geometry: PanelLayoutState): Modifier =
+    layout { measurable, constraints ->
+        geometry.railWidth = constraints.maxWidth
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
