@@ -27,7 +27,7 @@ import org.jetbrains.compose.resources.DrawableResource
  * read, and may offer one [action] that settles it, readable even in such a theme. A long [text] wraps.
  */
 @Composable
-public fun PageNotice(
+public fun NoticeCard(
     icon: DrawableResource,
     text: String,
     action: UiAction?,

@@ -452,6 +452,8 @@ The parts the Calendar screens are built from; see
   with the form's, and leaves room for such buttons.
 - **Under the panel.** `PageNotice` says in place why something isn't as it should be, such as a draft that
   waits for the connection. Open and close its room with `CollapsibleValue`.
+- **On a page.** `NoticeCard` says something about what the page shows, such as that a theme's colors are hard
+  to read, and may offer one action that settles it.
 - **Above the bar.** `BarNotice` says what keeps the main action from running, with one way past it.
   `BarSummary` sums up what the action takes along and opens all of it. Show one of them at a time.
 - **Sidebar.** `SidebarEntry` is a destination, with a `CountBadge` at its end when something in it

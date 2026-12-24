@@ -15,21 +15,21 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 
 @RunWith(RobolectricTestRunner::class)
-class PageNoticeScreenshotTest {
+class NoticeCardScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
     @Test
     fun withAndWithoutAnAction() =
-        compose.screenshot("page_notice") {
+        compose.screenshot("notice_card") {
             OnPage {
                 Column(verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap)) {
-                    PageNotice(
+                    NoticeCard(
                         Res.drawable.symbol_info,
                         "Low contrast: Accent outline on page. 1.3:1, needs 3:1. 1 more",
                         UiAction("Fix") {},
                     )
-                    PageNotice(Res.drawable.symbol_info, "Synced a minute ago", action = null)
+                    NoticeCard(Res.drawable.symbol_info, "Synced a minute ago", action = null)
                 }
             }
         }

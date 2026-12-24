@@ -17,6 +17,6 @@
   it. A `SymbolSwatch` is 52 dp and turns to the accent while selected. `ThemeTokens.swatchTargetWidth`,
   `swatchRingSpace`, and `onSwatch` are gone.
 - Design system: a `SheetRow` that grows past its least height keeps 8 dp above and below its text.
-- Design system: the action of a `PageNotice` takes `OtusColors.readableAccent`, which is `text1` where the user picked an
+- Design system: the action of a `NoticeCard` takes `OtusColors.readableAccent`, which is `text1` where the user picked an
   accent text too dim to read.
 - Settings: "Customize colors" counts the shades of an own accent as changed. `ThemeChoice.changedColors` holds the count.
