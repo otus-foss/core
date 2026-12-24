@@ -1,13 +1,10 @@
 package com.otusfoss.core.designsystem.mail.sidebar.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
@@ -21,19 +18,16 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.round
 import com.otusfoss.core.designsystem.mail.sidebar.elements.SidebarTileSize
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
 
 /**
- * Arranges the tiles of a [SidebarMailboxGrid] the way Control Center does, on a panel with the
- * sidebar's surface and width, so it shows the grid as the sidebar will. Long-press a tile and
+ * Arranges the tiles of a [SidebarMailboxGrid] the way Control Center does. Each tile takes the
+ * columns it takes in the sidebar. Long-press a tile and
  * drag it to move it; the other tiles step aside. Drag the arc on a tile's bottom-end corner
  * sideways to change its [SidebarTileSize]. The minus on its top-start corner removes it.
  * [tileOf] describes each item. [onMove] reports a move by index, and [onResize] and [onRemove]
- * report the item; the caller owns the items. [tile] draws an item at its size, such as a
- * [com.otusfoss.core.designsystem.mail.sidebar.elements.SidebarMailboxTile] without a click.
+ * report the item; the caller owns the items. [tile] draws an item, such as a
+ * [PinnedTile][com.otusfoss.core.designsystem.mail.sidebar.elements.PinnedTile].
  */
 @Composable
 public fun <T> SidebarTileEditor(
@@ -53,10 +47,14 @@ public fun <T> SidebarTileEditor(
     val density = LocalDensity.current
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     SideEffect { drag.sync(keys) }
-    BoxWithConstraints(modifier.editorPanel()) {
+    BoxWithConstraints(modifier.fillMaxWidth().padding(top = SidebarTokens.removeRise)) {
         val grid =
             with(density) {
-                TileGrid(constraints.maxWidth, SidebarTokens.tileGap.roundToPx(), SidebarTokens.tileHeight.roundToPx())
+                TileGrid(
+                    constraints.maxWidth,
+                    SidebarTokens.tileGap.roundToPx(),
+                    SidebarTokens.editorTileHeight.roundToPx(),
+                )
             }
         val place = { order: List<Any> -> grid.bounds(order.map(sizes::getValue)) }
         val order = drag.shown(keys)
@@ -97,12 +95,3 @@ public fun <T> SidebarTileEditor(
         }
     }
 }
-
-/** The sidebar's width and surface, with room around the tiles for the minus badges on their corners. */
-private fun Modifier.editorPanel(): Modifier =
-    fillMaxWidth()
-        .wrapContentWidth()
-        .widthIn(max = SidebarTokens.width)
-        .fillMaxWidth()
-        .background(OtusColors.bgDark, SmoothCornerShape(CornerTokens.panel))
-        .padding(SidebarTokens.entryPadding)

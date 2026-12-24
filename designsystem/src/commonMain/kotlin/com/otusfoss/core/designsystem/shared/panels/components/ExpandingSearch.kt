@@ -191,9 +191,7 @@ internal fun SearchClear(
                 enabled = clear != null,
                 look = IconButtonLook.Bare,
             ) {
-                CompositionLocalProvider(
-                    LocalContentColor provides OtusColors.text2,
-                ) { Symbol(Res.drawable.symbol_close) }
+                Symbol(Res.drawable.symbol_close)
             }
         }
     }
@@ -212,7 +210,8 @@ internal class SearchShape(
             SearchShape(PanelTokens.titleStart, leadGap = 0.dp, PanelTokens.searchFieldStart, Sizes.touchTarget)
 
         /** Over what a header holds in its slot, as tall as that header's pills. */
-        val Pill = SearchShape(leadStart = 0.dp, Spacing.xs, fieldStart = 0.dp, PanelTokens.searchPillHeight)
+        val Pill =
+            SearchShape(leadStart = 0.dp, Spacing.xs, PanelTokens.searchFieldStart, PanelTokens.searchPillHeight)
     }
 }
 

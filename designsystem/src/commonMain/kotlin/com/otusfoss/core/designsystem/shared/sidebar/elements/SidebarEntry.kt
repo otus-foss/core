@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.shared.sidebar.elements
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -20,7 +20,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.controls.elements.ExpandChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.LeadingSymbol
@@ -47,21 +49,44 @@ public fun SidebarEntry(
     depth: Int = 0,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
+    SidebarRow(selected, onClick, modifier) {
+        Box(Modifier.nestIndent(SidebarTokens.nestIndent, depth)) { LeadingSymbol(icon, SidebarTokens.iconSize) }
+        FadingText(label, Modifier.weight(1f), OtusColors.text1)
+        trailing()
+    }
+}
+
+/**
+ * The surface and touches of a destination row, highlighted while [selected]. A long press calls
+ * [onLongClick]. [endInset] is the room after its last part, which a button brings along itself.
+ */
+@Composable
+internal fun SidebarRow(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    endInset: Dp = SidebarTokens.entryPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
     val interactions = remember { MutableInteractionSource() }
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = SidebarTokens.entryHeight)
-            .selectable(selected, interactions, indication = null, role = Role.Tab, onClick = onClick)
-            .sidebarRow(if (selected) OtusColors.selectedFill else Color.Transparent, interactions)
-            .padding(horizontal = SidebarTokens.entryPadding),
+            .semantics { this.selected = selected }
+            .combinedClickable(
+                interactions,
+                indication = null,
+                role = Role.Tab,
+                onLongClick = onLongClick,
+                onClick = onClick,
+            ).sidebarRow(if (selected) OtusColors.selectedFill else Color.Transparent, interactions)
+            .padding(start = SidebarTokens.entryPadding, end = endInset),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SidebarTokens.iconGap),
-    ) {
-        Box(Modifier.nestIndent(SidebarTokens.nestIndent, depth)) { LeadingSymbol(icon, SidebarTokens.iconSize) }
-        FadingText(label, Modifier.weight(1f), OtusColors.text1)
-        trailing()
-    }
+        content = content,
+    )
 }
 
 /** A sidebar row's surface, rounded and filled with [fill], showing presses from [interactions]. */
