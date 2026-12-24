@@ -55,6 +55,9 @@ class PreviewOverlayScreenshotTest {
         ) { Page() }
 
     @Test
+    fun heldRow() = compose.screenScreenshot("preview_overlay_held_row") { Page(body = null) }
+
+    @Test
     fun longContentScrollsUnderAFade() =
         compose.screenScreenshot("preview_overlay_long") { Page(SUBJECT.repeat(4), BODY.repeat(12)) }
 
@@ -66,7 +69,7 @@ class PreviewOverlayScreenshotTest {
     @Composable
     private fun Page(
         subject: String = SUBJECT,
-        body: String = BODY,
+        body: String? = BODY,
     ) {
         Box(Modifier.fillMaxSize().background(OtusColors.bgRegular))
         PreviewOverlay(
@@ -79,7 +82,8 @@ class PreviewOverlayScreenshotTest {
                         Box(Modifier.size(EntryTokens.avatarSize).background(OtusColors.accentDark, CircleShape))
                     }
                 },
-                body = { Text(body, Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) },
+                lifts = body == null,
+                body = { if (body != null) Text(body, Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) },
             ),
             actions = {
                 listOf(

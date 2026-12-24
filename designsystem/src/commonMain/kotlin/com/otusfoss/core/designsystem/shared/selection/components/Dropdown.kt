@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.PopupPositionProvider
+import com.otusfoss.core.designsystem.shared.overlays.components.MenuLook
 import com.otusfoss.core.designsystem.shared.overlays.components.MenuPopup
 import com.otusfoss.core.designsystem.shared.overlays.components.menuSurface
 import com.otusfoss.core.designsystem.shared.overlays.elements.PopupAlign
@@ -54,9 +55,8 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
  * keyboard. [width] fixes its width; without it the list spans the window, inside
  * the menu edge. A tap outside or Back runs [onDismiss]. A dropdown that must leave the keyboard
  * to a field, such as suggestions while typing, is not [focusable]: it stays open while the user
- * types, and the field closes it. It [unrolls] as it opens, unless a ⋯ button opens it, and its
- * height animates as its rows change. A [header], such as a search field, stays at the top while
- * the rows under it scroll.
+ * types, and the field closes it. It unrolls as it opens, and its height animates as its rows
+ * change. A [header], such as a search field, stays at the top while the rows under it scroll.
  */
 @Composable
 public fun Dropdown(
@@ -65,23 +65,17 @@ public fun Dropdown(
     alignEnd: Boolean = false,
     width: Dp? = null,
     focusable: Boolean = true,
-    unrolls: Boolean = true,
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val density = LocalDensity.current
-    val gap = with(density) { PanelTokens.cutoutGap.roundToPx() }
-    val edge = with(density) { MenuTokens.edge.roundToPx() }
-    val minRoom = with(density) { MenuTokens.dropdownMinRoom.roundToPx() }
-    val position = remember(alignEnd, gap, edge, minRoom) { BelowAnchor(alignEnd, gap, edge, minRoom) }
-    val room = with(density) { position.room.toDp() }
+    val position = rememberBelowAnchor(alignEnd)
     val windowWidth = LocalWindowInfo.current.containerSize.width
-    val window = with(density) { windowWidth.toDp() }
-    MenuPopup(position, onDismiss, focusable, unrolls, origin = { position.origin }) {
+    val window = with(LocalDensity.current) { windowWidth.toDp() }
+    MenuPopup(position, onDismiss, focusable, origin = { position.origin }) {
         DropdownPanel(
             modifier
                 .width(width ?: (window - MenuTokens.edge * 2))
-                .heightIn(max = minOf(MenuTokens.dropdownMaxHeight, room)),
+                .heightIn(max = position.maxHeight()),
             header,
             content,
         )
@@ -99,12 +93,21 @@ public fun DropdownPanel(
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
+): Unit = DropdownPanel(MenuLook.Outlined, modifier, header, content)
+
+/** A [DropdownPanel] with the [look] of the menu it is part of. */
+@Composable
+internal fun DropdownPanel(
+    look: MenuLook,
+    modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier
             .heightIn(max = MenuTokens.dropdownMaxHeight)
             .animateContentSize(motionTween(MotionSpeed.Fast))
-            .menuSurface(),
+            .menuSurface(look),
     ) {
         header?.let {
             Box(Modifier.padding(start = MenuTokens.inset, top = MenuTokens.inset, end = MenuTokens.inset)) { it() }
@@ -141,12 +144,32 @@ private fun Modifier.fadeMoreBelow(scroll: ScrollState): Modifier =
             )
         }
 
+@Composable
+internal fun rememberBelowAnchor(alignEnd: Boolean): BelowAnchor {
+    val density = LocalDensity.current
+    return remember(alignEnd, density) {
+        with(density) {
+            BelowAnchor(
+                alignEnd,
+                gap = PanelTokens.cutoutGap.roundToPx(),
+                edge = MenuTokens.edge.roundToPx(),
+                minRoom = MenuTokens.dropdownMinRoom.roundToPx(),
+            )
+        }
+    }
+}
+
+/** The tallest a dropdown at this anchor gets before its rows scroll. */
+@Composable
+internal fun BelowAnchor.maxHeight(): Dp =
+    minOf(MenuTokens.dropdownMaxHeight, with(LocalDensity.current) { room.toDp() })
+
 /**
  * Puts the popup under the anchor, or above it when only that fits, [edge] pixels inside the window's
  * sides. [room] is the height the popup may take: the space below while it holds at least [minRoom],
  * else the larger side.
  */
-private class BelowAnchor(
+internal class BelowAnchor(
     private val alignEnd: Boolean,
     private val gap: Int,
     private val edge: Int,

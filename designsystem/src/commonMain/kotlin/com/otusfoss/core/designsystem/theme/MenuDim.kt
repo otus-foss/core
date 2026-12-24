@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -18,14 +18,14 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 
 /**
  * The dim over the whole app, its bottom bar included, while a menu is open. [OtusTheme] draws it
- * instead of the menu, whose popup goes away at once, so the dim can fade out after it.
+ * instead of the menu, whose popup may go away at once, so the dim can fade out after it.
  */
 internal class MenuDim {
     /** How many open menus dim the app. */
     var menus by mutableIntStateOf(0)
 
-    /** How far a menu the finger pulls open has come, from 0 to 1. */
-    var pulled by mutableStateOf<(() -> Float)?>(null)
+    /** How far each menu that the dim follows is open, from 0 to 1. */
+    val followed = mutableStateListOf<() -> Float>()
 }
 
 /** The app's [MenuDim]; null in a window of its own, such as a sheet, which has already dimmed the app. */
@@ -37,7 +37,7 @@ internal fun Modifier.dimmedBy(dim: MenuDim): Modifier {
     val shown by animateFloatAsState(if (dim.menus > 0) 1f else 0f, motionTween(MotionSpeed.Fast), label = "Menu dim")
     return drawWithContent {
         drawContent()
-        val strength = maxOf(shown, dim.pulled?.invoke() ?: 0f)
+        val strength = maxOf(shown, dim.followed.maxOfOrNull { it() } ?: 0f)
         if (strength > 0f) drawRect(OtusColors.scrim, alpha = SheetTokens.SCRIM_ALPHA * strength)
     }
 }
@@ -52,13 +52,14 @@ internal fun DimsApp() {
     }
 }
 
-/** Dims the app as far as [progress] says, for a menu that follows the finger. */
+/** Dims the app as far as [progress] says, for a menu that follows the finger or fades out itself. */
 @Composable
 internal fun DimsApp(progress: () -> Float) {
     val dim = LocalMenuDim.current ?: return
     val current by rememberUpdatedState(progress)
     DisposableEffect(dim) {
-        dim.pulled = { current() }
-        onDispose { dim.pulled = null }
+        val followed = { current() }
+        dim.followed += followed
+        onDispose { dim.followed -= followed }
     }
 }
