@@ -7,6 +7,7 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `RecipientLine(collapsedAfter)` | `designsystem` | 2026-12-23 | `fb433303` on `v1-launch` | The first people of a long line and "+3 more"; `FoldedRecipients` names everyone a message goes to on one line instead. |
 | `InviteFit` | `designsystem` | 2026-12-23 | `159badd4` on `v1-launch` | How an invitation fits into the day, with the color of the event it names; `InviteContent.fit` is now the text alone. |
 | `CompactRowText.marks`, `folders`, `moreFolders`, `quickUse`, `quickUseDescription`, `RowTextPart`, `RowMark.Answered`, `InboxTokens.moreFoldersSize` | `designsystem` | 2026-12-23 | `159badd4` on `v1-launch` | Several marks, two folder icons with "+N", and a shortcut at once in a mail's row, and an arrow before "You"; `CompactRowText.end` is the one mark a row shows. |
 | `EventGroup`, `EntryNeighbors`, `entryNeighbors`, `EntryTokens.outline`, `EntrySize.avatarSize`, `EntryTokens.comfortableAvatarSize`, `paddingStart`, `paddingEnd`, `selectionRadius`, `CompactDateSize` | `designsystem` | 2026-12-23 | `159badd4` on `v1-launch` | The cards that entries of a list sat on, joined in groups, and their sizes; an entry's avatar is now `EntryTokens.avatarSize` in both sizes. |

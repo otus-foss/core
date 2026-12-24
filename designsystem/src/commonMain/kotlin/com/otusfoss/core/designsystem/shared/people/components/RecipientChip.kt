@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 
-/** A person's avatar and name in an outlined pill; tapping it edits or removes them. */
+/** A person's avatar and name in a filled pill; tapping it edits or removes them. */
 @Composable
 internal fun RecipientChip(
     recipient: Recipient,

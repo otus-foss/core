@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 
 /**
@@ -26,7 +28,9 @@ internal fun PanelRoom(motion: PanelMotion) {
     val resting = motion.restingHeight > 0.dp
     if (!resting && motion.expansion?.expanded != true) return
     Column(Modifier.clipToBounds()) {
-        Box(Modifier.weight(1f).fillMaxWidth()) { motion.expanded() }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            CompositionLocalProvider(LocalOnSurface provides true) { motion.expanded() }
+        }
         if (resting) RestingHandle(grows = motion.expansion != null) else PanelHandle()
     }
 }

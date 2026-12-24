@@ -79,7 +79,7 @@ dependency rules.
 | `shared/feedback` | Empty states, info strips and tips, pull to refresh, and toasts |
 | `shared/filters` | The filter panel and its rows |
 | `shared/folders` | Folder glyphs, paths, and color swatches |
-| `shared/forms` | Form lines: a label column with a slot, and text field, switch, and recipient lines |
+| `shared/forms` | Form lines: a label column with a slot, and text field, switch, recipient, and folded recipient lines |
 | `shared/input` | Text fields and search fields |
 | `shared/overlays` | Sheets (`SheetFrame`, `ListSheet`, `InputSheet`), dialogs, menus, the preview of a held row, and popup placement |
 | `shared/pages` | Page scaffolds, slides, insets, and pinned chrome |
