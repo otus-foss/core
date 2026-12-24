@@ -122,7 +122,6 @@ public object ReadTokens {
 
     public val quoteTextSize: TextUnit = TypeScale.body
     internal val quoteLabelSize: TextUnit = TypeScale.label
-    public val quoteLineHeight: TextUnit = 24.sp
     public const val QUOTE_FOLDED_LINES: Int = 3
 
     /** Where the fade over a folded quote starts, as a share of its height. */
@@ -138,12 +137,14 @@ public object ReadTokens {
     /** The chevron after a quote's date that shows the full date and time. */
     internal val quoteDateToggle: Dp = 16.dp
 
-    /** In an HTML body: the space above the quote fold, and the initials size. */
-    public val quoteGap: Dp = 16.dp
+    /** The initials in a quote's avatar, in an HTML body. */
     public val quoteInitialsSize: TextUnit = TypeScale.badge
 
-    /** Space between the parts of a Read page: the header, the body, and the files under it. */
-    public val partGap: Dp = Spacing.l
+    /** The lines of a mail's text and of the text it quotes. */
+    public val textLineHeight: TextUnit = 24.sp
+
+    /** From a mail's text to its quote, or to a note under it. */
+    public val partGap: Dp = Spacing.xl
 
     /** A blocked remote image without a size of its own, its dashed border, corner, and mark. */
     public val placeholderHeight: Dp = 120.dp
