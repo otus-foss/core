@@ -80,6 +80,8 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 | `QuickPerson`, `QuickViewTokens.personStart`, `personEnd`, `personGap`, `personNameSize`, `personAddressSize` | `designsystem` | 2026-11-07 | `2b8a290b` | A quick view module for one person, such as who sent the open message; the Read view's expanded stop shows the message details instead. |
 | `DetailsTable` | `designsystem` | 2026-11-07 | `2b8a290b` | Detail rows on a raised card; the Read view draws `DetailRows` straight on its panel at both stops. |
 | `ContactCardPatch`, `CardPatchProperty`, `CardPatchMap`, `CardPatchSet` | `jmap-contacts` | 2026-11-06 | `2b8a290b` | Built a ContactCard PatchObject from typed handles; `cardPatch(before, after)` replaces them. |
+| `FilterTokens.chevronSize` | `designsystem` | 2026-12-24 | `7f58c9ad` | The chevron of a filter row; every row that opens something has the same one. |
+| `FilterTokens.folderRowHeight` | `designsystem` | 2026-12-24 | `1553a20a` on `v1-launch` | The height of a row in a folder filter; `FilterFolderRow` is as tall as every other pick row. |
 | `OptionsItem.Divider` | `designsystem` | 2026-12-24 | `fb433303` on `v1-launch` | Drew a line between groups of options; `OptionsItem.Space` sets them apart with room alone. |
 | `SpecificDatePicker` | `designsystem` | 2026-12-23 | `73d17a62` | A wheel picker for one date; `DateSheet` picks it from a month, with `CalendarDates.allowed` for its limits. |
 | `GroupRow` | `designsystem` | 2026-12-23 | `73d17a62` | A row of a `RowGroup` card with an icon, a label, and a value; `SheetRow` is the same row across a sheet. |

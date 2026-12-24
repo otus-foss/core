@@ -18,8 +18,9 @@ public object FilterTokens {
     public val labelLineHeight: TextUnit = 20.sp
     public val bodyInset: Dp = SheetTokens.inset
     public val footerPadding: Dp = 12.dp
-    public val folderRowHeight: Dp = 48.dp
-    public val folderIndent: Dp = Spacing.indent
+
+    /** Lines a subfolder's icon up with its parent's name, less the gap between them. */
+    public val folderIndent: Dp = 24.dp
 
     /** The chevron after a folder's name, sized to its 16 sp text. */
     internal val folderChevronSize: Dp = 16.dp
@@ -31,7 +32,6 @@ public object FilterTokens {
     public val valueRowHeight: Dp = 56.dp
     public val valueRowGap: Dp = 14.dp
     public val valueIconSize: Dp = 22.dp
-    public val chevronSize: Dp = 18.dp
     public val rowsOverhang: Dp = 8.dp
 
     /** The card of the From and To lines, and a line in it. */
