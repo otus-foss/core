@@ -1,0 +1,1 @@
+- Design system, breaking: `SignatureTokens.editorRadius` is gone. A signature is written straight on the page.

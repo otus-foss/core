@@ -13,22 +13,22 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 
 @RunWith(RobolectricTestRunner::class)
-class SummaryCardScreenshotTest {
+class SummaryRowScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
     @Test
     fun withLeading() =
-        compose.screenshot("summary_card_leading") {
-            SummaryCard("Lunch on Friday?", "Mira Chen · 9:41") { Avatar("MC") }
+        compose.screenshot("summary_row_leading") {
+            SummaryRow("Lunch on Friday?", "Mira Chen · 9:41") { Avatar("MC") }
         }
 
     @Test
     fun people() =
-        compose.screenshot("summary_card_people") {
+        compose.screenshot("summary_row_people") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SummaryCard("2 messages", listOf(DemoPeople.mira, DemoPeople.tomas))
-                with(DemoPeople) { SummaryCard("5 messages", listOf(mira, tomas, lena, sam, noor)) }
+                SummaryRow("2 messages", listOf(DemoPeople.mira, DemoPeople.tomas))
+                with(DemoPeople) { SummaryRow("5 messages", listOf(mira, tomas, lena, sam, noor)) }
             }
         }
 }

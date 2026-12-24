@@ -16,7 +16,7 @@ internal class PanelLayoutState {
     private var viewport: LayoutCoordinates? = null
     private val items = mutableMapOf<Any, PanelHole>()
 
-    /** The chip rail's visible width in pixels, for a chip that fills it. Set before the chips are measured. */
+    /** The room between the chip rail's insets in pixels, for a chip that fills it. Set before chips are measured. */
     var railWidth by mutableIntStateOf(0)
 
     /** The middle of the first line in a chip that fills the rail, whose pills may wrap to more lines. */
