@@ -69,8 +69,9 @@ cannot double it.
   keeps it. A new location or alert takes no key that an override uses.
 - `answer` sets the user's status, also in the occurrences that only an override invites them to.
   `askAgain` sets everyone but the organizer back to unanswered, also the guests that only one date
-  has. Both also change the answers those people gave for single occurrences. Removing a participant or
-  an alert removes the paths that single occurrences have into it.
+  has. Both also change the answers those people gave for single occurrences: `answer` writes the new
+  one there, and `askAgain` removes them. Removing a participant or an alert removes the paths that
+  single occurrences have into it.
 
 A patch replaces whole properties. Two of them are written by their parts, so that a change does not
 overwrite what others sent meanwhile: `participants` per person and per field, and an override that
@@ -107,7 +108,10 @@ these builders. Changing the start of a series leaves `recurrenceOverrides` keye
   `recurrenceOverrides/<time>/<property>` under a map or override that does not exist is
   `invalidPatch`, also when the value is null. Send the whole property then.
 - An answer for one occurrence is an override with `participants/<key>/participationStatus`. A later
-  answer for the series does not remove it, which is why `answer` does.
+  answer for the series does not replace it, which is why `answer` does.
+- The organizer hears about one occurrence only when the change names the answer there. After a removed
+  or an empty override they keep the old answer. An answer that equals the one of the series reaches
+  them, and the override then comes back as `{}`.
 - An empty override on a date the rule gives is dropped. On another date it stays, and it adds that
   occurrence.
 - `recurrenceOverrides/<time>` adds, replaces, or removes one override, and null for a missing one

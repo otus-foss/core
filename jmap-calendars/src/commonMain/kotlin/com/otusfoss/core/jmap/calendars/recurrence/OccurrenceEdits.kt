@@ -15,8 +15,9 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * The `/set` patch that applies [changes] to the occurrence at [recurrenceId] alone. [changes] is a
  * PatchObject written for that occurrence, such as `{"title": "Retro"}` or a new `start`. A value
- * that is the series' own again leaves the override, so later changes of the series reach it. Empty
- * when nothing changes. Changes that leave the default alerts keep their `alerts`.
+ * that is the series' own again leaves the override, so later changes of the series reach it. Only an
+ * answer to an invitation stays. Empty when nothing changes. Changes that leave the default alerts
+ * keep their `alerts`.
  *
  * Throws [IllegalArgumentException] for a property one occurrence cannot have of its own, such as
  * `recurrenceRule` or `calendarIds`, for a path that does not fit the occurrence, and when the series

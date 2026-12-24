@@ -45,6 +45,20 @@ class OccurrenceEditTest {
         assertEquals(standup().shown(), event.applying(patch).shown())
     }
 
+    // Without it, a server would not tell the organizer that the user comes after all.
+    @Test
+    fun anAnswerThatIsTheSeriesAgainStaysOnItsDate() {
+        val me = """{"calendarAddress": "mailto:eli6@cal.test", "participationStatus": "accepted"}"""
+        val answer = "participants/p/participationStatus"
+        val dates = """{"2026-10-21T09:00:00": {"$answer": "declined"}}"""
+        val event = standup("""{"participants": {"p": $me}, "recurrenceOverrides": $dates}""")
+        val patch = event.patchedOccurrence(second, json("""{"$answer": "accepted"}"""))
+        assertEquals(
+            json("""{"recurrenceOverrides/2026-10-21T09:00:00/participants~1p~1participationStatus": "accepted"}"""),
+            patch,
+        )
+    }
+
     @Test
     fun nothingToChangeIsAnEmptyPatch() {
         assertTrue(standup().patchedOccurrence(second, json("""{"title": "Standup"}""")).isEmpty())
