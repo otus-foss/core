@@ -2,7 +2,8 @@
 - Design system: `ListCaption` names a letter or a day in a long list, and `LoadingRows` holds the place of rows
   that are still loading.
 - Design system: `ContactRow` can be `picked`, with a check at its end.
-- Design system: `EmptyState` stands on the page without a disc behind its icon, and its button is a `RowButton`.
+- Design system: an `EmptyState` is smaller and rests a little above the middle of its page: a 48 dp symbol, a bold
+  title, a 14 sp description, and a button like the other gray ones. `PageTokens.CENTER_BIAS` says where.
 - Design system: a contact's page has a larger avatar with the pen on it, and its fields have the fill of any
   other input.
 - Design system: `FieldGroup` moved here from Mail.
