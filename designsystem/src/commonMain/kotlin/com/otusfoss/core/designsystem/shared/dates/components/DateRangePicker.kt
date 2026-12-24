@@ -12,21 +12,17 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.dateformat.currentLocalDate
-import com.otusfoss.core.dateformat.formatNamedDay
-import com.otusfoss.core.dateformat.formatRelative
-import com.otusfoss.core.dateformat.shortWeekday
-import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipLayout
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipRole
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipText
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.animateScrollToItem
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -154,31 +150,12 @@ private fun RangeCalendarBody(
 private const val WEEK_LENGTH = 7
 private const val THIRTY_DAYS = 30
 
-@Composable
-private fun DateRangeSummary(
-    start: String?,
-    end: String?,
-    dateFormatter: DateFormatter,
-    today: LocalDate,
-    days: RangeDays,
-) {
-    fun named(date: String): String =
-        LocalDate.parse(date).let {
-            when (days) {
-                RangeDays.UntilToday -> dateFormatter.formatRelative(it, today)
-                RangeDays.FromToday -> "${shortWeekday(it.dayOfWeek)} ${dateFormatter.formatNamedDay(it)}"
-            }
-        }
-    val separator = if (days == RangeDays.UntilToday) " → " else " to "
-    Text(
-        when {
-            start == null -> "Tap dates or hold and drag to select."
-            end == null -> "${named(start)} → Choose an end date"
-            else -> named(start) + separator + named(end)
-        },
-        color = OtusColors.text2,
+private val shortcutLayout =
+    ChipLayout(
+        height = CalendarTokens.shortcutHeight,
+        start = CalendarTokens.pillInset,
+        end = CalendarTokens.pillInset,
     )
-}
 
 @Composable
 private fun DateRangeShortcuts(
@@ -188,17 +165,18 @@ private fun DateRangeShortcuts(
     onChoose: (DateShortcut) -> Unit,
 ) {
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(SheetTokens.gap),
-        verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
+        horizontalArrangement = Arrangement.spacedBy(CalendarTokens.shortcutGap),
     ) {
         shortcuts.forEach { shortcut ->
             val active = start == shortcut.first.toString() && end == shortcut.last.toString()
-            ActionButton(
-                shortcut.label,
+            ChipFrame(
                 { onChoose(shortcut) },
-                modifier = Modifier.semantics { selected = active },
-                primary = active,
-            )
+                Modifier,
+                selected = active,
+                enabled = true,
+                role = ChipRole.Radio,
+                layout = shortcutLayout,
+            ) { ChipText(shortcut.label) }
         }
     }
 }

@@ -487,8 +487,9 @@ day it shows the month and keeps the range, and with one it sets the start or en
 The continuous calendar layout and gestures remain unchanged.
 
 `DateRangePicker` picks a range of days. The first and last day are filled with the accent, the days
-between them with the gray of a selected row. Days outside the month its heading names are in
-`text2`, and days that cannot be picked in `text3`.
+between them with the gray of a selected row, a band that rounds at the edges of a week. Days outside the
+month its heading names are in `text2`, and days that cannot be picked in `text3`. The shortcuts and
+the month are lower than 48 dp and keep a 48 dp touch area.
 
 ## Time grids
 

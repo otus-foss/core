@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -24,6 +23,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -37,8 +37,8 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * Plain calendar cell with a rectangular range band and softly squared endpoints in the accent. A
- * [quiet] one is outside the shown month. One that is not [enabled] is dimmed and ignores taps.
+ * Plain calendar cell on a range band, which rounds at its ends and at the edges of a week, with its
+ * endpoints in the accent. A [quiet] one is outside the shown month. One that is not [enabled] is dimmed and ignores taps.
  */
 @Composable
 internal fun CalendarDay(
@@ -88,8 +88,9 @@ internal fun CalendarDay(
         contentAlignment = Alignment.Center,
     ) {
         val style = panelTextStyle()
+        val weight = if (selection.endpoint) FontWeight.SemiBold else FontWeight.Normal
         val color = if (selection.endpoint) OtusColors.onAccent else dayColor(enabled, quiet && !selection.inRange)
-        Text(label, color = color, style = style, maxLines = 1)
+        Text(label, color = color, fontWeight = weight, style = style, maxLines = 1)
         if (monthLabel != null) {
             CalendarMonthLabel(monthLabel, if (selection.inRange) color else OtusColors.text2, style)
         }
@@ -139,7 +140,6 @@ internal data class CalendarDaySelection(
 )
 
 private fun CalendarDaySelection.rangeShape(): Shape {
-    if (!endpoint) return RectangleShape
     val leading = if (connectsPrevious) 0.dp else CalendarTokens.endpointRadius
     val trailing = if (connectsNext) 0.dp else CalendarTokens.endpointRadius
     return SmoothCornerShape(topStart = leading, bottomStart = leading, topEnd = trailing, bottomEnd = trailing)
