@@ -1,12 +1,9 @@
 package com.otusfoss.core.designsystem.shared.dates.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,13 +20,11 @@ import com.otusfoss.core.designsystem.shared.controls.elements.AnimatedText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
-/** Joined capsule navigation. The caller owns the displayed month and allowed range. */
+/** The month and year on a pill between two arrows. The caller owns the displayed month and allowed range. */
 @Composable
 public fun MonthNavigation(
     label: MonthNavigationLabel,
@@ -40,29 +35,19 @@ public fun MonthNavigation(
     nextEnabled: Boolean = true,
 ) {
     val spoken = "${label.month} ${label.year}"
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = CircleShape,
-        color = OtusColors.bgDark,
-        border = BorderStroke(Sizes.borderWidth, OtusColors.strokeBgDark),
-    ) {
-        // The shared surface supplies the overlapped portions of the Figma arrow segments.
-        // Keep hit targets adjacent so the center button never steals an arrow press.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton("Previous month", onPrevious, enabled = previousEnabled, look = IconButtonLook.Plain) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton("Previous month", onPrevious, enabled = previousEnabled, look = IconButtonLook.Plain) {
+            Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true)
+        }
+        ActionButton(
+            spoken,
+            onChooseMonth,
+            Modifier.weight(1f).semantics { text = AnnotatedString(spoken) },
+            labelContent = { MonthLabel(label) },
+        )
+        IconButton("Next month", onNext, enabled = nextEnabled, look = IconButtonLook.Plain) {
+            Box(Modifier.rotate(CalendarTokens.HALF_TURN)) {
                 Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true)
-            }
-            ActionButton(
-                spoken,
-                onChooseMonth,
-                Modifier.weight(1f).semantics { text = AnnotatedString(spoken) },
-                primary = true,
-                labelContent = { MonthLabel(label) },
-            )
-            IconButton("Next month", onNext, enabled = nextEnabled, look = IconButtonLook.Plain) {
-                Box(Modifier.rotate(CalendarTokens.HALF_TURN)) {
-                    Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true)
-                }
             }
         }
     }

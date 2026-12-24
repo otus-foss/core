@@ -44,8 +44,9 @@ internal fun ContinuousCalendar(
     onRange: (String?, String?) -> Unit,
 ) {
     val targets = remember(weeks) { CalendarDragTargets(weeks) }
+    val month by remember(state, weeks) { derivedStateOf { weeks.visibleMonth(state.firstVisibleItemIndex) } }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(SheetTokens.gap)) {
-        VisibleMonthHeading(state, weeks, onMonth, onDate)
+        CalendarHeading(month, weeks.selectable, onMonth, onDate)
         CalendarWeekdays()
         LazyColumn(
             Modifier
@@ -61,22 +62,11 @@ internal fun ContinuousCalendar(
                 // Allow navigation to the final weeks without adding dates beyond the last one.
                 val space = if (index == weeks.count - 1) Modifier.fillParentMaxHeight() else Modifier
                 Box(space) {
-                    CalendarWeek(firstDay, start, end, onDate, targets)
+                    CalendarWeek(firstDay, month.yearMonth, start, end, onDate, targets)
                 }
             }
         }
     }
-}
-
-@Composable
-private fun VisibleMonthHeading(
-    state: LazyListState,
-    weeks: CalendarWeeks,
-    onMonth: (LocalDate) -> Unit,
-    onDate: (LocalDate, Boolean) -> Unit,
-) {
-    val visibleMonth by remember(state, weeks) { derivedStateOf { weeks.visibleMonth(state.firstVisibleItemIndex) } }
-    CalendarHeading(visibleMonth, weeks.selectable, onMonth, onDate = onDate)
 }
 
 @Composable

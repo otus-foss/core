@@ -71,7 +71,7 @@ public fun QuoteFold(
             if (!expanded && overflows) Modifier.fadeOut() else Modifier,
             style = panelTextStyle(),
             color = OtusColors.text2,
-            lineHeight = ReadTokens.quoteLineHeight,
+            lineHeight = ReadTokens.textLineHeight,
             maxLines = if (expanded) Int.MAX_VALUE else ReadTokens.QUOTE_FOLDED_LINES,
             onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
         )
@@ -149,7 +149,7 @@ internal fun DeeperQuote(levels: List<QuotedLevel>) {
                 level.text,
                 style = panelTextStyle(),
                 color = OtusColors.text2,
-                lineHeight = ReadTokens.quoteLineHeight,
+                lineHeight = ReadTokens.textLineHeight,
             )
         }
         DeeperQuote(levels.drop(1))

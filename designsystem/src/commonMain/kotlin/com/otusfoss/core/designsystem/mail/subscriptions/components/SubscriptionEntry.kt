@@ -19,8 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
-import com.otusfoss.core.designsystem.shared.controls.elements.StripButton
+import com.otusfoss.core.designsystem.shared.controls.elements.NeutralButton
 import com.otusfoss.core.designsystem.shared.controls.elements.textEnterSpec
 import com.otusfoss.core.designsystem.shared.controls.elements.textExitSpec
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
@@ -150,13 +149,11 @@ private fun UnsubscribeButton(
     name: String,
     onClick: () -> Unit,
 ) {
-    StripButton(
+    NeutralButton(
         "Unsubscribe",
-        icon = null,
-        height = StripTokens.buttonHeight,
-        onClick = onClick,
-        modifier = Modifier.semantics { contentDescription = "Unsubscribe from $name" },
-        maxLabelWidth = Dp.Infinity,
+        onClick,
+        Modifier.semantics { contentDescription = "Unsubscribe from $name" },
+        SubscriptionTokens.buttonHeight,
     )
 }
 

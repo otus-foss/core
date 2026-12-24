@@ -34,6 +34,9 @@ public object ControlTokens {
     public val pairGap: Dp = 8.dp
     public val pairInset: Dp = Spacing.xl
 
+    /** The room beside the label of a neutral button. */
+    internal val neutralInset: Dp = 18.dp
+
     /** A segmented toggle: its height and the inset of the selected segment, and a compact segment's height. */
     public val toggleHeight: Dp = 48.dp
     public val toggleInset: Dp = 4.dp

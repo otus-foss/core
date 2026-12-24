@@ -14,18 +14,19 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.shared.dates.elements.CalendarDay
 import com.otusfoss.core.designsystem.shared.dates.elements.CalendarDaySelection
-import com.otusfoss.core.designsystem.shared.dates.elements.calendarMonthBackground
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
+import kotlinx.datetime.YearMonth
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
+/** One row of days. The ones outside the shown [month] are quieter. */
 @Composable
 internal fun CalendarWeek(
     firstDay: LocalDate,
+    month: YearMonth,
     start: String?,
     end: String?,
     onDate: (LocalDate, Boolean) -> Unit,
@@ -36,12 +37,10 @@ internal fun CalendarWeek(
     DisposableEffect(firstDay, targets) {
         onDispose { targets.rows.remove(firstDay) }
     }
-    val background =
-        remember(firstDay, targets) { Modifier.monthBackgrounds(firstDay, dates.filter { it in shown }) }
-    Row(background.fillMaxWidth().onGloballyPositioned { targets.rows[firstDay] = it }) {
+    Row(Modifier.fillMaxWidth().onGloballyPositioned { targets.rows[firstDay] = it }) {
         dates.forEach { date ->
             if (date in shown) {
-                CalendarDateCell(date, start, end, targets.weeks, onDate, Modifier.weight(1f))
+                CalendarDateCell(date, month, start, end, targets.weeks, onDate, Modifier.weight(1f))
             } else {
                 Box(Modifier.weight(1f).heightIn(min = Sizes.touchTarget))
             }
@@ -49,22 +48,10 @@ internal fun CalendarWeek(
     }
 }
 
-private fun Modifier.monthBackgrounds(
-    monday: LocalDate,
-    dates: List<LocalDate>,
-): Modifier =
-    dates.distinctBy { it.month }.fold(this) { modifier, date ->
-        val month = date.yearMonth
-        val first = month.firstDay
-        val week = (first.daysUntil(monday) + first.dayOfWeek.ordinal) / CalendarTokens.DAYS_PER_WEEK
-        val color =
-            if (date.month.ordinal % 2 == 0) CalendarTokens.monthBackground else CalendarTokens.alternateMonthBackground
-        modifier.calendarMonthBackground(first.dayOfWeek.ordinal, month.numberOfDays, week, color)
-    }
-
 @Composable
 private fun CalendarDateCell(
     date: LocalDate,
+    month: YearMonth,
     start: String?,
     end: String?,
     weeks: CalendarWeeks,
@@ -89,6 +76,7 @@ private fun CalendarDateCell(
                 connectsNext = active && value != last && weekday < CalendarTokens.DAYS_PER_WEEK - 1,
             ),
         enabled = enabled,
+        quiet = date.yearMonth != month,
         monthLabel = monthLabel,
         onClick = { onDate(date, false) },
         onDoubleClick = { onDate(date, true) },
