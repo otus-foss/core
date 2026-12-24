@@ -15,8 +15,7 @@ import com.otusfoss.core.settings.presentation.title
 
 /**
  * A switch that unfolds a row for each color of [choice]'s theme while [expanded]; [onEdit] opens one.
- * On a built-in theme it says a change makes a custom theme; on a custom theme it counts the
- * changed colors.
+ * It counts the colors that differ from the built-in theme, or says that a change makes a custom one.
  */
 @Composable
 internal fun ThemeColorRows(
@@ -26,16 +25,15 @@ internal fun ThemeColorRows(
     onEdit: (ThemeColor) -> Unit,
 ) {
     val palette = choice.palette
-    val custom = choice.customTheme
     SettingToggleRow(
         "Customize colors",
         expanded,
         onExpand,
         description =
-            if (custom == null) {
+            if (choice.changedColors == 0) {
                 "Changes make a custom theme"
             } else {
-                "${custom.colors.size} changed from ${custom.base.title}"
+                "${choice.changedColors} changed from ${choice.origin.title}"
             },
         icon = Res.drawable.symbol_palette,
     )

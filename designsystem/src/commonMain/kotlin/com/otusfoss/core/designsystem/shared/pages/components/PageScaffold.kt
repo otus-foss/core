@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.heading
@@ -41,6 +42,7 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
+import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
@@ -218,6 +220,15 @@ public fun PageSection(
 
 /** Explanatory text on a page, aligned with the text inside full-width rows. */
 @Composable
-public fun PageNote(text: String) {
-    Text(text, Modifier.padding(horizontal = PageTokens.textInset), color = OtusColors.text2)
+public fun PageNote(
+    text: String,
+    color: Color = OtusColors.text2,
+) {
+    Text(
+        text,
+        Modifier.padding(horizontal = PageTokens.textInset),
+        color = color,
+        fontSize = SettingTokens.descriptionSize,
+        lineHeight = SettingTokens.descriptionLineHeight,
+    )
 }

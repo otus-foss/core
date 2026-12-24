@@ -32,19 +32,20 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
+import com.otusfoss.core.designsystem.theme.shapes.controlColors
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import kotlin.math.roundToInt
 
 /**
- * A row of [options] in one track, one of them [selected] with a `selectedFill` pill, such as
+ * A row of [options] in one track, one of them [selected] with a pill in the accent, such as
  * Copy from and Copy to; none while [selected] is -1. The pill slides to a new selection, easing
  * in and out at the user's animation speed. The segments are equally wide. Each label stays on one
  * line at [fontSize], so where one does not fit, each segment takes its label's share of the width.
  * [height] is the track's, such as
  * [com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens.segmentHeight] in a filter panel.
- * [track] fills the track and the unselected segments: the page color on a raised panel, or the
- * raised color on a page, so the track always shows.
+ * [track] fills the track and the unselected segments: the color of a control on what it lies on,
+ * or none inside a bar.
  */
 @Composable
 public fun SegmentedToggle(
@@ -54,7 +55,7 @@ public fun SegmentedToggle(
     modifier: Modifier = Modifier,
     fontSize: TextUnit = TextUnit.Unspecified,
     height: Dp = ControlTokens.toggleHeight,
-    track: Color = OtusColors.bgRegular,
+    track: Color = controlColors().fill,
 ) {
     val position by animateFloatAsState(
         selected.coerceAtLeast(0).toFloat(),
@@ -63,7 +64,7 @@ public fun SegmentedToggle(
     )
     Layout(
         content = {
-            Box(if (selected < 0) Modifier else Modifier.background(OtusColors.selectedFill, CircleShape))
+            Box(if (selected < 0) Modifier else Modifier.background(OtusColors.accentDark, CircleShape))
             options.forEachIndexed { index, option ->
                 Segment(option, index == selected, fontSize) { onSelect(index) }
             }
@@ -88,7 +89,7 @@ private fun Segment(
     onSelect: () -> Unit,
 ) {
     val color by animateColorAsState(
-        if (chosen) OtusColors.text1 else OtusColors.text2,
+        if (chosen) OtusColors.onAccent else OtusColors.text2,
         motionTween(MotionSpeed.Normal, MotionCurve.Standard),
         label = "Segment label",
     )

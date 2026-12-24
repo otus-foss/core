@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.mail.sidebar.elements.PinnedTile
 import com.otusfoss.core.designsystem.mail.sidebar.elements.SidebarMailboxTile
 import com.otusfoss.core.designsystem.mail.sidebar.elements.SidebarTileSize
 import com.otusfoss.core.designsystem.resources.Res
@@ -66,7 +67,7 @@ class SidebarMailboxGridScreenshotTest {
                 onResize = { _, _ -> },
                 onRemove = {},
                 modifier = Modifier.width(344.dp),
-            ) { tile -> SidebarMailboxTile(tile.label, tile.icon, selected = false, {}, size = tile.size) }
+            ) { tile -> PinnedTile(tile.label, tile.icon) }
         }
 
     private data class Tile(

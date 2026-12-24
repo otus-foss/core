@@ -29,6 +29,10 @@ public data class OtusPalette(
     public val onAccent: Color
         get() = if (contrast(Color.White, accentDark) >= READABLE_TEXT) Color.White else Color.Black
 
+    /** The accent for a word on `bgDark` that must stay readable, or `text1` where the user picked a dimmer one. */
+    public val readableAccent: Color
+        get() = if (contrast(accentLight, bgDark) >= READABLE_TEXT) accentLight else text1
+
     /**
      * Fills a selected or current control that is not the screen's primary action, such as a
      * filter chip, a menu's current choice, or the sidebar's current folder, with `text1` on it.

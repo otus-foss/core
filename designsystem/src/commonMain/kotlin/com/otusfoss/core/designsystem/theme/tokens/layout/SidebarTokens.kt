@@ -3,7 +3,6 @@ package com.otusfoss.core.designsystem.theme.tokens.layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 internal object SidebarTokens {
@@ -32,29 +31,24 @@ internal object SidebarTokens {
     val captionTop = 18.dp
     val captionBottom = 4.dp
 
-    /** Each nesting level moves an entry's icon and name this far toward the trailing edge. */
-    val nestIndent = Spacing.indent
+    /** Each nesting level moves an entry's icon and name one icon toward the trailing edge. */
+    val nestIndent = iconSize
     const val SCRIM_ALPHA = 0.65f
 
     /** Between the header's avatars and its title. */
     val headerGap = 10.dp
-
-    /** The large row for the main mailbox, such as Inbox. */
-    val inboxHeight = 52.dp
 
     /** The tick inside a shown calendar's disc, and the ring of a hidden one. */
     val calendarTick = 14.dp
     val calendarRing = 2.5.dp
 
     /** One mailbox in the grid: its icon over a short label. */
-    val tileHeight = 64.dp
+    val tileHeight = 68.dp
     const val TILE_COLUMNS = 3
-    val tileLabelSize = 12.sp
-    val tileLabelLineHeight = 16.sp
     val tileLabelGap = 4.dp
 
     /**
-     * A count on a tile's icon or the inset Inbox row, ringed in the surface color so it stands clear.
+     * A count on a tile's icon, ringed in the surface color so it stands clear.
      * The ring sits outside a fill the size of the filter button's count, so both counts read alike.
      */
     val badgeRing = 2.dp
@@ -65,17 +59,24 @@ internal object SidebarTokens {
     /** The gap between mailbox tiles. */
     val tileGap = 8.dp
 
-    /** In the tile editor, the minus on a tile's top-start corner and its icon. */
-    val removeBadge = 22.dp
+    /** A tile in the tile editor: its icon over its name, at its start. */
+    val editorTileHeight = 92.dp
+    val editorTileRadius = 22.dp
+    val editorTilePadding = 20.dp
+
+    /** The minus that removes a pinned mailbox, its icon, and how far it sticks out above a tile. */
+    val removeBadge = 26.dp
     val removeIcon = 16.dp
+    val removeRise = 8.dp
 
     /** In the tile editor, the arc on a tile's bottom-end corner that resizes it. */
-    val resizeArc = 10.dp
+    val resizeArc = 12.dp
     val resizeStroke = 3.dp
-    val resizeInset = 8.dp
+    val resizeInset = 4.dp
 
-    /** In the tile editor, a lifted tile grows by this factor. */
+    /** In the tile editor, a lifted tile grows by this factor and tilts by these degrees. */
     const val LIFTED_SCALE = 1.04f
+    const val LIFTED_TILT = 3f
 
     /** The owl in the footer, at the sidebar's bottom edge. */
     val owlHeight = 40.dp

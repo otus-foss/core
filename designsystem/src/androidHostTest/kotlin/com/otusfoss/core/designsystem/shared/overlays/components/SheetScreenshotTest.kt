@@ -1,14 +1,11 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
-import com.otusfoss.core.designsystem.shared.rows.components.SummaryCard
+import com.otusfoss.core.designsystem.shared.rows.components.SummaryRow
 import com.otusfoss.core.designsystem.shared.selection.components.PickMark
 import com.otusfoss.core.designsystem.shared.selection.components.PickRow
 import com.otusfoss.core.designsystem.shared.selection.components.PickerSearch
@@ -27,7 +24,7 @@ class SheetScreenshotTest {
     fun sheetFrame() =
         compose.screenScreenshot("sheet_frame") {
             SheetFrame("Move to", onDismiss = {}) {
-                SummaryCard("Invoice 2026-031", "Tomas Berg", Modifier.padding(16.dp))
+                SummaryRow("Invoice 2026-031", "Tomas Berg")
             }
         }
 
