@@ -6,17 +6,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
+import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 
 /** Sizes of the filter panel that opens out of the inbox's control panel. */
 public object FilterTokens {
     public val chipGap: Dp = 8.dp
-    public val sectionGap: Dp = 16.dp
+    public val sectionGap: Dp = 20.dp
 
     /** Between a section's label and its chips. */
     public val labelGap: Dp = 8.dp
-    public val labelInset: Dp = 4.dp
-    public val labelSize: TextUnit = 13.sp
-    public val bodyInset: Dp = 12.dp
+    public val labelLineHeight: TextUnit = 20.sp
+    public val bodyInset: Dp = SheetTokens.inset
     public val footerPadding: Dp = 12.dp
     public val folderRowHeight: Dp = 48.dp
     public val folderIndent: Dp = Spacing.indent
@@ -27,17 +27,18 @@ public object FilterTokens {
     /** How many levels a folder tree indents; deeper folders line up with the last level. */
     public const val FOLDER_MAX_DEPTH: Int = 5
 
-    /** A row that opens a filter page and shows its current value. */
-    public val valueRowHeight: Dp = 52.dp
-    public val rowTitleSize: TextUnit = 15.sp
+    /** A row that opens a filter page, and how far a group of them reaches into the gaps. */
+    public val valueRowHeight: Dp = 56.dp
+    public val valueRowGap: Dp = 14.dp
+    public val valueIconSize: Dp = 22.dp
+    public val chevronSize: Dp = 18.dp
+    public val rowsOverhang: Dp = 8.dp
 
-    /** The From and To column of a line of picked people. */
-    public val peopleLabelWidth: Dp = 40.dp
-
-    /** The least room the placeholder after picked people keeps, such as "Add people…". */
-    public val placeholderMinWidth: Dp = 80.dp
-
-    public val cardRadius: Dp = CornerTokens.panel
+    /** The card of the From and To lines, and a line in it. */
+    public val cardRadius: Dp = CornerTokens.row
+    public val cardLineHeight: Dp = 52.dp
+    internal val cardInset: Dp = Spacing.xl
+    internal val cardLabelWidth: Dp = 42.dp
 
     /** How far each folder in a pill's stack overlaps the one before it. */
     public val folderStackOverlap: Dp = 8.dp

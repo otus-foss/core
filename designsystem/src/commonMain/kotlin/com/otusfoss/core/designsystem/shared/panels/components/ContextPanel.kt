@@ -95,15 +95,17 @@ public fun ContextPanel(
         contents =
             listOf(
                 {
-                    PanelHeader(
-                        navigation,
-                        HeaderAction(trailingAction, shown = !railShown || railGone),
-                        null,
-                        content,
-                    )
+                    OnPanel {
+                        PanelHeader(
+                            navigation,
+                            HeaderAction(trailingAction, shown = !railShown || railGone),
+                            null,
+                            content,
+                        )
+                    }
                 },
                 { PanelRail(railShown, geometry, scope, trailingAction, chips) },
-                { PanelRoom(motion) },
+                { OnPanel { PanelRoom(motion) } },
             ),
         modifier =
             modifier

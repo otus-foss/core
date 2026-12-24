@@ -57,8 +57,8 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
 | `urn:ietf:params:jmap:submission` | RFC 8621 | Used | Sending addresses on the accounts page and in compose. Sending is in progress on Mail `feat/send`. |
 | `urn:ietf:params:jmap:sieve` | RFC 9661 | Used | Rules in Mail. |
 | `urn:ietf:params:jmap:contacts` | RFC 9610 | Used | Contact photos for inbox senders, and a self card per own address for its avatar. Contact management is planned. The `jmap-contacts` library implements every RFC 9610 method; Mail uses it only for self cards, and Calendar to find people to invite. See [contacts](../contacts.md). |
-| `urn:ietf:params:jmap:calendars` | IETF draft | Used | Calendar reads and writes calendars and events with it, and sends and answers invitations. Mail reads and answers invitations. |
-| `urn:ietf:params:jmap:calendars:parse` | IETF draft | Used | Mail reads an invitation's iCalendar file with `CalendarEvent/parse`. |
+| `urn:ietf:params:jmap:calendars` | IETF draft | Used | Calendar reads and writes calendars and events with it, and sends and answers invitations. Mail reads and answers invitations, and saves dates found in mail. |
+| `urn:ietf:params:jmap:calendars:parse` | IETF draft | Used | Mail reads the iCalendar file of an invitation or a ticket with `CalendarEvent/parse`. |
 | `urn:ietf:params:jmap:vacationresponse` | RFC 8621 | Used | The out-of-office reply in Mail. |
 | `urn:ietf:params:jmap:quota` | RFC 9425 | No plan | |
 | `urn:ietf:params:jmap:mdn` | RFC 9007 | No plan | |

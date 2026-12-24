@@ -117,6 +117,15 @@ class NightlyVersionTests(unittest.TestCase):
             with self.subTest(sha=sha), self.assertRaises(ValueError):
                 self.outputs([[release(201)]], {"mail": sha, "meta": META})
 
+    def test_models_are_no_nightlies(self):
+        models = [
+            {"tag_name": "date-model-1", "draft": False, "assets": []},
+            {"tag_name": "date-model-900", "draft": True, "assets": []},
+        ]
+        result = self.outputs([[*models, release(201)]], {"mail": OLD_MAIL, "meta": META})
+        self.assertEqual("202", result["number"])
+        self.assertEqual(["nightly-201"], self.downloaded)
+
     def test_unexpected_release_tag_stops_version_selection(self):
         with self.assertRaises(ValueError):
             self.outputs([[{"tag_name": "unexpected"}]])

@@ -24,6 +24,7 @@ import com.otusfoss.core.designsystem.shared.overlays.elements.Scrim
 import com.otusfoss.core.designsystem.shared.pages.components.LastItem
 import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.shared.selection.components.DropdownPanel
+import com.otusfoss.core.designsystem.shared.selection.components.dropdownHeight
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.tokens.overlays.PreviewTokens
 import kotlinx.coroutines.delay
@@ -88,7 +89,8 @@ public fun <T : Any> PreviewOverlay(
                         Modifier
                             .pulledAway(position, onDismiss)
                             .ignoreTouches(!menuRests)
-                            .width(PreviewTokens.menuWidth),
+                            .width(PreviewTokens.menuWidth)
+                            .dropdownHeight(),
                     ) {
                         OptionsList(actions(shown).map { OptionsItem.Action(it) }, onDismiss)
                     }

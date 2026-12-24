@@ -41,7 +41,6 @@ import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 
@@ -78,7 +77,6 @@ internal fun ExpandingBarGroup(
         ) {
             Column(Modifier.padding(top = MenuTokens.inset)) {
                 panel(close)
-                GroupDivider()
             }
         }
         GroupRow(open, moreLabel, onMore = { open = !open }, content)
@@ -117,14 +115,3 @@ private fun GroupRow(
     }
 }
 
-/** The line between an open group's panel and its icons. */
-@Composable
-private fun GroupDivider() {
-    Box(
-        Modifier
-            .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset, vertical = Spacing.iconGap)
-            .fillMaxWidth()
-            .height(Sizes.borderWidth)
-            .background(OtusColors.bgLight),
-    )
-}

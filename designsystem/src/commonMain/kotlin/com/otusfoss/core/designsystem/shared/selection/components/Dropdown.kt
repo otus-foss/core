@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.shared.selection.components
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -19,14 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
@@ -35,6 +27,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.PopupPositionProvider
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
 import com.otusfoss.core.designsystem.shared.overlays.components.MenuLook
 import com.otusfoss.core.designsystem.shared.overlays.components.MenuPopup
 import com.otusfoss.core.designsystem.shared.overlays.components.menuSurface
@@ -75,7 +68,7 @@ public fun Dropdown(
         DropdownPanel(
             modifier
                 .width(width ?: (window - MenuTokens.edge * 2))
-                .heightIn(max = position.maxHeight()),
+                .heightIn(max = position.roomHeight()),
             header,
             content,
         )
@@ -84,7 +77,7 @@ public fun Dropdown(
 
 /**
  * The box a [Dropdown] shows its rows in: the menu surface, an optional [header] that stays put,
- * and rows that scroll, fading at the bottom while there are more, its height animating as they
+ * and rows that scroll, fading at the top and bottom while there are more, its height animating as they
  * change. A screen that places the list itself, such as suggestions pinned above a field in a
  * sheet, draws this without the popup.
  */
@@ -93,9 +86,9 @@ public fun DropdownPanel(
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
-): Unit = DropdownPanel(MenuLook.Outlined, modifier, header, content)
+): Unit = DropdownPanel(MenuLook.Outlined, modifier.dropdownHeight(), header, content)
 
-/** A [DropdownPanel] with the [look] of the menu it is part of. */
+/** A [DropdownPanel] with the [look] of the menu it is part of, as tall as [modifier] lets it be. */
 @Composable
 internal fun DropdownPanel(
     look: MenuLook,
@@ -104,10 +97,7 @@ internal fun DropdownPanel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier
-            .heightIn(max = MenuTokens.dropdownMaxHeight)
-            .animateContentSize(motionTween(MotionSpeed.Fast))
-            .menuSurface(look),
+        modifier.menuSurface(look),
     ) {
         header?.let {
             Box(Modifier.padding(start = MenuTokens.inset, top = MenuTokens.inset, end = MenuTokens.inset)) { it() }
@@ -118,7 +108,7 @@ internal fun DropdownPanel(
             Column(
                 Modifier
                     .weight(1f, fill = false)
-                    .fadeMoreBelow(scroll)
+                    .fadeEdges(scroll, Sizes.touchTarget)
                     .verticalScroll(scroll)
                     .selectableGroup()
                     .padding(MenuTokens.inset),
@@ -128,21 +118,10 @@ internal fun DropdownPanel(
     }
 }
 
-/** Fades the last row in view while [scroll] has more below, since rows can end right at the edge. */
-private fun Modifier.fadeMoreBelow(scroll: ScrollState): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithContent {
-            drawContent()
-            val fade = Sizes.touchTarget.toPx().coerceIn(1f, size.height.coerceAtLeast(1f))
-            val shown = ((scroll.maxValue - scroll.value) / fade).coerceIn(0f, 1f)
-            val colors = listOf(Color.Black, Color.Black.copy(alpha = 1f - shown))
-            val start = size.height - fade
-            drawRect(
-                Brush.verticalGradient(colors, startY = start, endY = size.height),
-                topLeft = Offset(0f, start),
-                blendMode = BlendMode.DstIn,
-            )
-        }
+/** Lets a list grow to [MenuTokens.dropdownMaxHeight], and animates its height as its rows change. */
+@Composable
+internal fun Modifier.dropdownHeight(): Modifier =
+    heightIn(max = MenuTokens.dropdownMaxHeight).animateContentSize(motionTween(MotionSpeed.Fast))
 
 @Composable
 internal fun rememberBelowAnchor(alignEnd: Boolean): BelowAnchor {
@@ -159,10 +138,9 @@ internal fun rememberBelowAnchor(alignEnd: Boolean): BelowAnchor {
     }
 }
 
-/** The tallest a dropdown at this anchor gets before its rows scroll. */
+/** The height that a menu at this anchor has room for. */
 @Composable
-internal fun BelowAnchor.maxHeight(): Dp =
-    minOf(MenuTokens.dropdownMaxHeight, with(LocalDensity.current) { room.toDp() })
+internal fun BelowAnchor.roomHeight(): Dp = with(LocalDensity.current) { room.toDp() }
 
 /**
  * Puts the popup under the anchor, or above it when only that fits, [edge] pixels inside the window's

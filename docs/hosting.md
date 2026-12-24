@@ -45,6 +45,7 @@ Leave it unset to save macOS minutes.
 - `nightly`, in the apps, signs and publishes an APK of `main` each night that the app or Core changes. Both
   take the build's number and notes from Core's `tools/nightly_version.py` and `tools/nightly_notes.py`, and both
   sign with one key, which only the step named "Sign the APK" may read; the architecture check enforces that.
+  The number skips a model an app publishes in the same repository, such as `date-model-1`.
 - `land` merges a pull request once a maintainer adds `ready to land`, together with its partners
   in the other repositories; see [landing](landing.md). It runs on label changes and pushes, and
   on every finished check workflow, and checks out no code, so it needs no ready gate.

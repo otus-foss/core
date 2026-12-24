@@ -67,7 +67,6 @@ class ReadBodyScreenshotTest {
                 listOf(
                     OptionsItem.Action(UiAction("Forward", Res.drawable.symbol_forward, onClick = {})),
                     OptionsItem.Action(UiAction("Flag", Res.drawable.symbol_flag, onClick = {})),
-                    OptionsItem.Divider,
                     OptionsItem.Caption("Whole conversation"),
                     OptionsItem.Action(
                         UiAction("Move to…", Res.drawable.symbol_archive, onClick = {

@@ -40,8 +40,8 @@ public fun PillRow(
             Row(
                 Modifier
                     .horizontalScroll(scroll, overscrollEffect = null)
-                    .padding(start = PanelTokens.panelInset),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.inlineGap),
+                    .padding(start = PanelTokens.railInset),
+                horizontalArrangement = Arrangement.spacedBy(PanelTokens.pillGap),
                 verticalAlignment = Alignment.CenterVertically,
                 content = pills,
             )

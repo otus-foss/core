@@ -82,7 +82,7 @@ abstract class MenuMotionTest(
     }
 
     /** Shows the closed menu, and returns where its row lies once it is open. */
-    private fun show(): Rect {
+    protected fun show(): Rect {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             OtusTheme(OtusPalette.Otus) {
@@ -112,7 +112,7 @@ abstract class MenuMotionTest(
     }
 
     /** The menu lies in a window of its own, which attaches only when the test idles between two frames. */
-    private fun frames(count: Int) =
+    protected fun frames(count: Int) =
         repeat(count) {
             compose.mainClock.advanceTimeByFrame()
             compose.waitForIdle()
@@ -144,7 +144,7 @@ abstract class MenuMotionTest(
 
     private fun assertGone() = assertTrue(!rowShows(), "The menu has gone")
 
-    private fun rowShows() = compose.onAllNodesWithText("Label").fetchSemanticsNodes().isNotEmpty()
+    protected fun rowShows() = compose.onAllNodesWithText("Label").fetchSemanticsNodes().isNotEmpty()
 
     private fun row(): Rect = compose.onNodeWithText("Label").fetchSemanticsNode().boundsInRoot
 
@@ -163,7 +163,7 @@ abstract class MenuMotionTest(
     private fun grown(millis: Int) =
         (1f - START) * MotionCurve.Standard.easing.transform(millis / Motion.BASE_MILLIS.toFloat())
 
-    private companion object {
+    protected companion object {
         const val FRAME = 16
         const val SETTLED = 25
         const val START = 0.85f

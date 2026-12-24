@@ -44,12 +44,12 @@ import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.resources.symbol_expand_more
 import com.otusfoss.core.designsystem.shared.controls.elements.AnimatedText
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
-import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrameStyle
 import com.otusfoss.core.designsystem.shared.controls.elements.FittingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.calendar.DateRoomTokens
@@ -152,7 +152,9 @@ private fun PillSurface(
                 .background(OtusColors.strokeBgDark, CircleShape)
                 .padding(end = DateRoomTokens.pillEnd),
             verticalAlignment = Alignment.CenterVertically,
-        ) { content(space) }
+        ) {
+            CompositionLocalProvider(LocalOnSelectedFill provides true) { content(space) }
+        }
     }
 }
 
@@ -192,7 +194,6 @@ private fun RowScope.TodayButton(onToday: (() -> Unit)?) {
             modifier = Modifier.width(DateRoomTokens.todayWidth).semantics { contentDescription = "Show today" },
             selected = null,
             enabled = true,
-            style = ChipFrameStyle(OtusColors.bgDark),
         ) { FittingText("Today", panelTextStyle()) }
     }
 }

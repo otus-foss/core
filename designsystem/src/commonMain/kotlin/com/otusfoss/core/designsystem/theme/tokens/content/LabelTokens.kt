@@ -19,7 +19,7 @@ internal object LabelTokens {
     public val countTextSize: TextUnit = 12.sp
 
     /** A count in a circle, as on the Unread pill. */
-    public val badgeSize: Dp = 22.dp
+    public val badgeSize: Dp = 20.dp
     public val badgePadding: Dp = 5.dp
     public val badgeTextSize: TextUnit = 12.sp
 }

@@ -68,10 +68,12 @@ class PanelRailViewportTest {
         assertEquals(panel.right, if (direction == LayoutDirection.Rtl) viewport.right else action.right + inset, 0.5f)
 
         // Past the rail's inset, which scrolls with the pills.
-        rail.performSemanticsAction(SemanticsActions.ScrollBy) { it(24f + inset, 0f) }
+        val density = compose.activity.resources.displayMetrics.density
+        rail.performSemanticsAction(SemanticsActions.ScrollBy) {
+            it(24f + PanelTokens.railInset.value * density, 0f)
+        }
         val pill = compose.onNodeWithText("Sender filters").fetchSemanticsNode().boundsInRoot
         // Just past the edge fade, where the scrolled pill shows at full strength.
-        val density = compose.activity.resources.displayMetrics.density
         val past = Sizes.edgeFade.value * density + 4f
         val x = if (direction == LayoutDirection.Ltr) panel.left + past else panel.right - past
         val bitmap = snapshot(direction)
