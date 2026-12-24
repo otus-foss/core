@@ -21,6 +21,9 @@ public object ActionBarTokens {
     public val barSide: Dp = PageTokens.floatInset
     public val gap: Dp = 8.dp
 
+    /** How far above the bar the page starts to fade out. It is gone where the bar begins. */
+    internal val fadeAbove: Dp = 48.dp
+
     /** Half the collapsed action, so the action's end keeps its shape as it collapses to a circle. */
     public val radius: Dp = collapsedActionWidth / 2
     public val groupPadding: Dp = 7.dp

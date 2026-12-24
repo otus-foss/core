@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.shared.actionbar.components.FadeRoom
 import com.otusfoss.core.designsystem.shared.pages.components.LocalBottomClearance
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
@@ -28,7 +29,7 @@ import kotlin.math.roundToInt
 
 /**
  * The pill under the guides while dragging: the preset's name, or the size in pixels. It stays above
- * the bar where the image reaches down to it or below it.
+ * the bar and the page's fade where the image reaches down to them or below them.
  */
 @Composable
 internal fun SizeLabel(
@@ -51,7 +52,7 @@ internal fun SizeLabel(
                     val room =
                         coordinates?.let { image ->
                             val bottom = image.findRootCoordinates().size.height - image.positionInRoot().y
-                            (bottom - (bars?.height ?: 0.dp).toPx()).roundToInt() - pill.height
+                            (bottom - (bars?.let { it.height + FadeRoom } ?: 0.dp).toPx()).roundToInt() - pill.height
                         }
                     pill.place(-pill.width / 2, minOf(drop, room ?: drop))
                 }
