@@ -135,7 +135,8 @@ private fun PanelRail(
             horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),
         ) {
             val onPillLine = Modifier.alignBy { it.firstPillMiddle }
-            PanelChipRail(onPillLine.weight(1f), geometry, scroll) { scope.chips() }
+            val endInset = if (trailingAction == null) PanelTokens.railInset else PanelTokens.railActionInset
+            PanelChipRail(onPillLine.weight(1f), geometry, scroll, endInset) { scope.chips() }
             if (trailingAction != null) {
                 Box(onPillLine.padding(end = PanelTokens.panelInset)) { scope.item(ActionKey, trailingAction) }
             }

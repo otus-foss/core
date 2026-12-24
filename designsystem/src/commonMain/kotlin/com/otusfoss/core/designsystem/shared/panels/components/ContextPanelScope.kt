@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.controls.elements.LocalControlVisualBounds
 import com.otusfoss.core.designsystem.shared.controls.elements.drawEdgeFade
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
@@ -61,7 +62,7 @@ public class ContextPanelScope internal constructor(
      */
     public fun Modifier.fillRail(): Modifier =
         layout { measurable, constraints ->
-            val width = geometry.railWidth - PanelTokens.railInset.roundToPx() * 2
+            val width = geometry.railWidth
             val fitted = if (width > 0) constraints.copy(minWidth = width, maxWidth = width) else constraints
             val placeable = measurable.measure(fitted)
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
@@ -113,11 +114,12 @@ internal fun PanelChipRail(
     modifier: Modifier,
     geometry: PanelLayoutState,
     scroll: ScrollState,
+    endInset: Dp,
     content: @Composable () -> Unit,
 ) {
     Box(
         modifier
-            .measuresRail(geometry)
+            .measuresRail(geometry, endInset)
             .onGloballyPositioned(geometry::trackViewport)
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithContent {
@@ -137,7 +139,7 @@ internal fun PanelChipRail(
             Modifier
                 .fillMaxWidth()
                 .horizontalScroll(scroll, overscrollEffect = null)
-                .padding(horizontal = PanelTokens.railInset),
+                .padding(start = PanelTokens.railInset, end = endInset),
             horizontalArrangement = Arrangement.spacedBy(PanelTokens.railGap),
         ) { content() }
     }
@@ -147,9 +149,12 @@ internal fun PanelChipRail(
  * Tells the chips how wide the rail is before they are measured. Reading the width from the finished
  * layout would give a chip that fills the rail one frame without it, in which pills wrap that fit.
  */
-private fun Modifier.measuresRail(geometry: PanelLayoutState): Modifier =
+private fun Modifier.measuresRail(
+    geometry: PanelLayoutState,
+    endInset: Dp,
+): Modifier =
     layout { measurable, constraints ->
-        geometry.railWidth = constraints.maxWidth
+        geometry.railWidth = constraints.maxWidth - PanelTokens.railInset.roundToPx() - endInset.roundToPx()
         val placeable = measurable.measure(constraints)
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
