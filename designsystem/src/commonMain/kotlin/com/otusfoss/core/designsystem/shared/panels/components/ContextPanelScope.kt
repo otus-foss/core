@@ -132,6 +132,7 @@ internal fun PanelChipRail(
 ) {
     Box(
         modifier
+            .measuresRail(geometry)
             .onGloballyPositioned(geometry::trackViewport)
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithContent {
@@ -156,3 +157,14 @@ internal fun PanelChipRail(
         ) { content() }
     }
 }
+
+/**
+ * Tells the chips how wide the rail is before they are measured. Reading the width from the finished
+ * layout would give a chip that fills the rail one frame without it, in which pills wrap that fit.
+ */
+private fun Modifier.measuresRail(geometry: PanelLayoutState): Modifier =
+    layout { measurable, constraints ->
+        geometry.railWidth = constraints.maxWidth
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
