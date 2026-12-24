@@ -432,22 +432,20 @@ These guides still live in Mail, which was the first app to use the components:
 
 ## Date chooser
 
-Version 0.4.0's `SpecificDatePicker` and `MonthYearPicker` components share one bottom sheet with
-centered, snapping wheels, fading adjacent options, a circular close control, and a full-width
-Go button. They use the supplied travel-date screenshot for layout and the existing Otus palette.
-Both take an initial `YearMonth`, an optional initial day, an inclusive `allowedDates` range, and
-dismiss/confirm callbacks. Future dates are allowed when the caller's range includes them.
-Mail's calendar supplies January 1970 through today.
+`DateSheet` picks one day from a month grid. `CalendarDates.allowed` limits the days it offers: the
+others are muted, and the arrows and swipes stop at the first and last month. A tap marks a day, and
+Done confirms it. Mail picks the day of a scheduled mail or reminder with it, and Calendar the days
+of an event.
 
-`SpecificDatePicker` always needs a day. It starts with Pick, disables Go until the user chooses
-a day, and confirms with a `LocalDate`. An explicit initial day is also accepted and clamped to
-the bounds. `MonthYearPicker` makes the day optional. It starts with Any and confirms with the
-chosen `YearMonth` and a `LocalDate?` that is null when Any is selected. Changing month or year
-preserves an unselected day. Selected days clamp to the valid month and both date bounds.
-Closing, outside-tapping, or Back discards chooser edits.
+`MonthYearPicker`, `TimeWheelPicker`, and `BirthdayPicker` are sheets with snapping wheels. The
+chosen row lies on a gray pill, and the rows around it are smaller and fade out. The action at the
+end of the header confirms, and dismissing the sheet or going back discards the choice.
 
-Mail's calendar uses `MonthYearPicker`. Confirmation without a day navigates to the month and
-preserves its current range; an explicit day retains start/end selection behavior.
+`MonthYearPicker` takes an initial `YearMonth`, an optional day, and an inclusive `allowedDates`
+range. The day starts at Any, and Go gives the chosen `YearMonth` with a `LocalDate?` that is null
+while Any is selected. Changing the month or year keeps an unselected day, and a selected day clamps
+to the month and both bounds. Mail's date filter opens it with January 1970 through today. Without a
+day it shows the month and keeps the range, and with one it sets the start or end.
 The continuous calendar layout and gestures remain unchanged.
 
 ## Time grids

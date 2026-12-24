@@ -18,7 +18,6 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_event
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import org.junit.Rule
@@ -29,9 +28,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** A [GroupRow]'s value must leave the label and the chevron their place. */
+/** A [SheetRow]'s value must leave the label and the chevron their place. */
 @RunWith(RobolectricTestRunner::class)
-class RowGroupTest {
+class SheetRowTest {
     @get:Rule
     val compose = createComposeRule()
 
@@ -41,7 +40,7 @@ class RowGroupTest {
 
     @Test
     fun aRowWithNothingToDoIsNoButtonAndStillReadsAsOne() {
-        compose.setContent { OtusTheme { GroupRow(Res.drawable.symbol_event, "Calendar", null, value = "Personal") } }
+        compose.setContent { OtusTheme { SheetRow(Res.drawable.symbol_event, "Calendar", null, value = "Personal") } }
         val row = compose.onNodeWithText("Calendar").fetchSemanticsNode().config
         assertFalse(SemanticsActions.OnClick in row)
         assertEquals(listOf("Calendar", "Personal"), row[SemanticsProperties.Text].map { it.text })
@@ -94,7 +93,7 @@ class RowGroupTest {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                 // The theme's surface stretches its child, so the row sits in a box that does not.
                 Box {
-                    GroupRow(
+                    SheetRow(
                         Res.drawable.symbol_event,
                         label,
                         onClick = {},
@@ -120,7 +119,8 @@ class RowGroupTest {
 
     private fun gap() = with(compose.density) { SettingTokens.rowGap.toPx() }
 
-    private fun chevronStart() = with(compose.density) { (WIDTH.dp - SheetTokens.inset - Sizes.iconSize).toPx() }
+    private fun chevronStart() =
+        with(compose.density) { (WIDTH.dp - SheetTokens.inset - SettingTokens.chevronSize).toPx() }
 
     private companion object {
         const val WIDTH = 320

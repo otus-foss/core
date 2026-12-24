@@ -37,13 +37,14 @@ import kotlin.math.roundToInt
 /**
  * Where a page stands: [position] reads how far it is open, 0 for the week, 1 for the month, and 2
  * for the year, and the insets say where its grid sits. The year fills [yearHeight], or the page's
- * own height without one.
+ * own height without one. A grid that is not [dotted] keeps no room for dots.
  */
 internal class DateStage(
     val position: () -> Float,
     val side: Dp = DateRoomTokens.sideInset,
     val top: Dp = DateRoomTokens.monthTop,
     val yearHeight: Dp? = null,
+    val dotted: Boolean = true,
 )
 
 /** What a tap on a page does, and the screen reader [turns] that stand in for a swipe. */
@@ -66,7 +67,7 @@ internal fun DatePageView(
     taps: DateTaps,
     modifier: Modifier = Modifier,
 ) {
-    val sizes = rememberDateSizes()
+    val sizes = rememberDateSizes(stage.dotted)
     val scene = remember(page, dates, sizes, glyphs) { DateScene(page, dates, sizes, glyphs) }
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl

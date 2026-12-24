@@ -25,8 +25,8 @@ internal object CornerTokens {
     val small: Dp = 8.dp
 
     /**
-     * Chips, value buttons, and tokens, such as recipients, quotes, and dates, and the ends of a
-     * date range in the calendar.
+     * Chips, value buttons, and tokens, such as recipients and dates, and the ends of a date
+     * range in the calendar.
      */
     val chip: Dp = 10.dp
 
