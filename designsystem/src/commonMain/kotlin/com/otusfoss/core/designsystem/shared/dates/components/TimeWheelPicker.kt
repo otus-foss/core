@@ -16,6 +16,8 @@ import kotlin.math.abs
  * Chooses a time of day on two wheels, hours and minutes in five-minute steps, laid out like the
  * date chooser. Only times within [allowed] show, such as none before now for a message sent
  * today; a range without a five-minute step, such as 10:01 to 10:04, offers its start alone.
+ * An [initial] time between two steps, such as 18:23, adds its minute to every hour, so that
+ * confirming gives the same time back and another hour keeps the minute.
  * [title] heads it; [confirmLabel] runs [onConfirm] with the chosen time.
  */
 @Composable
@@ -27,7 +29,7 @@ public fun TimeWheelPicker(
     onDismiss: () -> Unit,
     onConfirm: (LocalTime) -> Unit,
 ) {
-    val times = remember(allowed) { pickableTimes(allowed) }
+    val times = remember(allowed) { pickableTimes(allowed, initial) }
     var chosen by rememberSaveable { mutableIntStateOf(times.closestTo(initial)) }
     val hours = times.map { it.hour }.distinct()
     val time = times[chosen.coerceIn(times.indices)]
@@ -62,9 +64,26 @@ internal fun stepTimes(allowed: ClosedRange<LocalTime>): List<LocalTime> {
     return (first..last step MINUTE_STEP).map { LocalTime(it / MINUTES, it % MINUTES) }
 }
 
-/** The times [TimeWheelPicker] offers: [stepTimes], or the start of [allowed] when it has none. */
-internal fun pickableTimes(allowed: ClosedRange<LocalTime>): List<LocalTime> =
-    stepTimes(allowed).ifEmpty { listOf(allowed.start) }
+/**
+ * The times [TimeWheelPicker] offers, in order: [stepTimes], or the start of [allowed] when it has
+ * none, and the [betweenSteps] times of [initial].
+ */
+internal fun pickableTimes(
+    allowed: ClosedRange<LocalTime>,
+    initial: LocalTime,
+): List<LocalTime> =
+    (stepTimes(allowed).ifEmpty { listOf(allowed.start) } + betweenSteps(allowed, initial))
+        .distinct()
+        .sorted()
+
+/** [initial]'s minute in each hour of [allowed], when [initial] is allowed and on no step; else nothing. */
+private fun betweenSteps(
+    allowed: ClosedRange<LocalTime>,
+    initial: LocalTime,
+): List<LocalTime> {
+    if (initial !in allowed || initial.minute % MINUTE_STEP == 0) return emptyList()
+    return (0 until HOURS).map { LocalTime(it, initial.minute) }.filter { it in allowed }
+}
 
 /** The index of the time nearest [time], or the first. */
 private fun List<LocalTime>.closestTo(time: LocalTime): Int =
@@ -72,5 +91,6 @@ private fun List<LocalTime>.closestTo(time: LocalTime): Int =
 
 private fun twoDigits(value: Int): String = value.toString().padStart(2, '0')
 
+private const val HOURS = 24
 private const val MINUTES = 60
 private const val MINUTE_STEP = 5
