@@ -46,7 +46,9 @@ import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
+import com.otusfoss.core.designsystem.theme.shapes.FreeEnd
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
+import com.otusfoss.core.designsystem.theme.shapes.openEdge
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import kotlinx.coroutines.flow.first
@@ -90,6 +92,7 @@ internal fun SheetSurface(
             LocalOnSurface provides true,
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
+                val narrowerThanScreen = maxWidth > SheetTokens.maxWidth
                 Scrim("Dismiss $title", visible = 1f - position.hidden, onClick = close)
                 Surface(
                     Modifier
@@ -101,11 +104,15 @@ internal fun SheetSurface(
                         .onSizeChanged { position.height = it.height }
                         .offset { IntOffset(0, (position.hidden * position.height).roundToInt()) }
                         .semantics { paneTitle = title },
-                    shape = SmoothCornerShape(topStart = SheetTokens.radius, topEnd = SheetTokens.radius),
+                    shape = SheetShape,
                     color = OtusColors.bgDark,
                     contentColor = OtusColors.text1,
                 ) {
-                    SheetBody(position, close) {
+                    SheetBody(
+                        position,
+                        close,
+                        Modifier.sheetEdge(sides = narrowerThanScreen),
+                    ) {
                         SheetPagesHost(pages, held) { content(close, done, position.closing) }
                     }
                 }
@@ -114,15 +121,24 @@ internal fun SheetSurface(
     }
 }
 
+/** The outline of a sheet that looks like the page. In the sheet's own color it would only harden the soft corners. */
+private fun Modifier.sheetEdge(sides: Boolean): Modifier =
+    if (OtusColors.surfaceEdge == OtusColors.bgDark) {
+        this
+    } else {
+        openEdge(SheetShape, OtusColors.surfaceEdge, FreeEnd.Top, sides)
+    }
+
 @Composable
 private fun SheetBody(
     position: SheetPosition,
     close: () -> Unit,
+    modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ProvideTextStyle(panelTextStyle()) {
         Column(
-            Modifier
+            modifier
                 // A sheet that slides away after one action, such as Save, takes no second one, such as Delete.
                 .ignoreTouches(position.closing)
                 .swipeToDismiss(position, close)
@@ -157,6 +173,8 @@ private fun Modifier.holdHeight(held: HeldHeight): Modifier =
         if (held.holding) held.px = maxOf(held.px, placeable.height)
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
+
+private val SheetShape = SmoothCornerShape(topStart = SheetTokens.radius, topEnd = SheetTokens.radius)
 
 private val BottomAndSides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
 
