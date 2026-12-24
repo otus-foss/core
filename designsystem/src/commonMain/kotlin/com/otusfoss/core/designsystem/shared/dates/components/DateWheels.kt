@@ -15,9 +15,9 @@ import androidx.compose.ui.Modifier
 import com.otusfoss.core.dateformat.fullName
 import com.otusfoss.core.designsystem.shared.selection.elements.WheelPicker
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
-import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.selection.WheelTokens
+import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
+import com.otusfoss.core.designsystem.theme.typography.wholeLineStyle
 import kotlinx.datetime.Month
 
 /** The wheels of a date or time side by side across a sheet, which shows fewer rows where it is short. */
@@ -27,12 +27,13 @@ internal fun ColumnScope.DateWheels(wheels: @Composable RowScope.() -> Unit) {
         Modifier
             .weight(1f, fill = false)
             .fillMaxWidth()
-            .padding(start = SheetTokens.inset, end = SheetTokens.inset, bottom = Spacing.xl),
-        horizontalArrangement = Arrangement.spacedBy(SheetTokens.gap),
+            .padding(horizontal = WheelTokens.side)
+            .padding(top = WheelTokens.top, bottom = WheelTokens.bottom),
         content = wheels,
     )
 }
 
+/** One wheel under its [title]; see [WheelPicker] for [loops]. */
 @Composable
 internal fun DatePickerColumn(
     title: String,
@@ -40,19 +41,25 @@ internal fun DatePickerColumn(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier,
+    loops: Boolean = false,
 ) {
     Column(
         modifier,
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(WheelTokens.captionGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(title, color = OtusColors.text2, fontSize = SheetTokens.detailSize)
+        Text(
+            title,
+            color = OtusColors.text2,
+            style = wholeLineStyle(SettingTokens.descriptionSize, SettingTokens.descriptionLineHeight),
+        )
         WheelPicker(
             title,
             options,
             selected,
             onSelect,
             Modifier.weight(1f, fill = false).height(WheelTokens.height),
+            loops,
         )
     }
 }
