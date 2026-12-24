@@ -258,5 +258,5 @@ and small enough to upload.
   it shares. The other app encodes it with `ResolvedAvatar.toShared()`, in the disk cache's format.
 - `OwnAvatarsState` holds the shown avatar of each own address, with optimistic saves that roll
   back on failure. It takes each account as an `OwnAccount(id, name, addresses)`.
-- `OwnAvatarEditor` opens `AvatarSheet` for one address, or `AccountAvatarEditor` for all of an
-  account's addresses. Apps pass it as the account page's editor slot.
+- `OwnAvatarEditor` opens `AvatarSheet` for one address, or `EveryAvatarSheet` for one avatar on every
+  address of all accounts. Apps pass it as the account page's editor slot.
