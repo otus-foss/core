@@ -19,15 +19,21 @@ def _hex(argb: str) -> str:
     return "#" + argb[2:].upper() if argb.upper().startswith("FF") else "#" + argb.upper()
 
 
+def _tokens(block: str, source: str) -> dict[str, str]:
+    """The named colors inside the first match of the pattern."""
+    inside = re.search(block, source, re.DOTALL).group(1)
+    return dict(re.findall(r"(\w+) = Color\(0x(\w{8})\)", inside))
+
+
 def theme_colors() -> dict[str, str]:
     """The window resources and the theme tokens they take their color from."""
     base = (COLORS / "ThemeBase.kt").read_text()
-    otus = re.search(r"\n    Otus\((.*?)\n    \)", base, re.DOTALL).group(1)
-    token = dict(re.findall(r"(\w+) = Color\(0x(\w{8})\)", otus))
+    theme = _tokens(r"\n    Otus\((.*?)\n    \)", base)
+    accent = _tokens(r"darkOtusBlue =\s+AccentShades\((.*?)\n    \)", base)
     return {
-        "otus_bg_regular": _hex(token["page"]),
-        "otus_text_1": _hex(token["text1"]),
-        "otus_accent_regular": _hex(token["regular"]),
+        "otus_bg_regular": _hex(theme["page"]),
+        "otus_text_1": _hex(theme["text1"]),
+        "otus_accent_regular": _hex(accent["regular"]),
     }
 
 
