@@ -1,0 +1,2 @@
+- `ValuePicker` is a filled field with its keyword in `text2`, a person in a pill, and a small chevron, instead of an outlined box with a divider.
+- A `ChoiceRow` with a `keyword` reads as plain text, such as "From" before a semibold address, instead of an outlined box. It no longer shows `person`.

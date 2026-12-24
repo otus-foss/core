@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.theme.tokens.editing
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
+import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 
 /** Form rows, a label column beside a value, and the labelled boxes of text fields. */
 internal object FormTokens {
@@ -23,6 +24,9 @@ internal object FormTokens {
     val fieldInset: Dp = Spacing.xl
     val fieldGap: Dp = Spacing.s
     val fieldLabelHeight: Dp = 20.dp
+
+    /** The corners of a field that opens a choice. */
+    val pickerRadius: Dp = CornerTokens.row
 
     val recipientGap: Dp = Spacing.s
 
