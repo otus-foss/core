@@ -387,14 +387,14 @@ ease-in-out and linear timing. `LocalMotionScale` scales all of it.
 
 ## Theme preview
 
-`ThemePhonePreview` draws the phone of the Theme page and of a first run: its frame, its bezel, and how it grows on a
-tap or a drag. A drag it cannot follow any further scrolls the page, and a scrolled page comes back before the phone grows. The app says what the phone shows in the `screen` slot, and what the phone's own control panel holds in
-the slot of `ThemePhonePanel`. Both are pictures: their parts take no taps and no focus, and a screen reader hears the
-phone alone. A list on the phone grows with `growingRows`.
+`ThemePhonePreview` draws the phone of the Theme page and of a first run: a card in the middle of the page that grows
+on a tap or a drag. A drag it cannot follow any further scrolls the page, and a scrolled page comes back before the
+phone grows. The app says what the phone shows in the `screen` slot. It is a picture: its parts take no taps and no
+focus, and a screen reader hears the phone alone. A list on the phone grows with `growingRows`.
 
-`InboxPhoneScreen` and `InboxPhonePanel` are Mail's. They draw sketches in the phone's palette, so Mail can try
-colors before they apply. `SchedulePhoneScreen` is Calendar's: the real week strip, event rows, and action bar, drawn
-at `ThemeTokens.previewScale`. Those parts take the app's theme, so this screen cannot show colors that are only being
+`InboxPhoneScreen` is Mail's. It draws a sketch in the phone's palette, so Mail can try colors before they apply.
+`SchedulePhoneScreen` is Calendar's: the real week strip, event rows, and action bar, drawn at
+`ThemeTokens.previewScale`. Those parts take the app's theme, so this screen cannot show colors that are only being
 tried.
 
 ## Notification picture

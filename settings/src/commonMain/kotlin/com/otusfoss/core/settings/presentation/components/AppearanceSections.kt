@@ -25,8 +25,9 @@ import kotlinx.datetime.LocalDate
 
 /**
  * The shared Appearance page: its Look section opens the Theme page with [openTheme] and holds the
- * font, date format, and animation speed, with the app's own [look] rows, such as the mail list, after
- * Theme. The page shows these with [SettingSections] and search lists them with [sections].
+ * font, date format, and animation speed. [appIcon] follows Theme in an app that can switch its
+ * launcher icon, and the app's own [look] rows, such as the mail list, follow Font. The page shows
+ * these with [SettingSections] and search lists them with [sections].
  */
 public fun appearanceSections(
     dateFormat: DateFormatSettingsState,
@@ -34,6 +35,7 @@ public fun appearanceSections(
     animation: AnimationSettingsState,
     font: FontSettingsState,
     openTheme: (setting: String?) -> Unit,
+    appIcon: SettingRowSpec? = null,
     look: List<SettingRowSpec> = emptyList(),
 ): List<SettingsSectionSpec> {
     val locale = currentDateLocaleIdentifier()
@@ -53,6 +55,7 @@ public fun appearanceSections(
                                 theme.choice.options.map { it.title },
                     ),
                 )
+                appIcon?.let(::add)
                 add(
                     ChoiceRowSpec(
                         "Font",

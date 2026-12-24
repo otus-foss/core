@@ -2,15 +2,14 @@ package com.otusfoss.core.designsystem.shared.settings.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,11 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.input.elements.InputField
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetHeaderAction
-import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetFieldInset
 import com.otusfoss.core.designsystem.shared.reorder.components.HALF
 import com.otusfoss.core.designsystem.shared.settings.elements.ColorSlider
 import com.otusfoss.core.designsystem.shared.settings.elements.HueSlider
@@ -36,8 +36,10 @@ import com.otusfoss.core.designsystem.theme.colors.toHex
 import com.otusfoss.core.designsystem.theme.colors.toHsl
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
+import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * Picks any color by hue, intensity and lightness, or by hex code, starting from [initial]. Done
@@ -83,47 +85,70 @@ public fun ColorSheet(
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
-                .sheetInset()
-                .padding(bottom = SheetTokens.inset),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xl),
+                .sheetFieldInset()
+                .padding(top = ThemeTokens.colorGap, bottom = SheetTokens.inset),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            HexRow(color, hex) { text ->
-                hex = text
-                val parsed = parseHexColor(text) ?: return@HexRow
-                color = parsed
-                hsl = parsed.toHsl()
+            PickedColor(color)
+            InputField(
+                "Hex code",
+                hex,
+                { text ->
+                    hex = text
+                    val parsed = parseHexColor(text)
+                    if (parsed != null) {
+                        color = parsed
+                        hsl = parsed.toHsl()
+                    }
+                },
+                Modifier.padding(top = ThemeTokens.colorGap * 2, bottom = Spacing.inlineGap),
+                placeholder = "#5A7EA4",
+            )
+            LabelledSlider("Hue") { HueSlider(hsl.hue, { slide(hsl.copy(hue = it)) }, it) }
+            LabelledSlider("Intensity") {
+                ColorSlider(
+                    hsl.saturation,
+                    { slide(hsl.copy(saturation = it)) },
+                    Brush.horizontalGradient(listOf(0f, 1f).map { hslColor(hsl.hue, it, hsl.lightness) }),
+                    it,
+                )
             }
-            HueSlider(hsl.hue, { slide(hsl.copy(hue = it)) }, "Hue")
-            ColorSlider(
-                hsl.saturation,
-                { slide(hsl.copy(saturation = it)) },
-                Brush.horizontalGradient(listOf(0f, 1f).map { hslColor(hsl.hue, it, hsl.lightness) }),
-                "Intensity",
-            )
-            ColorSlider(
-                hsl.lightness,
-                { slide(hsl.copy(lightness = it)) },
-                Brush.horizontalGradient(listOf(0f, HALF, 1f).map { hslColor(hsl.hue, hsl.saturation, it) }),
-                "Lightness",
-            )
+            LabelledSlider("Lightness") {
+                ColorSlider(
+                    hsl.lightness,
+                    { slide(hsl.copy(lightness = it)) },
+                    Brush.horizontalGradient(listOf(0f, HALF, 1f).map { hslColor(hsl.hue, hsl.saturation, it) }),
+                    it,
+                )
+            }
         }
     }
 }
 
-/** The picked [color] beside its [hex] code, which can be typed. */
 @Composable
-private fun HexRow(
-    color: Color,
-    hex: String,
-    onHexChange: (String) -> Unit,
+private fun PickedColor(color: Color) {
+    Box(
+        Modifier
+            .size(ThemeTokens.customColorSize)
+            .background(color, CircleShape)
+            .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape),
+    )
+}
+
+/** [label] over a [slider], which takes it as its name, so a screen reader hears it once. */
+@Composable
+private fun LabelledSlider(
+    label: String,
+    slider: @Composable (label: String) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xl), verticalAlignment = Alignment.Bottom) {
-        Box(
-            Modifier
-                .size(ThemeTokens.customColorSize)
-                .background(color, CircleShape)
-                .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape),
+    Column(Modifier.padding(bottom = ThemeTokens.sliderGap)) {
+        Text(
+            label,
+            Modifier.padding(horizontal = PageTokens.rowGap).clearAndSetSemantics {},
+            style = panelTextStyle(),
+            color = OtusColors.text2,
+            fontSize = PageTokens.captionSize,
         )
-        InputField("Hex", hex, onHexChange, Modifier.weight(1f), placeholder = "#5A7EA4")
+        Box(Modifier.padding(top = ThemeTokens.sliderLabelGap)) { slider(label) }
     }
 }

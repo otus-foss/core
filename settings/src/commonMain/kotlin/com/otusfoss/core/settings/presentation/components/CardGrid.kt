@@ -9,20 +9,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 
-/** [items] in equal [columns]; a short last row keeps each item the width of one column. */
+/** [items] three to a row; a short last row keeps each item the width of one column. */
 @Composable
 internal fun <T> CardGrid(
     items: List<T>,
     modifier: Modifier = Modifier,
-    columns: Int = 2,
     item: @Composable (T, Modifier) -> Unit,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ThemeTokens.cardGap)) {
-        items.chunked(columns).forEach { row ->
+        items.chunked(COLUMNS).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(ThemeTokens.cardGap)) {
                 row.forEach { item(it, Modifier.weight(1f)) }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
 }
+
+private const val COLUMNS = 3

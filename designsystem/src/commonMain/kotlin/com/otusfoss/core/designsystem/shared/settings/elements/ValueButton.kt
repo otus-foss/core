@@ -19,18 +19,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.colors.readableOn
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.shapes.controlSurface
-import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
@@ -41,24 +37,18 @@ import com.otusfoss.core.designsystem.theme.typography.wholeLineStyle
 /**
  * The current value of a setting in a filled chip, such as a choice or the word "Edit"; a
  * [value] that does not fit fades out. A [swatch] puts a dot of that color before it, such as the
- * current accent. A [fill] colors the whole chip, such as a color shown by its hex code, and the
- * text takes whichever of `text1` and `bgDark` reads better on it. It only shows the value; the
- * enclosing row acts and supplies the accessible name.
+ * current accent. It only shows the value; the enclosing row acts and supplies the accessible name.
  */
 @Composable
 public fun ValueButton(
     value: String,
     modifier: Modifier = Modifier,
     swatch: Color? = null,
-    fill: Color? = null,
 ) {
-    ValueFrame(modifier.widthIn(max = SettingTokens.valueMaxWidth), swatch, fill) {
-        val color = fill?.let(::readableOn) ?: Color.Unspecified
+    ValueFrame(modifier.widthIn(max = SettingTokens.valueMaxWidth), swatch) {
         FadingText(
             value,
             Modifier.weight(1f, fill = false),
-            color,
-            TextUnit.Unspecified,
             style = LocalTextStyle.current.wholeLine(SettingTokens.titleLineHeight),
         )
     }
@@ -85,7 +75,7 @@ public fun ValueButton(
         contentAlignment = Alignment.Center,
     ) {
         val shape = SmoothCornerShape(SettingTokens.valueRadius)
-        ValueFrame(Modifier.controlPressFeedback(interactions, shape), null, null) {
+        ValueFrame(Modifier.controlPressFeedback(interactions, shape), swatch = null) {
             FadingText(
                 value,
                 Modifier.weight(1f, fill = false),
@@ -100,13 +90,12 @@ public fun ValueButton(
 private fun ValueFrame(
     modifier: Modifier,
     swatch: Color?,
-    fill: Color?,
     content: @Composable RowScope.() -> Unit,
 ) {
     val shape = SmoothCornerShape(SettingTokens.valueRadius)
     Row(
         modifier
-            .then(if (fill == null) Modifier.controlSurface(shape) else Modifier.colorChip(fill, shape))
+            .controlSurface(shape)
             .padding(
                 start = if (swatch == null) SettingTokens.valuePaddingHorizontal else SettingTokens.valuePaddingSwatch,
                 end = SettingTokens.valuePaddingHorizontal,
@@ -127,9 +116,3 @@ private fun ValueFrame(
         content()
     }
 }
-
-/** [fill] in [shape] with an outline, since the color may be the page's own. */
-private fun Modifier.colorChip(
-    fill: Color,
-    shape: Shape,
-): Modifier = background(fill, shape).strokeBorder(Sizes.borderWidth, OtusColors.bgLight, shape)

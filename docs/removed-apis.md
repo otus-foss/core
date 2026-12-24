@@ -7,6 +7,10 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `PageBackdrop`, `Subpage(backdrop)`, `ThemePhonePanel`, `ThemeSettingsScreen(phonePanel)`, `InboxPhonePanel` | `designsystem`, `settings` | 2026-12-24 | `779ddde9` on `v1-launch` | Ran the theme preview's phone under the page's panel and turned that panel into the phone's; the phone is now a card on the page. |
+| `SwatchStack`, `ThemeTokens.stackSwatch`, `stackOverlap` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | Overlapping dots for a theme's colors on a row; a `SettingPageRow` with a `dot` shows each color. |
+| `ValueButton(fill)` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | A value chip filled with the color it named. A row shows a color as a `dot` now. |
+| `ThemePicker(columns)`, `ThemeTokens.sketchHeight`, `previewRowRadius`, `phoneFrame`, `phoneBezel`, `phoneFrameWidth`, `phoneBezelWidth`, `phoneScreenRadius` | `settings`, `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | The number of theme cards in a row, which is always three now, and the metal and bezel around the phone. |
 | `ContactValueRow` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | A line of a contact's page with the field's icon before it; a `SettingRow` with a `ValueButton` shows the same line. |
 | `FilterPanel`, `FilterPanelTitle`, `FilterPanelFooter`, `FilterResetAction` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | The filter sheet of Contacts, with Reset and a button that showed the result; Contacts opens a `PanelSheet` out of its control panel, whose choices apply at once. |
 | `SignatureTokens.addressLabelMaxWidth` | `designsystem` | 2026-12-24 | `58673141` on `feat/v2-writing-bars` | The most width of the address on the signature page; the pill now takes what the buttons beside it leave. |
