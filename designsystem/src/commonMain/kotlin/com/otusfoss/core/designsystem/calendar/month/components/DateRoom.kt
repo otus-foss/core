@@ -22,7 +22,8 @@ import kotlinx.datetime.yearMonth
 
 /**
  * The control panel's room of days: a week strip that opens into its month and then into the year,
- * following the drag, as one drawing. Put it in the panel with [DateRoomState.motion].
+ * following the drag, as one drawing. A room that rests on its month opens on that month's events by
+ * name instead. Put it in the panel with [DateRoomState.motion].
  *
  * The caller owns the shown [month] and the selection in [dates]. A tap on a day gives [onSelect]
  * the selection moved there, as long as it was, and closes the panel. A sideways swipe turns by a
@@ -64,7 +65,7 @@ public fun DateRoom(
     val scroll = rememberScrollState()
     val toTop = motionTween<Float>()
     LaunchedEffect(stop) { scroll.animateScrollTo(0, toTop) }
-    val stage = remember(state) { DateStage({ state.position }, yearHeight = state.yearHeight) }
+    val stage = remember(state) { DateStage(state) }
     val glyphs = rememberDateGlyphs()
     DateSlider(
         pageOf(shown, dates.selected, dates.weekStart),
@@ -73,7 +74,7 @@ public fun DateRoom(
             if (level == DateStop.Week) onSelect(turned.selected)
             onShow(turned.month)
         },
-        modifier.scrollWhenShort(scroll, state.scrolls) { state.short(state.position) },
+        modifier.scrollWhenShort(scroll, state.heights.scrolls) { state.heights.short(state.position) },
     ) { page, turns ->
         val taps =
             DateTaps(

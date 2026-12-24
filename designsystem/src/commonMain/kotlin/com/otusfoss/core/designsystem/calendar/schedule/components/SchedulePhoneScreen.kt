@@ -13,6 +13,7 @@ import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.designsystem.calendar.events.components.EventRow
 import com.otusfoss.core.designsystem.calendar.month.components.WeekStrip
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
+import com.otusfoss.core.designsystem.calendar.month.elements.DateEvent
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_add
 import com.otusfoss.core.designsystem.resources.symbol_calendar_month
@@ -105,16 +106,18 @@ private val sampleEvents =
         SampleEvent("Call with the print shop", "16:00", "16:45", work),
     )
 
+private fun SampleCalendar.eventOn(day: LocalDate) = DateEvent("$name $day", name, name, color, day..day)
+
 private fun sampleDates(formatter: DateFormatter): CalendarDates {
     val today = LocalDate.parse("2026-10-14")
-    val dots =
-        mapOf(
+    val events =
+        listOf(
             "2026-10-12" to listOf(work, gallery),
             "2026-10-13" to listOf(work),
             "2026-10-14" to listOf(personal, work, gallery),
             "2026-10-15" to listOf(gallery, work),
             "2026-10-16" to listOf(work),
             "2026-10-18" to listOf(personal),
-        ).map { (day, calendars) -> LocalDate.parse(day) to calendars.map { it.color } }.toMap()
-    return CalendarDates(today, today..today, DayOfWeek.MONDAY, formatter, dots)
+        ).flatMap { (day, calendars) -> calendars.map { it.eventOn(LocalDate.parse(day)) } }
+    return CalendarDates(today, today..today, DayOfWeek.MONDAY, formatter, events)
 }

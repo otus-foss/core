@@ -75,7 +75,7 @@ class DateRoomTest {
     fun aTappedDayIsSelectedAndClosesThePanel() {
         show()
         compose.runOnIdle { days.room.show(DateStop.Month) }
-        compose.tap("Wednesday, 21 October, 2 calendars with events")
+        compose.tap("Wednesday, 21 October, Blue time, Teal time")
         assertStop(DateStop.Week)
         assertEquals(LocalDate(2026, 10, 21)..LocalDate(2026, 10, 21), days.selected)
     }
@@ -152,7 +152,7 @@ class DateRoomTest {
         days.restsAt = DateStop.Month
         show()
         assertStop(DateStop.Month)
-        compose.tap("Wednesday, 21 October, 2 calendars with events")
+        compose.tap("Wednesday, 21 October, Blue time, Teal time")
         assertStop(DateStop.Month)
         assertEquals(LocalDate(2026, 10, 21), days.selected.start)
         compose.onNodeWithContentDescription(LAST_WEEK).assertIsDisplayed()

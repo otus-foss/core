@@ -67,7 +67,7 @@ internal class YearGeometry(
     ): Offset {
         val anchor = day(current, 0f, 0)
         val x = month.center(0f) + (point.x - anchor.x) * month.columnWidth / cellWidth
-        val y = month.monthNumber(0) + (point.y - anchor.y) * month.pitch / dayHeight
+        val y = month.numberCenter(row = 0, m = 1f) + (point.y - anchor.y) * month.pitch / dayHeight
         return Offset(month.mirror(lerp(x, point.x, shrunk)), lerp(y, point.y, shrunk))
     }
 

@@ -13,6 +13,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextDirection.Companion.ContentOrLtr
 import com.otusfoss.core.dateformat.fullName
 import com.otusfoss.core.designsystem.theme.tokens.calendar.DateRoomTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
@@ -25,8 +26,9 @@ import kotlinx.datetime.Month
  * Colors are given when drawing.
  */
 internal class DateGlyphs(
-    measurer: TextMeasurer,
+    private val measurer: TextMeasurer,
     base: TextStyle,
+    val ink: EventInk,
 ) {
     private val todayStyle = base.copy(fontWeight = FontWeight.SemiBold)
     private val letterStyle = base.copy(fontSize = TypeScale.detail, lineHeight = DateRoomTokens.letterLineHeight)
@@ -48,6 +50,16 @@ internal class DateGlyphs(
     val widestMini: Int = minis.maxOf { it.size.width }
     val widestTitle: Int = titles.maxOf { it.size.width }
 
+    private val nameStyle =
+        base.copy(fontSize = TypeScale.badge, lineHeight = DateRoomTokens.barLineHeight, textDirection = ContentOrLtr)
+    private val names = mutableMapOf<String, TextLayoutResult>()
+
+    /** The [title] of an event on one line, however long. It is measured the first time it is asked for. */
+    fun name(title: String): TextLayoutResult =
+        names.getOrPut(title) {
+            measurer.measure(title.lineSequence().joinToString(" "), nameStyle, softWrap = false, maxLines = 1)
+        }
+
     fun number(day: Int): TextLayoutResult = numbers[day - 1]
 
     fun today(day: Int): TextLayoutResult = todays[day - 1]
@@ -68,7 +80,7 @@ internal fun rememberDateGlyphs(): DateGlyphs {
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val style = panelTextStyle()
     val density = LocalDensity.current
-    return remember(measurer, style, density) { DateGlyphs(measurer, style) }
+    return remember(measurer, style, density) { DateGlyphs(measurer, style, EventInk(density)) }
 }
 
 /** Draws [text] with its middle on [center], at [scale] of its size. */

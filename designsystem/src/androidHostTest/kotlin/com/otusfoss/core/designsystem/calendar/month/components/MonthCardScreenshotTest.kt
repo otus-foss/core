@@ -67,7 +67,7 @@ class MonthCardScreenshotTest {
     @Test
     fun dateSheetWithLimits() =
         compose.screenScreenshot("date_sheet_limits") {
-            val dates = sampleDates(dots = emptyMap()).copy(allowed = TODAY..LocalDate(2027, 10, 12))
+            val dates = sampleDates(events = emptyList()).copy(allowed = TODAY..LocalDate(2027, 10, 12))
             WithBackDispatcher { DateSheet(dates, onDismiss = {}, onConfirm = {}, "Choose date") }
         }
 

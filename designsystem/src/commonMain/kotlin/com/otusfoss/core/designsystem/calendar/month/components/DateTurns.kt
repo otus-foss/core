@@ -36,7 +36,7 @@ internal fun dateTurns(
             DateTurns("week", { it.weekNumber(dates) }, { page, by -> page.weeksOn(by, dates) })
         }
 
-        DateStop.Month -> {
+        DateStop.Month, DateStop.Events -> {
             DateTurns("month", {
                 it.month.monthNumber
             }, { page, by -> page.monthsOn(by, dates).takeIf { dates.allows(it.month) } })

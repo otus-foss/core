@@ -29,7 +29,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -73,12 +76,6 @@ public fun MonthPill(
 ) {
     val yearly = room.stop == DateStop.Year
     val name = if (yearly) "${month.year}" else month.fullName
-    val tap =
-        when (room.stop) {
-            DateStop.Week -> "Show month"
-            DateStop.Month -> "Show year"
-            DateStop.Year -> "Show week"
-        }
     val turn by animateFloatAsState(if (yearly) DateRoomTokens.HALF_TURN else 0f, motionTween(), label = "Chevron")
     PillSurface(modifier, onToday) { space ->
         val interactions = remember { MutableInteractionSource() }
@@ -88,8 +85,13 @@ public fun MonthPill(
                 .weight(1f)
                 .heightIn(min = Sizes.touchTarget)
                 .semantics(mergeDescendants = true) { contentDescription = name }
-                .clickable(interactions, null, onClickLabel = tap, role = Role.Button, onClick = room::next)
-                .controlPressFeedback(interactions),
+                .clickable(
+                    interactions,
+                    null,
+                    onClickLabel = room.following.showLabel,
+                    role = Role.Button,
+                    onClick = room::next,
+                ).controlPressFeedback(interactions),
             horizontalArrangement = Arrangement.spacedBy(DateRoomTokens.pillGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -104,9 +106,12 @@ public fun MonthPill(
     }
 }
 
+/** What a screen reader hears that the pill does. */
+private val DateStop.showLabel: String get() = "Show ${name.lowercase()}"
+
 /**
- * The header's pill over a month on the page: the shown [month] with arrows that turn it, and
- * with [onToday], Today between them.
+ * The header's pill over a page that always shows its [month]: its name with arrows that turn it, and
+ * with [onToday], Today between them. A screen reader opens and closes the month's [room] on the name.
  */
 @Composable
 public fun MonthPill(
@@ -115,9 +120,14 @@ public fun MonthPill(
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
     onToday: (() -> Unit)? = null,
+    room: DateRoomState? = null,
 ) {
     PillSurface(modifier, onToday) { space ->
-        val described = Modifier.semantics(mergeDescendants = true) { contentDescription = month.fullName }
+        val described =
+            Modifier.semantics(mergeDescendants = true) {
+                contentDescription = month.fullName
+                if (room != null) opensOn(room)
+            }
         PillLabel(month.nameWithin(space - Sizes.touchTarget * 2), month, described.weight(1f))
         IconButton("Previous month", onPrevious, look = IconButtonLook.Bare) {
             Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true, size = DateRoomTokens.pillArrow)
@@ -127,6 +137,17 @@ public fun MonthPill(
             Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true, size = DateRoomTokens.pillArrow)
         }
     }
+}
+
+/** The actions that stand in for a drag on the panel of [room], as far as it opens. */
+private fun SemanticsPropertyReceiver.opensOn(room: DateRoomState) {
+    if (!room.opens) return
+    val toggle = {
+        room.next()
+        true
+    }
+    val label = room.following.showLabel
+    if (room.stop == DateStop.Events) collapse(label, toggle) else expand(label, toggle)
 }
 
 /**

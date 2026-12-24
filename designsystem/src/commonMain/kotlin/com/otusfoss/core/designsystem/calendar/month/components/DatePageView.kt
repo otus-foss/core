@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalDensity
@@ -36,16 +37,29 @@ import kotlin.math.roundToInt
 
 /**
  * Where a page stands: [position] reads how far it is open, 0 for the week, 1 for the month, and 2
- * for the year, and the insets say where its grid sits. The year fills [yearHeight], or the page's
- * own height without one. A grid that is not [dotted] keeps no room for dots.
+ * for the year, and [named] how far the month is open the other way, on its events. The insets say
+ * where the grid sits. The year fills [yearHeight], or the page's own height without one, and a month
+ * open on its events [namedHeight]. A grid that is not [dotted] keeps no room for dots. With
+ * [namesSoon] the next drag may open the month, so its names are measured ahead of it.
  */
 internal class DateStage(
     val position: () -> Float,
+    val named: () -> Float = { 0f },
     val side: Dp = DateRoomTokens.sideInset,
     val top: Dp = DateRoomTokens.monthTop,
     val yearHeight: Dp? = null,
+    val namedHeight: Dp? = null,
+    val namesSoon: Boolean = false,
     val dotted: Boolean = true,
-)
+) {
+    constructor(state: DateRoomState) : this(
+        { state.position },
+        { state.named },
+        yearHeight = state.heights.yearContent,
+        namedHeight = state.heights.eventsContent.takeIf { state.heights.fitNames },
+        namesSoon = state.has(DateStop.Events),
+    )
+}
 
 /** What a tap on a page does, and the screen reader [turns] that stand in for a swipe. */
 internal class DateTaps(
@@ -68,7 +82,14 @@ internal fun DatePageView(
     modifier: Modifier = Modifier,
 ) {
     val sizes = rememberDateSizes(stage.dotted)
-    val scene = remember(page, dates, sizes, glyphs) { DateScene(page, dates, sizes, glyphs) }
+    val scene =
+        remember(
+            page,
+            dates,
+            sizes,
+            glyphs,
+        ) { DateScene(page, dates, sizes, glyphs, stage.namedHeight?.minus(stage.top)) }
+    if (stage.namesSoon) MeasureNames(scene)
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val poses = DatePoses(density, rtl, scene, stage)
@@ -79,6 +100,18 @@ internal fun DatePageView(
             drawDates(scene, poses.at(size.width, size.height, selection()))
         }
         if (yearly) MonthTargets(scene, poses, taps) else DayTargets(scene, poses, stage, taps)
+    }
+}
+
+/** Measures the names of [scene]'s events a few a frame, so the drag that shows them does not wait for it. */
+@Composable
+private fun MeasureNames(scene: DateScene) {
+    LaunchedEffect(scene) {
+        scene.places
+            .flatMap { week -> week.places.filter { it.stays }.map { it.event.title } }
+            .distinct()
+            .chunked(NAMES_A_FRAME)
+            .forEach { titles -> withFrameNanos { titles.forEach(scene.glyphs::name) } }
     }
 }
 
@@ -95,7 +128,7 @@ internal class DatePoses(
         selectionStart: Float = 0f,
     ): DatePose {
         val position = stage.position()
-        val grid = DateGeometry(density, scene.sizes, width, rtl, stage.side, stage.top, scene.focusRow)
+        val grid = DateGeometry(density, scene, width, rtl, stage.side, stage.top, stage.named())
         // Never less than legible months take: what does not fit is scrolled to.
         val year = with(density) { maxOf(stage.yearHeight?.toPx() ?: height, scene.sizes.leastYear.toPx()) }
         return DatePose(
@@ -125,6 +158,9 @@ private fun rememberSelectionStart(
     }
     return { if (sameWeek(start.value)) start.value else target }
 }
+
+/** How many names are measured in one frame, which takes a small part of it. */
+private const val NAMES_A_FRAME = 4
 
 /** Past this, the year's months take the taps in place of the days. */
 private const val MONTHS_FROM = 1.5f

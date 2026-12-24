@@ -529,13 +529,18 @@ the pager. It leaves one-finger taps, holds, and scrolls alone.
 ## Week, month, and year
 
 `calendar/month` shows Otus Calendar's days. `CalendarDates` carries what every view needs: today,
-the selected days (one, or several in a row), the day the week starts on, one `FolderColor` dot
-per calendar with events on a day, and whether the selection is filled.
+the selected days (one, or several in a row), the day the week starts on, the events as `DateEvent`s
+in the order of a day, and whether the selection is filled.
+
+An event that is `joined` is one line in its calendar's color under its days, and goes on to the edge
+of the grid where it continues in another week. At most two lines stand above each other. Every other
+event has a dot on its days: one per calendar, three at most, below the day's lines. A `declined`
+event shows in the open month only.
 
 | Component | What it is |
 | --- | --- |
 | `WeekStrip`, `MonthGrid` | One view each. A sideways swipe pages it |
-| `DateRoom` | Week, month, and year as the stops of a control panel, in one drawing that follows the drag |
+| `DateRoom` | Week, month, year, and the month's events as the stops of a control panel, in one drawing that follows the drag |
 | `MonthPill` | The header pill, with a chevron over a `DateRoom` or with arrows over a month on a page. Where the full name has no room it says "Oct 2026" |
 | `MonthCard` | A `MonthGrid` in a card on a page, for a window too short for a month in the panel |
 | `DateSheet` | A sheet that picks one day |
@@ -562,8 +567,17 @@ stops count from that height. The grab handle stands at its bottom while the mot
 A panel without it looks and behaves as before.
 
 A page that always shows its month passes `restsAt = DateStop.Month`. The strip then unfolds into the
-month and stays there. Give that panel `PanelMotion(expanded = …).resting(room.motion {}.restingHeight)`
-without an expansion, since it does not grow, and collapse `room.expansion` on the way there.
+month and stays there. From there the room opens on `DateStop.Events`, the month as tall as the page
+allows, where every line and dot has grown into a bar with its event's name. A day of it takes taps
+over its whole cell, and a tapped day closes the room. In a window too short for the names the month
+is the only stop, and `room.opens` is false. A room that is open while its rest changes closes by
+itself. `MonthPill` with arrows takes the `room` too, so a screen reader can open and close it there.
+
+Fade the page under the panel out by `room.alone`, which goes from 0 at the month to 1 at the year or
+the month's events.
+
+`weekPlaces` decides which row each event takes, at rest and open, once per week and page.
+`DatePose.eventRect` blends the two places by how far the month is open, so a drag only draws.
 
 `rememberPanelExpansion(skips = false)` lets a drag reach every stop, and `startsAt` puts a panel at a
 stop from its first frame, such as a search room a screen comes back to.

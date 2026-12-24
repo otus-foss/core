@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.calendar.month
 import com.otusfoss.core.dateformat.DateFormatPreference
 import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
+import com.otusfoss.core.designsystem.calendar.month.elements.DateEvent
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -15,6 +16,12 @@ internal val OCTOBER = YearMonth(2026, 10)
 private val orange = FolderColor.Orange
 private val blue = FolderColor.Blue
 private val teal = FolderColor.Teal
+
+/** An event for each of the calendars, known by their colors, on a day. */
+internal fun dots(calendars: Map<LocalDate, List<FolderColor>>): List<DateEvent> =
+    calendars.flatMap { (day, colors) ->
+        colors.map { DateEvent("$it $day", "$it time", it.name, it, day..day) }
+    }
 
 /** The calendars with events per day of October, as the design screens show them. */
 private val octoberDots: Map<LocalDate, List<FolderColor>> =
@@ -42,12 +49,12 @@ private val octoberDots: Map<LocalDate, List<FolderColor>> =
 internal fun sampleDates(
     selected: ClosedRange<LocalDate> = TODAY..TODAY,
     weekStart: DayOfWeek = DayOfWeek.MONDAY,
-    dots: Map<LocalDate, List<FolderColor>> = octoberDots,
+    events: List<DateEvent> = dots(octoberDots),
 ): CalendarDates =
     CalendarDates(
         today = TODAY,
         selected = selected,
         weekStart = weekStart,
         formatter = DateFormatter(DateFormatPreference.DayMonthYearDots, "en-GB"),
-        dots = dots,
+        events = events,
     )

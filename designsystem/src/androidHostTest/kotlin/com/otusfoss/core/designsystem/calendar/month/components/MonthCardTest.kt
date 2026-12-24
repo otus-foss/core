@@ -97,9 +97,9 @@ class MonthCardTest {
     @Test
     fun aTappedDayIsSelectedAndOffersToday() {
         show()
-        compose.tap("Saturday, 24 October, 1 calendar with events")
+        compose.tap("Saturday, 24 October, Orange time")
         assertEquals(LocalDate(2026, 10, 24), days.selected.start)
-        compose.onNodeWithContentDescription("Saturday, 24 October, 1 calendar with events").assertIsSelected()
+        compose.onNodeWithContentDescription("Saturday, 24 October, Orange time").assertIsSelected()
         compose.onNodeWithText("Today").performClick()
         compose.waitForIdle()
         assertEquals(TODAY, days.selected.start)
@@ -111,7 +111,7 @@ class MonthCardTest {
         show()
         compose
             .onNodeWithContentDescription(
-                "Wednesday, 14 October, today, 3 calendars with events",
+                "Wednesday, 14 October, today, Orange time, Blue time, Teal time",
             ).assertIsNotSelected()
     }
 
