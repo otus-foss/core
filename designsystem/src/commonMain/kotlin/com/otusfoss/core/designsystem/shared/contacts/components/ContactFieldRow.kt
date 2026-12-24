@@ -30,6 +30,7 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_star
 import com.otusfoss.core.designsystem.resources.symbol_star_fill
 import com.otusfoss.core.designsystem.resources.symbol_unfold_more
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -142,7 +143,7 @@ private fun FieldText(
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = look.kind.keyboardType),
         decorationBox = { field ->
             Box(contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) Text(look.placeholder, style = style, color = OtusColors.text2, maxLines = 1)
+                if (value.isEmpty()) FadingText(look.placeholder, Modifier, OtusColors.text2)
                 FadingField(field)
             }
         },

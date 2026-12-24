@@ -127,6 +127,10 @@ token objects, never a token object named after another screen.
 - **Type.** `theme/typography/TypeScale.kt` has five roles: `title` (20 sp), `body` (16 sp, the
   size of `panelTextStyle`), `label` (14 sp), `detail` (12 sp), and `badge` (11 sp). A secondary
   line under a title is `detail` on every surface.
+- **Long text.** Text that runs out of room never ends in "…" and never stops at a hard edge. Let it
+  wrap where the row can grow, as captions, detail labels, and setting titles do. Where the height is
+  fixed, as on a chip or a button, draw it with `FadingText`, which fades the cut side only while
+  something is hidden there. A field's typed text goes in `FadingField`.
 - **Feature tokens.** Each shared group, or a component with values of its own, has one token
   object, such as `ControlTokens`, `StripTokens`, `PickTokens`, or `FolderTokens`. Mail screens
   have theirs (`InboxTokens`, `ReadTokens`, `ComposeTokens`); shared components do not read them.

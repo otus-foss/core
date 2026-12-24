@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -28,13 +27,13 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.util.lerp
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.controlColors
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import kotlin.math.roundToInt
 
 /**
@@ -97,15 +96,7 @@ private fun Segment(
         Modifier.clip(CircleShape).selectable(chosen, role = Role.Tab, onClick = onSelect),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            label,
-            style = panelTextStyle(),
-            color = color,
-            fontSize = fontSize,
-            fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1,
-            softWrap = false,
-        )
+        FadingText(label, Modifier, color, fontSize, if (chosen) FontWeight.SemiBold else FontWeight.Normal)
     }
 }
 

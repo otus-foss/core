@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_error
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.controls.elements.sidewaysFade
@@ -165,7 +166,7 @@ internal fun InputBox(
                 val icon = look.icon
                 if (icon != null) InputIcon(icon)
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (value.isEmpty()) Text(look.placeholder, style = style, color = OtusColors.text2, maxLines = 1)
+                    if (value.isEmpty()) FadingText(look.placeholder, Modifier, OtusColors.text2)
                     FadingSides(field, input)
                 }
                 val valid = look.valid
