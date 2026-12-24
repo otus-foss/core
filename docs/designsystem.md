@@ -167,7 +167,10 @@ surface with `Modifier.raisedSurface`.
 An open control panel dims the page and leaves the action bar bright and usable. `PanelScrim` and
 `PanelSheet` do this when they sit inside the content of an `ActionBarHost`. An open `ContextMenu` or
 `OptionsMenu`, or the bar's own menu, dims the whole app with the bar. `OtusTheme` draws that dim, so it
-fades out after the menu has gone. Cards that open over the page dim the bar too. A theme card's menu
+fades out after a `ContextMenu` has gone, and in step with an `OptionsMenu`, which shrinks back into its
+button. The menu of a button or a preview has the raised color, and the menu of a held row or element has
+the controls' color. Neither has an outline. A menu in a sheet and a dropdown keep one, since they may
+lie on a surface of their own color with no dim between. Cards that open over the page dim the bar too. A theme card's menu
 is the exception: it leaves the page undimmed, as ADR 0014 says.
 
 Rows lie flat on the page or the sheet: no card, outline, or line between them, and only a selected row
