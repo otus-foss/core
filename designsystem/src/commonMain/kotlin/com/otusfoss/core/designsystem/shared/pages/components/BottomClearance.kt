@@ -32,8 +32,8 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
  * How far up from the window's bottom the bars on screen reach, so parts that float over every
  * page, such as toasts, can sit above them. Each
  * [ActionBarHost][com.otusfoss.core.designsystem.shared.actionbar.components.ActionBarHost] with a bar
- * and each page with a footer reports its height here while it is composed. Provide one with [LocalBottomClearance] around
- * the pages and what floats over them.
+ * and each page with a footer reports its height here while it is composed. Provide one with
+ * [LocalBottomClearance] around the pages and what floats over them.
  */
 @Stable
 public class BottomClearance {
