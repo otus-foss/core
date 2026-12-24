@@ -441,7 +441,8 @@ The parts the Calendar screens are built from; see
   Decline and Maybe beside Accept; `on` marks the chosen one with a pill. When the words leave the
   primary no room for its label, as at large text, the group moves to a row above it.
 - **Events.** `EventRow` is one event of a list, flat on its page, with a bar in its calendar's color,
-  hollow while the event is only proposed. `HeldRow` gives it its actions when it is held; a
+  hollow while the event is only proposed. A `declined` row or `GridBlock` is dim, on slanted lines in
+  that color. `HeldRow` gives it its actions when it is held; a
   `TimeGrid` takes them as `blockActions`. `InvitationEntry` is one invitation of a list, with its
   organizer's avatar.
 - **Calendars.** `CalendarChip` names a calendar across the panel's edge: a label, or with

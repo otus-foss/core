@@ -13,20 +13,23 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 
 /**
  * The bar in a calendar's [color] before what belongs to it, [hollow] before something only
- * proposed, such as an invitation not yet answered. The caller sets its height.
+ * proposed, such as an invitation not yet answered. It is as faint as a declined event's at a [declined]
+ * of 1. The caller sets its height.
  */
 @Composable
 internal fun ColorBar(
     color: FolderColor,
     modifier: Modifier,
     hollow: Boolean = false,
+    declined: Float = 0f,
 ) {
+    val mark = color.mark.faintBy(declined)
     val sized = modifier.width(DayTokens.barWidth)
     Box(
         if (hollow) {
-            sized.border(Sizes.borderWidth, color.mark, CircleShape)
+            sized.border(Sizes.borderWidth, mark, CircleShape)
         } else {
-            sized.background(color.mark, CircleShape)
+            sized.background(mark, CircleShape)
         },
     )
 }
