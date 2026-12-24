@@ -7,6 +7,8 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `ReadTokens.quoteLineHeight`, `quoteGap` | `designsystem` | 2026-12-24 | `15588bd3` on `v1-launch` | The lines of a quote and the space above it in an HTML mail; `textLineHeight` and `partGap` now hold for a mail's text and its quote alike. |
+| `SettingsGroupHeader` | `designsystem` | 2026-12-24 | `cb5e6856` on `feat/v2-contacts-person-sheet` | The heading over the settings search results of one page; each result now names where it is, `SettingsItem.place`. |
 | `SignatureTokens.editorRadius` | `designsystem` | 2026-12-24 | `1553a20a` on `v1-launch` | The corners of the box around the signature editor; the signature is written straight on the page. |
 | `PageBackdrop`, `Subpage(backdrop)`, `ThemePhonePanel`, `ThemeSettingsScreen(phonePanel)`, `InboxPhonePanel` | `designsystem`, `settings` | 2026-12-24 | `779ddde9` on `v1-launch` | Ran the theme preview's phone under the page's panel and turned that panel into the phone's; the phone is now a card on the page. |
 | `SwatchStack`, `ThemeTokens.stackSwatch`, `stackOverlap` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | Overlapping dots for a theme's colors on a row; a `SettingPageRow` with a `dot` shows each color. |
@@ -97,6 +99,7 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 | `GroupRow` | `designsystem` | 2026-12-23 | `73d17a62` | A row of a `RowGroup` card with an icon, a label, and a value; `SheetRow` is the same row across a sheet. |
 | `SketchMarker`, `PreviewCard(marker)`, `ActionBarTokens.addSlotSize`, `ActionBarTokens.addSymbolSize` | `designsystem` | 2026-12-24 | `7f58c9ad` on `v1-launch` | Drew a sketch of a page above a bar's preview, and a dashed ring around the bar's empty slot. |
 | `ComposeTokens.formatBarHeight`, `ComposeTokens.formatDividerHeight`, `ComposeTokens.guideDash`, `ComposeTokens.quoteRadius` | `designsystem` | 2026-12-23 | `73d17a62` | The formatting row's own height and its divider, the dashes of the image size guides, and the quote chip's corners; the row takes `ActionBarTokens.height`, the guides are solid, and the quote chip takes `ComposeTokens.attachmentRadius`. |
+| `InboxTokens.rowPadding`, `InboxTokens.metadataSize`, `ReadTokens.bannerTextSize` | `designsystem` | 2026-12-24 | `779ddde9` | Second names for `PageTokens.textInset` and `TypeScale.label`. |
 | `SidebarCardEntry`, `SidebarDivider` | `designsystem` | 2026-12-24 | `779ddde9` | A taller, filled sidebar row for the Inbox, and a line between groups of rows; `SidebarEntry` with a `CountBadge` and a gap do the same without a card. |
 
 `ContactCardFilter` stays: the `avatar` module searches cards with it.

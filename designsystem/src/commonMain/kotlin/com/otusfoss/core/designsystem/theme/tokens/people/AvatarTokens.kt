@@ -10,7 +10,10 @@ public object AvatarTokens {
     public val size: Dp = 48.dp
 
     /** The avatar in the sheet that edits one. */
-    public val editorSize: Dp = 96.dp
+    public val editorSize: Dp = 104.dp
+
+    /** In that sheet, between the kinds of avatar and the choices of the picked one. */
+    public val editorGap: Dp = 16.dp
 
     /** A face featured above a list, such as the people the user writes to most. */
     public val featuredSize: Dp = 64.dp

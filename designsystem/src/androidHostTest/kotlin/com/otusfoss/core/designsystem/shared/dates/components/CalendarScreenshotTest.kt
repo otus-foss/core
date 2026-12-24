@@ -11,6 +11,8 @@ import com.otusfoss.core.dateformat.DateFormatPreference
 import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
 import com.otusfoss.core.designsystem.shared.pages.components.PageText
+import com.otusfoss.core.designsystem.theme.colors.ThemeBase
+import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -39,6 +41,12 @@ class CalendarScreenshotTest {
     fun rangeFromToday() =
         compose.screenScreenshot("date_range_picker_from_today") {
             Range("2026-10-30", "2026-11-13", RangeDays.FromToday)
+        }
+
+    @Test
+    fun rangeInLight() =
+        compose.screenScreenshot("date_range_picker_light", palette = ThemeChoice(ThemeBase.Light).palette) {
+            Range("2024-03-04", "2024-03-15")
         }
 
     @Composable

@@ -6,18 +6,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.otusfoss.core.designsystem.shared.pages.components.PageNote
 import com.otusfoss.core.designsystem.shared.pages.components.PageScaffold
+import com.otusfoss.core.designsystem.shared.pages.elements.EmptyNote
 import com.otusfoss.core.designsystem.shared.panels.components.PageSearch
 import com.otusfoss.core.designsystem.shared.settings.components.SettingPageRow
-import com.otusfoss.core.designsystem.shared.settings.components.SettingsGroupHeader
 import com.otusfoss.core.settings.presentation.SettingsItem
 import com.otusfoss.core.settings.presentation.components.SettingsResultRow
 import com.otusfoss.core.settings.presentation.search
 
 /**
  * The settings home: one row per top-level page of [index]. A search turns the list into every
- * page and setting that matches, grouped under the page they live on, best first.
+ * page and setting that matches, best first, each with where it is.
  */
 @Composable
 public fun SettingsScreen(
@@ -43,20 +42,8 @@ public fun SettingsScreen(
     }
 }
 
-/** [found] grouped by page, with top-level pages first since they have no page to name. */
 @Composable
 private fun SearchResults(found: List<SettingsItem>) {
-    if (found.isEmpty()) PageNote("No matching settings")
-    found
-        .groupBy { it.page }
-        .entries
-        .sortedBy { it.key != null }
-        .forEach { (page, items) ->
-            Column {
-                if (page != null) {
-                    SettingsGroupHeader(page.path.joinToString(" › "), page.icon, page::onOpen)
-                }
-                Column { items.forEach { SettingsResultRow(it) } }
-            }
-        }
+    if (found.isEmpty()) EmptyNote("No matching settings")
+    Column { found.forEach { SettingsResultRow(it) } }
 }

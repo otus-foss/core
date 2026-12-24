@@ -10,7 +10,7 @@ import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
- * The read view: the strips above its action bar, the banner and quote fold in a message body,
+ * The read view: the strips above its action bar, the quote fold in a message body,
  * and the sender details. Strips round like the action bar they sit on.
  */
 public object ReadTokens {
@@ -96,7 +96,7 @@ public object ReadTokens {
     public val textGapUnderCard: Dp = Spacing.xl
 
     /**
-     * A banner, or the heading of a card: its height, the corner and inset of the surface it sits on,
+     * The heading of a card: its height, the corner and inset of the surface it sits on,
      * and its text. A button at its end sits [lineEnd] in, so its corners stay concentric with the
      * surface's.
      */
@@ -109,9 +109,6 @@ public object ReadTokens {
     internal val lineTextLineHeight: TextUnit = 20.sp
     public val lineButtonHeight: Dp = 36.dp
 
-    /** The text of a banner above a list, which shares the size and insets of a line. */
-    public val bannerTextSize: TextUnit = 13.sp
-
     /**
      * The quote fold: its start border, how far in from the border's outer edge its text starts, the
      * smaller step of each deeper level, its text, and the author, date, and toggle around it.
@@ -122,7 +119,6 @@ public object ReadTokens {
 
     public val quoteTextSize: TextUnit = TypeScale.body
     internal val quoteLabelSize: TextUnit = TypeScale.label
-    public val quoteLineHeight: TextUnit = 24.sp
     public const val QUOTE_FOLDED_LINES: Int = 3
 
     /** Where the fade over a folded quote starts, as a share of its height. */
@@ -138,12 +134,14 @@ public object ReadTokens {
     /** The chevron after a quote's date that shows the full date and time. */
     internal val quoteDateToggle: Dp = 16.dp
 
-    /** In an HTML body: the space above the quote fold, and the initials size. */
-    public val quoteGap: Dp = 16.dp
+    /** The initials in a quote's avatar, in an HTML body. */
     public val quoteInitialsSize: TextUnit = TypeScale.badge
 
-    /** Space between the parts of a Read page: the header, the body, and the files under it. */
-    public val partGap: Dp = Spacing.l
+    /** The lines of a mail's text and of the text it quotes. */
+    public val textLineHeight: TextUnit = 24.sp
+
+    /** From a mail's text to its quote, or to a note under it. */
+    public val partGap: Dp = Spacing.xl
 
     /** A blocked remote image without a size of its own, its dashed border, corner, and mark. */
     public val placeholderHeight: Dp = 120.dp
