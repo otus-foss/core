@@ -32,7 +32,6 @@ import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.util.lerp
-import com.otusfoss.core.designsystem.shared.controls.elements.firstPillMiddle
 import com.otusfoss.core.designsystem.shared.pages.components.PageChrome
 import com.otusfoss.core.designsystem.shared.pages.components.pinnedChrome
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
@@ -134,10 +133,12 @@ private fun PanelRail(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),
         ) {
-            val onPillLine = Modifier.alignBy { it.firstPillMiddle }
+            val onPillLine = Modifier.alignBy { geometry.railMiddle(it.measuredHeight) }
             PanelChipRail(onPillLine.weight(1f), geometry, scroll) { scope.chips() }
             if (trailingAction != null) {
-                Box(onPillLine.padding(end = PanelTokens.panelInset)) { scope.item(ActionKey, trailingAction) }
+                Box(
+                    Modifier.alignBy { it.measuredHeight / 2 }.padding(end = PanelTokens.panelInset),
+                ) { scope.item(ActionKey, trailingAction) }
             }
         }
     }
@@ -178,7 +179,7 @@ private class PanelMeasurePolicy(
         val fade = maxOf(collapseFade, growFade)
         val drop = lerp(PanelTokens.railDrop.toPx(), PanelTokens.collapsedDrop.toPx(), progress)
         val railHeight = rail?.height ?: 0
-        val railMiddle = rail?.firstPillMiddle ?: 0
+        val railMiddle = geometry.railMiddle(railHeight)
         val closed = PanelTokens.collapsedDrop.toPx()
         // Below, the edge runs along the rail's top; across, through its first line. Without a rail, a
         // resting room brings its own space above the edge.

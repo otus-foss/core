@@ -17,7 +17,6 @@ public object FilterTokens {
     public val labelGap: Dp = 8.dp
     public val labelLineHeight: TextUnit = 20.sp
     public val bodyInset: Dp = SheetTokens.inset
-    public val footerPadding: Dp = 12.dp
 
     /** Lines a subfolder's icon up with its parent's name, less the gap between them. */
     public val folderIndent: Dp = 24.dp
