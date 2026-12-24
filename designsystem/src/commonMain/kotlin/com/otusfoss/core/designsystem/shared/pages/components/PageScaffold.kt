@@ -125,7 +125,10 @@ private fun PageLayout(
                             .fillMaxWidth()
                             .then(if (scrolls) Modifier else Modifier.weight(1f))
                             .pageSideInset()
-                            .padding(vertical = PageTokens.contentInset),
+                            .padding(
+                                top = if (header.chips == null) PageTokens.rowGap else PageTokens.contentInset,
+                                bottom = PageTokens.contentInset,
+                            ),
                         verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
                         content = content,
                     )
@@ -134,7 +137,10 @@ private fun PageLayout(
             }
             if (footer != null) {
                 Column(
-                    Modifier.pageSideInset().padding(bottom = PageTokens.pageInset),
+                    Modifier
+                        .pageSideInset()
+                        .padding(horizontal = PageTokens.floatInset - PageTokens.pageInset)
+                        .padding(bottom = PageTokens.floatInset),
                     verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
                     content = footer,
                 )
