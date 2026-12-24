@@ -55,7 +55,7 @@ public fun ThemeCard(
 ) {
     val shape = SmoothCornerShape(ThemeTokens.cardRadius)
     val interactions = remember { MutableInteractionSource() }
-    HoldMenu(actions, modifier, dimsApp = false) { openMenu ->
+    HoldMenu(title, actions, modifier, dimsApp = false) { openMenu ->
         Column(
             Modifier
                 .semantics { this.selected = selected }

@@ -142,7 +142,7 @@ class EventRowScreenshotTest {
             OtusTheme {
                 Box(Modifier.fillMaxSize().padding(horizontal = PageTokens.pageInset)) {
                     val offered = actions.map { UiAction(it) { calls += it } }
-                    HeldRow(TITLE, offered, open, Modifier.padding(top = 100.dp)) { onHold ->
+                    HeldRow(TITLE, TITLE, offered, open, Modifier.padding(top = 100.dp)) { onHold ->
                         EventRow(TITLE, "11:15", "Work", FolderColor.Blue, open, onLongClick = onHold)
                     }
                 }

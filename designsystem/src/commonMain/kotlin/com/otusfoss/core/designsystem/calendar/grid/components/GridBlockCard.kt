@@ -45,7 +45,7 @@ internal fun GridBlockButton(
     onOpen: () -> Unit,
 ) {
     val interactions = remember { MutableInteractionSource() }
-    HoldMenu(actions) { onHold ->
+    HoldMenu(block.id, actions) { onHold ->
         GridBlockCard(
             block,
             height,

@@ -97,20 +97,35 @@ internal class AccountConnector(
 
     /** Signing in again as the same user on the same server replaces that login. */
     private fun JmapLogin.replacingSaved(): JmapLogin {
-        val existing = logins.logins().firstOrNull { it.username == username && it.sessionUrl == sessionUrl }
-        return copy(id = existing?.id ?: "$username $sessionUrl")
+        val existing =
+            logins.logins().firstOrNull {
+                it.username == username && it.sessionUrl == sessionUrl && it.accountId == accountId
+            }
+        return copy(id = existing?.id ?: listOfNotNull(username, accountId, sessionUrl).joinToString(" "))
     }
 
-    /** The login to save. Without a typed [username], the one the server gives is used. */
+    /**
+     * The login to save. Without a typed [username], the one the server gives is used. RFC 8620,
+     * section 2, lets it give none; then the account's name is shown and its id tells logins apart.
+     */
     private fun login(
         sessionUrl: String,
         username: String?,
         trustedOrigins: Set<String>,
         session: JmapSession,
     ): JmapLogin {
-        val name = session.accountFor(service.capability)?.let { session.accounts[it]?.name }?.ifBlank { null }
-        val user = username ?: session.username.ifBlank { null } ?: name ?: throw JmapException.NotJmap("no username")
-        return JmapLogin(id = "", sessionUrl, user, name ?: user, trustedOrigins)
+        val accountId = session.accountFor(service.capability)
+        val name = session.accounts[accountId]?.name?.ifBlank { null }
+        val known = username ?: session.username.ifBlank { null }
+        val user = known ?: name ?: throw JmapException.NotJmap("no username")
+        return JmapLogin(
+            id = "",
+            sessionUrl,
+            user,
+            name ?: user,
+            trustedOrigins,
+            accountId = accountId.takeIf { known == null },
+        )
     }
 }
 

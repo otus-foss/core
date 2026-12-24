@@ -257,6 +257,26 @@ class OAuthSignInsTest {
             assertEquals(emptyList(), setup.logins.logins())
         }
 
+    /** RFC 8620, section 2, lets a server give no username, and people name their accounts alike. */
+    @Test
+    fun twoPeopleWithoutAUsernameKeepBothTheirAccounts() =
+        runTest {
+            val unnamed =
+                server.session
+                    .replace(
+                        "ada@example.org",
+                        "Personal",
+                    ).replace("\"username\": \"Personal\", ", "")
+            listOf(unnamed, unnamed.replace("d333333", "d444444"), unnamed).forEach { session ->
+                server.session = session
+                startAtServer()
+                assertIs<ConnectOutcome.Connected>(finish(browser.redirect("code=${server.code}")))
+            }
+            // The first person signed in twice, which replaces their own login only.
+            assertEquals(2, setup.logins.logins().size)
+            assertEquals(listOf<String?>("refresh-secret"), setup.revoked())
+        }
+
     @Test
     fun signingInAgainReplacesTheLoginAndRevokesTheOldTokens() =
         runTest {

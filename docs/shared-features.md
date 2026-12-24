@@ -78,7 +78,7 @@ text the cipher did not seal or that changed. Sealed text starts with `SEALED_PR
   one alone. `keyLife` tells which: `First`, `Kept`, or `ProcessOnly`.
 - `SealedMapStore` keeps a `StringMapStore` as one sealed value, so its keys are hidden too.
   While the key is `ProcessOnly`, its writes stay in memory, so they never replace what the kept
-  key sealed.
+  key sealed. A `commit` returns false then and changes nothing, so a screen can say that nothing was saved.
 - A store saved before sealing began is taken in only when the `SealedMapStore` is built by the
   process that made the device's first key, which is `First` only when the Keystore or Keychain
   key is new as well. No later start can tell such a store from one planted in the app's files,
@@ -145,6 +145,10 @@ a button above the fields. A typed server that supports it adds its own button b
 A failed sign-in says why under its button, which then tries again. The password fields work the whole
 time. Without `ProviderSignIns` the form has a server and a password only, as in an app without a
 browser. The rules are in [decision 0024](decisions/0024-provider-sign-in.md).
+
+Signing in again as the same user on the same server replaces that login. A server may give no username
+after a sign-in in the browser. The login then shows the account's name, and `JmapLogin.accountId` tells
+two people with the same account name apart.
 
 HTTPS discovery, HTTP Basic authentication, explicit consent for a redirect, API endpoint, or
 blob endpoint on another host, credential redaction, and app-private protected storage retain the existing Mail behavior.
