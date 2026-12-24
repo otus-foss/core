@@ -24,6 +24,10 @@ public object SheetTokens {
     public val titleSize: TextUnit = TypeScale.title
     public val detailSize: TextUnit = TypeScale.label
 
+    /** Above a field's label and below its box. */
+    public val fieldTop: Dp = 4.dp
+    public val fieldBottom: Dp = 8.dp
+
     /** A form field of several lines: its height while its text is short, and the inset above and below the text. */
     public val multilineHeight: Dp = 120.dp
     public val multilinePadding: Dp = 17.dp

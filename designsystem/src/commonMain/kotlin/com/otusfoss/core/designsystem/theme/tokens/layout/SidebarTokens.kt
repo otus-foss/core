@@ -2,13 +2,13 @@ package com.otusfoss.core.designsystem.theme.tokens.layout
 
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 internal object SidebarTokens {
     /** The page stays visible beyond it. */
-    val width = 336.dp
+    val width = 340.dp
 
     /** On a narrow screen the sidebar shrinks so at least this much of the page stays visible. */
     val pageVisible = 56.dp
@@ -16,26 +16,35 @@ internal object SidebarTokens {
     val entryPadding = 12.dp
     val entryRadius = CornerTokens.row
 
+    /** Every row, so each is a full touch target. */
+    val entryHeight = Sizes.touchTarget
+    val iconSize = 22.dp
+    val iconGap = 14.dp
+
     /** The expand button at the end of a folder row with subfolders. */
     val expandButton = 32.dp
 
-    /** Headings, counts, and the subtitle under the title. */
-    val detailSize = TypeScale.detail
-    val detailLineHeight = 18.sp
+    /** Captions, counts, and the subtitle under the title. */
+    val detailSize = TypeScale.label
+    val detailLineHeight = 20.sp
+
+    /** Above and below a [SidebarCaption][com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarCaption]. */
+    val captionTop = 18.dp
+    val captionBottom = 4.dp
 
     /** Each nesting level moves an entry's icon and name this far toward the trailing edge. */
     val nestIndent = Spacing.indent
     const val SCRIM_ALPHA = 0.65f
 
-    /** The avatars before the header's title. */
-    val headerAvatar = 32.dp
+    /** Between the header's avatars and its title. */
+    val headerGap = 10.dp
 
-    /** The large row for the main mailbox, such as Inbox, and a taller card that stands alone. */
+    /** The large row for the main mailbox, such as Inbox. */
     val inboxHeight = 52.dp
-    val cardHeight = 64.dp
 
-    /** The tick inside a shown calendar's disc. */
-    val calendarTick = 12.dp
+    /** The tick inside a shown calendar's disc, and the ring of a hidden one. */
+    val calendarTick = 14.dp
+    val calendarRing = 2.5.dp
 
     /** One mailbox in the grid: its icon over a short label. */
     val tileHeight = 64.dp
@@ -69,21 +78,22 @@ internal object SidebarTokens {
     const val LIFTED_SCALE = 1.04f
 
     /** The owl in the footer, at the sidebar's bottom edge. */
-    val owlHeight = 48.dp
+    val owlHeight = 40.dp
 
     /**
-     * Space under the footer owl. The art leaves more room below the owl's feet than beside its
-     * body, so this is less than the leading inset, and the owl's body sits as far from the bottom
-     * as from the leading edge.
+     * Space before and under the footer owl. The art leaves room around the owl's body, more below it
+     * than beside it, so with these the body starts where the rows' icons do and sits as far from the
+     * bottom as from the leading edge.
      */
-    val owlBottomGap = 5.dp
+    val owlStartGap = 10.dp
+    val owlBottomGap = 14.dp
 
     /**
      * The circled arrow before the version in the footer when a newer build is out. While the
      * update downloads, a ring of [updateRing] fills around the circle.
      */
-    val updateBadge = 20.dp
-    val updateIcon = 14.dp
+    val updateBadge = 24.dp
+    val updateIcon = 16.dp
     val updateRing = 2.dp
 
     /** A swipe released faster than this, per second, opens or closes the sidebar regardless of position. */

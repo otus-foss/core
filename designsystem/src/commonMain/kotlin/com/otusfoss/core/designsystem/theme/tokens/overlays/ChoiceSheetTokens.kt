@@ -10,6 +10,12 @@ internal object ChoiceSheetTokens {
     val headerHeight = 56.dp
     val optionPadding = Spacing.iconGap * 2
 
+    /** An option's avatars: how far they overlap, and a column wide enough for two, so one is centered in it. */
+    val avatar = 38.dp
+    val avatarOverlap = 12.dp
+    val avatarColumn = avatar * 2 - avatarOverlap
+    val avatarPadding = 7.dp
+
     /** Around what follows the options, such as a note. */
     val belowGap = 12.dp
 

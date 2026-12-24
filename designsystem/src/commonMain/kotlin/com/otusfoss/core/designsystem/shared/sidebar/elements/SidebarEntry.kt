@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -22,8 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.shared.controls.elements.ExpandChevron
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.LeadingSymbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.rows.elements.nestIndent
@@ -31,13 +30,12 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * One destination row: icon, then name, then [trailing], such as a [SidebarDetail] or a
  * [SidebarExpandButton]. Nested entries are indented by [depth]. The current destination is
- * highlighted. Rows are [Sizes.compactRowHeight] tall and follow each other without gaps.
+ * highlighted. Rows are [SidebarTokens.entryHeight] tall and follow each other without gaps.
  */
 @Composable
 public fun SidebarEntry(
@@ -53,21 +51,15 @@ public fun SidebarEntry(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = Sizes.compactRowHeight)
+            .heightIn(min = SidebarTokens.entryHeight)
             .selectable(selected, interactions, indication = null, role = Role.Tab, onClick = onClick)
             .sidebarRow(if (selected) OtusColors.selectedFill else Color.Transparent, interactions)
             .padding(horizontal = SidebarTokens.entryPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SidebarTokens.entryPadding),
+        horizontalArrangement = Arrangement.spacedBy(SidebarTokens.iconGap),
     ) {
-        Box(Modifier.nestIndent(SidebarTokens.nestIndent, depth)) { LeadingSymbol(icon) }
-        Text(
-            label,
-            Modifier.weight(1f),
-            style = panelTextStyle().copy(color = Color.Unspecified),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Box(Modifier.nestIndent(SidebarTokens.nestIndent, depth)) { LeadingSymbol(icon, SidebarTokens.iconSize) }
+        FadingText(label, Modifier.weight(1f), OtusColors.text1)
         trailing()
     }
 }
@@ -84,7 +76,7 @@ internal fun Modifier.sidebarRow(
 
 /**
  * Shows or hides the nested entries of the [SidebarEntry] named [label]. Its touch area is 48 dp
- * wide and as tall as a [Sizes.compactRowHeight] row, so it never makes a row taller.
+ * wide and as tall as a [SidebarEntry], so it never makes a row taller.
  */
 @Composable
 public fun SidebarExpandButton(
@@ -96,7 +88,7 @@ public fun SidebarExpandButton(
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier
-            .size(Sizes.touchTarget, Sizes.compactRowHeight)
+            .size(Sizes.touchTarget, SidebarTokens.entryHeight)
             .semantics { contentDescription = if (expanded) "Collapse $label" else "Expand $label" }
             .toggleable(
                 expanded,
@@ -123,14 +115,11 @@ public fun SidebarDetail(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    Text(
+    FadingText(
         text,
         modifier,
-        style = panelTextStyle(),
-        color = OtusColors.text2,
-        fontSize = SidebarTokens.detailSize,
+        OtusColors.text2,
+        SidebarTokens.detailSize,
         lineHeight = SidebarTokens.detailLineHeight,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
     )
 }
