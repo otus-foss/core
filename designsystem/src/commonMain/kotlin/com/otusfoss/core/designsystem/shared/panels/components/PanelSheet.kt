@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +45,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.otusfoss.core.designsystem.shared.controls.elements.GrabHandle
 import com.otusfoss.core.designsystem.shared.swipe.components.DismissRule
 import com.otusfoss.core.designsystem.shared.swipe.components.settleBack
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
@@ -105,8 +107,9 @@ public fun PanelSheet(
                     alpha = progress
                     translationY = (progress - 1f) * PanelTokens.sheetContentSlide.toPx()
                 },
-                content = content,
-            )
+            ) {
+                CompositionLocalProvider(LocalOnSurface provides true) { content() }
+            }
             PanelHandle()
         }
     }

@@ -50,6 +50,20 @@ class InputBoxScreenshotTest {
             )
         }
 
+    /** Only a few pixels are hidden, which already cuts the last letter. */
+    @Test
+    fun valueLongByLessThanALetter() =
+        compose.screenshot("input_box_barely_long_value") {
+            InputBox(
+                "Rear Admiral",
+                {},
+                "Title",
+                InputLook(icon = Res.drawable.symbol_notes),
+                Modifier.width(176.dp),
+                onRemove = {},
+            )
+        }
+
     private companion object {
         val WIDTH = Modifier.width(320.dp)
     }

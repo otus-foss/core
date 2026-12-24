@@ -26,6 +26,9 @@ internal object FormTokens {
 
     val recipientGap: Dp = Spacing.s
 
+    /** The chevron of a line that folds people away. */
+    val unfoldIconSize: Dp = 16.dp
+
     /** The least room left for the address being typed after the last recipient. */
     val minAddressWidth: Dp = 56.dp
 }

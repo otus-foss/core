@@ -66,6 +66,12 @@ public object ReadTokens {
     internal val itemEnd: Dp = 18.dp
     internal val itemButtonEnd: Dp = 12.dp
     internal val itemGap: Dp = 14.dp
+
+    /** From the words to a button, whose own shape sets it apart. */
+    internal val itemButtonGap: Dp = Spacing.s
+
+    /** The least room over and under an item's words, which large text makes taller than the item. */
+    internal val itemTextMargin: Dp = 8.dp
     internal val itemIconSize: Dp = 22.dp
     internal val itemTitleSize: TextUnit = TypeScale.body
     internal val itemTitleLineHeight: TextUnit = 22.sp

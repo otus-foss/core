@@ -18,6 +18,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
@@ -32,13 +33,14 @@ import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
+import com.otusfoss.core.designsystem.theme.shapes.controlIsLight
+import com.otusfoss.core.designsystem.theme.shapes.controlSurface
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.people.PersonPillTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * A person's [avatar] and [name] in an outlined pill, read as one item by screen readers, as
+ * A person's [avatar] and [name] in a filled pill, read as one item by screen readers, as
  * [description] when given. A [detail], such as the date of a quoted email, follows the name after
  * a divider line, inside the same pill, with a button that shows it in full when it has one. With
  * [onClick] it is a button inside a 48 dp touch target, which makes it take more room than the pill
@@ -102,15 +104,17 @@ internal fun PersonPillFrame(
         modifier
             // A minimum, so a large name grows the pill instead of being cut.
             .heightIn(min = size.height)
-            .background(if (small || LocalOnSelectedFill.current) OtusColors.bgDark else Color.Transparent, CircleShape)
-            .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape)
+            .then(if (small) Modifier.quoteSurface() else Modifier.controlSurface(CircleShape))
+            .clip(CircleShape)
             .then(action)
             .semantics { if (description != null) contentDescription = description }
-            .padding(start = size.start, end = ControlTokens.chipPadding),
+            .padding(start = size.start, end = size.end),
         horizontalArrangement = Arrangement.spacedBy(size.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PersonAvatar(avatar, size.avatar)
+        CompositionLocalProvider(LocalOnSelectedFill provides (!small && controlIsLight)) {
+            PersonAvatar(avatar, size.avatar)
+        }
         FadingText(name, Modifier, if (small) OtusColors.text2 else Color.Unspecified, size.textSize)
         if (detail != null) {
             ChipDivider()
@@ -127,6 +131,10 @@ internal fun PersonPillFrame(
         }
     }
 }
+
+/** A pill inside a quote, set off from the text around it by an outline. */
+private fun Modifier.quoteSurface(): Modifier =
+    background(OtusColors.bgDark, CircleShape).border(Sizes.borderWidth, OtusColors.bgLight, CircleShape)
 
 /**
  * The [text] after a pill's divider, such as a date, shown in full while [expanded]. [onToggle]
