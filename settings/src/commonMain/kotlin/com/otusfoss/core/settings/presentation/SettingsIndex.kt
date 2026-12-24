@@ -24,6 +24,10 @@ public class SettingsItem internal constructor(
 
     public val isPage: Boolean get() = opens != null
 
+    /** The pages and the section that lead to it, "Appearance › Mail list › Rows", or a top-level page's summary. */
+    public val place: String?
+        get() = (page?.path.orEmpty() + listOfNotNull(detail)).joinToString(" › ").ifEmpty { null }
+
     /** Opens the page this item opens at its top, or this setting's page with the setting found. */
     public fun onOpen() {
         opens?.onOpen() ?: page?.open(title)

@@ -25,6 +25,10 @@ public object PageTokens {
     /** A text link is one touch target tall. */
     public val linkHeight: Dp = 48.dp
 
+    /** Above a line that stands alone on a page with nothing to list, and beside it. */
+    public val emptyNoteTop: Dp = 140.dp
+    public val emptyNoteInset: Dp = 28.dp
+
     /**
      * Where a message or a picture alone on a page rests, from -1 at the top to 1 at the bottom. A
      * little above the middle looks centered.
