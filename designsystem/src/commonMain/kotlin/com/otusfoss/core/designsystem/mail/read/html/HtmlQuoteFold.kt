@@ -39,17 +39,17 @@ private fun foldStyle(
 ): String {
     val className = { name: String -> "." + key.className(name) }
     val open = "${className("toggle")}[open]"
-    val foldedHeight = ReadTokens.quoteLineHeight * ReadTokens.QUOTE_FOLDED_LINES
+    val foldedHeight = ReadTokens.textLineHeight * ReadTokens.QUOTE_FOLDED_LINES
     return listOf(
         cssRule(
             className("quote"),
             "display:flex",
             "flex-direction:column",
-            "margin-top:${ReadTokens.quoteGap.css()}",
+            "margin-top:${ReadTokens.partGap.css()}",
             "border-left:${ReadTokens.quoteBorder.css()} solid ${palette.bgLight.css()}",
             "padding-left:${(ReadTokens.quoteInset - ReadTokens.quoteBorder).css()}",
             "font-size:${ReadTokens.quoteTextSize.css()}",
-            "line-height:${ReadTokens.quoteLineHeight.css()}",
+            "line-height:${ReadTokens.textLineHeight.css()}",
             "color:${palette.text2.css()}",
         ),
         cssRule(className("toggle"), "order:2", "display:block"),
