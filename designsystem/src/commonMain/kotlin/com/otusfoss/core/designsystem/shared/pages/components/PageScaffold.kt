@@ -94,6 +94,7 @@ private fun PageLayout(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val search = header.search
+    val top = if (header.chips == null) PageTokens.contentInset else PageTokens.belowChipsInset
     var searching by rememberSaveable { mutableStateOf(false) }
     val expansion = rememberSearchExpansion(searching)
     val closeSearch = {
@@ -125,7 +126,7 @@ private fun PageLayout(
                             .fillMaxWidth()
                             .then(if (scrolls) Modifier else Modifier.weight(1f))
                             .pageSideInset()
-                            .padding(vertical = PageTokens.contentInset),
+                            .padding(top = top, bottom = PageTokens.contentInset),
                         verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
                         content = content,
                     )

@@ -11,6 +11,9 @@ public object PageTokens {
     public val pageInset: Dp = 8.dp
     public val contentInset: Dp = Spacing.gutter
 
+    /** Above the content where chips hang below the panel, as their touch targets already bring some room. */
+    public val belowChipsInset: Dp = Spacing.s
+
     /** From the screen's sides to what floats over a page, such as the action bar or a lifted row. */
     public val floatInset: Dp = 12.dp
 
