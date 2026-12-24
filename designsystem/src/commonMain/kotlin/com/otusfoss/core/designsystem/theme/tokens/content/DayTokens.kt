@@ -6,14 +6,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
-import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 
 /** The blocks of a day, and the day an invite unfolds into. */
 internal object DayTokens {
     /** The bar in the color of the calendar a line or a block belongs to. */
     val barWidth: Dp = 3.dp
 
-    /** A block's corner, its bar's insets, and the room before and above its text. */
+    /** A block's corner, its bar's insets, the room before and above its text, and the heights of its lines. */
     val blockRadius: Dp = CornerTokens.small
     val blockInset: Dp = 4.dp
     val blockTextStart: Dp = 16.dp
@@ -21,8 +20,14 @@ internal object DayTokens {
     val blockTitleLine: TextUnit = 20.sp
     val blockDetailLine: TextUnit = 16.sp
 
-    /** The room after a block's text. */
+    /** The room after the text of any block. */
     val blockTextEnd: Dp = 6.dp
+
+    /** The insets and the detail line of a block in a card, which has more room. */
+    val flatInset: Dp = Spacing.s
+    val flatBarStart: Dp = 7.dp
+    val flatTextStart: Dp = 18.dp
+    val flatDetailLine: TextUnit = 18.sp
 
     /** How much of the calendar's color a block's fill takes, less in a light theme, whose colors are stronger. */
     const val BLOCK_TINT: Float = 0.2f
@@ -35,12 +40,12 @@ internal object DayTokens {
 
     /** The unfolding day: one hour, and how much of it shows at once, less on a short screen. */
     val hourHeight: Dp = 62.dp
-    val dayMaxHeight: Dp = 396.dp
+    val dayMaxHeight: Dp = 340.dp
 
     /** Where its blocks start after the hour labels, their end inset, and the gap between two. */
-    val blockStart: Dp = 62.dp
-    val hourLabelStart: Dp = StripTokens.start + StripTokens.glyphGap
-    val blockEnd: Dp = 10.dp
+    val blockStart: Dp = 76.dp
+    val hourLabelStart: Dp = 20.dp
+    val blockEnd: Dp = Spacing.xl
     val blockGap: Dp = Spacing.xs
 
     /** The least height of one of its blocks that still fits a title. */

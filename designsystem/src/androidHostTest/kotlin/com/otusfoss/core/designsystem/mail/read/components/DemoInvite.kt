@@ -36,14 +36,14 @@ internal object DemoInvite {
     fun content(
         chosen: String? = null,
         lines: List<String> = listOf("Studio 3"),
-        fit: InviteFit? = InviteFit("Free, 30 min after Lunch with Nina", FolderColor.Orange),
+        fit: String? = "Free, 30 min after Lunch with Nina",
         onPick: () -> Unit = {},
         onAnswer: (String) -> Unit = {},
     ) = InviteContent(
         "Wed 14 Oct, 14:00 to 15:30",
-        detail = if (fit == null) "Work" else "Free",
+        detail = "Free".takeIf { fit != null },
         lines.map { InviteLine(it) },
-        InviteCalendarLabel("Work", FolderColor.Blue, onPick),
+        InviteCalendarLabel("Work", FolderColor.Blue, onPick, asDetail = fit == null),
         fit,
         InviteAnswers(
             listOf("Accept" to "Accepted", "Maybe" to "Maybe", "Decline" to "Declined").map { (offer, done) ->

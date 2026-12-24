@@ -84,6 +84,7 @@ public fun <T : Any> PreviewOverlay(
                 },
                 menu = {
                     DropdownPanel(
+                        if (card.lifts) MenuLook.Held else MenuLook.Raised,
                         Modifier
                             .pulledAway(position, onDismiss)
                             .ignoreTouches(!menuRests)

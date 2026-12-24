@@ -28,6 +28,6 @@ public fun HoldMenu(
     // The menu opens in this box, which has no padding, so a press point maps onto it directly.
     Box(modifier.onPressDown { press = it }) {
         content({ menuAt = press }.takeIf { actions.isNotEmpty() })
-        menuAt?.let { at -> ContextMenu(actions, at, dimsApp) { menuAt = null } }
+        menuAt?.let { at -> ContextMenu(actions, at, dimsApp, MenuLook.Held) { menuAt = null } }
     }
 }

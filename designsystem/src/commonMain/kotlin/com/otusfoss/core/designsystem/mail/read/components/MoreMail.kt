@@ -12,10 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.shared.controls.components.StripChevron
-import com.otusfoss.core.designsystem.shared.rows.components.topHairline
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.tokens.content.MailDetailsTokens
 import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -38,19 +38,16 @@ public fun MoreMail(
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = ReadTokens.attachmentHeight)
-                .topHairline(OtusColors.strokeBgDark)
+                .heightIn(min = ReadTokens.lineHeight)
                 .clickable(onClickLabel = if (open) "Fold" else "Unfold", role = Role.Button, onClick = onToggle),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
+            FadingText(
                 title,
                 Modifier.weight(1f),
-                style = panelTextStyle(),
-                fontSize = StripTokens.titleSize,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                OtusColors.text1,
+                MailDetailsTokens.textSize,
+                FontWeight.SemiBold,
             )
             StripChevron(up = open)
         }
@@ -63,38 +60,31 @@ private fun MailLineRow(
     line: MailLine,
     onClick: () -> Unit,
 ) {
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = ReadTokens.fileRowHeight)
+            .heightIn(min = MailDetailsTokens.mailHeight)
             .clickable(role = Role.Button, onClick = onClick),
-        horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(
+        Row(horizontalArrangement = Arrangement.spacedBy(StripTokens.gap)) {
+            FadingText(
                 line.subject,
-                style = panelTextStyle(),
-                fontSize = StripTokens.titleSize,
-                fontWeight = if (line.unread) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                Modifier.weight(1f).alignByBaseline(),
+                OtusColors.text1,
+                MailDetailsTokens.textSize,
+                if (line.unread) FontWeight.SemiBold else FontWeight.Normal,
+                lineHeight = MailDetailsTokens.textLineHeight,
             )
             Text(
-                line.preview,
+                line.date,
+                Modifier.alignByBaseline(),
                 style = panelTextStyle(),
-                color = OtusColors.text3,
-                fontSize = ReadTokens.detailSize,
+                color = OtusColors.text2,
+                fontSize = MailDetailsTokens.labelSize,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
-        Text(
-            line.date,
-            style = panelTextStyle(),
-            color = OtusColors.text3,
-            fontSize = ReadTokens.detailSize,
-            maxLines = 1,
-        )
+        FadingText(line.preview, Modifier, OtusColors.text2, MailDetailsTokens.labelSize)
     }
 }
