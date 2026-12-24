@@ -28,14 +28,14 @@ internal class SwipeLead(
 )
 
 /**
- * What a row shows of a swipe: the drag [offset], the [rowOffset] the row itself moves to, the
- * [action] revealed on [side], and the [flash] of a release.
+ * What a row shows of a swipe: the [offset] it moved to, the [action] revealed on [side], whether a
+ * release would run it when [armed], and the [flash] of a release.
  */
 internal class SwipeView(
     val offset: Float,
-    val rowOffset: Float,
     val action: SwipeAction?,
     val side: SwipeAnchor,
+    val armed: Boolean,
     val flash: Float,
 )
 

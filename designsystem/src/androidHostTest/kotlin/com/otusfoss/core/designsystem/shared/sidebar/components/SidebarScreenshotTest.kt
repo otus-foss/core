@@ -3,9 +3,12 @@ package com.otusfoss.core.designsystem.shared.sidebar.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_archive
@@ -19,6 +22,8 @@ import com.otusfoss.core.designsystem.shared.pages.components.PageScaffold
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarDetail
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarEntry
+import com.otusfoss.core.designsystem.theme.colors.ThemeBase
+import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -33,6 +38,20 @@ class SidebarScreenshotTest {
     fun openOverPage() =
         compose.screenshot("sidebar_open") {
             PageWithSidebar(remember { SidebarState(initiallyOpen = true) })
+        }
+
+    @Test
+    fun blackSidebarHasAnOutline() =
+        compose.screenshot("sidebar_open_black", palette = ThemeChoice(ThemeBase.Black).palette) {
+            PageWithSidebar(remember { SidebarState(initiallyOpen = true) })
+        }
+
+    @Test
+    fun blackSidebarRightToLeft() =
+        compose.screenshot("sidebar_open_black_rtl", palette = ThemeChoice(ThemeBase.Black).palette) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                PageWithSidebar(remember { SidebarState(initiallyOpen = true) })
+            }
         }
 
     @Test
