@@ -1,7 +1,7 @@
 package com.otusfoss.core.designsystem.shared.people.components
 
 /**
- * A person named in a [SummaryCard][com.otusfoss.core.designsystem.shared.rows.components.SummaryCard] or
+ * A person named in a [SummaryRow][com.otusfoss.core.designsystem.shared.rows.components.SummaryRow] or
  * [PersonText], with the avatar shown before the [name].
  */
 public class NamedAvatar(

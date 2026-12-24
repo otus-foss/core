@@ -1,52 +1,48 @@
 package com.otusfoss.core.designsystem.shared.rows.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.shared.people.components.NamedAvatar
 import com.otusfoss.core.designsystem.shared.people.components.SmallAvatar
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.SummaryTokens
 
 /**
  * What a sheet acts on, such as the message being moved: [leading], often an avatar, beside
- * [title] over a `text2` [subtitle], one line each, on a raised `bgRegular` card. It only shows
- * them, so screen readers read it as one item.
+ * [title] over a `text2` [subtitle], one line each, flat on the sheet. A line that does not fit
+ * fades out. It only shows them, so screen readers read it as one item.
  */
 @Composable
-public fun SummaryCard(
+public fun SummaryRow(
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
     leading: @Composable () -> Unit = {},
 ) {
-    SummaryCardFrame(title, modifier, leading) { SummaryText(subtitle, Modifier) }
+    SummaryRowFrame(title, modifier, leading) { SummaryText(subtitle, Modifier) }
 }
 
 /**
- * A [SummaryCard] whose second line names [people], such as the senders of several messages,
+ * A [SummaryRow] whose second line names [people], such as the senders of several messages,
  * each after a small avatar. Up to three are named; the rest are counted as "+N". Long names
  * shorten so every named person keeps a share of the line.
  */
 @Composable
-public fun SummaryCard(
+public fun SummaryRow(
     title: String,
     people: List<NamedAvatar>,
     modifier: Modifier = Modifier,
 ) {
-    SummaryCardFrame(title, modifier, leading = {}) {
+    SummaryRowFrame(title, modifier, leading = {}) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(SummaryTokens.personGap),
             verticalAlignment = Alignment.CenterVertically,
@@ -61,7 +57,7 @@ public fun SummaryCard(
 }
 
 @Composable
-private fun SummaryCardFrame(
+private fun SummaryRowFrame(
     title: String,
     modifier: Modifier,
     leading: @Composable () -> Unit,
@@ -70,16 +66,14 @@ private fun SummaryCardFrame(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(SmoothCornerShape(SheetTokens.rowRadius))
-            .background(OtusColors.bgRegular)
             .semantics(mergeDescendants = true) {}
-            .padding(SheetTokens.gap),
-        horizontalArrangement = Arrangement.spacedBy(SheetTokens.gap),
+            .sheetInset(),
+        horizontalArrangement = Arrangement.spacedBy(SummaryTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading()
         Column(Modifier.weight(1f)) {
-            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FadingText(title, Modifier, OtusColors.text1)
             subtitle()
         }
     }
@@ -90,14 +84,7 @@ private fun SummaryText(
     text: String,
     modifier: Modifier,
 ) {
-    Text(
-        text,
-        modifier,
-        color = OtusColors.text2,
-        fontSize = SheetTokens.detailSize,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+    FadingText(text, modifier, OtusColors.text2, SheetTokens.detailSize)
 }
 
 @Composable
