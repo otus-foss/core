@@ -7,6 +7,7 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `SignatureTokens.editorRadius` | `designsystem` | 2026-12-24 | `1553a20a` on `v1-launch` | The corners of the box around the signature editor; the signature is written straight on the page. |
 | `PageBackdrop`, `Subpage(backdrop)`, `ThemePhonePanel`, `ThemeSettingsScreen(phonePanel)`, `InboxPhonePanel` | `designsystem`, `settings` | 2026-12-24 | `779ddde9` on `v1-launch` | Ran the theme preview's phone under the page's panel and turned that panel into the phone's; the phone is now a card on the page. |
 | `SwatchStack`, `ThemeTokens.stackSwatch`, `stackOverlap` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | Overlapping dots for a theme's colors on a row; a `SettingPageRow` with a `dot` shows each color. |
 | `ValueButton(fill)` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | A value chip filled with the color it named. A row shows a color as a `dot` now. |
