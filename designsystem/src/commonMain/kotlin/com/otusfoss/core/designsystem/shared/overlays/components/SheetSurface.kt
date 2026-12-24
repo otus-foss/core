@@ -46,9 +46,9 @@ import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
-import com.otusfoss.core.designsystem.theme.shapes.FreeEnd
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.openEdge
+import com.otusfoss.core.designsystem.theme.shapes.SurfaceSide
+import com.otusfoss.core.designsystem.theme.shapes.surfaceEdge
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import kotlinx.coroutines.flow.first
@@ -92,7 +92,7 @@ internal fun SheetSurface(
             LocalOnSurface provides true,
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
-                val narrowerThanScreen = maxWidth > SheetTokens.maxWidth
+                val sides = if (maxWidth > SheetTokens.maxWidth) TopAndSides else setOf(SurfaceSide.Top)
                 Scrim("Dismiss $title", visible = 1f - position.hidden, onClick = close)
                 Surface(
                     Modifier
@@ -108,11 +108,7 @@ internal fun SheetSurface(
                     color = OtusColors.bgDark,
                     contentColor = OtusColors.text1,
                 ) {
-                    SheetBody(
-                        position,
-                        close,
-                        Modifier.sheetEdge(sides = narrowerThanScreen),
-                    ) {
+                    SheetBody(position, close, Modifier.surfaceEdge(SheetShape, sides)) {
                         SheetPagesHost(pages, held) { content(close, done, position.closing) }
                     }
                 }
@@ -120,14 +116,6 @@ internal fun SheetSurface(
         }
     }
 }
-
-/** The outline of a sheet that looks like the page. In the sheet's own color it would only harden the soft corners. */
-private fun Modifier.sheetEdge(sides: Boolean): Modifier =
-    if (OtusColors.surfaceEdge == OtusColors.bgDark) {
-        this
-    } else {
-        openEdge(SheetShape, OtusColors.surfaceEdge, FreeEnd.Top, sides)
-    }
 
 @Composable
 private fun SheetBody(
@@ -175,6 +163,8 @@ private fun Modifier.holdHeight(held: HeldHeight): Modifier =
     }
 
 private val SheetShape = SmoothCornerShape(topStart = SheetTokens.radius, topEnd = SheetTokens.radius)
+
+private val TopAndSides = setOf(SurfaceSide.Start, SurfaceSide.Top, SurfaceSide.End)
 
 private val BottomAndSides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
 

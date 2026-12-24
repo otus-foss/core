@@ -18,6 +18,7 @@ import kotlin.math.abs
  * five-minute step, such as 10:01 to 10:04, offers its start alone.
  * An [initial] time between two steps, such as 18:23, adds its minute to every hour, so that
  * confirming gives the same time back and another hour keeps the minute.
+ * A wheel with every hour or every step goes round without an end.
  * [title] heads it, and [confirmLabel], at the header's end, runs [onConfirm] with the chosen time.
  */
 @Composable
@@ -43,6 +44,7 @@ public fun TimeWheelPicker(
                 // A new hour keeps the minute where that hour allows it, else its nearest one.
                 { chosen = times.closestTo(LocalTime(hours[it], time.minute)) },
                 Modifier.weight(1f),
+                loops = hours.size == HOURS,
             )
             DatePickerColumn(
                 "Minute",
@@ -50,6 +52,7 @@ public fun TimeWheelPicker(
                 minutes.indexOf(time),
                 { chosen = times.indexOf(minutes[it]) },
                 Modifier.weight(1f),
+                loops = minutes.count { it.minute % MINUTE_STEP == 0 } == MINUTES / MINUTE_STEP,
             )
         }
     }

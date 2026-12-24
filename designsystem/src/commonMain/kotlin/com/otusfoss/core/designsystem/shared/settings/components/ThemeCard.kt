@@ -39,8 +39,8 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 
 /**
- * A theme to pick: [sketch]'s colors as rings above [title]. A thicker, brighter outline marks the
- * selected card; the card is one radio button, so a screen reader says which one is selected.
+ * A theme to pick: [sketch]'s colors as rings above [title]. A ring around the card marks the
+ * selected one; the card is one radio button, so a screen reader says which one is selected.
  * With [actions], a long press opens them in a [HoldMenu] that leaves the page undimmed, and the selected
  * card shows a more button that opens them.
  */
@@ -69,8 +69,8 @@ public fun ThemeCard(
                 ).controlPressFeedback(interactions, shape)
                 .background(OtusColors.bgDark, shape)
                 .strokeBorder(
-                    if (selected) Sizes.borderWidth * 2 else Sizes.borderWidth,
-                    if (selected) OtusColors.text1 else OtusColors.strokeBgDark,
+                    if (selected) ThemeTokens.swatchRing else Sizes.borderWidth,
+                    if (selected) OtusColors.text1 else OtusColors.surfaceEdge,
                     shape,
                 ).padding(ThemeTokens.cardPadding),
             verticalArrangement = Arrangement.spacedBy(ThemeTokens.cardGap),
@@ -88,7 +88,7 @@ private fun CardLabel(
     onMenu: (() -> Unit)?,
 ) {
     Row(
-        Modifier.padding(horizontal = Spacing.iconGap).padding(bottom = Spacing.iconGap),
+        Modifier.height(ThemeTokens.cardTitleHeight),
         horizontalArrangement = Arrangement.spacedBy(Spacing.inlineGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {

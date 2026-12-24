@@ -79,7 +79,7 @@ private fun Modifier.listScroll(scrollsItself: Boolean): Modifier =
 
 /** Clear, which clears on every tap; a quick second tap also runs [onApply]. */
 @Composable
-private fun ClearAction(
+internal fun ClearAction(
     onClear: () -> Unit,
     onApply: () -> Unit,
 ) {

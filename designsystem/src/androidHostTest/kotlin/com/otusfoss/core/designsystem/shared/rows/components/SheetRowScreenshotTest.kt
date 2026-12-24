@@ -46,6 +46,17 @@ class SheetRowScreenshotTest {
             }
         }
 
+    /** A row whose second line explains it, between two without one. */
+    @Test
+    fun details() =
+        compose.screenshot("sheet_rows_details") {
+            Column(Modifier.width(412.dp)) {
+                SheetRow(Res.drawable.symbol_schedule, "Snooze", {}, checked = true)
+                SheetRow(Res.drawable.symbol_folder, "Move", {}, detail = "Swaps with Button 2")
+                SheetRow(Res.drawable.symbol_folder, "Move to folder…", {}, opens = true)
+            }
+        }
+
     @Test
     fun tintedValues() = compose.screenshot("sheet_rows_tinted") { Tinted() }
 

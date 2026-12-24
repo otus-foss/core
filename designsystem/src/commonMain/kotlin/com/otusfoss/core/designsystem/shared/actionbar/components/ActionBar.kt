@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.otusfoss.core.designsystem.shared.actionbar.elements.BarAddButton
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.pages.components.PageChrome
 import com.otusfoss.core.designsystem.shared.pages.components.ReportClearance
@@ -45,10 +44,11 @@ import kotlin.math.roundToInt
  * The whole shell then runs the primary. A bar that takes over from another, such as a page's bar
  * opening over the list's, moves its shell and action from where the other drew them in one motion;
  * see [BarEntry]. Inside a [BarMorph], the bar's group and shell move into the other bar's parts.
- * With [onAdd], a bar with room ends its group in a [BarAddButton], such as where settings
- * edit the bar. A secondary action with a [BarAction.menu] grows the group into it, as one surface
- * with a panel above the group; a drag up on the group grows it into [allActions] the same way, in
- * step with the finger.
+ * With [onAdd], a bar with room ends its group in a plus, such as where settings edit the bar.
+ * A bar shown [onSurface], as an example on a card or in a sheet, fills its group one step lighter.
+ * A secondary action with a [BarAction.menu] grows the group into it, as one surface with a panel
+ * above the group; a drag up on the group grows it into [allActions] the same way, in step with the
+ * finger.
  *
  * [tabs] take the group's place with labelled places, one selected, such as a calendar's views;
  * a bar with tabs has no [secondary] actions. Where the tabs leave no room for the primary's label,
@@ -63,6 +63,7 @@ public fun ActionBar(
     onAdd: (() -> Unit)? = null,
     allActions: List<UiAction> = emptyList(),
     tabs: BarTabs? = null,
+    onSurface: Boolean = false,
 ) {
     require(secondary.size <= MAX_SECONDARY) { "An action bar holds at most $MAX_SECONDARY secondary actions" }
     require(tabs == null || (secondary.isEmpty() && onAdd == null && allActions.isEmpty())) {
@@ -87,7 +88,7 @@ public fun ActionBar(
             val hasGroup = secondary.isNotEmpty() || onAdd != null
             BarRow(
                 entry,
-                group = { SecondaryGroup(secondary, add, allActions, parts.group) },
+                group = { SecondaryGroup(secondary, add, allActions, onSurface, parts.group) },
                 shell = { PrimaryShell(primary, context, front, entry, parts.primary) },
                 modifier = modifier,
                 shellNeeds = if (secondary.any { it.symbol == null }) labelledWidth(primary.action.label) else 0.dp,

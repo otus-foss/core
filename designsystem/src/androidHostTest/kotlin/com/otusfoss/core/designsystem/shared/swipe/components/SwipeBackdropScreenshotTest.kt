@@ -28,14 +28,14 @@ class SwipeBackdropScreenshotTest {
     private val band = Modifier.width(340.dp).height(64.dp)
     private val inset = PaddingValues(horizontal = 16.dp)
 
-    // Just started with a small icon, past the threshold at full size, and flashing on a committed release.
+    // Before the threshold with a small icon, past it with the word, and flashing on a committed release.
     @Test
     fun stages() =
         compose.screenshot("swipe_backdrop") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SwipeBackdrop(archive, distance = 20f, fromStart = true, flash = 0f, inset, band) {}
-                SwipeBackdrop(delete, distance = 600f, fromStart = false, flash = 0f, inset, band) {}
-                SwipeBackdrop(delete, distance = 600f, fromStart = false, flash = FLASH, inset, band) {}
+                SwipeBackdrop(archive, armed = false, fromStart = true, flash = 0f, inset, band)
+                SwipeBackdrop(delete, armed = true, fromStart = false, flash = 0f, inset, band)
+                SwipeBackdrop(delete, armed = true, fromStart = false, flash = FLASH, inset, band)
             }
         }
 
