@@ -34,6 +34,8 @@ internal object MailDetailsTokens {
     val textSize: TextUnit = TypeScale.body
     val textLineHeight: TextUnit = 22.sp
 
-    /** A mail in More from a sender. */
+    /** A mail in More from a sender, one in a list without previews, and the gap before its date. */
     val mailHeight: Dp = 56.dp
+    val plainMailHeight: Dp = 52.dp
+    val mailGap: Dp = Spacing.l
 }
