@@ -49,34 +49,19 @@ internal enum class DayBlockLook(
     val inset: Dp,
     val barStart: Dp,
     val textStart: Dp,
-    val textTop: Dp,
-    val textBottom: Dp,
-    val detailLine: TextUnit,
-    val mostTitleLines: Int,
 ) {
-    /** Tinted over the card it is part of, with a title of two lines at most that may break a word. */
+    /** Tinted over the card it is part of. */
     Flat(
         inset = DayTokens.flatInset,
         barStart = DayTokens.flatBarStart,
         textStart = DayTokens.flatTextStart,
-        textTop = DayTokens.flatInset,
-        textBottom = DayTokens.flatInset,
-        detailLine = DayTokens.flatDetailLine,
-        mostTitleLines = 2,
     ),
 
-    /**
-     * Tinted over the page, with an edge in the page's color that parts blocks lying on each other.
-     * Its title takes as many lines as the card has room for.
-     */
+    /** Tinted over the page, with an edge in the page's color that parts blocks lying on each other. */
     Raised(
         inset = DayTokens.blockInset,
         barStart = DayTokens.blockInset,
         textStart = DayTokens.blockTextStart,
-        textTop = DayTokens.blockTextTop,
-        textBottom = 0.dp,
-        detailLine = DayTokens.blockDetailLine,
-        mostTitleLines = Int.MAX_VALUE,
     ),
 }
 
@@ -99,47 +84,8 @@ internal fun DayBlockCard(
             .blockFrame(color, ground, edged = raised) { proposed },
     ) {
         ColorBar(face.color, Modifier.padding(start = look.barStart).padding(vertical = look.inset).fillMaxHeight())
-        val lines = with(LocalDensity.current) { blockLines(height, face.detail != null, look) }
-        Column(Modifier.padding(start = look.textStart, end = DayTokens.blockTextEnd, top = look.textTop)) {
-            FadingText(
-                face.title,
-                Modifier,
-                OtusColors.text1,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = lines.title,
-                wholeWords = raised,
-                style = wholeLineStyle(TypeScale.label, DayTokens.blockTitleLine),
-            )
-            if (lines.detail) {
-                FadingText(
-                    face.detail.orEmpty(),
-                    Modifier,
-                    OtusColors.text2,
-                    style = wholeLineStyle(TypeScale.detail, look.detailLine),
-                )
-            }
-        }
+        BlockText(face, height, look)
     }
-}
-
-/** What fits into a block: how many lines of its title, and whether its detail does too. */
-private class BlockLines(
-    val title: Int,
-    val detail: Boolean,
-)
-
-/** The detail goes before a second line of the title, since the place says more than a title's end. */
-private fun Density.blockLines(
-    height: Dp,
-    hasDetail: Boolean,
-    look: DayBlockLook,
-): BlockLines {
-    val room = height - look.textTop - look.textBottom
-    val titleLine = DayTokens.blockTitleLine.toDp()
-    val detailLine = look.detailLine.toDp()
-    val detail = hasDetail && room >= titleLine + detailLine
-    val forTitle = if (detail) room - detailLine else room
-    return BlockLines((forTitle / titleLine).toInt().coerceIn(1, look.mostTitleLines), detail)
 }
 
 /**
