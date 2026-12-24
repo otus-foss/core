@@ -465,6 +465,10 @@ to the month and both bounds. Mail's date filter opens it with January 1970 thro
 day it shows the month and keeps the range, and with one it sets the start or end.
 The continuous calendar layout and gestures remain unchanged.
 
+`DateRangePicker` picks a range of days. The first and last day are filled with the accent, the days
+between them with the gray of a selected row. Days outside the month its heading names are in
+`text2`, and days that cannot be picked in `text3`.
+
 ## Time grids
 
 `calendar.grid.components` draws the hours of Calendar's day, three-day, and availability views.
