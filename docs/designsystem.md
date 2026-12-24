@@ -162,7 +162,7 @@ Where a pill cuts into the control panel's edge, the points left between them ro
 The control panel and the action bar are `bgDark` and have no outline: their color sets them apart
 from the page. A theme whose surface looks like its page, such as Black, gets one, because
 `OtusPalette.surfaceEdge` is `strokeBgDark` while the two have less than 1.05:1 contrast. Draw such a
-surface with `Modifier.raisedSurface`. Sheets and dialogs follow the same rule on the dimmed page.
+surface with `Modifier.raisedSurface`. Sheets, dialogs, and the sidebar follow the same rule on the dimmed page.
 
 An open control panel dims the page and leaves the action bar bright and usable. `PanelScrim` and
 `PanelSheet` do this when they sit inside the content of an `ActionBarHost`. An open `ContextMenu` or
