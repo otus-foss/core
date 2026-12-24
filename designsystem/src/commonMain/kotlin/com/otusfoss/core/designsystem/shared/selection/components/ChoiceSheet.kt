@@ -109,7 +109,7 @@ public fun <T> ChoiceSheet(
             ChoiceList(options, picked, row) { option ->
                 if (saveOnDone == null) onSelect(option) else held = option
             }
-            if (options.isEmpty()) SheetFootnote("Nothing matches.", Modifier.sheetInset())
+            if (options.isEmpty()) SheetFootnote("Nothing matches.")
             val below = saveOnDone?.below
             if (below != null || footnote != null) {
                 Column(

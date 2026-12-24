@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -85,7 +86,7 @@ public fun MonthPill(
         Row(
             Modifier
                 .weight(1f)
-                .heightIn(min = DateRoomTokens.pillHeight)
+                .heightIn(min = Sizes.touchTarget)
                 .semantics(mergeDescendants = true) { contentDescription = name }
                 .clickable(interactions, null, onClickLabel = tap, role = Role.Button, onClick = room::next)
                 .controlPressFeedback(interactions),
@@ -129,8 +130,9 @@ public fun MonthPill(
 }
 
 /**
- * The pill's surface, in a full touch target, clear of what follows it in the header. [content] gets
- * the width it has beside Today, which counts in full as soon as it starts to fade in, so the month's
+ * The pill's surface, clear of what follows it in the header. The tap targets in it reach a little
+ * past it, so they are a full touch target high and don't stretch it. [content] gets the width it
+ * has beside Today, which counts in full as soon as it starts to fade in, so the month's
  * name changes only once.
  */
 @Composable
@@ -145,12 +147,14 @@ private fun PillSurface(
     ) {
         val today = if (onToday == null) 0.dp else DateRoomTokens.todayWidth
         val space = maxWidth - DateRoomTokens.pillStart - DateRoomTokens.pillEnd - today
-        Row(
+        Box(
             Modifier
-                .fillMaxWidth()
-                .heightIn(min = DateRoomTokens.pillHeight)
-                .background(OtusColors.strokeBgDark, CircleShape)
-                .padding(end = DateRoomTokens.pillEnd),
+                .matchParentSize()
+                .padding(vertical = DateRoomTokens.pillOverhang)
+                .background(OtusColors.strokeBgDark, CircleShape),
+        )
+        Row(
+            Modifier.fillMaxWidth().padding(end = DateRoomTokens.pillEnd),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalOnSelectedFill provides true) { content(space) }
@@ -163,7 +167,7 @@ private val YearMonth.fullName: String get() = "${month.fullName} $year"
 /** The month's full name, or a short one such as "Oct 2026" where the full one is wider than [space]. */
 @Composable
 private fun YearMonth.nameWithin(space: Dp): String {
-    val text = rememberTextMeasurer().measure(fullName, panelTextStyle(), softWrap = false, maxLines = 1)
+    val text = rememberTextMeasurer().measure(fullName, pillLabelStyle(), softWrap = false, maxLines = 1)
     val fits = text.size.width <= with(LocalDensity.current) { space.roundToPx() }
     return if (fits) fullName else "${month.shortName} $year"
 }
@@ -176,9 +180,12 @@ private fun PillLabel(
     modifier: Modifier,
 ) {
     Box(modifier.padding(start = DateRoomTokens.pillStart)) {
-        AnimatedText(name, month.monthNumber, style = panelTextStyle(), textAlign = TextAlign.Start)
+        AnimatedText(name, month.monthNumber, style = pillLabelStyle(), textAlign = TextAlign.Start)
     }
 }
+
+@Composable
+private fun pillLabelStyle() = panelTextStyle().copy(fontWeight = FontWeight.SemiBold)
 
 /** Today at its drawn width, so it leaves the month's name its room at large text too. */
 @Composable

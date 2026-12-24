@@ -23,6 +23,8 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.otusfoss.core.designsystem.shared.pages.components.pageSideInset
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
+import com.otusfoss.core.designsystem.theme.shapes.FreeEnd
+import com.otusfoss.core.designsystem.theme.shapes.openEdge
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 import kotlin.math.min
@@ -70,7 +72,7 @@ public fun ThemePhonePreview(
                     }
                 }.dragsPhone(expansion)
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = expansion::toggle)
-                .edge(bottomRounded(ThemeTokens.phoneRadius), OtusColors.strokeBgDark, sides = true)
+                .openEdge(bottomRounded(ThemeTokens.phoneRadius), OtusColors.strokeBgDark, FreeEnd.Bottom, sides = true)
                 .phoneBottom(palette)
                 .padding(top = PanelTokens.bottomRadius)
                 .pageSideInset()

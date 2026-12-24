@@ -25,6 +25,12 @@ public object PageTokens {
     /** A text link is one touch target tall. */
     public val linkHeight: Dp = 48.dp
 
+    /**
+     * Where a message or a picture alone on a page rests, from -1 at the top to 1 at the bottom. A
+     * little above the middle looks centered.
+     */
+    public const val CENTER_BIAS: Float = -0.2f
+
     /** Below this height a window is short, as Android's compact height class has it. */
     public val shortWindow: Dp = 480.dp
 

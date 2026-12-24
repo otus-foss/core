@@ -15,7 +15,6 @@ import com.otusfoss.core.designsystem.shared.folders.elements.nestedByPath
 import com.otusfoss.core.designsystem.shared.overlays.components.ClearAction
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFootnote
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
-import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetRowInset
 import com.otusfoss.core.designsystem.shared.reorder.components.ReorderableColumn
 import com.otusfoss.core.designsystem.shared.reorder.components.ReorderableScope
@@ -59,7 +58,7 @@ public fun <T> OrderedChoiceSheet(
     ) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = SheetTokens.inset)) {
             RowCaption("Shown", Modifier.sheetRowInset())
-            if (shown.isEmpty()) SheetFootnote("Nothing shown yet.", Modifier.sheetInset())
+            if (shown.isEmpty()) SheetFootnote("Nothing shown yet.")
             ReorderableColumn(
                 shown,
                 key = { it.key },
@@ -70,7 +69,7 @@ public fun <T> OrderedChoiceSheet(
             }
             AvailableChoices(choices.filter { it.key !in draft }) { key -> if (!full) draft = draft + key }
             if (full && choices.size > shown.size) {
-                SheetFootnote("Take one out to add another.", Modifier.sheetInset())
+                SheetFootnote("Take one out to add another.")
             }
         }
     }

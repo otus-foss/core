@@ -18,7 +18,7 @@ public enum class PickStyle {
     /** A circle that fills with a check while selected. */
     CheckCircle,
 
-    /** No mark: the whole row fills with `selectedFill` while selected, edge to edge, for rows in a grouped list. */
+    /** No mark: a rounded `selectedFill` lies under the row while selected, for rows as wide as their sheet. */
     Fill,
 
     /** A check at the end of the selected row and no fill, for a short list of rows in a card. */

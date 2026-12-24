@@ -134,7 +134,7 @@ internal fun SheetHandle(modifier: Modifier = Modifier) {
 /**
  * A button in the sheet header, with a full touch target and the shared press feedback, such as a
  * [SheetFrame] leading action. With an [icon], such as the trash for Delete, it shows only the icon
- * and screen readers hear [label]; without one, the label in [color].
+ * and screen readers hear [label]; without one, the label in [color], and in medium weight if [strong].
  */
 @Composable
 public fun SheetHeaderAction(
@@ -144,9 +144,10 @@ public fun SheetHeaderAction(
     color: Color = OtusColors.accentLight,
     enabled: Boolean = true,
     icon: DrawableResource? = null,
+    strong: Boolean = true,
 ) {
     if (icon == null) {
-        TextAction(label, onClick, SheetTokens.inset, modifier, color, enabled)
+        TextAction(label, onClick, SheetTokens.inset, modifier, color, enabled, strong)
     } else {
         IconButton(
             label,

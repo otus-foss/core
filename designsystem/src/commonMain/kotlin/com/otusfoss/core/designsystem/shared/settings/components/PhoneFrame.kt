@@ -8,18 +8,12 @@ import androidx.compose.material.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.toPath
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 
 /** The phone's metal frame and black bezel at the sides and rounded bottom, then its screen in [palette]. */
@@ -50,30 +44,6 @@ private fun Modifier.phoneLayer(
 
 internal fun bottomRounded(radius: Dp): Shape =
     SmoothCornerShape(CornerSize(0.dp), CornerSize(0.dp), CornerSize(radius), CornerSize(radius))
-
-/**
- * A hairline in [color] around [shape]'s bottom, and its sides too with [sides], over the content.
- * The top always runs past the edge, since it sits under the control panel.
- */
-internal fun Modifier.edge(
-    shape: Shape,
-    color: Color,
-    sides: Boolean,
-): Modifier =
-    drawWithCache {
-        val width = Sizes.borderWidth.toPx()
-        val inset = if (sides) width / 2 else -width
-        val outline =
-            shape.toPath(
-                Rect(inset, -width, size.width - inset, size.height - width / 2),
-                layoutDirection,
-                this,
-            )
-        onDrawWithContent {
-            drawContent()
-            clipRect { drawPath(outline, color, style = Stroke(width)) }
-        }
-    }
 
 /**
  * Gives [content] [palette]'s text color. A page's text style carries the app theme's text color,
