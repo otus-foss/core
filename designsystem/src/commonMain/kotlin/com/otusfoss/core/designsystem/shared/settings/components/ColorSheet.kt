@@ -104,23 +104,7 @@ public fun ColorSheet(
                 Modifier.padding(top = ThemeTokens.colorGap * 2, bottom = Spacing.inlineGap),
                 placeholder = "#5A7EA4",
             )
-            LabelledSlider("Hue") { HueSlider(hsl.hue, { slide(hsl.copy(hue = it)) }, it) }
-            LabelledSlider("Intensity") {
-                ColorSlider(
-                    hsl.saturation,
-                    { slide(hsl.copy(saturation = it)) },
-                    Brush.horizontalGradient(listOf(0f, 1f).map { hslColor(hsl.hue, it, hsl.lightness) }),
-                    it,
-                )
-            }
-            LabelledSlider("Lightness") {
-                ColorSlider(
-                    hsl.lightness,
-                    { slide(hsl.copy(lightness = it)) },
-                    Brush.horizontalGradient(listOf(0f, HALF, 1f).map { hslColor(hsl.hue, hsl.saturation, it) }),
-                    it,
-                )
-            }
+            HslSliders(hsl, slide)
         }
     }
 }
@@ -133,6 +117,31 @@ private fun PickedColor(color: Color) {
             .background(color, CircleShape)
             .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape),
     )
+}
+
+/** A slider for each part of [hsl], each over the colors it can turn the picked one into. */
+@Composable
+private fun HslSliders(
+    hsl: Hsl,
+    onSlide: (Hsl) -> Unit,
+) {
+    LabelledSlider("Hue") { HueSlider(hsl.hue, { onSlide(hsl.copy(hue = it)) }, it) }
+    LabelledSlider("Intensity") {
+        ColorSlider(
+            hsl.saturation,
+            { onSlide(hsl.copy(saturation = it)) },
+            Brush.horizontalGradient(listOf(0f, 1f).map { hslColor(hsl.hue, it, hsl.lightness) }),
+            it,
+        )
+    }
+    LabelledSlider("Lightness") {
+        ColorSlider(
+            hsl.lightness,
+            { onSlide(hsl.copy(lightness = it)) },
+            Brush.horizontalGradient(listOf(0f, HALF, 1f).map { hslColor(hsl.hue, hsl.saturation, it) }),
+            it,
+        )
+    }
 }
 
 /** [label] over a [slider], which takes it as its name, so a screen reader hears it once. */
