@@ -115,6 +115,7 @@ Otus's, its surfaces sit closer together, and its muted text reads at 4.5:1 on t
 In Otus and Ink the raised surface is now lighter than the page. The System theme keeps its dark
 raised surface below the page.
 
-`ThemeBase.otusBlue` holds hand-tuned shades of Otus blue for Otus and Light. Every other accent,
-and Otus blue on the other themes, still gets derived shades. In a light theme the derived fill is
+`ThemeBase.otusBlue` holds hand-tuned shades of Otus blue. Otus, Ink, and Black share one set, so the
+main button looks the same in every dark theme, and Light has its own. Every other accent gets
+derived shades. In a light theme the derived fill is
 now dark enough for white text at 4.5:1. Text and icons on an accent fill use `OtusColors.onAccent`.
