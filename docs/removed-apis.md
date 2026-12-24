@@ -7,6 +7,7 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `SignatureTokens.editorRadius` | `designsystem` | 2026-12-24 | `1553a20a` on `v1-launch` | The corners of the box around the signature editor; the signature is written straight on the page. |
 | `ContactValueRow` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | A line of a contact's page with the field's icon before it; a `SettingRow` with a `ValueButton` shows the same line. |
 | `FilterPanel`, `FilterPanelTitle`, `FilterPanelFooter`, `FilterResetAction` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | The filter sheet of Contacts, with Reset and a button that showed the result; Contacts opens a `PanelSheet` out of its control panel, whose choices apply at once. |
 | `SignatureTokens.addressLabelMaxWidth` | `designsystem` | 2026-12-24 | `58673141` on `feat/v2-writing-bars` | The most width of the address on the signature page; the pill now takes what the buttons beside it leave. |
