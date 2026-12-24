@@ -47,6 +47,8 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
+import com.otusfoss.core.designsystem.theme.shapes.SurfaceSide
+import com.otusfoss.core.designsystem.theme.shapes.surfaceEdge
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
 import kotlinx.coroutines.launch
@@ -152,7 +154,11 @@ private fun SidebarSurface(
         color = OtusColors.bgDark,
         contentColor = OtusColors.text1,
     ) {
-        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(sidebarInsetSides))) {
+        Column(
+            Modifier
+                .surfaceEdge(sidebarShape, setOf(SurfaceSide.End))
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(sidebarInsetSides)),
+        ) {
             header()
             Column(
                 Modifier

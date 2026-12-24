@@ -16,7 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,12 +45,12 @@ import kotlin.math.abs
  * dragged toward the start edge. An accent band the row's height waits behind it, so the row slides
  * off it. The row slides as one sheet of the page's color as wide as the band, with [content] inside
  * [edgeInset], so [content] needs no background of its own. The
- * action's icon grows in beside its label until the fixed threshold, where a haptic marks that
- * release will act.
- * Releasing past it flashes and runs the action once; shorter drags spring back. The row stops
- * once its action is fully revealed, and drags cannot move it again until it is still. A null
+ * action shows as an icon until the fixed threshold, where a haptic marks that release will act, the
+ * icon grows, and the action's word opens beside it.
+ * Releasing past it flashes and runs the action once; shorter drags spring back. The row follows
+ * the finger, and drags cannot move it again until it is still. A null
  * action leaves that direction still, and a horizontal drag never reaches the row as a tap.
- * A dismissing action leaves the row at its revealed width for the list to remove. A row that
+ * A dismissing action slides the row out for the list to remove. A row that
  * stays returns to rest when [settledBy], such as the row's own data, changes, or after
  * [SwipeTokens.DISMISS_RESTORE_MILLIS] when nothing changes, such as an action that opens a sheet
  * the user cancels. It returns even when its action took itself away, such as Archive on filed
@@ -86,18 +85,15 @@ public fun SwipeActions(
         snapshotFlow { running?.ran != false }.first { it }
         if (state.requireOffset() != 0f) state.returnToRest(motionScale)
     }
-    val revealWidths = remember { mutableStateMapOf<SwipeAnchor, Float>() }
     val currentStartToEnd by rememberUpdatedState(startToEnd)
     val currentEndToStart by rememberUpdatedState(endToStart)
     val own =
         remember(state, flash, threshold) {
             {
                 val offset = state.requireOffset()
-                val dragSide = directionOf(offset)
-                val side = running?.side ?: dragSide
+                val side = running?.side ?: directionOf(offset)
                 val action = running?.action ?: side.pick(currentStartToEnd, currentEndToStart)
-                val rowOffset = boundedRevealOffset(offset, revealWidths[dragSide] ?: threshold)
-                SwipeView(offset, rowOffset, action, side, flash.value)
+                SwipeView(offset, action, side, armed = abs(offset) >= threshold, flash.value)
             }
         }
     val offset = state.requireOffset()
@@ -114,16 +110,14 @@ public fun SwipeActions(
         if (action != null) {
             SwipeBackdrop(
                 action,
-                abs(view.offset),
+                view.armed,
                 view.side == SwipeAnchor.StartToEnd,
                 view.flash,
                 edgeInset,
                 Modifier.matchParentSize(),
-            ) {
-                revealWidths[view.side] = maxOf(threshold, it)
-            }
+            )
         }
-        SwipeForeground(view.rowOffset, edgeInset, content)
+        SwipeForeground(view.offset, edgeInset, content)
     }
 }
 
@@ -202,11 +196,11 @@ private class RunningSwipe(
 }
 
 /**
- * Runs [action] after a release toward [side]. The row slides to that side's anchor while the
- * action flashes. A dismissing action runs after its flash and leaves the row at the anchor for its
- * list to remove, or for [returnToRest] once its state changes or [returnUnlessRemoved] times out.
- * Any other action runs at once and the row returns to rest. The slides outrank user drags, so a
- * touch cannot stop the row halfway and release it past the threshold a second time.
+ * Runs [action] after a release toward [side], while the band flashes. A dismissing action slides
+ * the row out first, so its list removes a row that is already gone. The row then waits there, for
+ * [returnToRest] once its state changes or [returnUnlessRemoved] times out. Any other action runs at
+ * once and the row returns to rest. The slides outrank user drags, so a touch cannot stop the row
+ * halfway and release it past the threshold a second time.
  */
 internal suspend fun runSwipe(
     state: AnchoredDraggableState<SwipeAnchor>,
@@ -214,18 +208,19 @@ internal suspend fun runSwipe(
     action: SwipeAction,
     flash: Animatable<Float, *>,
     motionScale: Float,
-) = coroutineScope {
-    launch {
-        flash.snapTo(SwipeTokens.FLASH_ALPHA)
-        if (!action.dismisses) action.action.onClick()
-        flash.animateTo(0f, Motion.tween(scale = motionScale))
-        // Running a dismissing action removes the row, so it waits until the flash has faded.
-        if (action.dismisses) action.action.onClick()
+) {
+    if (!action.dismisses) action.action.onClick()
+    coroutineScope {
+        launch {
+            flash.snapTo(SwipeTokens.FLASH_ALPHA)
+            flash.animateTo(0f, Motion.tween(scale = motionScale))
+        }
+        state.anchoredDrag(MutatePriority.PreventUserInput) { anchors ->
+            val end = if (action.dismisses) side else SwipeAnchor.Settled
+            slideTo(state.requireOffset(), anchors.positionOf(end), motionScale)
+        }
     }
-    state.anchoredDrag(MutatePriority.PreventUserInput) { anchors ->
-        slideTo(state.requireOffset(), anchors.positionOf(side), motionScale)
-        if (!action.dismisses) slideTo(state.requireOffset(), anchors.positionOf(SwipeAnchor.Settled), motionScale)
-    }
+    if (action.dismisses) action.action.onClick()
 }
 
 /**
