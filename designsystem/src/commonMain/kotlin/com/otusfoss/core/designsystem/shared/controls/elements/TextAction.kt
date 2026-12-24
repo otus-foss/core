@@ -31,6 +31,7 @@ internal fun TextAction(
     modifier: Modifier = Modifier,
     color: Color = OtusColors.text1,
     enabled: Boolean = true,
+    strong: Boolean = true,
 ) {
     val interactions = remember { MutableInteractionSource() }
     Box(
@@ -40,5 +41,11 @@ internal fun TextAction(
             .controlPressFeedback(interactions, SmoothCornerShape(SheetTokens.rowRadius))
             .padding(horizontal = inset),
         contentAlignment = Alignment.Center,
-    ) { Text(label, color = if (enabled) color else OtusColors.text3, fontWeight = FontWeight.SemiBold) }
+    ) {
+        Text(
+            label,
+            color = if (enabled) color else OtusColors.text3,
+            fontWeight = if (strong) FontWeight.SemiBold else FontWeight.Normal,
+        )
+    }
 }

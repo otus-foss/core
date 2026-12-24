@@ -1,0 +1,2 @@
+- Design system: the month's name in a `MonthPill` is semi-bold, and a pill with arrows is as tall as one without.
+- Design system: a `PageHeading` takes its whole line, so what follows it stands where the design has it.

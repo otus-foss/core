@@ -19,7 +19,10 @@ public fun Modifier.sheetRowInset(): Modifier = padding(horizontal = SheetTokens
  * sheet, whose label and text stand further in than its fill.
  */
 public fun Modifier.sheetFieldInset(): Modifier =
-    padding(horizontal = PageTokens.floatInset).padding(top = SheetTokens.fieldTop, bottom = SheetTokens.fieldBottom)
+    sheetControlInset().padding(top = SheetTokens.fieldTop, bottom = SheetTokens.fieldBottom)
+
+/** A sheet's side inset for a filled control as wide as the sheet, such as its search field. */
+public fun Modifier.sheetControlInset(): Modifier = padding(horizontal = PageTokens.floatInset)
 
 /** A sheet body's inset at the sides and above the sheet's bottom edge. */
 public fun Modifier.sheetBodyInset(): Modifier =
