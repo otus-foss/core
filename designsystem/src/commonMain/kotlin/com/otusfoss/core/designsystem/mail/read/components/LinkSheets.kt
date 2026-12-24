@@ -16,12 +16,11 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.controls.components.ButtonPair
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
-import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetRowInset
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.content.LinkTokens
@@ -40,11 +39,11 @@ public fun LinkSheet(
     onDismiss: () -> Unit,
 ) {
     SheetFrame("Link", onDismiss) {
-        Addresses(top = SheetTokens.gap) { AddressCard(address) }
+        Addresses { AddressCard(address) }
         ButtonPair(
             UiAction("Copy", onClick = onCopy),
             UiAction("Open link", onClick = onOpen),
-            Modifier.padding(SheetTokens.inset),
+            Modifier.underAddresses(),
         )
     }
 }
@@ -61,37 +60,37 @@ public fun LinkWarningSheet(
     onDismiss: () -> Unit,
 ) {
     SheetFrame("This link opens another site", onDismiss, done = null) {
-        Addresses(top = LinkTokens.headerGap) {
+        Addresses {
             AddressCard(says, "The text says")
             AddressCard(opens, "It opens")
         }
         ButtonPair(
             UiAction("Open anyway", onClick = onOpen),
             UiAction("Don't open", onClick = onDismiss),
-            Modifier.padding(SheetTokens.inset),
+            Modifier.underAddresses(),
         )
     }
 }
 
-/** The address cards, [top] under the sheet's header, which scroll while the sheet has no room for them. */
+/** The place of a sheet's buttons, in line with its address cards. */
+private fun Modifier.underAddresses(): Modifier =
+    sheetRowInset().padding(top = SheetTokens.gap, bottom = SheetTokens.inset)
+
+/** The address cards, which scroll while the sheet has no room for them. */
 @Composable
-private fun ColumnScope.Addresses(
-    top: Dp,
-    cards: @Composable () -> Unit,
-) {
+private fun ColumnScope.Addresses(cards: @Composable () -> Unit) {
     val scroll = rememberScrollState()
     Column(
         Modifier
             .weight(1f, fill = false)
-            .padding(top = top)
             .fadeEdges(scroll)
             .verticalScroll(scroll)
-            .sheetInset(),
-        verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
+            .sheetRowInset(),
+        verticalArrangement = Arrangement.spacedBy(LinkTokens.cardGap),
     ) { cards() }
 }
 
-/** [address] on a raised card, under its [label] when it needs one; screen readers read both as one item. */
+/** [address] on a card, under its [label] when it needs one; screen readers read both as one item. */
 @Composable
 private fun AddressCard(
     address: LinkAddress,
@@ -100,11 +99,9 @@ private fun AddressCard(
     Column(
         Modifier
             .fillMaxWidth()
-            .background(OtusColors.bgRegular, SmoothCornerShape(SheetTokens.rowRadius))
+            .background(OtusColors.bgLight, SmoothCornerShape(SheetTokens.rowRadius))
             .semantics(mergeDescendants = true) {}
-            .padding(horizontal = LinkTokens.cardInset)
-            .padding(top = if (label == null) LinkTokens.cardInset else LinkTokens.labelTop)
-            .padding(bottom = LinkTokens.cardInset),
+            .padding(LinkTokens.cardInset, LinkTokens.cardPadding),
         verticalArrangement = Arrangement.spacedBy(LinkTokens.labelGap),
     ) {
         if (label != null) {

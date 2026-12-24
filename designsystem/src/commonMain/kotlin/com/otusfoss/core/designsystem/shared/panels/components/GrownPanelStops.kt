@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.shared.panels.components
 
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.QuickViewTokens
 
@@ -19,13 +20,12 @@ public const val GROWN_LAST_STOP_FROM: Float = 1.5f
 /** Where the quick view starts to show, as the panel leaves its usual height. */
 private const val QUICK_FROM = 0.3f
 
-/** A quick view's height with [modules] picked: the modules, its last row, and the grab handle. */
-public fun quickViewHeight(modules: Int): Dp =
-    grownStopHeight(
-        QuickViewTokens.moduleGap +
-            (QuickViewTokens.moduleHeight + QuickViewTokens.moduleGap) * modules +
-            QuickViewTokens.jumpHeight,
-    )
+/** The height of a quick view with [modules] of these heights: the modules, the Jump to row, and the grab handle. */
+public fun quickViewHeight(modules: List<Dp> = emptyList()): Dp {
+    val gaps = QuickViewTokens.moduleGap * (modules.size - 1) + QuickViewTokens.jumpGap
+    val rows = if (modules.isEmpty()) 0.dp else modules.fold(gaps, Dp::plus)
+    return grownStopHeight(QuickViewTokens.topGap + rows + QuickViewTokens.jumpHeight)
+}
 
 /** A stop's height for [content] of a measured height, with the grab handle below it. */
 public fun grownStopHeight(content: Dp): Dp = content + PanelTokens.handleRoom

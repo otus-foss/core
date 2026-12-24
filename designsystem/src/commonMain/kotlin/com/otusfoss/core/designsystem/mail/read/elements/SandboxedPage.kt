@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
@@ -80,14 +81,15 @@ internal fun sandboxedHtml(
 
 /**
  * What a page holds besides its [sandboxedHtml] document: whether remote images become
- * [placeholders], the [quote], the [spacers], and the states of the [localImages] it shows from
- * the device.
+ * [placeholders], the [quote], the [spacers], the states of the [localImages] it shows from the
+ * device, and whether it lies [onCard], a raised card, instead of on the app's page.
  */
 internal class PageParts(
     val placeholders: Boolean = false,
     val quote: HtmlQuote? = null,
     val spacers: HtmlSpacers = HtmlSpacers(),
     val localImages: Map<String, LocalImageState>? = null,
+    val onCard: Boolean = false,
 )
 
 /**
@@ -118,7 +120,7 @@ internal fun sandboxedPage(
     val images = withDeclaredRatios(shown?.html ?: if (blocked) withImagePlaceholders(inert, key) else inert)
     val body = withBreaksInLongWords(images)
     val styles =
-        pageColors(html, quote, palette) +
+        pageColors(html, quote, palette, if (parts.onCard) palette.bgDark else palette.bgRegular) +
             (if (blocked) placeholderStyle(palette, key) else "") +
             (if (shown != null) localPlaceholderStyle(palette, key) else "")
     val sides = if (hasOwnLayout(html)) 0 to 0 else parts.spacers.right to parts.spacers.left
@@ -145,16 +147,18 @@ internal fun sandboxedPage(
 
 /**
  * The page colors of a document of [html] and its [quote], as [sandboxedHtml] describes: the
- * [palette]'s text and link colors, or the white page of a document with colors of its own.
+ * [palette]'s text and link colors, or the white page of a document with colors of its own. Under a
+ * dark theme such a page takes the color [behind] the view.
  */
 private fun pageColors(
     html: String,
     quote: HtmlQuote?,
     palette: OtusPalette,
+    behind: Color,
 ): String =
     if (hasOwnColors(html) || quote?.html?.let(::hasOwnColors) == true) {
         "body{color:#000;background:#fff}" +
-            if (palette.isLight) "" else cssRule("html,body", "background:${palette.bgRegular.css()}")
+            if (palette.isLight) "" else cssRule("html,body", "background:${behind.css()}")
     } else {
         val scheme = if (palette.isLight) "light" else "dark"
         ":root{color-scheme:$scheme}body{color:${palette.text1.css()}}a{color:${palette.accentLight.css()}}"

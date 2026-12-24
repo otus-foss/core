@@ -32,7 +32,7 @@ private val LINK =
     Regex("""\[([^\[\]\n]+)]\(((?:https?://|mailto:)[^\s()<>]+)\)|(https?://[^\s()<>]*[^\s()<>.,;:!?])""")
 
 /**
- * The [levels] a quote quotes, each whole under its pill and inside the one before it, one step
+ * The [levels] a quote quotes, each whole under its header and inside the one before it, one step
  * further in for every level. They fold and unfold with the quote around them, never on their own.
  */
 internal fun deeperQuotes(
@@ -46,7 +46,7 @@ internal fun deeperQuotes(
             "<div>${textHtml(level.text)}</div>$inner</div>"
     }
 
-/** How the deeper levels look: a start line like the quote's, and a gap under each pill. */
+/** How the deeper levels look: a start line like the quote's, and a gap under each header. */
 internal fun deeperStyle(
     palette: OtusPalette,
     className: (String) -> String,
@@ -56,16 +56,13 @@ internal fun deeperStyle(
             className("deeper"),
             "margin-top:${ReadTokens.quoteHeaderGap.css()}",
             "border-left:${ReadTokens.quoteBorder.css()} solid ${palette.bgLight.css()}",
-            "padding-left:${ReadTokens.quoteInset.css()}",
+            "padding-left:${(ReadTokens.deeperQuoteInset - ReadTokens.quoteBorder).css()}",
         ),
         cssRule(className("row"), "margin-bottom:${ReadTokens.quoteHeaderGap.css()}"),
     ).joinToString("")
 
 /** The date's chevron: hidden full date, pointing on while short and back once the full date shows. */
-internal fun dateToggleStyle(
-    palette: OtusPalette,
-    className: (String) -> String,
-): String {
+internal fun dateToggleStyle(className: (String) -> String): String {
     val open = "${className("when")}[open]"
     return listOf(
         cssRule(className("when"), "display:inline", "min-width:0"),
@@ -85,7 +82,7 @@ internal fun dateToggleStyle(
         cssRule(className("full"), "display:none"),
         cssRule("$open ${className("full")}", "display:inline"),
         cssRule("$open ${className("short")}", "display:none"),
-        cssRule(className("date-toggle"), "display:inline-block", "color:${palette.text3.css()}"),
+        cssRule(className("date-toggle"), "display:inline-block"),
         cssRule("$open ${className("date-toggle")}", "transform:rotate(180deg)"),
     ).joinToString("")
 }

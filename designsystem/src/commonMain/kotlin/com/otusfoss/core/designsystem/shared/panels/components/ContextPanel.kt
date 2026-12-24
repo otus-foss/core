@@ -32,11 +32,11 @@ import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.util.lerp
+import com.otusfoss.core.designsystem.shared.controls.elements.firstPillMiddle
 import com.otusfoss.core.designsystem.shared.pages.components.PageChrome
 import com.otusfoss.core.designsystem.shared.pages.components.pinnedChrome
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.shared.sidebar.components.sidebarOpenZone
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
@@ -133,11 +133,11 @@ private fun PanelRail(
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            PanelChipRail(Modifier.weight(1f), geometry, scroll) { scope.chips() }
+            val onPillLine = Modifier.alignBy { it.firstPillMiddle }
+            PanelChipRail(onPillLine.weight(1f), geometry, scroll) { scope.chips() }
             if (trailingAction != null) {
-                Box(Modifier.padding(end = PanelTokens.panelInset)) { scope.item(ActionKey, trailingAction) }
+                Box(onPillLine.padding(end = PanelTokens.panelInset)) { scope.item(ActionKey, trailingAction) }
             }
         }
     }
@@ -178,19 +178,20 @@ private class PanelMeasurePolicy(
         val fade = maxOf(collapseFade, growFade)
         val drop = lerp(PanelTokens.railDrop.toPx(), PanelTokens.collapsedDrop.toPx(), progress)
         val railHeight = rail?.height ?: 0
+        val railMiddle = rail?.firstPillMiddle ?: 0
         val closed = PanelTokens.collapsedDrop.toPx()
-        // Below, the edge runs along the rail's top; across, through its middle. Without a rail, a
+        // Below, the edge runs along the rail's top; across, through its first line. Without a rail, a
         // resting room brings its own space above the edge.
         val below =
             when {
-                placement != ChipPlacement.None -> maxOf(closed, drop - railHeight / 2f)
+                placement != ChipPlacement.None -> maxOf(closed, drop - railMiddle)
                 resting > 0f -> 0f
                 else -> closed
             }
         // The room's grab handle ends the grown panel, so the rail's share of the edge goes with the pills.
         val edge = header.height + room + lerp(below, drop, overlap()) * (1f - growFade)
         // Growing, the pills only fade where they are; rising and shrinking belong to the scroll collapse.
-        val railTop = header.height + resting + drop - railHeight / 2f - PanelTokens.pillRise.toPx() * collapseFade
+        val railTop = header.height + resting + drop - railMiddle - PanelTokens.pillRise.toPx() * collapseFade
         geometry.edge = edge
         geometry.railFade = fade
         val railPlaced = rail != null && fade < 1f
