@@ -1,7 +1,6 @@
 package com.otusfoss.core.accounts.presentation.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,13 +15,13 @@ import com.otusfoss.core.accounts.presentation.AccountsState
 import com.otusfoss.core.accounts.presentation.ConnectStatus
 import com.otusfoss.core.accounts.presentation.confirmHostMessage
 import com.otusfoss.core.accounts.presentation.message
-import com.otusfoss.core.designsystem.shared.controls.components.ButtonPair
 import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
-import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.controls.elements.wideButtonSize
 import com.otusfoss.core.designsystem.shared.input.elements.InputField
 import com.otusfoss.core.designsystem.shared.input.elements.InputKind
 import com.otusfoss.core.designsystem.shared.input.elements.InputNote
 import com.otusfoss.core.designsystem.shared.pages.components.PageNote
+import com.otusfoss.core.designsystem.shared.pages.elements.ProblemNote
 
 /**
  * Sign-in with each provider the build knows, then the server, username, and password fields of
@@ -40,18 +39,25 @@ public fun ConnectAccountFields(
     LaunchedEffect(status) {
         if (status is ConnectStatus.Connected) draft.clear()
     }
+    // What went wrong or needs trust was typed before, so it goes with the first change.
+    val typed = { change: () -> Unit ->
+        change()
+        if (state.status is ConnectStatus.Failed || state.status is ConnectStatus.ConfirmHost) state.cancelConnect()
+    }
     var found by remember { mutableStateOf<SignInProvider?>(null) }
     // The provider of a sign-in that went on without this screen may be known before the server was asked.
     val offered = listOfNotNull(found, state.provider).firstOrNull { it.isAt(draft, state) }
     state.providers.forEach { ProviderSignIn(it, state, service) }
     Column {
-        ServerInput(draft.server, { draft.server = it }, service, state::checkServer) { found = state.providerAt(it) }
+        ServerInput(draft.server, { typed { draft.server = it } }, service, state::checkServer) {
+            found = state.providerAt(it)
+        }
         FoldingPart(offered) { ProviderSignIn(it, state, service) }
     }
     InputField(
         "Username",
         draft.username,
-        { draft.username = it },
+        { typed { draft.username = it } },
         placeholder = "you@example.com",
         note =
             ConnectFailure.InvalidUsername
@@ -60,16 +66,17 @@ public fun ConnectAccountFields(
                 ?.let(::InputNote),
         kind = InputKind.Username,
     )
-    InputField(
-        "Password",
-        draft.password,
-        { draft.password = it },
-        kind = InputKind.Password,
-    )
     val isBesideItsButton = status is ConnectStatus.Failed && state.provider in state.providers + listOfNotNull(offered)
-    when {
-        status is ConnectStatus.ConfirmHost -> ConfirmHostPrompt(status.host, state)
-        !isBesideItsButton -> statusText(status, service)?.let { PageNote(it) }
+    val problem = (status as? ConnectStatus.Failed)?.takeUnless { isBesideItsButton }?.reason?.message(service)
+    Column {
+        InputField(
+            "Password",
+            draft.password,
+            { typed { draft.password = it } },
+            kind = InputKind.Password,
+        )
+        FoldingPart((status as? ConnectStatus.ConfirmHost)?.host) { PageNote(confirmHostMessage(it)) }
+        FoldingPart(problem) { ProblemNote(it) }
     }
 }
 
@@ -79,18 +86,26 @@ private fun SignInProvider.isAt(
     state: AccountsState,
 ): Boolean = sessionUrl == draft.sessionUrl && this !in state.providers
 
-/** The accent button that signs in with [draft], which waits until the draft is complete. */
+/**
+ * The accent button that signs in with [draft], which waits until the draft is complete. When the server
+ * hands the sign-in to another host, it asks to trust that host instead.
+ */
 @Composable
 public fun ConnectButton(
     draft: ConnectDraft,
     state: AccountsState,
     modifier: Modifier = Modifier,
 ) {
+    val untrusted = (state.status as? ConnectStatus.ConfirmHost)?.host
+    if (untrusted != null) {
+        ActionButton("Trust $untrusted", state::trustHost, modifier.wideButtonSize(), primary = true)
+        return
+    }
     val connecting = state.status == ConnectStatus.Connecting
     ActionButton(
         if (connecting && state.provider == null) "Connecting…" else "Connect",
         { draft.connect(state) },
-        modifier.fillMaxWidth(),
+        modifier.wideButtonSize(),
         primary = true,
         enabled = draft.ready && !connecting,
     )
@@ -106,23 +121,3 @@ public fun ConnectAccountForm(
     ConnectAccountFields(draft, state, service)
     ConnectButton(draft, state)
 }
-
-@Composable
-private fun ConfirmHostPrompt(
-    host: String,
-    state: AccountsState,
-) {
-    PageNote(confirmHostMessage(host))
-    ButtonPair(UiAction("Cancel", onClick = state::cancelConnect), UiAction("Trust $host", onClick = state::trustHost))
-}
-
-private fun statusText(
-    status: ConnectStatus,
-    service: AccountService,
-): String? =
-    when (status) {
-        ConnectStatus.Idle, ConnectStatus.WaitingForBrowser, ConnectStatus.Connecting -> null
-        is ConnectStatus.Connected -> "Connected ${status.name}."
-        is ConnectStatus.Failed -> status.reason.message(service)
-        is ConnectStatus.ConfirmHost -> confirmHostMessage(status.host)
-    }

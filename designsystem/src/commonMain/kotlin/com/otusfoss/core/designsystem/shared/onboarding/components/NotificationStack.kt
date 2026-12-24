@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.shared.onboarding.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
@@ -35,7 +33,6 @@ import com.otusfoss.core.designsystem.theme.motion.Motion
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.onboarding.OnboardingTokens
@@ -75,9 +72,6 @@ public fun NotificationStack(
         modifier
             .fillMaxWidth()
             .clearAndSetSemantics {}
-            .clip(shape)
-            .background(OtusColors.bgDark)
-            .strokeBorder(Sizes.borderWidth, OtusColors.strokeBgDark, shape)
             .padding(horizontal = OnboardingTokens.stackPadding, vertical = OnboardingTokens.stackRoom)
             // The cards behind hang out below the front one, and the stack is centered as a whole.
             .padding(bottom = OnboardingTokens.stackStep * CARDS_BEHIND),
@@ -148,8 +142,8 @@ private fun NotificationCard(
 }
 
 /**
- * Places a card by its [depth]: above the panel's top edge while it drops in, then narrower and lower
- * the further back it is, and gone past the last one that shows.
+ * Places a card by its [depth]: fading in from above while it drops in, then narrower and lower the
+ * further back it is, and gone past the last one that shows.
  */
 private fun Modifier.atDepth(depth: () -> Float): Modifier =
     layout { measurable, constraints ->
@@ -157,12 +151,12 @@ private fun Modifier.atDepth(depth: () -> Float): Modifier =
         layout(card.width, card.height) {
             card.placeWithLayer(0, 0, zIndex = -depth()) {
                 val back = depth().coerceAtLeast(0f)
-                val drop = depth().coerceAtMost(0f) * (size.height + OnboardingTokens.stackRoom.toPx())
-                translationY = drop + back * OnboardingTokens.stackStep.toPx()
+                val coming = depth().coerceAtMost(0f)
+                translationY = coming * OnboardingTokens.stackRoom.toPx() + back * OnboardingTokens.stackStep.toPx()
                 transformOrigin = TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = 1f)
                 scaleX = 1f - 2 * back * OnboardingTokens.stackInset.toPx() / size.width
                 scaleY = scaleX
-                alpha = (CARDS_BEHIND + 1 - back).coerceIn(0f, 1f)
+                alpha = if (coming < 0f) 1f + coming else (CARDS_BEHIND + 1 - back).coerceIn(0f, 1f)
             }
         }
     }
@@ -175,6 +169,6 @@ private fun Modifier.cardFill(
     drawBehind {
         val card = shape.createOutline(size, layoutDirection, this)
         val fade = OnboardingTokens.STACK_FADE * depth().coerceIn(0f, CARDS_BEHIND.toFloat()) / CARDS_BEHIND
-        drawOutline(card, lerp(OtusColors.bgLight, OtusColors.bgDark, fade))
-        drawOutline(card, OtusColors.bgDark, style = Stroke(Sizes.borderWidth.toPx()))
+        drawOutline(card, lerp(OtusColors.bgLight, OtusColors.bgRegular, fade))
+        drawOutline(card, OtusColors.bgRegular, style = Stroke(Sizes.borderWidth.toPx()))
     }
