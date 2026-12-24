@@ -25,9 +25,9 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
-import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.shared.controls.elements.DotLabel
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
+import com.otusfoss.core.designsystem.shared.controls.elements.RowChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -98,14 +98,7 @@ public fun SheetRow(
                 last?.invoke()
             }
         }
-        if (opens) {
-            RowSymbol(
-                Res.drawable.symbol_chevron_right,
-                OtusColors.text2,
-                SettingTokens.chevronSize,
-                mirrored = true,
-            )
-        }
+        if (opens) RowChevron()
     }
 }
 
@@ -192,9 +185,8 @@ private fun RowSymbol(
     icon: DrawableResource,
     color: Color,
     size: Dp,
-    mirrored: Boolean = false,
 ) {
-    CompositionLocalProvider(LocalContentColor provides color) { Symbol(icon, mirrorInRtl = mirrored, size = size) }
+    CompositionLocalProvider(LocalContentColor provides color) { Symbol(icon, size = size) }
 }
 
 /**
