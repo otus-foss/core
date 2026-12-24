@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.windowBitmap
 import com.otusfoss.core.designsystem.shared.controls.elements.Chip
-import com.otusfoss.core.designsystem.shared.controls.elements.pillMiddle
 import com.otusfoss.core.designsystem.shared.panels.components.ChipPlacement
 import com.otusfoss.core.designsystem.shared.panels.components.ContextPanel
 import com.otusfoss.core.designsystem.theme.OtusTheme
@@ -154,14 +153,11 @@ class ContextPanelMotionTest {
                             transition(expanded.value) { mode ->
                                 // Reuse the item key to check that disposing one group preserves the other.
                                 item("filter") {
-                                    // The rail keeps its place, as the box answers for the middle of its pill.
-                                    Box(Modifier.pillMiddle()) {
-                                        Chip(
-                                            if (mode) "People" else "Unread",
-                                            { taps++ },
-                                            Modifier.offset(y = chipOffset),
-                                        )
-                                    }
+                                    Chip(
+                                        if (mode) "People" else "Unread",
+                                        { taps++ },
+                                        Modifier.offset(y = chipOffset),
+                                    )
                                 }
                             }
                         },
