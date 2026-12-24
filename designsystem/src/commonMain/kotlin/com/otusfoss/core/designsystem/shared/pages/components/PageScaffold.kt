@@ -25,6 +25,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.zIndex
 import androidx.navigationevent.NavigationEventInfo
@@ -39,6 +40,7 @@ import com.otusfoss.core.designsystem.shared.panels.components.rememberSearchExp
 import com.otusfoss.core.designsystem.shared.panels.elements.PanelNavigation
 import com.otusfoss.core.designsystem.shared.panels.elements.PanelTitle
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -83,7 +85,10 @@ private class PageHeader(
     val chips: (@Composable ContextPanelScope.() -> Unit)?,
     val search: PageSearch?,
     val action: (@Composable () -> Unit)? = null,
-)
+) {
+    /** The body starts a gutter under the visible chips. Without them, its first row brings most of that room. */
+    val contentTop: Dp = if (chips != null) PageTokens.contentInset - Sizes.chipOverhang else PageTokens.rowGap
+}
 
 @Composable
 private fun PageLayout(
@@ -125,10 +130,7 @@ private fun PageLayout(
                             .fillMaxWidth()
                             .then(if (scrolls) Modifier else Modifier.weight(1f))
                             .pageSideInset()
-                            .padding(
-                                top = if (header.chips == null) PageTokens.rowGap else PageTokens.contentInset,
-                                bottom = PageTokens.contentInset,
-                            ),
+                            .padding(top = header.contentTop, bottom = PageTokens.contentInset),
                         verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
                         content = content,
                     )

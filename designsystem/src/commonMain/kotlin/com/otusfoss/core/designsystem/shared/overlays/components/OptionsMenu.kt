@@ -70,8 +70,7 @@ public fun OptionsMenu(
 }
 
 /**
- * The rows of [items], as an [OptionsMenu] shows them, for any surface that lists options, such
- * as an [ExpandingBarGroup][com.otusfoss.core.designsystem.shared.actionbar.components.ExpandingBarGroup].
+ * The rows of [items], as an [OptionsMenu] shows them, for any surface that lists options.
  * An action runs [onDone] before its own click, to close what holds it.
  */
 @Composable

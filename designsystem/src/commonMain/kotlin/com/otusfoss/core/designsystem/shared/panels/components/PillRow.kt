@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.controls.elements.drawEdgeFade
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
@@ -22,17 +23,19 @@ import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 
 /**
  * Pills in one row that scrolls sideways, fading at an edge with more pills past it, as the control
- * panel's rail does, with a [trailing] button that stays at the end, such as a filter button.
+ * panel's rail does, with a [trailing] button that stays at the end, such as a filter button. The
+ * first pill and the button's circle sit [inset] from the row's sides.
  */
 @Composable
 public fun PillRow(
     modifier: Modifier = Modifier,
+    inset: Dp = PanelTokens.railInset,
     trailing: (@Composable () -> Unit)? = null,
     pills: @Composable RowScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
     Row(
-        modifier.fillMaxWidth().padding(end = PanelTokens.panelInset),
+        modifier.fillMaxWidth().padding(end = inset - touchOverhang),
         horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -40,7 +43,7 @@ public fun PillRow(
             Row(
                 Modifier
                     .horizontalScroll(scroll, overscrollEffect = null)
-                    .padding(start = PanelTokens.railInset),
+                    .padding(start = inset),
                 horizontalArrangement = Arrangement.spacedBy(PanelTokens.pillGap),
                 verticalAlignment = Alignment.CenterVertically,
                 content = pills,
@@ -49,6 +52,9 @@ public fun PillRow(
         trailing?.invoke()
     }
 }
+
+/** How far a round button's touch target reaches past its circle. */
+private val touchOverhang = (Sizes.touchTarget - Sizes.chipHeight) / 2
 
 /** Fades the content at an edge [scroll] has more past, as the control panel's rail does. */
 internal fun Modifier.scrollFade(scroll: ScrollState): Modifier =
