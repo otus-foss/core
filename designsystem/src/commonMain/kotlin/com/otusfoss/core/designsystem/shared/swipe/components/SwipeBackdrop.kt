@@ -1,56 +1,60 @@
 package com.otusfoss.core.designsystem.shared.swipe.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.util.lerp
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.theme.OnAccent
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.Motion
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.rows.SwipeTokens
-import kotlin.math.abs
 
 /**
  * The accent band behind a swiped row, edge to edge at the row's height, which the row slides off.
- * The action's icon and label sit [edgeInset] in from the band's edge, where the row's card begins.
- * The icon grows and slides in until the drag [distance] reaches the threshold. A release that
- * commits brightens the band by [flash]. [onMeasured] reports the width the label needs.
+ * Its icon sits [edgeInset] in from the band's edge, where the row's content begins. Once [armed],
+ * so when a release would act, the icon grows and the action's word opens beside it. A release
+ * that commits brightens the band by [flash].
  */
 @Composable
 internal fun SwipeBackdrop(
     action: SwipeAction,
-    distance: Float,
+    armed: Boolean,
     fromStart: Boolean,
     flash: Float,
     edgeInset: PaddingValues,
     modifier: Modifier,
-    onMeasured: (Float) -> Unit,
 ) {
-    val density = LocalDensity.current
-    val fromLeft = revealFromLeft(fromStart, LocalLayoutDirection.current == LayoutDirection.Ltr)
-    val progress = swipeProgress(distance, with(density) { SwipeTokens.threshold.toPx() })
-    val scale = SwipeTokens.ICON_START_SCALE + progress * (1f - SwipeTokens.ICON_START_SCALE)
-    val shift = with(density) { SwipeTokens.iconEntry.toPx() } * (1f - progress) * if (fromLeft) -1f else 1f
+    val left = fromStart == (LocalLayoutDirection.current == LayoutDirection.Ltr)
+    val growth by animateFloatAsState(if (armed) 1f else 0f, motionTween(MotionSpeed.Quick), label = "Swipe icon")
     Box(
         modifier
             .background(OtusColors.accentDark)
@@ -59,26 +63,44 @@ internal fun SwipeBackdrop(
         Row(
             Modifier
                 .align(if (fromStart) Alignment.CenterStart else Alignment.CenterEnd)
-                .fillMaxHeight()
-                // Outside the measurement, so the row still stops just past the label.
                 .padding(edgeInset)
-                .onSizeChanged { onMeasured(it.width.toFloat()) }
-                .padding(horizontal = SwipeTokens.inset),
-            horizontalArrangement = Arrangement.spacedBy(SwipeTokens.gap),
+                .padding(horizontal = lerp(SwipeTokens.iconInset, SwipeTokens.inset, growth)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (!fromStart) Text(action.action.label, color = OtusColors.onAccent, maxLines = 1)
+            SwipeWord(action.action.label, armed, if (fromStart) Alignment.Start else Alignment.End)
             Box(
                 Modifier.graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    translationX = shift
+                    scaleX = lerp(SwipeTokens.ICON_START_SCALE, 1f, growth)
+                    scaleY = scaleX
+                    transformOrigin = TransformOrigin(if (left) 0f else 1f, CENTER)
                 },
             ) { OnAccent { Symbol(action.symbol) } }
-            if (fromStart) Text(action.action.label, color = OtusColors.onAccent, maxLines = 1)
         }
     }
 }
+
+/** What a release will do, which opens from its [edge] side while [shown]. */
+@Composable
+private fun RowScope.SwipeWord(
+    label: String,
+    shown: Boolean,
+    edge: Alignment.Horizontal,
+) = AnimatedVisibility(
+    shown,
+    enter = expandHorizontally(motionTween(MotionSpeed.Quick), edge) + fadeIn(motionTween(MotionSpeed.Quick)),
+    exit = shrinkHorizontally(motionTween(MotionSpeed.Quick), edge) + fadeOut(motionTween(MotionSpeed.Quick)),
+) {
+    Text(
+        label,
+        Modifier.padding(end = SwipeTokens.gap),
+        color = OtusColors.onAccent,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        softWrap = false,
+    )
+}
+
+private const val CENTER = 0.5f
 
 /**
  * Settles a release by distance alone. Past [threshold], [commit] takes over the row and moves it
@@ -141,20 +163,3 @@ internal fun swipeTarget(
         offset <= -threshold && anchors.hasPositionFor(SwipeAnchor.EndToStart) -> SwipeAnchor.EndToStart
         else -> SwipeAnchor.Settled
     }
-
-/** Whether a side's action is revealed from the physical left edge. */
-internal fun revealFromLeft(
-    fromStart: Boolean,
-    isLtr: Boolean,
-): Boolean = fromStart == isLtr
-
-internal fun swipeProgress(
-    offset: Float,
-    distance: Float,
-): Float = (abs(offset) / distance).coerceIn(0f, 1f)
-
-/** The row's own offset, which stops at [maxDistance] while the drag continues. */
-internal fun boundedRevealOffset(
-    offset: Float,
-    maxDistance: Float,
-): Float = offset.coerceIn(-maxDistance, maxDistance)
