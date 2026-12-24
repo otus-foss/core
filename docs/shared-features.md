@@ -146,6 +146,10 @@ A failed sign-in says why under its button, which then tries again. The password
 time. Without `ProviderSignIns` the form has a server and a password only, as in an app without a
 browser. The rules are in [decision 0024](decisions/0024-provider-sign-in.md).
 
+Signing in again as the same user on the same server replaces that login. A server may give no username
+after a sign-in in the browser. The login then shows the account's name, and `JmapLogin.accountId` tells
+two people with the same account name apart.
+
 HTTPS discovery, HTTP Basic authentication, explicit consent for a redirect, API endpoint, or
 blob endpoint on another host, credential redaction, and app-private protected storage retain the existing Mail behavior.
 The accounts page hides the form behind "Connect an account". The button opens the design system's

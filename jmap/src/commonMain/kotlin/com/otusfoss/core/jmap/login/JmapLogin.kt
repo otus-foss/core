@@ -19,6 +19,11 @@ public data class JmapLogin(
     /** Other origins the user approved to receive these credentials. */
     val trustedOrigins: Set<String> = emptySet(),
     val method: AuthMethod = AuthMethod.Basic,
+    /**
+     * The JMAP account that tells this login from others where the server gives no username, so
+     * [username] is only the account's display name, which two people can share. Null otherwise.
+     */
+    val accountId: String? = null,
 ) {
     public fun auth(secret: String): JmapAuth =
         when (method) {
