@@ -36,6 +36,8 @@ import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
+import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -85,7 +87,9 @@ class FormRowTest {
     @Test
     fun theValueLinesUpBesideTheLabelColumn() {
         compose.setContent { OtusTheme { DateRow() } }
-        compose.onNodeWithText("Monday").assertLeftPositionInRootIsEqualTo(88.dp)
+        compose.onNodeWithText("Monday").assertLeftPositionInRootIsEqualTo(
+            PageTokens.textInset + FormTokens.labelWidth + FormTokens.labelGap,
+        )
     }
 
     @Test
@@ -94,7 +98,7 @@ class FormRowTest {
             val density = LocalDensity.current.density
             CompositionLocalProvider(LocalDensity provides Density(density, 2f)) { OtusTheme { DateRow() } }
         }
-        compose.onNodeWithText("Monday").assertLeftPositionInRootIsEqualTo(4.dp)
+        compose.onNodeWithText("Monday").assertLeftPositionInRootIsEqualTo(PageTokens.textInset)
     }
 
     @Test

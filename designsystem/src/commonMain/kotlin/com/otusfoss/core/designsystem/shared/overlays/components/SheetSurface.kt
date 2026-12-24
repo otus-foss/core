@@ -83,6 +83,7 @@ internal fun SheetSurface(
     LaunchedEffect(Unit) { position.show(MotionCurve.Enter) }
     // Back closes the open page first, then the sheet.
     Dialog({ pages.closeTop?.invoke() ?: close() }, properties = sheetDialogProperties()) {
+        UndimmedWindow()
         CompositionLocalProvider(
             LocalDensity provides density,
             LocalMenuDim provides null,

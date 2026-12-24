@@ -12,8 +12,9 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
  * How a [FormRow] is laid out: at least [minHeight] tall, [inset] from both sides, with a label
  * column at least [labelWidth] wide and [labelGap] between it and the value. With
  * [followsTextSize] the column grows with the font scale, so values stay aligned, and at large
- * text the value goes below its label. Change a preset with `copy`, such as `labelWidth = 0.dp`
- * for a row whose label takes only its own width.
+ * text the value goes below its label. A [quietLabel] is `text3`, which reads only on the page
+ * itself. Change a preset with `copy`, such as `labelWidth = 0.dp` for a row whose label takes only
+ * its own width.
  */
 @Immutable
 public data class FormRowStyle(
@@ -23,6 +24,7 @@ public data class FormRowStyle(
     public val inset: Dp,
     public val followsTextSize: Boolean,
     public val labelSize: TextUnit = TypeScale.label,
+    public val quietLabel: Boolean = false,
 ) {
     public companion object {
         /** The header lines of a message being written. */
@@ -41,8 +43,9 @@ public data class FormRowStyle(
                 minHeight = FormTokens.rowHeight,
                 labelWidth = FormTokens.labelWidth,
                 labelGap = FormTokens.labelGap,
-                inset = FormTokens.inset,
+                inset = PageTokens.textInset,
                 followsTextSize = true,
+                quietLabel = true,
             )
 
         /** A line of a gray card to type into, such as the From and To of a filter panel. */

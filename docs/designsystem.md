@@ -413,11 +413,11 @@ The parts the Calendar screens are built from; see
   `swatch` as a dot. A calendar's color is a `FolderColor`; draw bars and dots in
   its `mark`, which is `text2` for `Default`.
 - **Repeat.** `WeekdayPicker` picks the days of a weekly repeat, in the order of the week start,
-  and keeps the event's own day.
+  and keeps the event's own day. The picked days are filled with the accent.
 - **Forms.** `FormRow`, `FormField`, `FormSwitchRow`, and `RecipientLine` take a `FormRowStyle`:
-  `Compact` for a message's header lines, `Regular` for a form such as an event's. A line that
-  opens and closes is a row inside `Collapsible`. A value that opens a picker is a `ValueButton`
-  with a description. `DetailRows(density = RowDensity.Regular)` leaves room for such buttons.
+  `Compact` for a message's header lines, `Regular` for a form such as an event's, with quieter
+  labels. A line that opens and closes is a row inside `Collapsible`. A value that opens a picker is
+  a `ValueButton` with a description. `DetailRows(density = RowDensity.Regular)` leaves room for such buttons.
 - **Sidebar.** `SidebarEntry` is a destination, with a `CountBadge` at its end when something in it
   waits for the user. `SidebarCalendarEntry` shows or hides a calendar, and `SidebarCaption` names the
   account above its calendars. A `ChoiceSheet` picks the account, each option with its `avatars`.
