@@ -1,0 +1,1 @@
+- Design system: `PageNotice`, an icon and a text across a page, such as "You're offline".

@@ -426,6 +426,8 @@ The parts the Calendar screens are built from; see
   `Compact` for a message's header lines, `Regular` for a form such as an event's, with quieter
   labels. A line that opens and closes is a row inside `Collapsible`. A value that opens a picker is
   a `ValueButton` with a description. `DetailRows(density = RowDensity.Regular)` leaves room for such buttons.
+- **Under the panel.** `PageNotice` says in place why something isn't as it should be, such as a draft that
+  waits for the connection. Open and close its room with `CollapsibleValue`.
 - **Above the bar.** `BarNotice` says what keeps the main action from running, with one way past it.
   `BarSummary` sums up what the action takes along and opens all of it. Show one of them at a time.
 - **Sidebar.** `SidebarEntry` is a destination, with a `CountBadge` at its end when something in it
