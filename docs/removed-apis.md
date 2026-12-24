@@ -2,13 +2,15 @@
 
 Public APIs that no code in Mail or Calendar called, outside their own tests, were removed on
 2026-11-06 and 2026-11-07 (decision 3 of the untangle refactor), on 2026-11-29,
-2026-12-22, and 2026-12-23. Each entry names the last commit that has it, on `origin/main` of core unless the entry names another branch. To bring one back, restore its files from that commit with
+2026-12-22, 2026-12-23, and 2026-12-24. Each entry names the last commit that has it, on `origin/main` of core unless the entry names another branch. To bring one back, restore its files from that commit with
 `git checkout 2b8a290b -- <path>` and its tests with them.
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `ContactValueRow` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | A line of a contact's page with the field's icon before it; a `SettingRow` with a `ValueButton` shows the same line. |
+| `FilterPanel`, `FilterPanelTitle`, `FilterPanelFooter`, `FilterResetAction` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | The filter sheet of Contacts, with Reset and a button that showed the result; Contacts opens a `PanelSheet` out of its control panel, whose choices apply at once. |
 | `RecipientLine(collapsedAfter)` | `designsystem` | 2026-12-23 | `fb433303` on `v1-launch` | The first people of a long line and "+3 more"; `FoldedRecipients` names everyone a message goes to on one line instead. |
-| `ChipStyle`, `ChipLook` | `designsystem` | 2026-12-23 | `017136fe` on `v1-launch` | A chip's role and its fill; `Chip` takes the `ChipRole`, and finds its fill from what it lies on. |
+| `ChipStyle`, the first `ChipLook` | `designsystem` | 2026-12-23 | `017136fe` on `v1-launch` | A chip's role and its fill; `Chip` takes the `ChipRole`, and finds its fill from what it lies on. Today's `ChipLook` only says whether a selected chip takes the accent. |
 | `FilterRowCard`, `PeopleLine`, `RemovablePersonChip` | `designsystem` | 2026-12-23 | `017136fe` on `v1-launch` | An outlined card around filter rows, and its line of people with a button to add more; `FilterRows` and `FilterCard` replace the card, and `RecipientLine` in the `FormRowStyle.Card` style replaces the line. |
 | `LocalEntriesOnRaised` | `designsystem` | 2026-12-23 | `017136fe` on `v1-launch` | Whether a list lies on a raised panel; panels and sheets now say so themselves. |
 | `InviteFit` | `designsystem` | 2026-12-23 | `159badd4` on `v1-launch` | How an invitation fits into the day, with the color of the event it names; `InviteContent.fit` is now the text alone. |

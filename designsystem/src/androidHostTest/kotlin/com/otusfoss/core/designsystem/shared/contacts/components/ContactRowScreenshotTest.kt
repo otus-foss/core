@@ -64,6 +64,16 @@ class ContactRowScreenshotTest {
             }
         }
 
+    /** In a list to pick from, a check marks the people picked. */
+    @Test
+    fun picking() =
+        compose.screenshot("contact_rows_picking") {
+            Column(Modifier.width(344.dp)) {
+                ContactRow("Mira Chen", "mira@example.org", DemoPeople.mira.avatar, {}, picked = true)
+                ContactRow("Tomas Berg", "tomas@example.org", DemoPeople.tomas.avatar, {}, picked = false)
+            }
+        }
+
     /** Selecting: the selected entry fills with a check in place of its avatar. */
     @Test
     fun selecting() =

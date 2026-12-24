@@ -1,12 +1,12 @@
 package com.otusfoss.core.designsystem.shared.contacts.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -25,8 +25,6 @@ import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.ExpandingAvatar
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.ContactTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
@@ -44,7 +42,7 @@ public fun ContactHeader(
     onEdit: (() -> Unit)? = null,
 ) {
     Column(
-        modifier.fillMaxWidth().padding(vertical = PageTokens.rowGap),
+        modifier.fillMaxWidth().padding(top = ContactTokens.headerTop, bottom = ContactTokens.headerBottom),
         verticalArrangement = Arrangement.spacedBy(ContactTokens.headerGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -59,6 +57,7 @@ public fun ContactHeader(
     }
 }
 
+/** The [avatar] as one button, with a pen on a disc that the page's color cuts out of its edge. */
 @Composable
 private fun EditableAvatar(
     avatar: ChipAvatar,
@@ -71,13 +70,15 @@ private fun EditableAvatar(
         PersonAvatar(avatar, ContactTokens.headerAvatarSize)
         Box(
             Modifier
-                .size(ContactTokens.photoBadgeSize)
+                .offset(ContactTokens.penOverhangEnd, ContactTokens.penOverhangBottom)
                 .background(OtusColors.bgRegular, CircleShape)
-                .border(Sizes.borderWidth, OtusColors.strokeBgDark, CircleShape),
+                .padding(ContactTokens.penRing)
+                .size(ContactTokens.penSize)
+                .background(OtusColors.bgLight, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             CompositionLocalProvider(LocalContentColor provides OtusColors.text1) {
-                Symbol(Res.drawable.symbol_edit, size = ContactTokens.photoBadgeIconSize)
+                Symbol(Res.drawable.symbol_edit, size = ContactTokens.penIconSize)
             }
         }
     }

@@ -217,6 +217,11 @@ parameter only when a caller needs it.
 - **Chips.** `Chip` is the one selectable chip. It has no outline: it is filled one step up from what it
   lies on, and with the accent while it is selected. `ChipRole` sets how it toggles; a `ChipLabel` can
   carry a prefix and a detail after a divider line. A `Symbol` inside takes the chip's icon size.
+  `ChipLook.Quiet` keeps the selection gray, for a panel that already has a button in the accent.
+- **Captions.** `RowCaption` names a few rows inside a page or a sheet, and `ListCaption` a letter or a day in a
+  long list. `SectionCaption` names a section of cards or settings.
+- **Loading and empty lists.** `LoadingRows` holds the place of rows that are on their way. `EmptyState` says
+  why a list has none, with at most one button.
 - **Filters.** `FilterSection` puts chips under a small label, and `FilterGroup` one wide control, such as a
   `SegmentedToggle` or a `FilterCard` with lines to type into. `FilterRows` stacks the `FilterValueRow`s that
   open a page.

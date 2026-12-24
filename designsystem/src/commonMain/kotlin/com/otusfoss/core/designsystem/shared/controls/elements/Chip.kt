@@ -51,7 +51,7 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * A compact pill inside a non-overlapping, minimum 48 dp touch target, filled one step up from what it
  * lies on and with the accent while [selected]. [role] sets how it toggles and reads to screen
- * readers; a [ChipRole.Button] ignores [selected].
+ * readers; a [ChipRole.Button] ignores [selected]. [look] can keep the selection gray.
  *
  * A null [label] shows only [leading]; give the chip a content description through [modifier].
  */
@@ -63,9 +63,10 @@ public fun Chip(
     selected: Boolean = false,
     enabled: Boolean = true,
     role: ChipRole = ChipRole.Checkbox,
+    look: ChipLook = ChipLook.Accent,
     leading: (@Composable () -> Unit)? = null,
 ) {
-    Chip(ChipLabel(label), onClick, modifier, selected, enabled, role, leading)
+    Chip(ChipLabel(label), onClick, modifier, selected, enabled, role, look, leading)
 }
 
 /** A [Chip] whose [label] may have a quieter prefix or a detail after a divider line. */
@@ -77,6 +78,7 @@ public fun Chip(
     selected: Boolean = false,
     enabled: Boolean = true,
     role: ChipRole = ChipRole.Checkbox,
+    look: ChipLook = ChipLook.Accent,
     leading: (@Composable () -> Unit)? = null,
 ) {
     ChipFrame(
@@ -85,6 +87,7 @@ public fun Chip(
         selected = selected.takeUnless { role == ChipRole.Button },
         enabled = enabled,
         role = role,
+        look = look,
         layout = if (leading == null) ChipLayout(start = ControlTokens.chipEnd) else ChipLayout(),
     ) {
         leading?.invoke()
@@ -102,7 +105,7 @@ private fun Modifier.spokenAs(label: ChipLabel): Modifier =
 
 /**
  * The pill and its 48 dp touch target, shared by [Chip], [IconPill], and the other pills. It is filled
- * one step up from what it lies on, or with [fill], and eases to the accent while [selected]. [layout]
+ * one step up from what it lies on, or with [fill], and eases to its [look]'s color while [selected]. [layout]
  * sets how wide the pill is and where its content starts. A chip with a [selected] state toggles as
  * [role] says; one without, a null, is a button.
  */
@@ -114,16 +117,16 @@ internal fun ChipFrame(
     enabled: Boolean,
     role: ChipRole = ChipRole.Checkbox,
     fill: Color? = null,
+    look: ChipLook = ChipLook.Accent,
     layout: ChipLayout = ChipLayout(),
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactions = remember { MutableInteractionSource() }
     val on = selected == true
     val turned by animateFloatAsState(if (on) 1f else 0f, motionTween(MotionSpeed.Fast), label = "Chip")
-    val colors = controlColors()
     val light = controlIsLight
-    val rest = fill ?: colors.fill
-    val edge = fill ?: colors.edge ?: rest
+    val quiet = look == ChipLook.Quiet
+    val fills = chipFills(look, fill)
     val resting = if (enabled) OtusColors.text1 else OtusColors.text3
     Box(
         modifier
@@ -136,22 +139,56 @@ internal fun ChipFrame(
                 .fillModifier()
                 .reportControlVisualBounds()
                 .controlPressFeedback(interactions)
-                .background(lerp(rest, OtusColors.accentDark, turned), CircleShape)
-                .strokeBorder(Sizes.borderWidth, lerp(edge, OtusColors.accentDark, turned), CircleShape)
+                .background(lerp(fills.rest, fills.selected, turned), CircleShape)
+                .strokeBorder(Sizes.borderWidth, lerp(fills.edge, fills.selected, turned), CircleShape)
                 .clip(CircleShape)
                 .then(layout.contentModifier()),
             horizontalArrangement = layout.arrangement(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(
-                LocalContentColor provides lerp(resting, OtusColors.onAccent, turned),
+                LocalContentColor provides if (quiet) resting else lerp(resting, OtusColors.onAccent, turned),
                 LocalContentAlpha provides 1f,
                 LocalOnSelectedFill provides (on || (fill == null && light)),
-                LocalOnAccent provides on,
+                LocalOnAccent provides (on && !quiet),
                 LocalSymbolSize provides ControlTokens.chipIconSize,
             ) { content() }
         }
     }
+}
+
+/** What fills and outlines a chip at rest, and what it eases to while selected. */
+private class ChipFills(
+    val rest: Color,
+    val edge: Color,
+    val selected: Color,
+)
+
+@Composable
+private fun chipFills(
+    look: ChipLook,
+    fill: Color?,
+): ChipFills {
+    val control = controlColors()
+    val rest = fill ?: control.fill
+    val gray = OtusColors.selectedFill
+    return when {
+        look == ChipLook.Accent -> ChipFills(rest, fill ?: control.edge ?: rest, OtusColors.accentDark)
+
+        // On a surface every other chip has this gray, so a quiet one at rest has no fill to stand apart from it.
+        controlIsLight -> gray.copy(alpha = 0f).let { ChipFills(it, it, gray) }
+
+        else -> ChipFills(rest, control.edge ?: rest, gray)
+    }
+}
+
+/** The color of a selected [Chip]. */
+public enum class ChipLook {
+    /** The accent, for what narrows a list or goes into an answer. */
+    Accent,
+
+    /** The gray of a selected row, for which part of the app shows, such as an address book. */
+    Quiet,
 }
 
 @Composable
