@@ -5,7 +5,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Text
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.shapes.controlSurface
@@ -41,7 +42,7 @@ public fun RowButton(
             .clickable(interactions, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        FadingText(
             label,
             Modifier
                 .controlPressFeedback(interactions, shape)
@@ -52,7 +53,7 @@ public fun RowButton(
                 ),
             fontSize = TypeScale.label,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
+            style = LocalTextStyle.current,
         )
     }
 }

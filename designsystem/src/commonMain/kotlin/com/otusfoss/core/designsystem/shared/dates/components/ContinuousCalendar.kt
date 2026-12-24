@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.Text
@@ -23,8 +23,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
+import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
+import com.otusfoss.core.designsystem.theme.typography.TypeScale
+import com.otusfoss.core.designsystem.theme.typography.wholeLineStyle
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -73,8 +76,12 @@ internal fun ContinuousCalendar(
 private fun CalendarWeekdays() {
     Row(Modifier.fillMaxWidth().semantics { contentDescription = "Calendar weekdays" }) {
         listOf("M", "T", "W", "T", "F", "S", "S").forEach { day ->
-            Box(Modifier.weight(1f).heightIn(min = Sizes.touchTarget), contentAlignment = Alignment.Center) {
-                Text(day, color = OtusColors.text2)
+            Box(Modifier.weight(1f).padding(vertical = Spacing.xs), contentAlignment = Alignment.Center) {
+                Text(
+                    day,
+                    color = OtusColors.text2,
+                    style = wholeLineStyle(TypeScale.detail, CalendarTokens.weekdayLine),
+                )
             }
         }
     }

@@ -6,11 +6,11 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.shared.controls.elements.Chip
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLabel
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipText
 import com.otusfoss.core.designsystem.shared.controls.elements.annotated
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderGlyph
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -44,7 +44,7 @@ public fun FolderStackChip(
                     FolderGlyph(it.color, icon = it.icon, size = Sizes.iconSize)
                 }
             }
-            Text(label.annotated(), style = panelTextStyle().copy(color = Color.Unspecified), maxLines = 1)
+            ChipText(label.annotated())
             if (more != null) {
                 Text(more, style = panelTextStyle(), color = OtusColors.onAccent, fontSize = TypeScale.label)
             }

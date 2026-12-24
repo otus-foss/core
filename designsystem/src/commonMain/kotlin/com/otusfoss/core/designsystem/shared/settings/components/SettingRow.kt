@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
@@ -189,7 +188,7 @@ private fun SettingRowLayout(
         CompositionLocalProvider(LocalContentColor provides content, LocalTextStyle provides style) {
             leading?.invoke()
             Column(Modifier.weight(1f)) {
-                SettingTitle(title, compact)
+                SettingTitle(title)
                 SettingDescription(description, fadesDescription)
             }
             // The row pads its content, so the control may only claim the height inside that padding.
@@ -262,10 +261,7 @@ private class RowTitle(
 )
 
 @Composable
-private fun SettingTitle(
-    title: RowTitle,
-    compact: Boolean,
-) {
+private fun SettingTitle(title: RowTitle) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             title.text,
@@ -275,8 +271,6 @@ private fun SettingTitle(
             fontSize = SettingTokens.titleSize,
             lineHeight = SettingTokens.titleLineHeight,
             fontWeight = if (title.bold) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = if (compact) 1 else Int.MAX_VALUE,
-            overflow = TextOverflow.Ellipsis,
         )
         // The button's touch target reaches into the row's padding rather than making it taller.
         if (title.info != null) InfoTip(title.info, Modifier.overlapHeight(Sizes.iconSize))

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -15,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.shared.controls.elements.ExpandChevron
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.SilentAvatarStack
@@ -24,7 +23,6 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ScopeSheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.FolderRowTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * Heads one account's part of a list, such as its folders: a small [avatar], the account's
@@ -53,7 +51,7 @@ public fun AccountGroupRow(
         horizontalArrangement = Arrangement.spacedBy(SheetTokens.gap),
     ) {
         SilentAvatarStack(listOf(avatar), ScopeSheetTokens.childAvatar)
-        Text(title, Modifier.weight(1f), style = panelTextStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        FadingText(title, Modifier.weight(1f))
         // The same two columns as a FolderSettingRow's settings icon and drag handle.
         TrailingIcons(first = action, last = { ExpandChevron(expanded) })
     }

@@ -4,13 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.LeadingSymbol
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.SmallAvatar
@@ -26,7 +27,7 @@ import org.jetbrains.compose.resources.DrawableResource
  * A [value], such as an address, a name, or a subject word, in an outlined box. An optional
  * [keyword] before it says what the value is, such as "From" or "Subject", and an optional
  * [avatar] shows the person or company it names, or an [icon] what kind of value it is. Long
- * values end in an ellipsis. It only shows the value; [ValuePicker] lets the user change it.
+ * values fade out. It only shows the value; [ValuePicker] lets the user change it.
  */
 @Composable
 internal fun ValueToken(
@@ -84,12 +85,11 @@ internal fun RowScope.ValueLabel(
     }
     if (avatar != null) SmallAvatar(avatar)
     if (icon != null) LeadingSymbol(icon, SummaryTokens.avatarSize, enabled)
-    Text(
+    FadingText(
         value,
         Modifier.weight(1f, fill = fill),
         fontSize = SettingTokens.titleSize,
         lineHeight = SettingTokens.titleLineHeight,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        style = LocalTextStyle.current,
     )
 }
