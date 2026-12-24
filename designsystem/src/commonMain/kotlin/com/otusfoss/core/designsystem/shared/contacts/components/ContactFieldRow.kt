@@ -224,7 +224,7 @@ private fun LabelButton(
                 Symbol(Res.drawable.symbol_unfold_more, size = Sizes.iconSize * 0.8f)
             }
         }
-        if (open) OptionsMenu(choices) { open = false }
+        OptionsMenu(choices, open) { open = false }
     }
 }
 
