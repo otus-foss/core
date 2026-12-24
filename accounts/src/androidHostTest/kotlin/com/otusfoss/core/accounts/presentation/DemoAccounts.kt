@@ -46,6 +46,11 @@ internal object DemoAccounts {
                 account: ConnectedAccount,
                 email: String,
             ) = ChipAvatar(email.take(1).uppercase(), 0)
+
+            override fun kind(
+                account: ConnectedAccount,
+                email: String,
+            ) = "Letters"
         }
 
     /**

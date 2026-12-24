@@ -1,0 +1,2 @@
+- Design system: a swiped row follows the finger all the way, and one that deletes slides out.
+- Design system: a list moves down with the finger while you pull to refresh, with one buzz where letting go refreshes.

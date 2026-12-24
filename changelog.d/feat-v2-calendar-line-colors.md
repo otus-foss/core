@@ -1,0 +1,1 @@
+- Design system: in a custom theme, the month pill follows the color for controls, as the search field does, and the hour lines follow the color for borders.

@@ -1,6 +1,7 @@
 package com.otusfoss.core.accounts.presentation.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,8 +18,7 @@ import com.otusfoss.core.designsystem.shared.rows.components.DockedCardButton
 import com.otusfoss.core.designsystem.shared.selection.components.PickMark
 import com.otusfoss.core.designsystem.shared.selection.components.PickRow
 import com.otusfoss.core.designsystem.shared.selection.components.PickStyle
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
-import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
+import com.otusfoss.core.designsystem.theme.tokens.onboarding.OnboardingTokens
 
 /**
  * Several accounts of [appName] to pick from, with a bar at [side] that connects the picked ones. All are
@@ -41,15 +41,16 @@ internal fun OfferedAccountsCard(
         side = side,
         primary = primary && canConnect,
     ) {
-        Column(Modifier.padding(vertical = Spacing.xs)) {
+        Column(Modifier.padding(vertical = OnboardingTokens.offerPadding)) {
             accounts.forEach { (account, person) ->
                 val isPicked = account.id !in left
                 PickRow(
                     person.name,
                     subtitle = null,
                     PickMark(isPicked, multiple = true, PickStyle.CheckCircle),
+                    modifier = Modifier.heightIn(min = OnboardingTokens.offerHeight),
                     onClick = { left = if (isPicked) left + account.id else left - account.id }.takeIf { enabled },
-                ) { PersonAvatar(person.avatar, AvatarTokens.menuSize) }
+                ) { PersonAvatar(person.avatar, OnboardingTokens.offerAvatar) }
             }
         }
     }

@@ -10,17 +10,30 @@ public object OnboardingTokens {
     public val segmentHeight: Dp = 4.dp
     public val segmentGap: Dp = 4.dp
     public val progressGap: Dp = 12.dp
+
+    /** Where the progress starts after the chevron, in line with the title of a page. */
+    public val progressStart: Dp = 44.dp
     public val owlHeight: Dp = 128.dp
-    public val heroInset: Dp = 24.dp
+    public val heroInset: Dp = 28.dp
     public val heroGap: Dp = 16.dp
-    public val heroTitleSize: TextUnit = 34.sp
-    public val heroTitleLineHeight: TextUnit = 40.sp
-    public val stepTitleSize: TextUnit = 28.sp
-    public val stepTitleLineHeight: TextUnit = 34.sp
+    public val heroBodyGap: Dp = 10.dp
+    public val titleSize: TextUnit = 28.sp
+    public val titleLineHeight: TextUnit = 34.sp
+
+    /** Above the title of a step, below the progress. */
+    public val titleTop: Dp = 16.dp
+
+    /** A line of the last step, which says what one step was answered with. */
+    public val answerHeight: Dp = 60.dp
+
+    /** An account another app offers: its row, its avatar, and the room above and below all of them. */
+    public val offerHeight: Dp = 60.dp
+    public val offerAvatar: Dp = 36.dp
+    public val offerPadding: Dp = 6.dp
     public val cardPadding: Dp = 16.dp
 
     /** The least height of a step at which its footer stays at the bottom while the rest scrolls. */
-    public val pinnedFooterFrom: Dp = 240.dp
+    public val pinnedFooterFrom: Dp = 320.dp
 
     /**
      * A preset's marks: the circle each icon sits in, its icon, the gap to its words, and the line
@@ -37,7 +50,7 @@ public object OnboardingTokens {
      * app icon on each card, and how far each card behind the front one sits in from its sides and
      * out below it.
      */
-    public val stackPadding: Dp = 24.dp
+    public val stackPadding: Dp = 20.dp
     public val stackRoom: Dp = 48.dp
     public val stackMaxWidth: Dp = 400.dp
     public val stackIcon: Dp = 40.dp
