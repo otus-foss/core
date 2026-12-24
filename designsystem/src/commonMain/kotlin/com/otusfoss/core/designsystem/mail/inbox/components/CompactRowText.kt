@@ -19,7 +19,7 @@ public data class CompactRowText(
     public val first: RowLine,
     /** Line 2, 14sp: text2 while unread, text3 once read. */
     public val second: RowLine,
-    /** The trailing date, 14sp, never cut: text1 while unread, text3 once read. */
+    /** The trailing date, 14sp, never cut: text1 while unread, text3 once read, unless [trailingLeads]. */
     public val trailing: String,
     /** Count pill text, or null for none. Never cut. */
     public val count: String? = null,
@@ -33,6 +33,8 @@ public data class CompactRowText(
     public val description: String = "",
     /** The row's state for screen readers, such as "Unread". */
     public val stateLabel: String = "",
+    /** The list is ordered by [trailing], such as by a coming date, so it draws in text1, also once read. */
+    public val trailingLeads: Boolean = false,
 )
 
 /** Where a [CompactRowText.count] pill sits. */

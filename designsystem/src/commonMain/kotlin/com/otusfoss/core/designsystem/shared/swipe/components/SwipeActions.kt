@@ -36,9 +36,9 @@ import com.otusfoss.core.designsystem.theme.motion.Motion
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.tokens.rows.SwipeTokens
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 /**
@@ -54,8 +54,9 @@ import kotlin.math.abs
  * A dismissing action leaves the row at its revealed width for the list to remove. A row that
  * stays returns to rest when [settledBy], such as the row's own data, changes, or after
  * [SwipeTokens.DISMISS_RESTORE_MILLIS] when nothing changes, such as an action that opens a sheet
- * the user cancels. Rows given one [group] slide together; see [SwipeGroup]. Accessibility
- * services offer both actions as custom actions.
+ * the user cancels. It returns even when its action took itself away, such as Archive on filed
+ * mail. Rows given one [group] slide together; see [SwipeGroup]. Accessibility services offer both
+ * actions as custom actions.
  */
 @Composable
 public fun SwipeActions(
@@ -70,16 +71,20 @@ public fun SwipeActions(
     val threshold = with(LocalDensity.current) { SwipeTokens.threshold.toPx() }
     val motionScale = LocalMotionScale.current
     var width by remember { mutableIntStateOf(0) }
-    val state = rememberSwipeState(width, startToEnd != null, endToStart != null)
-    val flash = remember { Animatable(0f) }
-    // Keeps the action a release ran on the backdrop while it runs, even if the row's actions change.
-    // No release runs another action until the row is back at rest.
+    // The swipe a release ran, until the row is back at rest. Meanwhile no release runs another one.
     var running by remember { mutableStateOf<RunningSwipe?>(null) }
+    val state =
+        rememberSwipeState(
+            width,
+            startToEnd = startToEnd != null || running?.side == SwipeAnchor.StartToEnd,
+            endToStart = endToStart != null || running?.side == SwipeAnchor.EndToStart,
+        )
+    val flash = remember { Animatable(0f) }
     val fling =
         rememberSwipeRelease(state, threshold, flash, startToEnd, endToStart, { running }) { running = it }
     LaunchedEffect(settledBy) {
-        snapshotFlow { running }.first { it == null }
-        if (state.settledValue != SwipeAnchor.Settled) state.returnToRest(motionScale)
+        snapshotFlow { running?.ran != false }.first { it }
+        if (state.requireOffset() != 0f) state.returnToRest(motionScale)
     }
     val revealWidths = remember { mutableStateMapOf<SwipeAnchor, Float>() }
     val currentStartToEnd by rememberUpdatedState(startToEnd)
@@ -124,8 +129,7 @@ public fun SwipeActions(
 
 /**
  * What releasing a drag past the threshold does: runs the side's action once, while none is
- * [running] and the row is at rest, so a row waiting at its anchor after a dismissing action only
- * goes back.
+ * [running], so a row waiting at its anchor after a dismissing action only goes back.
  */
 @Composable
 private fun rememberSwipeRelease(
@@ -144,21 +148,19 @@ private fun rememberSwipeRelease(
     return remember(state, threshold, motionScale) {
         thresholdFlingBehavior(state, threshold, motionScale) { side ->
             val action =
-                // A dismissed row waiting at its anchor is not at rest, so a release there only returns it.
                 side
                     .pick(currentStartToEnd, currentEndToStart)
-                    ?.takeIf { running() == null && state.settledValue == SwipeAnchor.Settled }
+                    ?.takeIf { running() == null }
                     ?: return@thresholdFlingBehavior false
             // Set before the launch, so a second release in the same frame cannot also commit.
-            onRunning(RunningSwipe(side, action))
-            scope.launch {
-                try {
+            val swipe = RunningSwipe(side, action)
+            onRunning(swipe)
+            scope
+                .launch {
                     runSwipe(state, side, action, flash, motionScale)
-                } finally {
-                    onRunning(null)
-                }
-                if (action.dismisses) state.returnUnlessRemoved(motionScale)
-            }
+                    swipe.ran = true
+                    if (action.dismisses) state.returnUnlessRemoved(motionScale)
+                }.invokeOnCompletion { onRunning(null) }
             true
         }
     }
@@ -190,11 +192,14 @@ private fun rememberSwipeState(
     return state
 }
 
-/** The action a release past the threshold is running, and the side it was revealed on. */
+/** The action a release past the threshold ran, and the side it was revealed on. */
 private class RunningSwipe(
     val side: SwipeAnchor,
     val action: SwipeAction,
-)
+) {
+    /** Whether its slides are done; the row may still wait at the anchor for its list to remove it. */
+    var ran by mutableStateOf(false)
+}
 
 /**
  * Runs [action] after a release toward [side]. The row slides to that side's anchor while the
@@ -225,11 +230,12 @@ internal suspend fun runSwipe(
 
 /**
  * Returns a dismissed row to rest if it is still composed and away from rest after
- * [SwipeTokens.DISMISS_RESTORE_MILLIS]. A removed row leaves composition, which cancels the wait.
+ * [SwipeTokens.DISMISS_RESTORE_MILLIS]. A removed row leaves composition, which cancels the wait,
+ * and one that returns earlier ends it.
  */
 internal suspend fun AnchoredDraggableState<SwipeAnchor>.returnUnlessRemoved(motionScale: Float) {
-    delay(SwipeTokens.DISMISS_RESTORE_MILLIS)
-    if (settledValue != SwipeAnchor.Settled) returnToRest(motionScale)
+    withTimeoutOrNull(SwipeTokens.DISMISS_RESTORE_MILLIS) { snapshotFlow { requireOffset() }.first { it == 0f } }
+    if (requireOffset() != 0f) returnToRest(motionScale)
 }
 
 /** Slides a row left at a dismissing action's anchor back to rest, ahead of any drag. */

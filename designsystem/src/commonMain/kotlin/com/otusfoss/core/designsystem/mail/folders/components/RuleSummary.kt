@@ -13,27 +13,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.LocalContentColor
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_filter_list
-import com.otusfoss.core.designsystem.shared.controls.elements.Cut
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
-import com.otusfoss.core.designsystem.shared.controls.elements.cut
-import com.otusfoss.core.designsystem.shared.controls.elements.fadeCut
 import com.otusfoss.core.designsystem.shared.rows.components.topHairline
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -212,24 +207,23 @@ private fun Word(
     )
 }
 
-/** A value in a small grey tag, fading at its right edge instead of ending in "…" when it is too long. */
+/** A value in a small grey tag, fading out at its end when it is too long. */
 @Composable
 private fun ValueTag(value: RuleChipValue) {
-    var cut by remember(value) { mutableStateOf<Cut?>(null) }
-    Text(
+    FadingText(
         value.annotated(),
         Modifier
             .clip(SmoothCornerShape(CornerTokens.small))
             .background(OtusColors.bgLight)
-            .padding(horizontal = RuleChipTokens.summaryTagPadding, vertical = RuleChipTokens.summaryTagPaddingVertical)
-            .fadeCut(cut),
-        color = OtusColors.text1,
-        fontSize = TypeScale.label,
-        lineHeight = RuleChipTokens.summaryTagLineHeight,
-        maxLines = 1,
-        softWrap = false,
-        overflow = TextOverflow.Clip,
-        onTextLayout = { cut = it.cut() },
+            .padding(
+                horizontal = RuleChipTokens.summaryTagPadding,
+                vertical = RuleChipTokens.summaryTagPaddingVertical,
+            ),
+        LocalTextStyle.current.merge(
+            color = OtusColors.text1,
+            fontSize = TypeScale.label,
+            lineHeight = RuleChipTokens.summaryTagLineHeight,
+        ),
     )
 }
 
