@@ -9,7 +9,6 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Constraints
 import com.otusfoss.core.designsystem.shared.controls.elements.firstPillMiddle
-import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 
 /** Gives a chip the rail's inner width, and tells the rail where the chip's first line of pills is. */
 internal data class RailFill(
@@ -34,7 +33,7 @@ internal class RailFillNode(
         measurable: Measurable,
         constraints: Constraints,
     ): MeasureResult {
-        val width = geometry.railWidth - PanelTokens.railInset.roundToPx() * 2
+        val width = geometry.railWidth
         val fitted = if (width > 0) constraints.copy(minWidth = width, maxWidth = width) else constraints
         val placeable = measurable.measure(fitted)
         geometry.firstLine = placeable.firstPillMiddle

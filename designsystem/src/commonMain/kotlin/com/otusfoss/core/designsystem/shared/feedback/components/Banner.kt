@@ -12,14 +12,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
-import com.otusfoss.core.designsystem.shared.controls.elements.StripButton
+import com.otusfoss.core.designsystem.shared.controls.elements.NeutralButton
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
-import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
-import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
+import com.otusfoss.core.designsystem.theme.tokens.feedback.BannerTokens
+import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
@@ -34,18 +34,18 @@ public fun Banner(
     modifier: Modifier = Modifier,
     iconColor: Color = OtusColors.text1,
 ) {
-    val shape = SmoothCornerShape(ReadTokens.lineRadius)
+    val shape = SmoothCornerShape(BannerTokens.radius)
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = ReadTokens.lineHeight)
-            .darkSurface(shape)
-            .padding(start = ReadTokens.lineStart, end = ReadTokens.lineEnd),
-        horizontalArrangement = Arrangement.spacedBy(StripTokens.gap),
+            .heightIn(min = BannerTokens.height)
+            .raisedSurface(shape)
+            .padding(start = BannerTokens.start, end = BannerTokens.end),
+        horizontalArrangement = Arrangement.spacedBy(BannerTokens.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalContentColor provides iconColor) { Symbol(icon) }
-        FadingText(text, Modifier.weight(1f), OtusColors.text2, ReadTokens.bannerTextSize)
-        actions.forEach { StripButton(it.label, icon = null, ReadTokens.lineButtonHeight, it.onClick) }
+        FadingText(text, Modifier.weight(1f), OtusColors.text1, TypeScale.label, lineHeight = TypeScale.bodyLineHeight)
+        actions.forEach { NeutralButton(it.label, it.onClick, height = BannerTokens.buttonHeight) }
     }
 }

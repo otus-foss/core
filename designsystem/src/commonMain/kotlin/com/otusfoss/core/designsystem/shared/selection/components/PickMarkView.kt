@@ -29,8 +29,8 @@ import com.otusfoss.core.designsystem.theme.tokens.selection.PickTokens
 /**
  * The mark of a [PickRow] on its own, for rows built from other parts, such as a folder tree row.
  * A [multiple] mark is a checkbox: unticked it has a `text2` outline, ticked it fills with
- * the accent around a tick. A check circle fills in `text1`. A single-choice mark draws
- * nothing; the row's fill is the mark.
+ * the accent around a tick. A check circle fills in the accent too. A single-choice mark
+ * draws nothing; the row's fill is the mark.
  */
 @Composable
 public fun PickMarkView(mark: PickMark) {
@@ -58,7 +58,7 @@ private fun EndCheck(mark: PickMark) {
 
 @Composable
 private fun CheckCircle(selected: Boolean) {
-    CompositionLocalProvider(LocalContentColor provides if (selected) OtusColors.text1 else OtusColors.text3) {
+    CompositionLocalProvider(LocalContentColor provides if (selected) OtusColors.accentLight else OtusColors.text3) {
         Symbol(if (selected) Res.drawable.symbol_check_circle_fill else Res.drawable.symbol_radio_button_unchecked)
     }
 }
