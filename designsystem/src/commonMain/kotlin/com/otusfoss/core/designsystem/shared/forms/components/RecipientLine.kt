@@ -1,15 +1,14 @@
 package com.otusfoss.core.designsystem.shared.forms.components
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -34,6 +33,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
@@ -49,21 +49,21 @@ import com.otusfoss.core.designsystem.shared.input.elements.EditedText
 import com.otusfoss.core.designsystem.shared.people.components.Recipient
 import com.otusfoss.core.designsystem.shared.people.components.RecipientChip
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
-import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.colors.problemColor
+import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.controlSurface
-import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.PersonPillTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * A [FormRow] of people, such as To: a chip for each of [recipients], wrapping as needed, and the
- * [input] field for the next address. Tapping a chip runs [onChipClick] with its index. With a
- * [problem], such as "Finish this address to send", the text in the field shows as a red chip with
- * the problem below it. [focus] moves the cursor to that field.
+ * [input] field for the next address, which takes a row of its own only while it is in use. Tapping a
+ * chip runs [onChipClick] with its index. With a [problem], such as "Finish this address to send", the
+ * text in the field shows as a red chip with the problem below it. [focus] moves the cursor to that field.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun RecipientLine(
     label: String,
@@ -77,15 +77,26 @@ public fun RecipientLine(
 ) {
     // Centers a single row of chips in the line, beside the label.
     val inset = (style.minHeight - PersonPillTokens.recipientHeight) / 2
-    FormRow(label, modifier, style, topAligned = true) {
+    var focused by remember { mutableStateOf(false) }
+    // The field may be out of sight at rest, so a tap anywhere on the line starts typing.
+    val line = modifier.pointerInput(focus) { detectTapGestures { focus.requestFocus() } }
+    FormRow(label, line, style, topAligned = true) {
         Column(Modifier.weight(1f).padding(vertical = inset)) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(FormTokens.recipientGap),
-                verticalArrangement = Arrangement.spacedBy(FormTokens.recipientGap),
-                itemVerticalAlignment = Alignment.CenterVertically,
+            ChipRows(
+                editing = focused || input.text.isNotEmpty(),
+                field = {
+                    AddressField(
+                        label,
+                        input,
+                        problem,
+                        focused,
+                        { focused = it },
+                        Modifier.focusRequester(focus),
+                    )
+                },
+                modifier = Modifier.animateContentSize(motionTween(MotionSpeed.Fast)),
             ) {
                 recipients.forEachIndexed { index, recipient -> RecipientChip(recipient, { onChipClick(index) }) }
-                AddressField(label, input, problem, Modifier.weight(1f).focusRequester(focus))
             }
             LineProblem(problem, Modifier.padding(top = inset))
         }
@@ -112,27 +123,23 @@ private fun LineProblem(
     }
 }
 
-/** The palette has no status colors, so a problem takes the Red folder shade of the theme. */
-private val problemColor: Color
-    @Composable get() = FolderColor.Red.tint ?: OtusColors.text1
-
 @Composable
 private fun AddressField(
     label: String,
     input: AddressInput,
     problem: String?,
+    focused: Boolean,
+    onFocus: (Boolean) -> Unit,
     modifier: Modifier,
 ) {
     val text = input.text
     // Text the caller puts there, such as a chip taken back, is there to go on typing.
     val edited = remember { EditedText(text, atEnd = true) }
-    var focused by remember { mutableStateOf(false) }
     BasicTextField(
         value = edited.shown(text),
         onValueChange = { edited.type(it, input.onTextChange) },
         modifier =
             modifier
-                .widthIn(min = FormTokens.minAddressWidth)
                 .heightIn(min = PersonPillTokens.recipientHeight)
                 .semantics {
                     contentDescription = label
@@ -140,7 +147,7 @@ private fun AddressField(
                 }.onFocusChanged {
                     // A field that just appeared reports no focus either, and has nothing to commit.
                     if (focused && !it.isFocused) input.onCommit()
-                    focused = it.isFocused
+                    onFocus(it.isFocused)
                 }.onPreviewKeyEvent { event ->
                     val backspace = event.key == Key.Backspace && event.type == KeyEventType.KeyDown
                     val removesLast = backspace && text.isEmpty()

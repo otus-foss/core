@@ -27,28 +27,39 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.animateScrollToItem
 import com.otusfoss.core.designsystem.theme.motion.motionTween
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.selection.WheelTokens
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.abs
 
-/** A bounded wheel. Tapping or scrolling chooses the centered option. */
+/**
+ * A bounded wheel. Tapping or scrolling chooses the centered option, which lies on a gray pill. A pull
+ * past the wheel's end stays in the wheel, so it never drags the sheet the wheel is on.
+ */
 @Composable
 internal fun WheelPicker(
     title: String,
@@ -77,14 +88,15 @@ internal fun WheelPicker(
     }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val density = LocalDensity.current
-        val rowHeight = maxOf(Sizes.touchTarget, with(density) { WheelTokens.lineHeight.toDp() })
+        val rowHeight = maxOf(WheelTokens.rowHeight, with(density) { WheelTokens.lineHeight.toDp() })
         val padding = ((maxHeight - rowHeight) / 2).coerceAtLeast(0.dp)
         LazyColumn(
             Modifier
                 .fillMaxSize()
+                .nestedScroll(KeepScroll)
                 .selectableGroup()
                 .semantics { contentDescription = "$title choices" }
-                .wheelGuides(with(density) { rowHeight.toPx() }),
+                .chosenPill(with(density) { rowHeight.toPx() }),
             state = scroll,
             contentPadding = PaddingValues(vertical = padding),
             flingBehavior = rememberSnapFlingBehavior(scroll),
@@ -121,8 +133,8 @@ private fun LazyListState.rowsFromCenter(index: Int): Float {
 
 /**
  * One option, colored by its live [distance] from the center: `text1` there, `text2` a row away,
- * and `text3` from two rows, blending in between. The color is read while drawing, so scrolling
- * only redraws it.
+ * and `text3` from two rows, blending in between, and smaller off the center. Both are read while
+ * drawing, so scrolling only redraws it.
  */
 @Composable
 private fun WheelOption(
@@ -145,10 +157,16 @@ private fun WheelOption(
     ) {
         BasicText(
             label,
+            Modifier.graphicsLayer {
+                val scale = lerp(1f, WheelTokens.SIDE_SCALE, distance().coerceAtMost(1f))
+                scaleX = scale
+                scaleY = scale
+            },
             style =
                 LocalTextStyle.current.copy(
                     fontSize = WheelTokens.textSize,
                     lineHeight = WheelTokens.lineHeight,
+                    fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
                 ),
             maxLines = 1,
@@ -165,28 +183,41 @@ private fun WheelOption(
     }
 }
 
-private fun Modifier.wheelGuides(rowHeight: Float): Modifier =
+/** The gray pill behind the centered row, and the rows fading out into the sheet above and below. */
+private fun Modifier.chosenPill(rowHeight: Float): Modifier =
     drawWithContent {
+        val pill = Size(minOf(size.width, WheelTokens.pillWidth.toPx()), rowHeight - WheelTokens.rowGap.toPx())
+        drawRoundRect(
+            OtusColors.selectedFill,
+            Offset((size.width - pill.width) / 2, (size.height - pill.height) / 2),
+            pill,
+            CornerRadius(WheelTokens.pillRadius.toPx()),
+        )
         drawContent()
-        val top = (size.height - rowHeight) / 2
-        val bottom = (size.height + rowHeight) / 2
-        val fade =
+        val sheet = OtusColors.bgDark
+        drawRect(
             Brush.verticalGradient(
-                0f to OtusColors.bgRegular,
-                WheelTokens.FADE_START to OtusColors.bgRegular.copy(alpha = 0f),
-                WheelTokens.FADE_END to OtusColors.bgRegular.copy(alpha = 0f),
-                1f to OtusColors.bgRegular,
-            )
-        drawRect(fade)
-        listOf(top, bottom).forEach { y ->
-            drawLine(
-                OtusColors.bgLight,
-                Offset(0f, y),
-                Offset(size.width, y),
-                strokeWidth = Sizes.borderWidth.toPx(),
-            )
-        }
+                0f to sheet,
+                WheelTokens.FADE to sheet.copy(alpha = 0f),
+                1f - WheelTokens.FADE to sheet.copy(alpha = 0f),
+                1f to sheet,
+            ),
+        )
     }
+
+/** Takes what the wheel leaves of a scroll at its ends. */
+private object KeepScroll : NestedScrollConnection {
+    override fun onPostScroll(
+        consumed: Offset,
+        available: Offset,
+        source: NestedScrollSource,
+    ): Offset = available
+
+    override suspend fun onPostFling(
+        consumed: Velocity,
+        available: Velocity,
+    ): Velocity = available
+}
 
 /** Beyond two rows, where every option is already `text3`. */
 private const val FAR = 2f

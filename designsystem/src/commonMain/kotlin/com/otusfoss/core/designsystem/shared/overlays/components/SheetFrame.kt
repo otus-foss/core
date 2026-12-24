@@ -39,7 +39,8 @@ import org.jetbrains.compose.resources.DrawableResource
  * screen; content with a weighted child fills that height. The keyboard lifts the content, and the
  * sheet never gets shorter than it has been, so its top stays put when the keyboard closes. A sheet
  * opened from this one's content becomes a page of it: the content cross-fades with a blur and the
- * height moves to fit, and Back or its own close returns to this content.
+ * height moves to fit, and Back or its own close returns to this content. Without [showsTitle], the
+ * content names the sheet larger than the header could, as a person's sheet does below their avatar.
  */
 @Composable
 public fun SheetFrame(
@@ -48,11 +49,12 @@ public fun SheetFrame(
     done: UiAction? = UiAction("Done", onClick = onDismiss),
     leadingAction: (@Composable (done: () -> Unit) -> Unit)? = null,
     beforeDone: () -> Boolean = { true },
+    showsTitle: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     SheetSurface(title, onDismiss, onDone = { done?.onClick?.invoke() }) { close, finish, closing ->
         SheetHeader(
-            title,
+            title.takeIf { showsTitle },
             start = { leadingAction?.invoke(finish) },
             end = {
                 if (done != null) {
@@ -64,10 +66,10 @@ public fun SheetFrame(
     }
 }
 
-/** The grab handle over the centered [title], between the actions [start] and [end]. */
+/** The grab handle over the centered [title], if it has one, between the actions [start] and [end]. */
 @Composable
 private fun SheetHeader(
-    title: String,
+    title: String?,
     start: @Composable () -> Unit,
     end: @Composable () -> Unit,
 ) {
@@ -75,7 +77,7 @@ private fun SheetHeader(
         Box(Modifier.fillMaxWidth().height(ChoiceSheetTokens.handleRowHeight), Alignment.TopCenter) { SheetHandle() }
         BesideActions(start, end) {
             FittingText(
-                title,
+                title.orEmpty(),
                 LocalTextStyle.current.copy(fontSize = SheetTokens.titleSize, fontWeight = FontWeight.SemiBold),
                 Modifier.semantics { heading() },
             )
@@ -123,7 +125,7 @@ internal fun SheetHandle(modifier: Modifier = Modifier) {
 /**
  * A button in the sheet header, with a full touch target and the shared press feedback, such as a
  * [SheetFrame] leading action. With an [icon], such as the trash for Delete, it shows only the icon
- * and screen readers hear [label]; without one, the label in [color].
+ * and screen readers hear [label]; without one, the label in [color], and in medium weight if [strong].
  */
 @Composable
 public fun SheetHeaderAction(
@@ -133,9 +135,10 @@ public fun SheetHeaderAction(
     color: Color = OtusColors.accentLight,
     enabled: Boolean = true,
     icon: DrawableResource? = null,
+    strong: Boolean = true,
 ) {
     if (icon == null) {
-        TextAction(label, onClick, SheetTokens.inset, modifier, color, enabled)
+        TextAction(label, onClick, SheetTokens.inset, modifier, color, enabled, strong)
     } else {
         IconButton(
             label,

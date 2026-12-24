@@ -2,14 +2,13 @@ package com.otusfoss.core.designsystem.calendar.controls.elements
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -30,7 +29,6 @@ import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.calendar.CalendarControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import kotlinx.datetime.DayOfWeek
 
@@ -48,7 +46,7 @@ public fun WeekdayPicker(
     locked: DayOfWeek? = null,
 ) {
     val days = DayOfWeek.entries.let { it.drop(weekStart.ordinal) + it.take(weekStart.ordinal) }
-    Row(modifier.fillMaxWidth()) {
+    Row(modifier.fillMaxWidth(), Arrangement.spacedBy(CalendarControlTokens.weekdayGap)) {
         days.forEach { day ->
             Weekday(
                 day = day,
@@ -88,29 +86,21 @@ private fun WeekdayCircle(
     modifier: Modifier,
 ) {
     val fill by animateColorAsState(
-        if (picked) OtusColors.selectedFill else OtusColors.bgRegular,
+        if (picked) OtusColors.accentDark else OtusColors.bgLight,
         motionTween(MotionSpeed.Fast),
         label = "Weekday fill",
     )
-    val outline by animateColorAsState(
-        if (picked) OtusColors.selectedFill else OtusColors.strokeBgDark,
-        motionTween(MotionSpeed.Fast),
-        label = "Weekday outline",
-    )
     Box(
         Modifier
-            .padding(horizontal = CalendarControlTokens.weekdayGap / 2)
             .sizeIn(maxWidth = CalendarControlTokens.weekdaySize)
             .aspectRatio(1f)
             .then(modifier)
-            .background(fill, CircleShape)
-            .border(Sizes.borderWidth, outline, CircleShape),
+            .background(fill, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             day.fullName.take(1),
-            color = if (picked) OtusColors.text1 else OtusColors.text2,
-            fontSize = TypeScale.label,
+            color = if (picked) OtusColors.onAccent else OtusColors.text1,
             fontWeight = if (picked) FontWeight.SemiBold else FontWeight.Normal,
             style = panelTextStyle(),
         )

@@ -8,6 +8,10 @@ import androidx.compose.ui.unit.sp
  * instead of a size of their own.
  */
 public object TypeScale {
+    /** A name under a large avatar, the one text of its sheet or page that stands out. */
+    public val name: TextUnit = 24.sp
+    public val nameLineHeight: TextUnit = 30.sp
+
     /** A page title. */
     public val title: TextUnit = 20.sp
     public val titleLineHeight: TextUnit = 26.sp

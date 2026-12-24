@@ -14,6 +14,13 @@ public fun Modifier.sheetInset(): Modifier = padding(horizontal = SheetTokens.in
  */
 public fun Modifier.sheetRowInset(): Modifier = padding(horizontal = SheetTokens.inset - PageTokens.textInset)
 
+/**
+ * The room around an [InputField][com.otusfoss.core.designsystem.shared.input.elements.InputField] in a
+ * sheet, whose label and text stand further in than its fill.
+ */
+public fun Modifier.sheetFieldInset(): Modifier =
+    sheetControlInset().padding(top = SheetTokens.fieldTop, bottom = SheetTokens.fieldBottom)
+
 /** A sheet's side inset for a filled control as wide as the sheet, such as its search field. */
 public fun Modifier.sheetControlInset(): Modifier = padding(horizontal = PageTokens.floatInset)
 

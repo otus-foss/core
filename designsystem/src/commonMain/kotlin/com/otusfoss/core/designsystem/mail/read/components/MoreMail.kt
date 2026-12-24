@@ -1,12 +1,10 @@
 package com.otusfoss.core.designsystem.mail.read.components
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,8 +15,6 @@ import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.content.MailDetailsTokens
 import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
-import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * Other mail that belongs with the open message, such as more from its sender, as a section that
@@ -51,40 +47,6 @@ public fun MoreMail(
             )
             StripChevron(up = open)
         }
-        if (open) lines.forEachIndexed { index, line -> MailLineRow(line) { onOpen(index) } }
-    }
-}
-
-@Composable
-private fun MailLineRow(
-    line: MailLine,
-    onClick: () -> Unit,
-) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = MailDetailsTokens.mailHeight)
-            .clickable(role = Role.Button, onClick = onClick),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(StripTokens.gap)) {
-            FadingText(
-                line.subject,
-                Modifier.weight(1f).alignByBaseline(),
-                OtusColors.text1,
-                MailDetailsTokens.textSize,
-                if (line.unread) FontWeight.SemiBold else FontWeight.Normal,
-                lineHeight = MailDetailsTokens.textLineHeight,
-            )
-            Text(
-                line.date,
-                Modifier.alignByBaseline(),
-                style = panelTextStyle(),
-                color = OtusColors.text2,
-                fontSize = MailDetailsTokens.labelSize,
-                maxLines = 1,
-            )
-        }
-        FadingText(line.preview, Modifier, OtusColors.text2, MailDetailsTokens.labelSize)
+        if (open) lines.forEachIndexed { index, line -> MailLineRow(line, { onOpen(index) }) }
     }
 }

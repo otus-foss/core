@@ -10,6 +10,9 @@ public object Sizes {
     public val borderWidth: Dp = 1.dp
     public val chipHeight: Dp = 36.dp
 
+    /** How far a chip's touch target reaches past it, above and below. */
+    public val chipOverhang: Dp = (touchTarget - chipHeight) / 2
+
     /** The dot of a color before the name it belongs to in a line of text, such as a calendar's. */
     public val colorDot: Dp = 8.dp
 

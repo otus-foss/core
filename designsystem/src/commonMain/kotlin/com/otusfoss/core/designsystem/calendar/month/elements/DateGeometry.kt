@@ -34,7 +34,7 @@ internal class DateGeometry(
     private val stripLetter = stripTop + DateRoomTokens.stripFillTop.toPx() + letter / 2
     private val stripNumber = stripLetter + letter / 2 + DateRoomTokens.stripLetterGap.toPx() + number / 2
     private val rowsTop = this.top + letter + DateRoomTokens.weekdaysGap.toPx()
-    private val rowNumber = DateRoomTokens.rowNumberTop.toPx() + number / 2
+    private val rowNumber = sizes.rowNumber.toPx()
     val stripDotDrop: Float = number / 2 + DateRoomTokens.stripDotGap.toPx() + dot / 2
     val monthDotDrop: Float = number / 2 + DateRoomTokens.rowDotGap.toPx() + dot / 2
 

@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.shared.panels.components
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -15,9 +16,17 @@ internal class PanelLayoutState {
     private var viewport: LayoutCoordinates? = null
     private val items = mutableMapOf<Any, PanelHole>()
 
-    /** The chip rail's visible width in pixels, for a chip that fills it. */
+    /** The room between the chip rail's insets in pixels, for a chip that fills it. Set before chips are measured. */
     var railWidth by mutableIntStateOf(0)
-        private set
+
+    /** The middle of the first line in a chip that fills the rail, whose pills may wrap to more lines. */
+    var firstLine by mutableStateOf<Int?>(null)
+
+    /**
+     * The middle of the first line of pills in a rail this tall. Asking the rail for an alignment line
+     * instead places its pills while they are measured, which crashes for a group that is just leaving.
+     */
+    fun railMiddle(height: Int): Int = firstLine ?: (height / 2)
 
     fun trackPanel(coordinates: LayoutCoordinates) {
         panel = coordinates
@@ -26,7 +35,6 @@ internal class PanelLayoutState {
 
     fun trackViewport(coordinates: LayoutCoordinates) {
         viewport = coordinates
-        railWidth = coordinates.size.width
         revision++
     }
 

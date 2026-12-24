@@ -11,9 +11,6 @@ public object PageTokens {
     public val pageInset: Dp = 8.dp
     public val contentInset: Dp = Spacing.gutter
 
-    /** Above the content where chips hang below the panel, as their touch targets already bring some room. */
-    public val belowChipsInset: Dp = Spacing.s
-
     /** From the screen's sides to what floats over a page, such as the action bar or a lifted row. */
     public val floatInset: Dp = 12.dp
 
@@ -27,6 +24,12 @@ public object PageTokens {
 
     /** A text link is one touch target tall. */
     public val linkHeight: Dp = 48.dp
+
+    /**
+     * Where a message or a picture alone on a page rests, from -1 at the top to 1 at the bottom. A
+     * little above the middle looks centered.
+     */
+    public const val CENTER_BIAS: Float = -0.2f
 
     /** Below this height a window is short, as Android's compact height class has it. */
     public val shortWindow: Dp = 480.dp

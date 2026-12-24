@@ -20,7 +20,7 @@ import com.otusfoss.core.designsystem.theme.tokens.selection.FilterTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
-/** One group of [FilterPanel] choices: a small `text2` [label] above its chips, which wrap. */
+/** One group of choices in a filter panel: a small `text2` [label] above its chips, which wrap. */
 @Composable
 public fun FilterSection(
     label: String,
@@ -29,7 +29,7 @@ public fun FilterSection(
 ) {
     FilterGroup(label, modifier) {
         FlowRow(
-            Modifier.overhang((Sizes.touchTarget - Sizes.chipHeight) / 2),
+            Modifier.overhang(Sizes.chipOverhang),
             horizontalArrangement = Arrangement.spacedBy(FilterTokens.chipGap),
             content = chips,
         )

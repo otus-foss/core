@@ -22,7 +22,7 @@ import com.otusfoss.core.designsystem.theme.tokens.people.SummaryTokens
 /**
  * [text] with [person]'s small avatar before the first place their name appears, so a person
  * named in a sentence reads like the people line of a
- * [SummaryCard][com.otusfoss.core.designsystem.shared.rows.components.SummaryCard]. [person]'s name is matched
+ * [SummaryRow][com.otusfoss.core.designsystem.shared.rows.components.SummaryRow]. [person]'s name is matched
  * as written in [text], such as an address. Without a match, or without [person], it is plain text.
  */
 @Composable
@@ -62,7 +62,7 @@ public fun PersonText(
 }
 
 /**
- * The avatar a [SummaryCard][com.otusfoss.core.designsystem.shared.rows.components.SummaryCard] or [PersonText] shows
+ * The avatar a [SummaryRow][com.otusfoss.core.designsystem.shared.rows.components.SummaryRow] or [PersonText] shows
  * before a person's name.
  */
 @Composable
