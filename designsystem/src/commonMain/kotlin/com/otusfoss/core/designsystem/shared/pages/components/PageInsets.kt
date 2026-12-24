@@ -29,6 +29,12 @@ public fun Modifier.pageSideInset(): Modifier =
     windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
         .padding(horizontal = PageTokens.pageInset)
 
+/**
+ * What a card, a slider, or a button on its own adds to the [pageSideInset], so its sides line up with
+ * the bar that floats over a page.
+ */
+public fun Modifier.pageCardInset(): Modifier = padding(horizontal = PageTokens.floatInset - PageTokens.pageInset)
+
 /** The inset of [pageSideInset] as values, wider on the side of a cutout. */
 @Composable
 public fun pageSidePadding(): PaddingValues =

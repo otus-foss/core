@@ -7,6 +7,10 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `PageBackdrop`, `Subpage(backdrop)`, `ThemePhonePanel`, `ThemeSettingsScreen(phonePanel)`, `InboxPhonePanel` | `designsystem`, `settings` | 2026-12-24 | `779ddde9` on `v1-launch` | Ran the theme preview's phone under the page's panel and turned that panel into the phone's; the phone is now a card on the page. |
+| `SwatchStack`, `ThemeTokens.stackSwatch`, `stackOverlap` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | Overlapping dots for a theme's colors on a row; a `SettingPageRow` with a `dot` shows each color. |
+| `ValueButton(fill)` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | A value chip filled with the color it named. A row shows a color as a `dot` now. |
+| `ThemePicker(columns)`, `ThemeTokens.sketchHeight`, `previewRowRadius`, `phoneFrame`, `phoneBezel`, `phoneFrameWidth`, `phoneBezelWidth`, `phoneScreenRadius` | `settings`, `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | The number of theme cards in a row, which is always three now, and the metal and bezel around the phone. |
 | `SignatureTokens.addressLabelMaxWidth` | `designsystem` | 2026-12-24 | `58673141` on `feat/v2-writing-bars` | The most width of the address on the signature page; the pill now takes what the buttons beside it leave. |
 | `RecipientLine(collapsedAfter)` | `designsystem` | 2026-12-23 | `fb433303` on `v1-launch` | The first people of a long line and "+3 more"; `FoldedRecipients` names everyone a message goes to on one line instead. |
 | `QuickJump`, `quickViewHeight(modules: Int)`, `QuickViewTokens.moduleHeight`, `tileHeight`, `tileGap`, `tileLabelGap`, `badgeInset`, `JUMP_FADE`, `fileCardWidth`, `fileGap`, `fileEnd`, `fileNameSize`, `fileNameLineHeight`, `FILE_FILL_LIMIT` | `designsystem` | 2026-12-24 | `89744720` on `v1-launch` | A quick view of tiles of one height, with its own row of destinations; `PillRow(inset)` is that row now, and `quickViewHeight` takes the height of each module. |

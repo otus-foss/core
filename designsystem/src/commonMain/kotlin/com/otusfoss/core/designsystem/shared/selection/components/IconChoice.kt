@@ -6,14 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -44,12 +44,13 @@ public fun IconChoice(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         icon()
-        Text(
+        FadingText(
             label,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            fontSize = SettingTokens.descriptionSize,
-            lineHeight = SettingTokens.descriptionLineHeight,
+            Modifier,
+            if (selected) OtusColors.text1 else OtusColors.text2,
+            SettingTokens.descriptionSize,
+            if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            SettingTokens.descriptionLineHeight,
         )
     }
 }
