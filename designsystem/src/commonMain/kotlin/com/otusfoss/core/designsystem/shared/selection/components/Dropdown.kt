@@ -34,6 +34,7 @@ import com.otusfoss.core.designsystem.shared.overlays.components.menuSurface
 import com.otusfoss.core.designsystem.shared.overlays.elements.PopupAlign
 import com.otusfoss.core.designsystem.shared.overlays.elements.keptInside
 import com.otusfoss.core.designsystem.shared.overlays.elements.popupStart
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -86,7 +87,11 @@ public fun DropdownPanel(
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
-): Unit = DropdownPanel(MenuLook.Outlined, modifier.dropdownHeight(), header, content)
+) {
+    CompositionLocalProvider(LocalOnSurface provides true) {
+        DropdownPanel(MenuLook.Outlined, modifier.dropdownHeight(), header, content)
+    }
+}
 
 /** A [DropdownPanel] with the [look] of the menu it is part of, as tall as [modifier] lets it be. */
 @Composable

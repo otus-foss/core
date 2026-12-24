@@ -17,8 +17,12 @@ internal object SettingTokens {
     val sectionTitleSize: TextUnit = TypeScale.title
     val sectionTitleLineHeight: TextUnit = TypeScale.titleLineHeight
 
-    /** Space above a section title, and between it and the section's first row. */
-    val sectionGap: Dp = 20.dp
+    /**
+     * Space above a section title, which stands 20 below the page's panel or the section before it
+     * together with [PageTokens.rowGap][com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens.rowGap],
+     * and between the title and the section's first row.
+     */
+    val sectionGap: Dp = 12.dp
     val sectionTitleGap: Dp = 8.dp
 
     /** The space between a section title and its info button. */

@@ -26,7 +26,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.zIndex
 import androidx.navigationevent.NavigationEventInfo
@@ -87,8 +86,8 @@ private class PageHeader(
     val search: PageSearch?,
     val action: (@Composable () -> Unit)? = null,
 ) {
-    /** The body starts as far from the visible chips as from the panel's edge without them. */
-    val contentTop: Dp = PageTokens.contentInset - if (chips != null) Sizes.chipOverhang else 0.dp
+    /** The body starts a gutter under the visible chips. Without them, its first row brings most of that room. */
+    val contentTop: Dp = if (chips != null) PageTokens.contentInset - Sizes.chipOverhang else PageTokens.rowGap
 }
 
 @Composable
@@ -140,7 +139,10 @@ private fun PageLayout(
             }
             if (footer != null) {
                 Column(
-                    Modifier.pageSideInset().padding(bottom = PageTokens.pageInset),
+                    Modifier
+                        .pageSideInset()
+                        .padding(horizontal = PageTokens.floatInset - PageTokens.pageInset)
+                        .padding(bottom = PageTokens.floatInset),
                     verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
                     content = footer,
                 )

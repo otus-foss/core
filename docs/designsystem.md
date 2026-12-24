@@ -190,7 +190,8 @@ parameter only when a caller needs it.
   wide, with the way forward in the accent.
 - **Sheets.** `SheetFrame` is the one sheet chrome: a grab handle over a centered title, with the word
   that finishes the sheet at the end, such as Done, Save, or Add 2, in the accent. A sheet has no ✕. One
-  whose answer is a pair of buttons, such as a warning, passes `done = null`. `ListSheet` adds a search slot and Clear for sheets that
+  whose answer is a pair of buttons, such as a warning, passes `done = null`. A sheet about a person passes
+  `showsTitle = false` and starts with a `PersonHeading`, which names it larger than the header could. `ListSheet` adds a search slot and Clear for sheets that
   list things, whose list may end with a `SheetFootnote`. `ChoiceSheet`
   picks one option, at once or on Done with `saveOnDone`, and marks it with a check at the row's end.
 - **Rows that pick.** `PickRow` with a `PickMark` (radio, checkbox, check, check circle, or card) is
@@ -198,6 +199,8 @@ parameter only when a caller needs it.
 - **Cards with a bar.** `DockedCard` docks a bar to the top or bottom edge of a card, with a slot for each. A
   `DockedCardButton` makes the whole bar one button, such as the one that connects the accounts picked above it.
   The card is a plain raised surface, and only a `primary` bar takes the accent.
+- **Buttons.** `ActionButton` is the one button with a label of its own: accent while `primary`, else the fill
+  of any control, one step up from what it lies on.
 - **Actions.** `UiAction` (label, symbol, enabled, onClick) is the one action value. Surfaces wrap
   it with their own extras: `BarAction` adds a menu, `SwipeAction` whether the row leaves, and
   `OptionsItem.Action` whether the entry opens a page.

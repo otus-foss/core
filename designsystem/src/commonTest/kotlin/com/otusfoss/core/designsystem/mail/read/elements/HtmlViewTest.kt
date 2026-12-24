@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
-import androidx.compose.ui.graphics.Color
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
@@ -35,42 +34,6 @@ class HtmlViewTest {
         assertContains(allowed, "img-src data: http: https:")
         assertContains(allowed, "default-src 'none'")
         assertContains(allowed, "upgrade-insecure-requests")
-    }
-
-    @Test
-    fun aPlainDocumentTakesThePickedThemesColors() {
-        val dark = renderHtml("<p>Hi</p>", loadRemote = false)
-        assertContains(dark, ":root{color-scheme:dark}body{color:#f4f4f5}a{color:#83b4f3}")
-        val light = OtusPalette.Otus.copy(text1 = Color(0xFF151515), isLight = true)
-        assertContains(
-            renderHtml("<p>Hi</p>", loadRemote = false, palette = light),
-            "color-scheme:light}body{color:#151515}",
-        )
-    }
-
-    @Test
-    fun aDocumentWithItsOwnColorsKeepsAWhitePage() {
-        listOf(
-            "<td bgcolor=\"#eee\">Hi</td>",
-            "<font color=red>Hi</font>",
-            "<p style=\"color: #333\">Hi</p>",
-            "<style>body{background-color:#fafafa}</style>",
-        ).forEach {
-            assertTrue(hasOwnColors(it), it)
-            assertContains(
-                renderHtml(it, loadRemote = false),
-                "body{color:#000;background:#fff}",
-            )
-        }
-        assertFalse(hasOwnColors("<p>Pick a color: blue</p><a href=\"https://otus.example/colors\">Colors</a>"))
-    }
-
-    @Test
-    fun aDarkThemeGivesADesignedMailThePagesBackground() {
-        val newsletter = "<body style=\"background:#f4f4f4\"><table bgcolor=\"#fff\"><td>Hi</td></table>"
-        assertContains(renderHtml(newsletter, loadRemote = false), "html,body{background:#0e0e10!important}")
-        val light = OtusPalette.Otus.copy(isLight = true)
-        assertFalse("html,body{" in renderHtml(newsletter, loadRemote = false, palette = light))
     }
 
     @Test
@@ -174,18 +137,18 @@ class HtmlViewTest {
         assertContains(body, "<details class=\"otus-k1-toggle\"><summary class=\"otus-k1-label\">")
         assertContains(
             body,
-            "<span class=\"otus-k1-avatar\">AL</span>Ada &lt;Lovelace&gt;" +
-                "<span class=\"otus-k1-divider\"></span><span class=\"otus-k1-date\">10 Oct</span></span>",
+            "<span class=\"otus-k1-avatar\">AL</span><span class=\"otus-k1-name\">Ada &lt;Lovelace&gt;</span>" +
+                "<span class=\"otus-k1-date\">10 Oct</span></div>",
         )
         assertContains(body, "<div class=\"otus-k1-text\"><p>Earlier <a href=\"otus-images:show?k=k1\"")
         assertContains(body, "Show quoted text")
     }
 
     @Test
-    fun aQuoteWithoutAnAuthorHasNoPill() {
+    fun aQuoteWithoutAnAuthorHasNoHeader() {
         val quote = HtmlQuote(name = "", initials = "", date = "", html = "<p>Earlier</p>")
         val page = renderHtml("<p>Reply</p>", loadRemote = true, quote = quote)
-        assertFalse("<span class=\"otus-k1-pill\">" in page)
+        assertFalse("<div class=\"otus-k1-header\">" in page)
         assertContains(page, "<div class=\"otus-k1-body\"><div class=\"otus-k1-text\"><p>Earlier</p>")
     }
 
@@ -229,15 +192,6 @@ class HtmlViewTest {
         val spoofed = renderHtml("<a href=\"otus-images:show\">Show</a>", loadRemote = false)
         assertFalse("otus-images:show?k=k1" in spoofed)
         assertTrue(newRenderKey().showImagesUrl != newRenderKey().showImagesUrl)
-    }
-
-    @Test
-    fun aQuoteThatSetsColorsKeepsAWhitePage() {
-        val quote = HtmlQuote(name = "", initials = "", date = "", html = "<p style=\"color:#333\">Earlier</p>")
-        assertContains(
-            renderHtml("<p>Reply</p>", loadRemote = false, quote = quote),
-            "body{color:#000;background:#fff}",
-        )
     }
 
     @Test

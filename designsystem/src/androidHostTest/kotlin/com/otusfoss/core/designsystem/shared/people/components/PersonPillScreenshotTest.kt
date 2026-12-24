@@ -3,7 +3,6 @@ package com.otusfoss.core.designsystem.shared.people.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -25,7 +24,7 @@ class PersonPillScreenshotTest {
         compose.screenshot("person_pill_sizes") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PersonPill(DemoPeople.mira.name, DemoPeople.mira.avatar, PersonPillSize.Regular)
-                PersonPill(DemoPeople.tomas.name, DemoPeople.tomas.avatar, PersonPillSize.Small)
+                PersonPill(DemoPeople.tomas.name, DemoPeople.tomas.avatar, PersonPillSize.Compact)
                 PersonPill(DemoPeople.lena.name, DemoPeople.lena.avatar, PersonPillSize.Regular, onClick = {})
             }
         }
@@ -39,17 +38,6 @@ class PersonPillScreenshotTest {
             }
         }
 
-    // A quote's date after the divider, short with the toggle, in full once expanded, and without one.
-    @Test
-    fun withDate() =
-        compose.screenshot("person_pill_date") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Small(PillDetail("12 Mar", onToggle = {}))
-                Small(PillDetail("Thursday, 12 March 2026, 09:41", expanded = true, onToggle = {}))
-                Small(PillDetail("Yesterday"))
-            }
-        }
-
     @Test
     fun longName() =
         compose.screenshot("person_pill_long_name") {
@@ -60,8 +48,4 @@ class PersonPillScreenshotTest {
                 Modifier.widthIn(max = 240.dp),
             )
         }
-
-    @Composable
-    private fun Small(detail: PillDetail) =
-        PersonPill(DemoPeople.tomas.name, DemoPeople.tomas.avatar, PersonPillSize.Small, detail = detail)
 }

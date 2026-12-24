@@ -103,7 +103,7 @@ private fun ButtonLabel(
         modifier,
         style = panelTextStyle(),
         color = LocalContentColor.current,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         textAlign = TextAlign.Center,
     )
 }
