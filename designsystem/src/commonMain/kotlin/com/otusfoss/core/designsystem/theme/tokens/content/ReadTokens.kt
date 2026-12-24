@@ -135,6 +135,9 @@ public object ReadTokens {
     internal val quoteAvatarSize: Dp = 24.dp
     public val quoteHeaderGap: Dp = 8.dp
 
+    /** The chevron after a quote's date that shows the full date and time. */
+    internal val quoteDateToggle: Dp = 16.dp
+
     /** In an HTML body: the space above the quote fold, and the initials size. */
     public val quoteGap: Dp = 16.dp
     public val quoteInitialsSize: TextUnit = TypeScale.badge

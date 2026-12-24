@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
@@ -16,7 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalViewConfiguration
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
-import com.otusfoss.core.designsystem.shared.overlays.elements.sheetBodyInset
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetControlInset
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import kotlin.time.Duration.Companion.milliseconds
@@ -49,12 +51,16 @@ public fun ListSheet(
         Column(
             Modifier
                 .weight(1f, fill = scrolls)
-                .sheetBodyInset(),
+                .padding(bottom = SheetTokens.inset),
             verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
         ) {
-            search?.invoke()
+            if (search != null) Box(Modifier.sheetControlInset()) { search() }
             Column(
-                Modifier.weight(1f, fill = scrolls).listScroll(scrolls).selectableGroup(),
+                Modifier
+                    .weight(1f, fill = scrolls)
+                    .sheetInset()
+                    .listScroll(scrolls)
+                    .selectableGroup(),
                 content = content,
             )
         }

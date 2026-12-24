@@ -169,7 +169,7 @@ private fun AddressBox(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Row(
             if (unfinished) Modifier.unfinishedChip() else Modifier,
-            horizontalArrangement = Arrangement.spacedBy(PersonPillTokens.recipientGap),
+            horizontalArrangement = Arrangement.spacedBy(PersonPillTokens.gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (unfinished) {
