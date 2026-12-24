@@ -25,6 +25,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.zIndex
 import androidx.navigationevent.NavigationEventInfo
@@ -39,6 +41,7 @@ import com.otusfoss.core.designsystem.shared.panels.components.rememberSearchExp
 import com.otusfoss.core.designsystem.shared.panels.elements.PanelNavigation
 import com.otusfoss.core.designsystem.shared.panels.elements.PanelTitle
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -83,7 +86,10 @@ private class PageHeader(
     val chips: (@Composable ContextPanelScope.() -> Unit)?,
     val search: PageSearch?,
     val action: (@Composable () -> Unit)? = null,
-)
+) {
+    /** The body starts as far from the visible chips as from the panel's edge without them. */
+    val contentTop: Dp = PageTokens.contentInset - if (chips != null) Sizes.chipOverhang else 0.dp
+}
 
 @Composable
 private fun PageLayout(
@@ -125,7 +131,7 @@ private fun PageLayout(
                             .fillMaxWidth()
                             .then(if (scrolls) Modifier else Modifier.weight(1f))
                             .pageSideInset()
-                            .padding(vertical = PageTokens.contentInset),
+                            .padding(top = header.contentTop, bottom = PageTokens.contentInset),
                         verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
                         content = content,
                     )
