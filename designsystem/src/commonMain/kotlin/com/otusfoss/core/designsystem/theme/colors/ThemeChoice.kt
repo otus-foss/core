@@ -37,6 +37,16 @@ public data class ThemeChoice(
     public val customColors: Map<ThemeColor, Color>
         get() = customTheme?.colors.orEmpty()
 
+    /**
+     * How many colors of the selected custom theme differ from the built-in one it was made from: those
+     * picked one by one, and the shades of its own accent. Zero for any other theme.
+     */
+    public val changedColors: Int
+        get() {
+            val ownAccent = customTheme != null && accent != AccentPreset.OtusBlue.color
+            return ThemeColor.entries.count { it in customColors || (ownAccent && it.isAccent) }
+        }
+
     /** The accent's fill, outline, and text shades for the theme, after the user's own shades. */
     public val shades: AccentShades
         get() {

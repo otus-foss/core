@@ -22,8 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import com.otusfoss.core.designsystem.resources.Res
-import com.otusfoss.core.designsystem.resources.symbol_chevron_right
+import com.otusfoss.core.designsystem.shared.controls.elements.RowChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.ToggleSwitch
 import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
@@ -106,7 +105,7 @@ private fun ActionOption(
                 onDone()
                 item.action.onClick()
             },
-    ) { if (item.opens) Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true) }
+    ) { if (item.opens) RowChevron() }
 }
 
 @Composable

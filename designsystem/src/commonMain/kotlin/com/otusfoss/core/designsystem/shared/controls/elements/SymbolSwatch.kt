@@ -1,9 +1,9 @@
 package com.otusfoss.core.designsystem.shared.controls.elements
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -16,17 +16,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.otusfoss.core.designsystem.shared.settings.elements.swatchSelectionRing
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
+import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
+import com.otusfoss.core.designsystem.theme.motion.motionTween
+import com.otusfoss.core.designsystem.theme.shapes.controlColors
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * One symbol to pick, such as an avatar icon, in the same ring as a selected
- * [ColorSwatch][com.otusfoss.core.designsystem.shared.settings.elements.ColorSwatch]. [label] names the
- * symbol for screen readers.
+ * One symbol to pick, such as an avatar icon, on the color of a control and on the accent while
+ * [selected]. [label] names the symbol for screen readers.
  */
 @Composable
 public fun SymbolSwatch(
@@ -37,19 +36,18 @@ public fun SymbolSwatch(
     modifier: Modifier = Modifier,
 ) {
     val interactions = remember { MutableInteractionSource() }
+    val fill = if (selected) OtusColors.accentDark else controlColors().fill
     Box(
         modifier
-            .size(Sizes.touchTarget)
+            .size(ThemeTokens.symbolSwatch)
             .selectable(selected, interactions, indication = null, role = Role.RadioButton, onClick = onClick)
             .controlPressFeedback(interactions, CircleShape)
             .semantics { contentDescription = label }
-            .swatchSelectionRing(selected)
-            .padding(ThemeTokens.swatchRingSpace)
-            .background(OtusColors.bgRegular, CircleShape),
+            .background(animateColorAsState(fill, motionTween(MotionSpeed.Fast)).value, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        CompositionLocalProvider(LocalContentColor provides OtusColors.text1) {
-            Symbol(symbol, size = Sizes.touchTarget * AvatarTokens.SYMBOL_SCALE)
+        CompositionLocalProvider(LocalContentColor provides if (selected) OtusColors.onAccent else OtusColors.text1) {
+            Symbol(symbol, size = ThemeTokens.symbolSwatchIcon)
         }
     }
 }

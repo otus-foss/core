@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -21,7 +20,7 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 
 /**
  * A group of [SettingRow]s under a large [title]; rows follow each other without gaps. An [info]
- * button after the title explains the section on request. Without a [title] the rows stand alone,
+ * button at the end of the title's line explains the section on request. Without a [title] the rows stand alone,
  * such as the only account's rows where naming it would tell the user nothing.
  */
 @Composable
@@ -51,16 +50,14 @@ private fun SectionHeader(
     ) {
         Text(
             title,
+            Modifier.weight(1f),
             fontSize = SettingTokens.sectionTitleSize,
             lineHeight = SettingTokens.sectionTitleLineHeight,
             fontWeight = FontWeight.SemiBold,
         )
         // The button's touch target reaches past the title's line rather than making the header taller.
         if (info != null) {
-            InfoTip(info, Modifier.offset(x = -InfoTipOverhang).overlapHeight(Sizes.iconSize))
+            InfoTip(info, Modifier.overlapHeight(Sizes.iconSize))
         }
     }
 }
-
-/** How far the info button's touch target reaches past its question mark toward the title. */
-private val InfoTipOverhang = (Sizes.touchTarget - Sizes.iconSize) / 2

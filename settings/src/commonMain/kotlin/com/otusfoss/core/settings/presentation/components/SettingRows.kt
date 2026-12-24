@@ -67,7 +67,7 @@ public class PageRowSpec(
     public val content: () -> List<SettingsSectionSpec> = { emptyList() },
 ) : SettingRowSpec
 
-/** A row that runs [onClick] at once, such as one that opens the system's file picker. */
+/** A row that runs [onClick] at once, such as one that opens the system's file picker. It ends in a chevron. */
 public class ActionRowSpec(
     override val title: String,
     public val onClick: () -> Unit,

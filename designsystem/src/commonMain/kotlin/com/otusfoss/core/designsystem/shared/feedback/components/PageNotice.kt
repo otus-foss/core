@@ -24,7 +24,7 @@ import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * A card on a page that says something in a sentence or two, such as that a theme's colors are hard to
- * read, and may offer one [action] that settles it. A long [text] wraps.
+ * read, and may offer one [action] that settles it, readable even in such a theme. A long [text] wraps.
  */
 @Composable
 public fun PageNotice(
@@ -51,7 +51,7 @@ public fun PageNotice(
         )
         if (action != null) {
             ProvideTextStyle(noticeText()) {
-                TextAction(action.label, action.onClick, NoticeTokens.actionInset, color = OtusColors.accentLight)
+                TextAction(action.label, action.onClick, NoticeTokens.actionInset, color = OtusColors.readableAccent)
             }
         }
     }

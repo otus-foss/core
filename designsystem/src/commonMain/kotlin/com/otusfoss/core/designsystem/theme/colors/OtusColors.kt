@@ -27,6 +27,9 @@ public object OtusColors {
     /** See [OtusPalette.onAccent]. */
     public val onAccent: Color get() = palette.onAccent
 
+    /** See [OtusPalette.readableAccent]. */
+    public val readableAccent: Color get() = palette.readableAccent
+
     /** See [OtusPalette.selectedFill]. */
     public val selectedFill: Color get() = palette.selectedFill
 

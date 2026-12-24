@@ -16,10 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,6 +26,8 @@ import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.colors.readableOn
+import com.otusfoss.core.designsystem.theme.shapes.controlSurface
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 
@@ -47,7 +46,7 @@ public fun ColorSwatch(
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier
-            .size(ThemeTokens.swatchTargetWidth, Sizes.touchTarget)
+            .size(Sizes.touchTarget)
             .selectable(selected, interactions, indication = null, role = Role.RadioButton, onClick = onClick)
             .controlPressFeedback(interactions, CircleShape)
             .semantics { contentDescription = label },
@@ -55,15 +54,15 @@ public fun ColorSwatch(
     ) {
         Box(
             Modifier
-                .size(ThemeTokens.swatchSize + ThemeTokens.swatchRingSpace * 2)
+                .size(ThemeTokens.swatchSize + ThemeTokens.swatchRing * 2)
                 .swatchSelectionRing(selected)
-                .padding(ThemeTokens.swatchRingSpace)
+                .padding(ThemeTokens.swatchRing)
                 .clip(CircleShape)
                 .background(color),
             contentAlignment = Alignment.Center,
         ) {
             if (selected) {
-                CompositionLocalProvider(LocalContentColor provides ThemeTokens.onSwatch) {
+                CompositionLocalProvider(LocalContentColor provides readableOn(color)) {
                     Symbol(Res.drawable.symbol_check, size = ThemeTokens.swatchCheck)
                 }
             }
@@ -71,7 +70,7 @@ public fun ColorSwatch(
     }
 }
 
-/** A dashed circle with a plus that opens a custom color; [label] names it for screen readers. */
+/** A circle with a plus that opens a custom color; [label] names it for screen readers. */
 @Composable
 public fun AddSwatch(
     label: String,
@@ -79,37 +78,24 @@ public fun AddSwatch(
     modifier: Modifier = Modifier,
 ) {
     val interactions = remember { MutableInteractionSource() }
-    val outline = OtusColors.bgLight
     Box(
         modifier
-            .size(ThemeTokens.swatchTargetWidth, Sizes.touchTarget)
+            .size(Sizes.touchTarget)
             .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
             .controlPressFeedback(interactions, CircleShape)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(ThemeTokens.swatchSize).drawBehind {
-                val width = Sizes.borderWidth.toPx()
-                drawCircle(
-                    outline,
-                    radius = (size.minDimension - width) / 2,
-                    style = Stroke(width, pathEffect = outlineDash()),
-                )
-            },
+            Modifier.size(ThemeTokens.swatchSize).controlSurface(CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
+            CompositionLocalProvider(LocalContentColor provides OtusColors.text1) {
                 Symbol(Res.drawable.symbol_add, size = ThemeTokens.swatchAddIcon)
             }
         }
     }
 }
 
-/** The dash pattern of an outline around an "add" control, such as [AddSwatch]. */
-internal fun outlineDash(): PathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH, DASH))
-
-private const val DASH = 6f
-
-internal fun Modifier.swatchSelectionRing(selected: Boolean): Modifier =
+private fun Modifier.swatchSelectionRing(selected: Boolean): Modifier =
     if (selected) border(ThemeTokens.swatchRing, OtusColors.text1, CircleShape) else this

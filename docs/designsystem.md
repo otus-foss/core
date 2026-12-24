@@ -223,6 +223,12 @@ parameter only when a caller needs it.
   lies on, and with the accent while it is selected. `ChipRole` sets how it toggles; a `ChipLabel` can
   carry a prefix and a detail after a divider line. A `Symbol` inside takes the chip's icon size.
   `ChipLook.Quiet` keeps the selection gray, for a panel that already has a button in the accent.
+- **Buttons at the end of a sheet.** A wide `ActionButton` is the thing to do, and a `PlainButton` under it, without a
+  fill, the second one, such as "Changelog" under "Install update".
+- **Toggles.** The selected part of a `SegmentedToggle` takes the accent, as a selected chip does, and
+  its track the color of a control on what it lies on.
+- **Nothing to list.** `EmptyNote` is one line in the middle of a page, such as "No matching settings". A page with more
+  to say, or something to do, shows an `EmptyState`.
 - **Captions.** `RowCaption` names a few rows inside a page or a sheet, and `ListCaption` a letter or a day in a
   long list. `SectionCaption` names a section of cards or settings.
 - **Loading and empty lists.** `LoadingRows` holds the place of rows that are on their way. `EmptyState` says
