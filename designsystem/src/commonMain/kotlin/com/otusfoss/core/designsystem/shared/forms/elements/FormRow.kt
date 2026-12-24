@@ -15,13 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * One line of a form: [label] in `text2` in its column and the [content] beside it. A [topAligned] row, one that wraps,
+ * One line of a form: [label] in its column and the [content] beside it. A [topAligned] row, one that wraps,
  * keeps its label beside its first line. [style] sets the sizes; see [FormRowStyle].
  *
  * Screen readers skip the label, so whatever is in [content] names itself, such as a field or a
@@ -45,7 +44,7 @@ public fun FormRow(
     val values = Arrangement.spacedBy(style.labelGap)
     if (style.followsTextSize && fontScale >= FormTokens.STACK_FONT_SCALE) {
         Column(frame.padding(vertical = FormTokens.stackedPadding), verticalArrangement = Arrangement.Center) {
-            FormLabel(label, style.labelSize)
+            FormLabel(label, style)
             Row(
                 horizontalArrangement = values,
                 verticalAlignment = Alignment.CenterVertically,
@@ -60,11 +59,7 @@ public fun FormRow(
         horizontalArrangement = values,
         verticalAlignment = if (topAligned) Alignment.Top else Alignment.CenterVertically,
     ) {
-        FormLabel(
-            label,
-            style.labelSize,
-            Modifier.heightIn(min = style.minHeight).widthIn(min = style.labelWidth * columnScale),
-        )
+        FormLabel(label, style, Modifier.heightIn(min = style.minHeight).widthIn(min = style.labelWidth * columnScale))
         content()
     }
 }
@@ -72,11 +67,12 @@ public fun FormRow(
 @Composable
 private fun FormLabel(
     label: String,
-    size: TextUnit,
+    style: FormRowStyle,
     modifier: Modifier = Modifier,
 ) {
+    val color = if (style.quietLabel) OtusColors.text3 else OtusColors.text2
     // The value names itself, so the label is not read twice.
     Box(modifier.clearAndSetSemantics {}, contentAlignment = Alignment.CenterStart) {
-        Text(label, style = panelTextStyle(), color = OtusColors.text2, fontSize = size)
+        Text(label, style = panelTextStyle(), color = color, fontSize = style.labelSize)
     }
 }

@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -31,8 +30,7 @@ import androidx.compose.ui.unit.offset
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.overlays.PreviewTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
@@ -40,7 +38,7 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
  * What a [PreviewOverlay] shows of its item. Screen readers hear [title] as the preview opens. The
  * [header] stays at the card's top while the [body] under it scrolls. The body's own links and
  * buttons take no taps, since a tap on the card opens the item. A card that [lifts] is the row
- * itself, raised off its page: it takes the raised color, and its header already opens the item.
+ * itself, raised off its page, and its header already opens the item.
  */
 public class PreviewCard<T>(
     public val title: String,
@@ -63,12 +61,8 @@ internal fun <T> PreviewCardSurface(
             Column(
                 modifier
                     .clip(shape)
-                    .background(if (card.lifts) OtusColors.bgDark else OtusColors.bgRegular)
-                    .strokeBorder(
-                        Sizes.borderWidth,
-                        if (card.lifts) OtusColors.surfaceEdge else OtusColors.bgLight,
-                        shape,
-                    ).opensOnTap(onOpen)
+                    .raisedSurface(shape)
+                    .opensOnTap(onOpen)
                     .animateContentSize(motionTween()),
             ) {
                 if (card.lifts) return@Column Box(Modifier.cutToCard()) { card.header(item) }
@@ -103,7 +97,7 @@ private fun Modifier.cutToCard(): Modifier =
 private fun Modifier.fadeCutEdges(): Modifier =
     drawWithContent {
         drawContent()
-        val solid = OtusColors.bgRegular
+        val solid = OtusColors.bgDark
         val clear = solid.copy(alpha = 0f)
         val top = PreviewTokens.topFade.toPx().coerceAtMost(size.height)
         drawRect(Brush.verticalGradient(listOf(solid, clear), startY = 0f, endY = top), size = size.copy(height = top))

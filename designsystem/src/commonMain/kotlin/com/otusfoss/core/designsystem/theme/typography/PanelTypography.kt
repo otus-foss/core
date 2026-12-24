@@ -30,6 +30,9 @@ public fun panelTextStyle(): TextStyle {
 internal fun wholeLineStyle(
     size: TextUnit,
     line: TextUnit,
-): TextStyle = panelTextStyle().copy(fontSize = size, lineHeight = line, lineHeightStyle = WholeLines)
+): TextStyle = panelTextStyle().copy(fontSize = size).wholeLine(line)
+
+/** This style with each line taking all of [line], also the first and the last. */
+internal fun TextStyle.wholeLine(line: TextUnit): TextStyle = copy(lineHeight = line, lineHeightStyle = WholeLines)
 
 private val WholeLines = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)

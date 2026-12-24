@@ -28,7 +28,6 @@ import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.ContactTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
-import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -50,7 +49,7 @@ public fun ContactRow(
             .heightIn(min = ContactTokens.rowHeight)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = PageTokens.textInset),
-        horizontalArrangement = Arrangement.spacedBy(SettingTokens.rowGap),
+        horizontalArrangement = Arrangement.spacedBy(ContactTokens.rowGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PersonAvatar(avatar, ContactTokens.avatarSize)
