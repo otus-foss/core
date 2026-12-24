@@ -91,7 +91,8 @@ public object DateRoomTokens {
     public val pageFling: Dp = 400.dp
     public const val HALF_TURN: Float = 180f
     public val todayWidth: Dp = 72.dp
-    public val sheetHeadingEnd: Dp = Spacing.xl
-    public val sheetHeadingGap: Dp = Spacing.l
-    public val sheetBottom: Dp = 24.dp
+
+    /** The month's name and its arrows over the grid of a sheet. */
+    public val sheetHeading: Dp = 56.dp
+    public val sheetHeadingEnd: Dp = Spacing.l
 }

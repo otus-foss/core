@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.calendar.month.components
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +29,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.theme.tokens.calendar.DateRoomTokens
+import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -59,7 +61,7 @@ public fun DateSheet(
             dates.copy(selected = day..day, dots = emptyMap(), showsSelection = true),
             onSelect = { picked = it.toEpochDays() },
             onShow = show,
-            Modifier.daySides(DateRoomTokens.sideInset).padding(bottom = DateRoomTokens.sheetBottom),
+            Modifier.daySides(DateRoomTokens.sideInset).padding(bottom = SheetTokens.inset),
             dotted = false,
         )
     }
@@ -75,8 +77,8 @@ private fun MonthHeading(
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(start = DateRoomTokens.sideInset, end = DateRoomTokens.sheetHeadingEnd)
-            .padding(bottom = DateRoomTokens.sheetHeadingGap),
+            .heightIn(min = DateRoomTokens.sheetHeading)
+            .padding(start = SheetTokens.inset, end = DateRoomTokens.sheetHeadingEnd),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("${month.month.fullName} ${month.year}", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
