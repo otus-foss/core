@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
 import com.otusfoss.core.designsystem.shared.onboarding.elements.OnboardingTitle
 import com.otusfoss.core.designsystem.shared.pages.components.pageSideInset
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
@@ -20,8 +21,9 @@ import com.otusfoss.core.designsystem.theme.tokens.onboarding.OnboardingTokens
 
 /**
  * One step inside an [OnboardingFrame]: a large [title], the scrolling [content], and the [footer]
- * with the step's button, which stays at the bottom. In a window too short for both, such as a phone
- * on its side with the keyboard up, the footer follows the content and scrolls with it.
+ * with the step's button, which stays at the bottom while the content fades out above it. In a
+ * window too short for both, such as a phone on its side with the keyboard up, the footer follows
+ * the content and scrolls with it.
  */
 @Composable
 public fun ColumnScope.OnboardingStepBody(
@@ -31,11 +33,13 @@ public fun ColumnScope.OnboardingStepBody(
 ) {
     BoxWithConstraints(Modifier.weight(1f)) {
         val pinned = maxHeight >= OnboardingTokens.pinnedFooterFrom
+        val scroll = rememberScrollState()
         Column(Modifier.fillMaxSize()) {
             Column(
                 Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
+                    .fadeEdges(scroll)
+                    .verticalScroll(scroll)
                     .padding(top = OnboardingTokens.titleTop, bottom = PageTokens.rowGap)
                     .pageSideInset(),
                 verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),

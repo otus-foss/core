@@ -56,7 +56,6 @@ internal fun QuoteHeader(
                 style = panelTextStyle(),
                 color = OtusColors.text2,
                 fontSize = ReadTokens.quoteLabelSize,
-                maxLines = 1,
             )
             if (fullDate.isNotBlank() && fullDate != date) DateToggle(full) { full = !full }
         }

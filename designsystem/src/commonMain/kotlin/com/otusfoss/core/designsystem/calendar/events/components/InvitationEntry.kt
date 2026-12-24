@@ -49,7 +49,7 @@ public fun InvitationEntry(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 EntryTitle(title, Modifier.weight(1f), weight = FontWeight.SemiBold)
-                Text(date, color = OtusColors.text2, fontSize = TypeScale.detail, style = panelTextStyle())
+                Text(date, color = OtusColors.text2, fontSize = TypeScale.label, style = panelTextStyle())
             }
             EntryDetail(line)
         }

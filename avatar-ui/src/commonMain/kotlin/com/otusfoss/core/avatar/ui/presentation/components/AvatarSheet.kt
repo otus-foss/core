@@ -50,7 +50,6 @@ public fun AvatarSheet(
     onSave: (SavedAvatar?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val kinds = AvatarKind.entries
     // Start again once the avatar loads, so a sheet opened early does not start from defaults.
     var draft by remember(shown != null) { mutableStateOf(AvatarDraft.of(shown, canUpload = pickPhoto != null)) }
     var resetting by remember { mutableStateOf(false) }
@@ -93,19 +92,7 @@ public fun AvatarSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(top = PageTokens.rowGap, bottom = SheetTokens.inset),
         ) {
-            Column(
-                Modifier.sheetInset().padding(bottom = AvatarTokens.editorGap),
-                verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                PersonAvatar(draft.preview(shown), AvatarTokens.editorSize)
-                Text(label, color = OtusColors.text2, textAlign = TextAlign.Center)
-                SegmentedToggle(
-                    kinds.map { it.label },
-                    kinds.indexOf(draft.kind),
-                    { draft = draft.copy(kind = kinds[it]) },
-                )
-            }
+            AvatarPreview(label, draft, shown) { draft = draft.copy(kind = it) }
             AvatarChoices(
                 draft,
                 domain,
@@ -114,5 +101,25 @@ public fun AvatarSheet(
                 Modifier.fillMaxWidth(),
             )
         }
+    }
+}
+
+/** The avatar as [draft] leaves it, over the [label] of whose it is and the kinds to choose from. */
+@Composable
+private fun AvatarPreview(
+    label: String,
+    draft: AvatarDraft,
+    shown: ResolvedAvatar?,
+    onPickKind: (AvatarKind) -> Unit,
+) {
+    val kinds = AvatarKind.entries
+    Column(
+        Modifier.sheetInset().padding(bottom = AvatarTokens.editorGap),
+        verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        PersonAvatar(draft.preview(shown), AvatarTokens.editorSize)
+        Text(label, color = OtusColors.text2, textAlign = TextAlign.Center)
+        SegmentedToggle(kinds.map { it.label }, kinds.indexOf(draft.kind), { onPickKind(kinds[it]) })
     }
 }

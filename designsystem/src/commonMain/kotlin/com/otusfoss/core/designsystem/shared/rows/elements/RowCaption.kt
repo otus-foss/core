@@ -41,6 +41,12 @@ public fun ListCaption(
     )
 }
 
+/** A `text2` caption over a control in a first-run step, close to it so the step fits on one screen. */
+@Composable
+public fun StepCaption(text: String) {
+    RowCaptionText(text, Modifier.padding(bottom = CaptionTokens.stepBottom), FontWeight.Normal)
+}
+
 @Composable
 private fun RowCaptionText(
     text: String,

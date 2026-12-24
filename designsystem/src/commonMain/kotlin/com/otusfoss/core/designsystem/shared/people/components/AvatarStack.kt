@@ -2,22 +2,20 @@ package com.otusfoss.core.designsystem.shared.people.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * Up to [ControlTokens.CHIP_AVATAR_LIMIT] overlapping avatars, then an optional 14 sp `text2`
@@ -47,14 +45,7 @@ internal fun AvatarStack(
             }
         }
         if (label != null) {
-            Text(
-                label,
-                style = panelTextStyle(),
-                color = OtusColors.text2,
-                fontSize = TypeScale.label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            FadingText(label, Modifier, OtusColors.text2, TypeScale.label)
         }
     }
 }
