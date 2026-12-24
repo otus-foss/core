@@ -51,7 +51,11 @@ private fun DatePose.grownInto(
     val middle = markCenter(row, mark)
     val half = with(grid) { DateRoomTokens.dotSize.toPx() } / 2
     val rest = Rect(ends.first, middle - half, ends.second, middle + half)
-    return if (grid.named == 0f) rest else lerp(rest, bar, grid.named)
+    if (grid.named == 0f) return rest
+    val between = lerp(rest, bar, grid.named)
+    // The height follows late, so the bars of a full day are clear of each other before their names show.
+    val height = lerp(rest.height, bar.height, grid.named * grid.named)
+    return Rect(between.left, between.center.y - height / 2, between.right, between.center.y + height / 2)
 }
 
 /** The middle of the [mark]th line or row of dots under a number of the month's [row]. */

@@ -163,5 +163,5 @@ private const val BEHIND_A_DOT = 0.1f
 private const val FILLED_BY = 0.7f
 private const val NAMED_FROM = 0.35f
 
-/** By this share of the way an event the open month has no room for is gone. */
-private const val LEFT_BY = 0.5f
+/** By this share of the way an event the open month has no room for is gone, before any name shows. */
+private const val LEFT_BY = NAMED_FROM
