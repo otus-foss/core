@@ -5,16 +5,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -22,13 +18,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -84,9 +74,7 @@ public fun PresetCard(
         verticalArrangement = Arrangement.spacedBy(OnboardingTokens.presetGap),
     ) {
         PresetTitle(preset, selected)
-        Row(Modifier.fillMaxWidth().padding(horizontal = PageTokens.pageInset, vertical = Spacing.xs)) {
-            preset.marks.forEach { Mark(it, Modifier.weight(1f)) }
-        }
+        PresetMarks(preset.marks, Modifier.padding(horizontal = PageTokens.pageInset, vertical = Spacing.xs))
         CompositionLocalProvider(LocalOnSurface provides selected) {
             Column {
                 Collapsible(expanded) {
@@ -119,77 +107,6 @@ private fun PresetTitle(
             CompositionLocalProvider(LocalContentColor provides OtusColors.accentLight) {
                 Symbol(Res.drawable.symbol_check, size = SettingTokens.iconSize)
             }
-        }
-    }
-}
-
-/**
- * The mark's icon in a circle, struck through from corner to corner while off,
- * over its label and the value the preset gives it.
- */
-@Composable
-private fun Mark(
-    mark: PresetMark,
-    modifier: Modifier,
-) {
-    Column(
-        modifier.clearAndSetSemantics { contentDescription = "${mark.label}: ${mark.value}" },
-        verticalArrangement = Arrangement.spacedBy(OnboardingTokens.markGap),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        MarkIcon(mark)
-        Column(
-            // A long value, such as a search engine's name, reaches a little into the room beside it.
-            Modifier.wrapContentWidth(unbounded = true),
-            verticalArrangement = Arrangement.spacedBy(OnboardingTokens.markLineGap),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            MarkText(mark.label, OtusColors.text1)
-            MarkText(mark.value, OtusColors.text2)
-        }
-    }
-}
-
-@Composable
-private fun MarkText(
-    text: String,
-    color: Color,
-) {
-    Text(
-        text,
-        color = color,
-        fontSize = TypeScale.label,
-        lineHeight = SettingTokens.descriptionLineHeight,
-        softWrap = false,
-        maxLines = 1,
-    )
-}
-
-@Composable
-private fun MarkIcon(mark: PresetMark) {
-    val ink = OtusColors.text1
-    val faint = ink.copy(alpha = OnboardingTokens.MARK_OFF_ALPHA)
-    Box(
-        Modifier
-            .size(OnboardingTokens.markSize)
-            .background(OtusColors.bgLight, CircleShape)
-            .drawWithContent {
-                drawContent()
-                if (!mark.on) {
-                    val inset = OnboardingTokens.markStrikeInset.toPx()
-                    drawLine(
-                        ink,
-                        Offset(inset, inset),
-                        Offset(size.width - inset, size.height - inset),
-                        OnboardingTokens.markStrike.toPx(),
-                        StrokeCap.Round,
-                    )
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        CompositionLocalProvider(LocalContentColor provides if (mark.on) ink else faint) {
-            Symbol(mark.icon, size = OnboardingTokens.markIcon)
         }
     }
 }
