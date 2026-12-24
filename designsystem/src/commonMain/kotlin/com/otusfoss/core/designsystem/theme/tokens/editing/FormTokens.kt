@@ -13,7 +13,6 @@ internal object FormTokens {
     val rowHeight: Dp = 54.dp
     val labelWidth: Dp = 72.dp
     val labelGap: Dp = Spacing.l
-    val inset: Dp = Spacing.xs
 
     /** From this font scale on, a value has no room beside its label and goes below it. */
     const val STACK_FONT_SCALE: Float = 1.5f

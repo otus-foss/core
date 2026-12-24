@@ -35,6 +35,8 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
+import com.otusfoss.core.designsystem.theme.typography.wholeLine
+import com.otusfoss.core.designsystem.theme.typography.wholeLineStyle
 
 /**
  * The current value of a setting in a filled chip, such as a choice or the word "Edit"; a
@@ -57,7 +59,7 @@ public fun ValueButton(
             Modifier.weight(1f, fill = false),
             color,
             TextUnit.Unspecified,
-            style = LocalTextStyle.current,
+            style = LocalTextStyle.current.wholeLine(SettingTokens.titleLineHeight),
         )
     }
 }
@@ -84,7 +86,11 @@ public fun ValueButton(
     ) {
         val shape = SmoothCornerShape(SettingTokens.valueRadius)
         ValueFrame(Modifier.controlPressFeedback(interactions, shape), null, null) {
-            FadingText(value, Modifier.weight(1f, fill = false), OtusColors.text1, TypeScale.body)
+            FadingText(
+                value,
+                Modifier.weight(1f, fill = false),
+                style = wholeLineStyle(TypeScale.body, SettingTokens.titleLineHeight),
+            )
         }
     }
 }

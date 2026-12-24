@@ -17,12 +17,16 @@ public object SheetTokens {
     public val rowHeight: Dp = 64.dp
 
     /** A row with a title over one line of preview. */
-    public val previewRowHeight: Dp = 72.dp
+    public val previewRowHeight: Dp = 68.dp
 
     /** Above and below a two-line selection row's text. */
     public val rowPadding: Dp = 8.dp
     public val titleSize: TextUnit = TypeScale.title
     public val detailSize: TextUnit = TypeScale.label
+
+    /** Above a field's label and below its box. */
+    public val fieldTop: Dp = 4.dp
+    public val fieldBottom: Dp = 8.dp
 
     /** A form field of several lines: its height while its text is short, and the inset above and below the text. */
     public val multilineHeight: Dp = 120.dp

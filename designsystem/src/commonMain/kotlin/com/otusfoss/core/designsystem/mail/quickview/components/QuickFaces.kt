@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.mail.quickview.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,17 +15,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.mail.attachments.components.AttachmentKind
 import com.otusfoss.core.designsystem.shared.controls.elements.CountBadge
 import com.otusfoss.core.designsystem.shared.controls.elements.RollingWords
@@ -35,7 +33,6 @@ import com.otusfoss.core.designsystem.shared.panels.components.scrollFade
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.QuickViewTokens
 import kotlin.math.ceil
 
@@ -75,11 +72,16 @@ public fun QuickFaces(
     modifier: Modifier = Modifier,
     slots: Int = faces.size.coerceAtLeast(1),
 ) {
-    QuickModule(modifier, Arrangement.Start) {
+    Row(modifier.fillMaxWidth().height(quickFacesHeight())) {
         faces.take(slots).forEach { face -> Face(face, Modifier.weight(1f)) }
         repeat(slots - faces.size.coerceAtMost(slots)) { Box(Modifier.weight(1f)) }
     }
 }
+
+/** The height of a row of faces, which follows the text size. */
+@Composable
+public fun quickFacesHeight(): Dp =
+    QuickViewTokens.faceSize + QuickViewTokens.labelGap + QuickViewTokens.labelLineHeight.toDp()
 
 /**
  * [faces] in a row that scrolls sideways, such as the people a search finds, fading at an edge
@@ -100,12 +102,28 @@ public fun ScrollingFaces(
         }
     }
     Box(modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().scrollFade(scroll).horizontalScroll(scroll, overscrollEffect = null)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .reachAbove(QuickViewTokens.badgeRise)
+                .scrollFade(scroll)
+                .horizontalScroll(scroll, overscrollEffect = null)
+                .padding(top = QuickViewTokens.badgeRise),
+        ) {
             faces.forEach { face -> Face(face, Modifier.width(QuickViewTokens.faceSlot)) }
         }
         if (left > 0) MorePill(left, Modifier.align(Alignment.TopEnd))
     }
 }
+
+/** Draws [room] past the top without taking it up, since the fade would cut a count that sticks out. */
+private fun Modifier.reachAbove(room: Dp): Modifier =
+    layout { measurable, constraints ->
+        val content = measurable.measure(constraints)
+        // A row folding away can be shorter than the room above it.
+        val height = (content.height - room.roundToPx()).coerceAtLeast(0)
+        layout(content.width, height) { content.place(0, height - content.height) }
+    }
 
 /** How many more faces wait to the right, centered on the faces' circles. */
 @Composable
@@ -123,7 +141,7 @@ private fun MorePill(
             "+$count",
             Modifier
                 .background(OtusColors.bgLight, CircleShape)
-                .padding(horizontal = QuickViewTokens.morePadding, vertical = QuickViewTokens.dotRing),
+                .padding(horizontal = QuickViewTokens.morePadding, vertical = QuickViewTokens.moreInset),
             TextStyle(
                 color = OtusColors.text1,
                 fontSize = QuickViewTokens.labelSize,
@@ -139,9 +157,9 @@ private fun Face(
     modifier: Modifier,
 ) {
     Column(
-        modifier.clip(FaceShape).quickClick(face.description, FaceShape, face.onClick),
+        modifier.quickClick(face.description, ModuleShape, face.onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(QuickViewTokens.tileLabelGap),
+        verticalArrangement = Arrangement.spacedBy(QuickViewTokens.labelGap),
     ) {
         Box {
             when (val look = face.look) {
@@ -153,12 +171,12 @@ private fun Face(
                     Box(
                         Modifier.size(QuickViewTokens.faceSize).background(OtusColors.bgLight, CircleShape),
                         contentAlignment = Alignment.Center,
-                    ) { Symbol(look.kind.icon) }
+                    ) { Symbol(look.kind.icon, size = QuickViewTokens.fileIconSize) }
                 }
             }
             FaceMark(face, Modifier.align(Alignment.TopEnd))
         }
-        QuickLabel(face.label, if (face.unread || face.count > 0) OtusColors.text1 else OtusColors.text2)
+        QuickLabel(face.label)
     }
 }
 
@@ -171,15 +189,14 @@ private fun FaceMark(
         face.count > 0 -> {
             CountBadge(
                 face.count.toString(),
-                modifier
-                    .offset(x = QuickViewTokens.dotRing * 2)
-                    .border(QuickViewTokens.dotRing, OtusColors.bgDark, CircleShape),
+                modifier.offset(x = QuickViewTokens.badgeOverhang, y = -QuickViewTokens.badgeRise),
             )
         }
 
         face.unread -> {
             Box(
                 modifier
+                    .offset(x = QuickViewTokens.dotOverhang + QuickViewTokens.dotRing, y = -QuickViewTokens.dotRing)
                     .size(QuickViewTokens.dotSize + QuickViewTokens.dotRing * 2)
                     .background(OtusColors.bgDark, CircleShape)
                     .padding(QuickViewTokens.dotRing)
@@ -188,5 +205,3 @@ private fun FaceMark(
         }
     }
 }
-
-private val FaceShape = RoundedCornerShape(CornerTokens.chip)

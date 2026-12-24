@@ -12,7 +12,8 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
  * The heights the week, the month, and the year come to at the user's text size, from the [letter],
- * the [number], and the [miniTitle] lines' heights, and the least legible [miniDay] of the year.
+ * the [number], and the [miniTitle] lines' heights, and the least legible [miniDay] of the year. The
+ * month's rows keep room under the number while they are [dotted].
  */
 @Immutable
 internal data class DateSizes(
@@ -20,6 +21,7 @@ internal data class DateSizes(
     val number: Dp,
     val miniTitle: Dp,
     val miniDay: Dp,
+    val dotted: Boolean,
 ) {
     /** A week strip day's fill, around its letter, number, and dots. */
     val stripFill: Dp =
@@ -31,6 +33,9 @@ internal data class DateSizes(
 
     val row: Dp = max(DateRoomTokens.rowHeight, DateRoomTokens.rowNumberTop + number + DateRoomTokens.rowNumberBottom)
     val pitch: Dp = row + DateRoomTokens.rowGap
+
+    /** The middle of a number, from the top of its row. */
+    val rowNumber: Dp = if (dotted) DateRoomTokens.rowNumberTop + number / 2 else row / 2
 
     /** The weekday letters and [rows] weeks. */
     fun grid(rows: Int): Dp = letter + DateRoomTokens.weekdaysGap + pitch * rows - DateRoomTokens.rowGap
@@ -50,9 +55,9 @@ internal data class DateSizes(
 }
 
 @Composable
-internal fun rememberDateSizes(): DateSizes {
+internal fun rememberDateSizes(dotted: Boolean = true): DateSizes {
     val density = LocalDensity.current
-    return remember(density) {
+    return remember(density, dotted) {
         with(density) {
             DateSizes(
                 letter = DateRoomTokens.letterLineHeight.toDp(),
@@ -63,6 +68,7 @@ internal fun rememberDateSizes(): DateSizes {
                         max(DateRoomTokens.miniDayMinHeight, TypeScale.badge.toDp()),
                         DateRoomTokens.miniDayHeight,
                     ),
+                dotted = dotted,
             )
         }
     }
