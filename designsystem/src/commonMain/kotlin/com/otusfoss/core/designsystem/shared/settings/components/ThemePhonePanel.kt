@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
+import com.otusfoss.core.designsystem.theme.shapes.FreeEnd
+import com.otusfoss.core.designsystem.theme.shapes.openEdge
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 
@@ -40,7 +42,7 @@ public fun ThemePhonePanel(
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = expansion::collapse)
                 .phoneSides(palette)
                 .background(palette.bgDark, PanelTokens.bottomShape)
-                .edge(PanelTokens.bottomShape, palette.surfaceEdge, sides = false),
+                .openEdge(PanelTokens.bottomShape, palette.surfaceEdge, FreeEnd.Bottom, sides = false),
             contentAlignment = Alignment.BottomStart,
         ) {
             PhonePicture(Modifier.padding(ThemeTokens.previewPadding)) { content() }
