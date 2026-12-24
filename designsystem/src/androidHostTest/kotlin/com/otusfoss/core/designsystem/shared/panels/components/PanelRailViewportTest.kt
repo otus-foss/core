@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -54,6 +55,22 @@ class PanelRailViewportTest {
     @Test
     fun scrolledPillReachesTheRightPanelEdgeInRtl() {
         assertScrolledEdge(LayoutDirection.Rtl)
+    }
+
+    @Test
+    fun aChipThatFillsTheRailHasItsWidthFromTheFirstFrame() {
+        val widths = mutableListOf<Int>()
+        compose.setContent {
+            OtusTheme {
+                ContextPanel(
+                    placement = ChipPlacement.Overlapping,
+                    chips = { Box(Modifier.fillRail().onSizeChanged { widths += it.width }) { Chip("Grace", {}) } },
+                ) { BasicText("Notes") }
+            }
+        }
+        compose.waitForIdle()
+
+        assertEquals("The chip changed its width: $widths", 1, widths.size)
     }
 
     private fun assertScrolledEdge(direction: LayoutDirection) {
