@@ -9,3 +9,4 @@
 - Design system: a check circle fills in the accent while it is ticked.
 - Design system: the folder in a `SuggestedFolderRow` is filled like the person before it.
 - Design system: a folder name that does not fit fades out in `FolderPath` and `DestinationPill`.
+- Design system: a search field in a `Dropdown` is filled one step up from the dropdown.

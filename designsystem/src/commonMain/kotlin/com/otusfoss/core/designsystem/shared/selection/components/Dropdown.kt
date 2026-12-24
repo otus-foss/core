@@ -34,6 +34,7 @@ import com.otusfoss.core.designsystem.shared.overlays.components.menuSurface
 import com.otusfoss.core.designsystem.shared.overlays.elements.PopupAlign
 import com.otusfoss.core.designsystem.shared.overlays.elements.keptInside
 import com.otusfoss.core.designsystem.shared.overlays.elements.popupStart
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -96,14 +97,15 @@ internal fun DropdownPanel(
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        modifier.menuSurface(look),
+    // Rows sit inside the panel's inset, so their fills round to match its corners.
+    CompositionLocalProvider(
+        LocalOnSurface provides true,
+        LocalPickRowShape provides SmoothCornerShape(MenuTokens.radius - MenuTokens.inset),
     ) {
-        header?.let {
-            Box(Modifier.padding(start = MenuTokens.inset, top = MenuTokens.inset, end = MenuTokens.inset)) { it() }
-        }
-        // Rows sit inside the panel's inset, so their fills round to match its corners.
-        CompositionLocalProvider(LocalPickRowShape provides SmoothCornerShape(MenuTokens.radius - MenuTokens.inset)) {
+        Column(modifier.menuSurface(look)) {
+            header?.let {
+                Box(Modifier.padding(start = MenuTokens.inset, top = MenuTokens.inset, end = MenuTokens.inset)) { it() }
+            }
             val scroll = rememberScrollState()
             Column(
                 Modifier
