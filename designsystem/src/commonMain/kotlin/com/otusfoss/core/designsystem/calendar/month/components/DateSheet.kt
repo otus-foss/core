@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.dateformat.fullName
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
 import com.otusfoss.core.designsystem.calendar.month.elements.MONTHS_IN_YEAR
+import com.otusfoss.core.designsystem.calendar.month.elements.allows
 import com.otusfoss.core.designsystem.calendar.month.elements.daySides
 import com.otusfoss.core.designsystem.calendar.month.elements.monthNumber
 import com.otusfoss.core.designsystem.resources.Res
@@ -32,11 +33,12 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
+import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * A sheet that picks one day from a month grid, starting on the first selected day of [dates].
  * A tap only marks the day: Done gives it to [onConfirm], and closing the sheet any other way
- * gives [onDismiss].
+ * gives [onDismiss]. Only the days in [CalendarDates.allowed] can be picked.
  */
 @Composable
 public fun DateSheet(
@@ -51,21 +53,23 @@ public fun DateSheet(
     val month = YearMonth(months.floorDiv(MONTHS_IN_YEAR), months.mod(MONTHS_IN_YEAR) + 1)
     val show = { shown: YearMonth -> months = shown.monthNumber }
     SheetFrame(title, onDismiss, done = UiAction("Done") { onConfirm(day) }) {
-        MonthHeading(month, show)
+        MonthHeading(month, dates, show)
         MonthGrid(
             month,
             dates.copy(selected = day..day, dots = emptyMap(), showsSelection = true),
             onSelect = { picked = it.toEpochDays() },
             onShow = show,
             Modifier.daySides(DateRoomTokens.sideInset).padding(bottom = DateRoomTokens.sheetBottom),
+            dotted = false,
         )
     }
 }
 
-/** The month's name with the arrows that turn it. */
+/** The month's name with the arrows that turn it, as far as [dates] allows. */
 @Composable
 private fun MonthHeading(
     month: YearMonth,
+    dates: CalendarDates,
     onShow: (YearMonth) -> Unit,
 ) {
     Row(
@@ -76,11 +80,26 @@ private fun MonthHeading(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("${month.month.fullName} ${month.year}", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-        IconButton("Previous month", { onShow(month.plus(-1, DateTimeUnit.MONTH)) }, look = IconButtonLook.Bare) {
-            Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true)
-        }
-        IconButton("Next month", { onShow(month.plus(1, DateTimeUnit.MONTH)) }, look = IconButtonLook.Bare) {
-            Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true)
-        }
+        MonthArrow(
+            "Previous month",
+            Res.drawable.symbol_chevron_left,
+            month.plus(-1, DateTimeUnit.MONTH),
+            dates,
+            onShow,
+        )
+        MonthArrow("Next month", Res.drawable.symbol_chevron_right, month.plus(1, DateTimeUnit.MONTH), dates, onShow)
+    }
+}
+
+@Composable
+private fun MonthArrow(
+    label: String,
+    icon: DrawableResource,
+    to: YearMonth,
+    dates: CalendarDates,
+    onShow: (YearMonth) -> Unit,
+) {
+    IconButton(label, { onShow(to) }, enabled = dates.allows(to), look = IconButtonLook.Bare) {
+        Symbol(icon, mirrorInRtl = true)
     }
 }
