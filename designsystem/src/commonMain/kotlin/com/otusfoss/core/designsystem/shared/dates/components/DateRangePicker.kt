@@ -177,7 +177,6 @@ private fun DateRangeSummary(
             else -> named(start) + separator + named(end)
         },
         color = OtusColors.text2,
-        maxLines = 2,
     )
 }
 

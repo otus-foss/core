@@ -39,7 +39,7 @@ public object StripTokens {
     /** The narrowest an info strip's button gets, so it keeps its size as its label changes. */
     public val buttonMinWidth: Dp = 136.dp
 
-    /** The widest a strip button's label gets before it ends in an ellipsis. */
+    /** The widest a strip button's label gets before it fades out. */
     public val buttonLabelMaxWidth: Dp = 140.dp
 
     /** A plain text action such as "Save all": its symbol and label. */

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -18,6 +17,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
@@ -25,8 +25,6 @@ import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
-import com.otusfoss.core.designsystem.theme.typography.TypeScale
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * An action written as a word, in a 48 dp target, for an action bar's group. A toggle passes [on]:
@@ -55,14 +53,11 @@ internal fun BarTextButton(
             .padding(horizontal = ActionBarTokens.wordInset),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        FadingText(
             label,
-            color = if (enabled) OtusColors.text1 else OtusColors.text3,
-            fontSize = TypeScale.body,
+            Modifier,
+            if (enabled) OtusColors.text1 else OtusColors.text3,
             fontWeight = if (on == true) FontWeight.SemiBold else FontWeight.Normal,
-            style = panelTextStyle(),
-            softWrap = false,
-            maxLines = 1,
         )
     }
 }

@@ -7,12 +7,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.content.LabelTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -39,7 +38,7 @@ internal fun LabelPill(
     ) {
         CompositionLocalProvider(LocalContentColor provides color) {
             if (icon != null) Symbol(icon, size = LabelTokens.iconSize)
-            Text(text, color = color, fontSize = LabelTokens.textSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FadingText(text, Modifier, color, LabelTokens.textSize, style = LocalTextStyle.current)
         }
     }
 }
