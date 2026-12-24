@@ -26,6 +26,8 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_add
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderPath
+import com.otusfoss.core.designsystem.shared.people.components.PersonPillFrame
+import com.otusfoss.core.designsystem.shared.people.components.PersonPillSize
 import com.otusfoss.core.designsystem.shared.people.components.Recipient
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.content.MailDetailsTokens
@@ -53,11 +55,27 @@ public fun MailPeople(
     ) {
         LabeledFlow(label, Sizes.chipHeight) {
             people.forEachIndexed { index, person ->
-                MailPersonChip(person, onClick = onPerson?.let { { it(index) } })
+                PersonFact(person, onClick = onPerson?.let { { it(index) } })
             }
         }
         if (date != null) DetailText(date)
     }
+}
+
+/** One [person] of a mail. Screen readers read a person without an [onClick] once, as text. */
+@Composable
+private fun PersonFact(
+    person: Recipient,
+    onClick: (() -> Unit)?,
+) {
+    PersonPillFrame(
+        person.name,
+        person.avatar,
+        PersonPillSize.Compact,
+        if (onClick == null) Modifier.semantics(mergeDescendants = true) {} else Modifier,
+        person.description,
+        if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick),
+    )
 }
 
 /** A fact about a mail as [text] after its [label], such as the domain it is verified for, with an [icon] before it. */

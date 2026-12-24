@@ -65,7 +65,7 @@ internal fun FormatCell(
     val shape = SmoothCornerShape(ComposeTokens.formatButtonRadius)
     Box(
         Modifier
-            .size(Sizes.touchTarget)
+            .size(ComposeTokens.formatCellWidth, Sizes.touchTarget)
             .semantics {
                 contentDescription = description
                 selected = active
@@ -92,7 +92,7 @@ private fun Bridge(
     val height by animateFloatAsState(if (shown) 1f else 0f, motionTween(MotionSpeed.Quick), label = "Format bridge")
     Box(
         modifier
-            .size(Sizes.touchTarget / 2, ComposeTokens.formatButtonSize * height)
+            .size(ComposeTokens.formatCellWidth / 2, ComposeTokens.formatButtonSize * height)
             .background(OtusColors.selectedFill),
     )
 }

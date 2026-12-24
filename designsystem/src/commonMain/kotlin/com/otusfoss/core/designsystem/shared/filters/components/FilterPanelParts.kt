@@ -29,7 +29,7 @@ public fun FilterSection(
 ) {
     FilterGroup(label, modifier) {
         FlowRow(
-            Modifier.overhang((Sizes.touchTarget - Sizes.chipHeight) / 2),
+            Modifier.overhang(Sizes.chipOverhang),
             horizontalArrangement = Arrangement.spacedBy(FilterTokens.chipGap),
             content = chips,
         )

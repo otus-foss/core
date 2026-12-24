@@ -26,15 +26,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.resources.Res
-import com.otusfoss.core.designsystem.resources.symbol_unfold_less
-import com.otusfoss.core.designsystem.resources.symbol_unfold_more
+import com.otusfoss.core.designsystem.resources.symbol_expand_less
+import com.otusfoss.core.designsystem.resources.symbol_expand_more
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
-import com.otusfoss.core.designsystem.shared.people.components.DateToggle
-import com.otusfoss.core.designsystem.shared.people.components.NamedAvatar
-import com.otusfoss.core.designsystem.shared.people.components.PersonPill
-import com.otusfoss.core.designsystem.shared.people.components.PersonPillSize
-import com.otusfoss.core.designsystem.shared.people.components.PillDetail
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -45,11 +41,11 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * The quoted part of a reply, folded under its body. A `bgLight` line runs along its start; the
- * header shows the [quote]'s person and date in one pill, divided by a line; without a person, the
- * date alone. Folded, the first lines of its text fade out; "Show quoted text" runs [onToggle] to
- * unfold it while [expanded] is false. A quote short enough to show whole has no fade and no
- * toggle. Once its text shows whole, the [deeper] levels it quotes follow, each under its own pill
- * and inside the one before it, one step further in for every level.
+ * header shows the [quote]'s person and date; without a person, the date alone. Folded, the first
+ * lines of its text fade out; "Show quoted text" runs [onToggle] to unfold it while [expanded] is
+ * false. A quote short enough to show whole has no fade and no toggle. Once its text shows whole,
+ * the [deeper] levels it quotes follow, each under its own header and inside the one before it, one
+ * step further in for every level.
  */
 @Composable
 public fun QuoteFold(
@@ -61,61 +57,26 @@ public fun QuoteFold(
 ) {
     val text = quote.text
     var overflows by remember(text) { mutableStateOf(false) }
-    Column(modifier.fillMaxWidth()) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .startBorder()
-                .padding(start = ReadTokens.quoteInset)
-                .animateContentSize(motionTween(MotionSpeed.Normal)),
-            verticalArrangement = Arrangement.spacedBy(ReadTokens.quoteHeaderGap),
-        ) {
-            QuoteHeader(quote.person, quote.date, quote.fullDate, quote.onPerson)
-            Text(
-                text,
-                if (!expanded && overflows) Modifier.fadeOut() else Modifier,
-                style = panelTextStyle(),
-                color = OtusColors.text3,
-                fontSize = ReadTokens.quoteTextSize,
-                lineHeight = ReadTokens.quoteLineHeight,
-                maxLines = if (expanded) Int.MAX_VALUE else ReadTokens.QUOTE_FOLDED_LINES,
-                onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
-            )
-            if (expanded || !overflows) DeeperQuote(deeper)
-        }
-        if (expanded || overflows) QuoteToggle(expanded, onToggle)
-    }
-}
-
-@Composable
-internal fun QuoteHeader(
-    person: NamedAvatar?,
-    date: String,
-    fullDate: String,
-    onPerson: (() -> Unit)?,
-) {
-    var full by remember(date, fullDate) { mutableStateOf(false) }
-    val toggle = { full = !full }.takeIf { fullDate.isNotBlank() && fullDate != date }
-    val shown = if (full) fullDate else date
-    if (person != null) {
-        PersonPill(
-            person.name,
-            person.avatar,
-            PersonPillSize.Small,
-            onClick = onPerson,
-            detail = shown.ifBlank { null }?.let { PillDetail(it, full, toggle) },
+    Column(
+        modifier
+            .fillMaxWidth()
+            .startBorder()
+            .padding(start = ReadTokens.quoteInset)
+            .animateContentSize(motionTween(MotionSpeed.Normal)),
+        verticalArrangement = Arrangement.spacedBy(ReadTokens.quoteHeaderGap),
+    ) {
+        QuoteHeader(quote.person, quote.date, quote.fullDate, quote.onPerson)
+        Text(
+            text,
+            if (!expanded && overflows) Modifier.fadeOut() else Modifier,
+            style = panelTextStyle(),
+            color = OtusColors.text2,
+            lineHeight = ReadTokens.quoteLineHeight,
+            maxLines = if (expanded) Int.MAX_VALUE else ReadTokens.QUOTE_FOLDED_LINES,
+            onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
         )
-    } else {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                shown,
-                style = panelTextStyle(),
-                color = OtusColors.text3,
-                fontSize = ReadTokens.quoteTextSize,
-                maxLines = 1,
-            )
-            if (toggle != null) DateToggle(full, toggle)
-        }
+        if (expanded || !overflows) DeeperQuote(deeper)
+        if (expanded || overflows) QuoteToggle(expanded, onToggle)
     }
 }
 
@@ -128,21 +89,22 @@ private fun QuoteToggle(
         Modifier
             .heightIn(min = Sizes.touchTarget)
             .clickable(role = Role.Button, onClick = onToggle),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.inlineGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
-            Symbol(
-                if (expanded) Res.drawable.symbol_unfold_less else Res.drawable.symbol_unfold_more,
-                size = ReadTokens.quoteToggleIcon,
-            )
-        }
         Text(
             if (expanded) "Hide quoted text" else "Show quoted text",
             style = panelTextStyle(),
             color = OtusColors.text2,
-            fontSize = ReadTokens.quoteTextSize,
+            fontSize = ReadTokens.quoteLabelSize,
+            fontWeight = FontWeight.Medium,
         )
+        CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
+            Symbol(
+                if (expanded) Res.drawable.symbol_expand_less else Res.drawable.symbol_expand_more,
+                size = ReadTokens.quoteToggleIcon,
+            )
+        }
     }
 }
 
@@ -170,7 +132,7 @@ private fun Modifier.fadeOut(): Modifier {
 }
 
 /**
- * The first of [levels] quoted inside a [QuoteFold], shown whole under its person and date pill,
+ * The first of [levels] quoted inside a [QuoteFold], shown whole under its header,
  * with the levels it quotes inside it, one step further in. They fold and unfold with the quote
  * around them, never on their own. Nothing shows for no levels.
  */
@@ -178,7 +140,7 @@ private fun Modifier.fadeOut(): Modifier {
 internal fun DeeperQuote(levels: List<QuotedLevel>) {
     val level = levels.firstOrNull() ?: return
     Column(
-        Modifier.fillMaxWidth().startBorder().padding(start = ReadTokens.quoteInset),
+        Modifier.fillMaxWidth().startBorder().padding(start = ReadTokens.deeperQuoteInset),
         verticalArrangement = Arrangement.spacedBy(ReadTokens.quoteHeaderGap),
     ) {
         QuoteHeader(level.person, level.date, level.fullDate, level.onPerson)
@@ -186,8 +148,7 @@ internal fun DeeperQuote(levels: List<QuotedLevel>) {
             Text(
                 level.text,
                 style = panelTextStyle(),
-                color = OtusColors.text3,
-                fontSize = ReadTokens.quoteTextSize,
+                color = OtusColors.text2,
                 lineHeight = ReadTokens.quoteLineHeight,
             )
         }
