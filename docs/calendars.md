@@ -26,6 +26,14 @@ client looks like this.
 - `Principal` with `PrincipalType` and `principalEmailFilter`, and `GetAvailabilityMethod` with
   `BusyPeriod`.
 
+- `InvitationFile` puts the event of a calendar file next to the stored copy. It says which is newer,
+  whether the event is cancelled, and whether the user is asked to answer. `saving(calendarId, answer)`
+  gives the object to create, or the patch when the event is stored. Send either with
+  `SendSchedulingMessages`.
+- `isCalendarFile`, `singleEvent()`, `isPublished`, `isRequest`, `isCancellation`, and
+  `isNewerThan(other)` read the files that mail brings. A newer event has a higher `sequence`, or the
+  same one and a later `updated`.
+
 Reading and writing use the methods of `jmap`: `GetMethod`, `SetMethod`, `QueryMethod`, and
 `ChangesMethod`, with `CalendarType`, `CalendarEventType`, `ParticipantIdentityType`, or
 `PrincipalType`. `ParseEventsMethod` reads a calendar file. `JmapConnections.accounts` lists every
@@ -138,6 +146,10 @@ these builders. Changing the start of a series leaves `recurrenceOverrides` keye
   `needs-action`. The case of the address does not matter.
 - An answer reaches the organizer. The organizer's `updated` does not change, so use `/changes`.
 - An update that changes nothing sends nothing, so repeating one does not tell the guests twice.
+- `CalendarEvent/parse` gives `method` in lower case, takes `updated` from `DTSTAMP`, and puts a moved date
+  of the same file into `recurrenceOverrides`. `id`, `calendarIds`, `isDraft`, and `isOrigin` are null.
+- Creating the event of a mailed invitation with the user's answer and `sendSchedulingMessages` tells
+  the organizer, for a single event, a series, and a single date.
 - Moving an event keeps the answers. Call `askAgain` when the time changes.
 - Removing a person or destroying the event leaves their copy with `status: cancelled` until they
   delete it. When an invited person destroys their copy, the organizer sees `declined`.
