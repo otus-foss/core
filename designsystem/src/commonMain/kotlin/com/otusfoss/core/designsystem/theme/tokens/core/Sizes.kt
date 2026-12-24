@@ -10,7 +10,10 @@ public object Sizes {
     public val borderWidth: Dp = 1.dp
     public val chipHeight: Dp = 36.dp
 
-    /** The dot in a calendar's color before its name. */
+    /** The dot of a color before the name it belongs to in a line of text, such as a calendar's. */
+    public val colorDot: Dp = 8.dp
+
+    /** The dot in a calendar's color before its name on a chip or in a choice. */
     public val calendarDot: Dp = 12.dp
 
     /**

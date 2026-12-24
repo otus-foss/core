@@ -31,7 +31,6 @@ import com.otusfoss.core.designsystem.shared.controls.elements.drawEdgeFade
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 
 /** Wrap each chip in [item] so its measured position drives its own cutout. */
@@ -62,7 +61,7 @@ public class ContextPanelScope internal constructor(
      */
     public fun Modifier.fillRail(): Modifier =
         layout { measurable, constraints ->
-            val width = geometry.railWidth - PanelTokens.panelInset.roundToPx() * 2
+            val width = geometry.railWidth - PanelTokens.railInset.roundToPx() * 2
             val fitted = if (width > 0) constraints.copy(minWidth = width, maxWidth = width) else constraints
             val placeable = measurable.measure(fitted)
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
@@ -103,7 +102,7 @@ public class ContextPanelScope internal constructor(
                 }
             Row(
                 Modifier.graphicsLayer { alpha = fade.value },
-                horizontalArrangement = Arrangement.spacedBy(Spacing.inlineGap),
+                horizontalArrangement = Arrangement.spacedBy(PanelTokens.railGap),
             ) { scope.content(state) }
         }
     }
@@ -137,8 +136,8 @@ internal fun PanelChipRail(
             Modifier
                 .fillMaxWidth()
                 .horizontalScroll(scroll, overscrollEffect = null)
-                .padding(horizontal = PanelTokens.panelInset),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.inlineGap),
+                .padding(horizontal = PanelTokens.railInset),
+            horizontalArrangement = Arrangement.spacedBy(PanelTokens.railGap),
         ) { content() }
     }
 }

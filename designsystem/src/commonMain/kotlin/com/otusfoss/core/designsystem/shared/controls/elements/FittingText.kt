@@ -6,11 +6,13 @@ import androidx.compose.material.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,13 +32,13 @@ internal fun FittingText(
             style.fontSize.value.dp
                 .toSp()
         }
-    var cut by remember(text) { mutableStateOf<Cut?>(null) }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null, referentialEqualityPolicy()) }
     BasicText(
         text,
-        modifier.fadeCut(cut),
+        modifier.fadeHidden { layout },
         style.copy(color = style.color.takeOrElse { LocalContentColor.current }),
-        onTextLayout = { cut = it.cut() },
-        overflow = TextOverflow.Clip,
+        onTextLayout = { layout = it },
+        overflow = TextOverflow.Visible,
         softWrap = false,
         maxLines = 1,
         autoSize = TextAutoSize.StepBased(minFontSize = default, maxFontSize = style.fontSize),

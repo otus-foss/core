@@ -5,11 +5,6 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 
 internal object ChoiceSheetTokens {
-    val handleWidth = 36.dp
-    val handleHeight = 4.dp
-    val handleTop = 8.dp
-    const val HANDLE_ALPHA = 0.55f
-
     /** The handle's row, and the row of the title and the actions below it. */
     val handleRowHeight = 20.dp
     val headerHeight = 56.dp

@@ -73,8 +73,7 @@ public fun FilterFolderRow(
                 .height(FilterTokens.folderRowHeight)
                 .folderSemantics(check, folder.depth, expansion)
                 .then(if (enabled) Modifier.clickable(onClick = onCheck) else Modifier)
-                .folderTreeIndent(depth)
-                .padding(end = FilterTokens.bodyInset),
+                .folderTreeIndent(depth),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ControlTokens.chipIconGap),
         ) {
@@ -104,8 +103,8 @@ private fun Modifier.folderTreeIndent(depth: Int): Modifier =
     treeGuides(
         levels = depth,
         indent = FilterTokens.folderIndent,
-        firstCenter = FilterTokens.bodyInset + ControlTokens.chipIconSize / 2,
-    ).padding(start = FilterTokens.bodyInset + FilterTokens.folderIndent * depth)
+        firstCenter = ControlTokens.chipIconSize / 2,
+    ).padding(start = FilterTokens.folderIndent * depth)
 
 private fun folderState(
     check: FolderCheck,

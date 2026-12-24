@@ -1,13 +1,16 @@
 package com.otusfoss.core.designsystem.theme.tokens.controls
 
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /** Chips, button pairs, toggles, badges on icon buttons, and progress rings. */
 public object ControlTokens {
     public val chipPadding: Dp = 10.dp
+
+    /** A chip's inset before its icon, its inset after its label and before a label alone, and the gap between. */
+    public val chipIconStart: Dp = 12.dp
+    public val chipEnd: Dp = 14.dp
+    public val chipGap: Dp = 7.dp
     public val chipDividerHeight: Dp = 14.dp
     public val chipAvatarOverlap: Dp = 6.dp
 
@@ -27,11 +30,10 @@ public object ControlTokens {
     /** A segmented toggle: its height and the inset of the selected segment, and a compact segment's height. */
     public val toggleHeight: Dp = 48.dp
     public val toggleInset: Dp = 4.dp
-    public val segmentHeight: Dp = 40.dp
+    public val segmentHeight: Dp = 44.dp
 
-    /** A count badge on an icon button. */
-    public val badgeSize: Dp = 16.dp
-    public val badgeTextSize: TextUnit = 10.sp
+    /** How far a count reaches past the top end of an icon button. */
+    public val badgeOverhang: Dp = 6.dp
 
     /** How far a section or folder chevron turns when it opens. */
     public const val CHEVRON_OPEN_DEGREES: Float = 90f

@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.calendar.controls.elements
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -8,8 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,7 +20,6 @@ import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_expand_more
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
-import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrameStyle
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLayout
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -30,6 +30,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.spokenAsButton
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderColorSwatch
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.shapes.controlSurface
 import com.otusfoss.core.designsystem.theme.tokens.calendar.CalendarControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -54,7 +55,6 @@ public fun CalendarChip(
             modifier.spokenAsButton(spoken, onClick),
             selected = null,
             enabled = true,
-            style = ChipFrameStyle(OtusColors.bgDark),
         ) {
             CalendarLabel(name, color)
             Symbol(Res.drawable.symbol_expand_more)
@@ -70,19 +70,12 @@ private fun CalendarPill(
 ) {
     val layout = ChipLayout()
     Box(modifier.sizeIn(minHeight = Sizes.touchTarget), contentAlignment = Alignment.Center) {
-        Surface(
-            modifier = Modifier.reportControlVisualBounds(),
-            shape = CircleShape,
-            color = OtusColors.bgDark,
-            contentColor = OtusColors.text1,
-            border = BorderStroke(Sizes.borderWidth, OtusColors.strokeBgDark),
+        Row(
+            Modifier.reportControlVisualBounds().controlSurface(CircleShape).then(layout.contentModifier()),
+            horizontalArrangement = layout.arrangement(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                layout.contentModifier(),
-                horizontalArrangement = layout.arrangement(),
-                verticalAlignment = Alignment.CenterVertically,
-                content = content,
-            )
+            CompositionLocalProvider(LocalContentColor provides OtusColors.text1) { content() }
         }
     }
 }

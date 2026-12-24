@@ -5,7 +5,6 @@ import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_expand_more
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
-import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrameStyle
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLayout
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipText
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipWidth
@@ -34,7 +33,6 @@ public fun PickerChip(
         modifier.spokenAsButton(label, onClick),
         selected = false,
         enabled = true,
-        style = ChipFrameStyle(OtusColors.bgDark),
         layout = ChipLayout(ChipWidth.Fill),
     ) {
         if (avatars.isNotEmpty()) AvatarStack(avatars, ring = OtusColors.bgDark)

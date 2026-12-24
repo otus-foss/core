@@ -33,6 +33,7 @@ public fun RichTextField(
                 .controlSurface(SmoothCornerShape(SheetTokens.rowRadius))
                 .heightIn(min = ComposeTokens.textFieldMinHeight),
             label = label,
+            inset = ComposeTokens.textFieldInset,
         )
     }
 }

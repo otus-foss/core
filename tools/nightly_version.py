@@ -22,6 +22,11 @@ def release_number(release):
     return int(match[1])
 
 
+def is_model(release):
+    """Whether this is a model an app downloads, such as `date-model-1`, and no build."""
+    return re.fullmatch(r"[a-z]+-model-[0-9]+", release["tag_name"]) is not None
+
+
 def previous_sources(app, repository, release):
     if release is None or not any(
         asset["name"] == "provenance.json" for asset in release["assets"]
@@ -54,7 +59,9 @@ def version_outputs(app, repository):
         command("gh", "api", "--paginate", "--slurp", f"repos/{repository}/releases?per_page=100")
     )
     releases = sorted(
-        (release for page in pages for release in page), key=release_number, reverse=True
+        (release for page in pages for release in page if not is_model(release)),
+        key=release_number,
+        reverse=True,
     )
     published = next((release for release in releases if not release["draft"]), None)
     previous_app, previous_meta = previous_sources(app, repository, published)

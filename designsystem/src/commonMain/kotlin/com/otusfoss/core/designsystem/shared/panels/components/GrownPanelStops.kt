@@ -28,7 +28,7 @@ public fun quickViewHeight(modules: Int): Dp =
     )
 
 /** A stop's height for [content] of a measured height, with the grab handle below it. */
-public fun grownStopHeight(content: Dp): Dp = content + PanelTokens.handlePadding * 2 + PanelTokens.handleHeight
+public fun grownStopHeight(content: Dp): Dp = content + PanelTokens.handleRoom
 
 /** How much a grown panel's quick view shows at [position]: in toward its stop, out toward the next. */
 internal fun quickViewAlpha(position: Float): Float =
