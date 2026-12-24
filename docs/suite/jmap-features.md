@@ -58,7 +58,7 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
 | `urn:ietf:params:jmap:sieve` | RFC 9661 | Used | Rules in Mail. |
 | `urn:ietf:params:jmap:contacts` | RFC 9610 | Used | Contact photos for inbox senders, and a self card per own address for its avatar. Contact management is planned. The `jmap-contacts` library implements every RFC 9610 method; Mail uses it only for self cards, and Calendar to find people to invite. See [contacts](../contacts.md). |
 | `urn:ietf:params:jmap:calendars` | IETF draft | Used | Calendar reads and writes calendars and events with it, and sends and answers invitations. Mail reads and answers invitations, and saves dates found in mail. |
-| `urn:ietf:params:jmap:calendars:parse` | IETF draft | Used | Mail reads the iCalendar file of an invitation or a ticket with `CalendarEvent/parse`. |
+| `urn:ietf:params:jmap:calendars:parse` | IETF draft | Used | Mail reads the iCalendar file of an invitation or a ticket with `CalendarEvent/parse`. Calendar reads invitations that are only in a mail. |
 | `urn:ietf:params:jmap:vacationresponse` | RFC 8621 | Used | The out-of-office reply in Mail. |
 | `urn:ietf:params:jmap:quota` | RFC 9425 | No plan | |
 | `urn:ietf:params:jmap:mdn` | RFC 9007 | No plan | |
@@ -195,18 +195,17 @@ and events, finds other people, asks when they are busy, and has `CalendarEvent/
 against draft-ietf-jmap-calendars-32. Mail uses it when the account that holds the mail also has
 calendars and can parse files; see
 [Mail's JMAP guide](https://github.com/otus-foss/mail/blob/main/docs/jmap.md#invitations). It is
-checked against Stalwart 1.2.2, except `CalendarEvent/parse`, which is tested against a fake server
-only.
+checked against Stalwart 1.2.2.
 
 Calendar keeps every account's calendars and events on the device, reads what changed since, and
 sends changes from a queue, so it works offline. It expands series itself; see
 [decision 0022](../decisions/0022-calendar-client.md) and
 [Calendar's storage guide](https://github.com/otus-foss/calendar/blob/main/docs/storage.md). It
-shows a calendar someone shared, by the rights the server names. Planned in the
+shows a calendar someone shared, by the rights the server names. Its Invitations list also has the
+invitations that only came as a mail, and an answer from either app counts in both. Planned in the
 [Calendar roadmap](https://github.com/otus-foss/calendar/issues/1):
 
 - Sharing a calendar with other people (Calendar #9).
-- Invitations found in mail and answered from either app ([Calendar #5](https://github.com/otus-foss/calendar/issues/5), [Mail #31](https://github.com/otus-foss/mail/issues/31)).
 
 The calendars spec is still a draft. Mail #12 pins the revision to the one the tested server
 implements. Reminders stay local to the device and are not server alarms.
