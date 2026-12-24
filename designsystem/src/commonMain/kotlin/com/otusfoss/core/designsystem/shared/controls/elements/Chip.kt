@@ -15,7 +15,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.LocalContentAlpha
 import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -193,7 +192,7 @@ internal fun ChipText(text: String) {
 
 @Composable
 internal fun ChipText(text: AnnotatedString) {
-    Text(text, style = panelTextStyle().copy(color = Color.Unspecified), maxLines = 1)
+    FadingText(text, Modifier, panelTextStyle().copy(color = Color.Unspecified))
 }
 
 /** A thin line, shorter than the text beside it, in a color that recedes behind that text. */

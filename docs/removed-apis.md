@@ -7,9 +7,12 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `SettingSpecRow(density)`, `LocalToggleRowDensity` | `settings`, `designsystem` | 2026-12-24 | `452abf37` on `v1-launch` | Packed rows for the settings under a first-run card; those rows now have the height of every other settings row. |
 | `ReadTokens.quoteLineHeight`, `quoteGap` | `designsystem` | 2026-12-24 | `15588bd3` on `v1-launch` | The lines of a quote and the space above it in an HTML mail; `textLineHeight` and `partGap` now hold for a mail's text and its quote alike. |
 | `SettingsGroupHeader` | `designsystem` | 2026-12-24 | `cb5e6856` on `feat/v2-contacts-person-sheet` | The heading over the settings search results of one page; each result now names where it is, `SettingsItem.place`. |
 | `SignatureTokens.editorRadius` | `designsystem` | 2026-12-24 | `1553a20a` on `v1-launch` | The corners of the box around the signature editor; the signature is written straight on the page. |
+| `RuleChip(density, sentence)`, `RuleChipLine.avatar`, `icon`, `FolderOwnerLine(owner)` | `designsystem` | 2026-12-24 | `15588bd3` on `v1-launch` | A rule's chip in three looks with an avatar or an icon; `RuleChip` is the editor's pill now, and `RuleTag` the small one under a folder's name. |
+| `RuleChipGroup`, `mutedRule` | `designsystem` | 2026-12-24 | `15588bd3` on `v1-launch` | Several conditions in one outline, and a dimmed rule shown for context; no screen shows either. |
 | `PageBackdrop`, `Subpage(backdrop)`, `ThemePhonePanel`, `ThemeSettingsScreen(phonePanel)`, `InboxPhonePanel` | `designsystem`, `settings` | 2026-12-24 | `779ddde9` on `v1-launch` | Ran the theme preview's phone under the page's panel and turned that panel into the phone's; the phone is now a card on the page. |
 | `SwatchStack`, `ThemeTokens.stackSwatch`, `stackOverlap` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | Overlapping dots for a theme's colors on a row; a `SettingPageRow` with a `dot` shows each color. |
 | `ValueButton(fill)` | `designsystem` | 2026-12-24 | `779ddde9` on `v1-launch` | A value chip filled with the color it named. A row shows a color as a `dot` now. |

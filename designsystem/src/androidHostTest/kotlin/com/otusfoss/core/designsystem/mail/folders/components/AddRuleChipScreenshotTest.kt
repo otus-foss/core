@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
-import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -16,15 +15,30 @@ class AddRuleChipScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    /** Under a rule chip, so its plus and label line up with the chip's avatar and value. */
+    /** Under a rule's card, as wide as it, with its plus in line with the card's "If". */
     @Test
     fun underARule() =
         compose.screenshot("add_rule_chip") {
+            val from = RuleChipLine("From", RuleChipValue(listOf(RuleSegment("@acme.example"))))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                RuleChip(
-                    RuleChipLine("From", RuleChipValue(listOf(RuleSegment("@acme.example"))), avatar = DemoPeople.ada),
-                )
+                RuleSummary(listOf(RuleTerm.Test(from)), any = false, actions = listOf(from))
                 AddRuleChip("Add rule", {})
             }
         }
+
+    /** The rule editor's pills, the last one too long for its row. */
+    @Test
+    fun editorChips() =
+        compose.screenshot("rule_chips") {
+            Column {
+                RuleChip(RuleChipLine("Subject", RuleChipValue(CONTAINS)), {})
+                RuleChip(RuleChipLine("Flag", RuleChipValue(emptyList())), {})
+                RuleChip(RuleChipLine("From", RuleChipValue(listOf(RuleSegment(LONG_ADDRESS)))), {})
+            }
+        }
+
+    private companion object {
+        val CONTAINS = listOf(RuleSegment("contains ", RuleSegmentStyle.Dim), RuleSegment("receipt"))
+        const val LONG_ADDRESS = "quarterly-billing-notifications@subdomain.example.org"
+    }
 }

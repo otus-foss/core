@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -18,7 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.StripButton
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
@@ -27,7 +26,6 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
@@ -76,23 +74,9 @@ private fun StripText(
     modifier: Modifier,
 ) {
     Column(modifier) {
-        Text(
-            title,
-            style = panelTextStyle(),
-            fontSize = StripTokens.titleSize,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        FadingText(title, Modifier, fontSize = StripTokens.titleSize, fontWeight = FontWeight.SemiBold)
         if (subtitle != null) {
-            Text(
-                subtitle,
-                style = panelTextStyle(),
-                color = OtusColors.text3,
-                fontSize = TypeScale.detail,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            FadingText(subtitle, Modifier, OtusColors.text3, TypeScale.detail)
         }
     }
 }

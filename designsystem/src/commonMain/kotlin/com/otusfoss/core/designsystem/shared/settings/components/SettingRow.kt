@@ -21,9 +21,7 @@ import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
@@ -121,16 +118,9 @@ private fun Modifier.rowButton(onClick: () -> Unit): Modifier {
 }
 
 /**
- * How tall a [SettingToggleRow] is, for a list that packs its rows, such as one inside a card. A
- * local, because the row's own parameters are already as many as a function should take.
- */
-public val LocalToggleRowDensity: ProvidableCompositionLocal<RowDensity> = compositionLocalOf { RowDensity.Regular }
-
-/**
  * A settings row that turns something on or off; the whole row is the switch. An [info] button
  * after the title explains the setting on request, so the [description] can stay one short line.
- * Inside [DependentSettings] that is not enabled, its switch keeps its position, dimmed. Its
- * height follows [LocalToggleRowDensity].
+ * Inside [DependentSettings] that is not enabled, its switch keeps its position, dimmed.
  */
 @Composable
 public fun SettingToggleRow(
@@ -149,7 +139,7 @@ public fun SettingToggleRow(
         description,
         icon?.let { { LeadingSymbol(it, SettingTokens.iconSize, enabled) } },
         trailing = { ToggleSwitch(checked, enabled = enabled) },
-        density = LocalToggleRowDensity.current,
+        density = RowDensity.Regular,
         modifier =
             modifier
                 .toggleable(
@@ -198,7 +188,7 @@ private fun SettingRowLayout(
         CompositionLocalProvider(LocalContentColor provides content, LocalTextStyle provides style) {
             leading?.invoke()
             Column(Modifier.weight(1f)) {
-                SettingTitle(title, compact)
+                SettingTitle(title)
                 SettingDescription(description, fadesDescription)
             }
             // The row pads its content, so the control may only claim the height inside that padding.
@@ -271,10 +261,7 @@ private class RowTitle(
 )
 
 @Composable
-private fun SettingTitle(
-    title: RowTitle,
-    compact: Boolean,
-) {
+private fun SettingTitle(title: RowTitle) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             title.text,
@@ -284,8 +271,6 @@ private fun SettingTitle(
             fontSize = SettingTokens.titleSize,
             lineHeight = SettingTokens.titleLineHeight,
             fontWeight = if (title.bold) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = if (compact) 1 else Int.MAX_VALUE,
-            overflow = TextOverflow.Ellipsis,
         )
         // The button's touch target reaches into the row's padding rather than making it taller.
         if (title.info != null) InfoTip(title.info, Modifier.overlapHeight(Sizes.iconSize))

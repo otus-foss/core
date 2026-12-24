@@ -6,7 +6,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_upload
-import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.settings.presentation.DemoSettings
 import com.otusfoss.core.settings.screenshot.screenScreenshot
 import com.otusfoss.core.settings.screenshot.screenshot
@@ -23,19 +22,6 @@ class SettingSectionsScreenshotTest {
 
     @Test
     fun sections() = compose.screenshot("setting_sections") { Column { SettingSections(DemoSettings.sections) } }
-
-    @Test
-    fun compactRows() =
-        compose.screenshot("setting_spec_rows_compact") {
-            Column {
-                DemoSettings.sections.flatMap { it.rows }.forEach {
-                    SettingSpecRow(
-                        it,
-                        density = RowDensity.Compact,
-                    )
-                }
-            }
-        }
 
     @Test
     fun actionRow() =

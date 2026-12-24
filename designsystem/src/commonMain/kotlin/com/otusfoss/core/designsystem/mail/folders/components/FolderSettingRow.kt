@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -20,18 +19,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_folder
 import com.otusfoss.core.designsystem.resources.symbol_settings
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderToggle
 import com.otusfoss.core.designsystem.shared.overlays.components.onPressDown
-import com.otusfoss.core.designsystem.shared.people.components.AvatarStack
-import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.reorder.components.ReorderableScope
-import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.designsystem.shared.rows.components.TrailingIcons
 import com.otusfoss.core.designsystem.shared.rows.elements.MAX_INDENT_STEPS
 import com.otusfoss.core.designsystem.shared.rows.elements.nestIndent
@@ -39,7 +35,8 @@ import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarDetail
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarFolder
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
+import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.FolderRowTokens
 import com.otusfoss.core.designsystem.theme.tokens.selection.RuleChipTokens
@@ -84,24 +81,22 @@ public fun ReorderableScope.FolderSettingRow(
             .treeGuides(
                 levels = folder.depth.coerceAtMost(MAX_INDENT_STEPS),
                 indent = FolderRowTokens.nestIndent,
-                firstCenter = Sizes.touchTarget / 2,
+                firstCenter = PageTokens.textInset + SidebarTokens.iconSize / 2,
             ).nestIndent(FolderRowTokens.nestIndent, folder.depth)
             .padding(
                 end = FolderRowTokens.endPadding,
                 top = FolderRowTokens.verticalPadding,
                 bottom = FolderRowTokens.verticalPadding,
             ),
-        horizontalArrangement = Arrangement.spacedBy(FolderRowTokens.nameGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FolderToggle(folder.label, expanded, onExpandedChange, folder.icon ?: Res.drawable.symbol_folder)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FolderRowTokens.lineGap)) {
-            Text(
+            FadingText(
                 folder.label,
+                Modifier,
                 fontSize = SettingTokens.titleSize,
                 lineHeight = SettingTokens.titleLineHeight,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             detail?.invoke()
         }
@@ -119,8 +114,8 @@ public fun ReorderableScope.FolderSettingRow(
 }
 
 /**
- * A [FolderSettingRow] detail: the folder's first rule as a compact [RuleChip], then [more] in
- * `text3`, such as "+1" for the rules it does not show.
+ * A [FolderSettingRow] detail: the folder's first rule in a [RuleTag], then [more] in `text2`, such as
+ * "+1" for the rules it does not show.
  */
 @Composable
 public fun FolderRuleSummary(
@@ -128,30 +123,27 @@ public fun FolderRuleSummary(
     more: String? = null,
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.compactGap),
+        horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.tagGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RuleChip(line, Modifier.weight(1f, fill = false), RowDensity.Compact)
-        if (more != null) {
-            Text(
-                more,
-                color = OtusColors.text3,
-                fontSize = RuleChipTokens.labelSize,
-                lineHeight = RuleChipTokens.labelLineHeight,
-                maxLines = 1,
-            )
-        }
+        RuleTag(line, Modifier.weight(1f, fill = false))
+        more?.let { DetailText(it) }
     }
 }
 
-/**
- * A [FolderSettingRow] detail for a folder someone else owns: [owner]'s small avatar before
- * [text], such as "Shared by Florian · can read", in `text2`.
- */
+/** A [FolderSettingRow] detail for a folder someone else owns, such as "Shared by Florian · can read". */
 @Composable
-public fun FolderOwnerLine(
-    owner: ChipAvatar,
-    text: String,
-) {
-    AvatarStack(listOf(owner), label = text, size = RuleChipTokens.compactAvatar)
+public fun FolderOwnerLine(text: String) {
+    DetailText(text)
+}
+
+@Composable
+private fun DetailText(text: String) {
+    FadingText(
+        text,
+        Modifier,
+        OtusColors.text2,
+        SettingTokens.descriptionSize,
+        lineHeight = SettingTokens.descriptionLineHeight,
+    )
 }

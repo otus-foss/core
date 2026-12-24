@@ -2,12 +2,8 @@ package com.otusfoss.core.designsystem.shared.people.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.style.TextOverflow
+import com.otusfoss.core.designsystem.shared.controls.elements.assertFades
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
 import com.otusfoss.core.designsystem.shared.selection.components.PersonPickRow
 import com.otusfoss.core.designsystem.shared.selection.components.PickMark
@@ -18,8 +14,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.Test
-import kotlin.test.assertNotEquals
-import kotlin.test.assertTrue
 
 private const val PILL = "Alexandra Rossi-Baumgartner of the print studio"
 private const val ROW = "Bartholomew Baum-Oberholzer of the west gallery"
@@ -39,7 +33,7 @@ class LongPeopleNamesTest {
     fun whatDoesNotFitFadesAndIsNeverEllipsized() {
         compose.setContent { OtusTheme { People() } }
 
-        listOf(PILL, ROW, ROW_ADDRESS, CHOICE, CHOICE_DETAIL, PERSON, PERSON_ADDRESS).forEach(::assertFades)
+        listOf(PILL, ROW, ROW_ADDRESS, CHOICE, CHOICE_DETAIL, PERSON, PERSON_ADDRESS).forEach(compose::assertFades)
     }
 
     @Composable
@@ -51,14 +45,4 @@ class LongPeopleNamesTest {
             PickRow(CHOICE, CHOICE_DETAIL, PickMark(selected = false), onClick = {}, density = RowDensity.Compact)
             PersonPickRow(PERSON, PERSON_ADDRESS, PickMark(selected = false), onClick = {}) {}
         }
-
-    private fun assertFades(text: String) {
-        val layouts = mutableListOf<TextLayoutResult>()
-        compose
-            .onNodeWithText(text, useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        assertTrue(layouts.single().hasVisualOverflow, "$text fits")
-        // Asked of the input: the layout the semantics rebuild does not always show an ellipsis.
-        assertNotEquals(TextOverflow.Ellipsis, layouts.single().layoutInput.overflow, text)
-    }
 }

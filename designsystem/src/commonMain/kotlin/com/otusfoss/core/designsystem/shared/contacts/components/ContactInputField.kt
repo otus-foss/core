@@ -5,11 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.input.elements.FieldLabel
 import com.otusfoss.core.designsystem.shared.input.elements.InputBox
 import com.otusfoss.core.designsystem.shared.input.elements.InputIcon
@@ -17,7 +17,6 @@ import com.otusfoss.core.designsystem.shared.input.elements.InputLook
 import com.otusfoss.core.designsystem.shared.input.elements.RemoveFieldButton
 import com.otusfoss.core.designsystem.shared.input.elements.inputFrame
 import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
@@ -60,7 +59,7 @@ public fun ContactPickerField(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             InputIcon(icon)
-            Text(value, Modifier.weight(1f), style = panelTextStyle(), maxLines = 1)
+            FadingText(value, Modifier.weight(1f))
             RemoveFieldButton("Remove $label", onRemove)
         }
     }
