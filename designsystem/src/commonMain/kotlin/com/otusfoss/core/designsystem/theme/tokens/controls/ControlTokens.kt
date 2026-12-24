@@ -25,6 +25,10 @@ public object ControlTokens {
     public val chipFileRing: Dp = 1.5.dp
     public const val CHIP_AVATAR_LIMIT: Int = 4
 
+    /** A button of its own, and the gap between its icon and its label. */
+    public val buttonHeight: Dp = 56.dp
+    public val buttonIconGap: Dp = 8.dp
+
     /** Two buttons side by side: their height, the gap between them, and the room beside each label. */
     public val pairHeight: Dp = 52.dp
     public val pairGap: Dp = 8.dp
