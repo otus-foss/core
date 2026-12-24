@@ -30,7 +30,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * The top of a person's sheet: a large [avatar], whose photo opens on a tap, over the [name] and the
  * [address], which is null while it is all there is to name them by. Both wrap, since the address is
- * what tells two people with one name apart. It names the sheet, so the sheet's header shows no title. The [actions] share the row below, the first in accent.
+ * what tells two people with one name apart. It names the sheet, so the sheet's header shows no
+ * title. The [actions] share the row below, the first in accent.
  */
 @Composable
 public fun PersonHeading(

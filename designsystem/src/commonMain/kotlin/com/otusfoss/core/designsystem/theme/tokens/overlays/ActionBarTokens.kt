@@ -66,6 +66,18 @@ public object ActionBarTokens {
     public val dateMonthSize: TextUnit = 9.sp
     public val dateDaySize: TextUnit = 16.sp
 
+    /** A strip above the bar: a notice with a button, and a summary, which is a button itself. */
+    public val noticeHeight: Dp = 52.dp
+    public val noticeRadius: Dp = CornerTokens.large
+    public val summaryRadius: Dp = CornerTokens.page
+    public val noticeStart: Dp = Spacing.xl
+    public val summaryStart: Dp = 18.dp
+    public val noticeGap: Dp = Spacing.l
+    public val summaryChevronSize: Dp = 16.dp
+
+    /** Around the word of a notice's button, and after it. */
+    public val noticeActionInset: Dp = 8.dp
+
     /** Share of the width animation after which the context fades in, and before which the label fades out. */
     public const val CONTEXT_FADE_START: Float = 0.4f
 }

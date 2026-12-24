@@ -1,0 +1,5 @@
+- Design system: `BarSummary`, a strip above the action bar that sums up what the main action takes along, and opens it.
+- Design system: `BarNotice` has a gray icon and an accent button without a fill.
+- Design system: `MailDetailLine`, a line of a mail's details with controls as its content.
+- Design system: `CollapsibleValue`, a `Collapsible` for content that has a value only while it shows.
+- Design system: the size label of a dragged image stays above the action bar.
