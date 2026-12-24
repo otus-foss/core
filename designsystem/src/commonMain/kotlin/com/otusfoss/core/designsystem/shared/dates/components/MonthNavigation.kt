@@ -12,11 +12,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_left
-import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
 import com.otusfoss.core.designsystem.shared.controls.elements.AnimatedText
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipLayout
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipWidth
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -39,12 +42,13 @@ public fun MonthNavigation(
         IconButton("Previous month", onPrevious, enabled = previousEnabled, look = IconButtonLook.Plain) {
             Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true)
         }
-        ActionButton(
-            spoken,
+        ChipFrame(
             onChooseMonth,
             Modifier.weight(1f).semantics { text = AnnotatedString(spoken) },
-            labelContent = { MonthLabel(label) },
-        )
+            selected = null,
+            enabled = true,
+            layout = monthLayout,
+        ) { MonthLabel(label) }
         IconButton("Next month", onNext, enabled = nextEnabled, look = IconButtonLook.Plain) {
             Box(Modifier.rotate(CalendarTokens.HALF_TURN)) {
                 Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true)
@@ -53,8 +57,17 @@ public fun MonthNavigation(
     }
 }
 
+private val monthLayout =
+    ChipLayout(
+        ChipWidth.Fill,
+        height = CalendarTokens.monthHeight,
+        start = CalendarTokens.pillInset,
+        end = CalendarTokens.pillInset,
+    )
+
 @Composable
 private fun MonthLabel(label: MonthNavigationLabel) {
+    val style = panelTextStyle().copy(fontWeight = FontWeight.SemiBold)
     Row(
         Modifier.fillMaxWidth().clearAndSetSemantics {},
         verticalAlignment = Alignment.CenterVertically,
@@ -64,14 +77,14 @@ private fun MonthLabel(label: MonthNavigationLabel) {
             label.month,
             label.chronologicalOrder,
             Modifier.weight(CalendarTokens.MONTH_COLUMN_WEIGHT),
-            style = panelTextStyle(),
+            style = style,
             textAlign = TextAlign.Center,
         )
         AnimatedText(
             label.year,
             label.chronologicalOrder,
             Modifier.weight(1f),
-            style = panelTextStyle(),
+            style = style,
             textAlign = TextAlign.Center,
         )
     }
