@@ -49,7 +49,6 @@ import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ChoiceSheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
-import com.otusfoss.core.designsystem.theme.tokens.people.SummaryTokens
 import com.otusfoss.core.designsystem.theme.tokens.selection.PickTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import com.otusfoss.core.designsystem.theme.typography.AppFont
@@ -150,8 +149,8 @@ public class SaveOnDone<T>(
 
 /**
  * How one [ChoiceSheet] option reads: [label] over an optional `text2` [detail], after [icon]. A
- * [person] named in the label gets their avatar before the name, as in [PersonText]. With a
- * [keyword], the label is a [ValueToken] instead, such as "From" before an address. [iconTint]
+ * [person] named in the label gets their avatar before the name, as in [PersonText]. A [keyword]
+ * goes before the label instead, such as "From" before an address. [iconTint]
  * colors the icon, such as a folder's color. A [swatch] is a dot of that color before the
  * label; screen readers hear only the label. A [font] draws the row's text in that font, so a font
  * picker shows each option as it looks. [indent] steps the row in by that many
@@ -246,10 +245,9 @@ private fun ChoiceAvatars(avatars: List<ChipAvatar>) {
 
 @Composable
 private fun ChoiceText(row: ChoiceRow) {
-    val lineGap = if (row.keyword != null) SummaryTokens.avatarGap else SettingTokens.textGap
-    Column(verticalArrangement = Arrangement.spacedBy(lineGap)) {
+    Column(verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap)) {
         if (row.keyword != null) {
-            ValueToken(row.label, keyword = row.keyword, avatar = row.person?.avatar)
+            KeywordValue(row.keyword, row.label)
         } else {
             PersonText(
                 row.label,
