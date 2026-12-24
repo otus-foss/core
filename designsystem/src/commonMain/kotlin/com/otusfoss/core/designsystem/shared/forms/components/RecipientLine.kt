@@ -49,8 +49,8 @@ import com.otusfoss.core.designsystem.shared.input.elements.EditedText
 import com.otusfoss.core.designsystem.shared.people.components.Recipient
 import com.otusfoss.core.designsystem.shared.people.components.RecipientChip
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
-import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.colors.problemColor
 import com.otusfoss.core.designsystem.theme.shapes.controlSurface
 import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.PersonPillTokens
@@ -111,10 +111,6 @@ private fun LineProblem(
         )
     }
 }
-
-/** The palette has no status colors, so a problem takes the Red folder shade of the theme. */
-private val problemColor: Color
-    @Composable get() = FolderColor.Red.tint ?: OtusColors.text1
 
 @Composable
 private fun AddressField(

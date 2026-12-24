@@ -12,6 +12,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -67,6 +68,20 @@ public class ContextPanelScope internal constructor(
             val placeable = measurable.measure(fitted)
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
         }
+
+    /**
+     * Chips in one row as wide as the rail, which does not scroll: a chip with a weight, such as a long
+     * address, gives way to the buttons beside it. Each chip still needs its own [item].
+     */
+    @Composable
+    public fun fittedRow(content: @Composable RowScope.() -> Unit) {
+        Row(
+            Modifier.fillRail(),
+            horizontalArrangement = Arrangement.spacedBy(PanelTokens.railGap),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
 
     /** Crossfade and resize pill groups around one rail anchor. Cutouts stay on their pills. */
     @Composable

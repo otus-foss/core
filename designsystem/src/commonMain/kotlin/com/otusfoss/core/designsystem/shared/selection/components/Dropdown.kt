@@ -87,7 +87,11 @@ public fun DropdownPanel(
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
-): Unit = DropdownPanel(MenuLook.Outlined, modifier.dropdownHeight(), header, content)
+) {
+    CompositionLocalProvider(LocalOnSurface provides true) {
+        DropdownPanel(MenuLook.Outlined, modifier.dropdownHeight(), header, content)
+    }
+}
 
 /** A [DropdownPanel] with the [look] of the menu it is part of, as tall as [modifier] lets it be. */
 @Composable

@@ -85,4 +85,4 @@ private fun NoticeButton(
  * The gap around the notice's button on every side: its pill sits centered in a 48 dp touch area
  * that fills the notice's height, so the end padding matches the space above and below.
  */
-private val buttonInset = (Sizes.touchTarget - Sizes.chipHeight) / 2
+private val buttonInset = Sizes.chipOverhang
