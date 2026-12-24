@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +18,8 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -42,7 +45,9 @@ import kotlin.math.max
  * that [opens] something more. A row that [adds] something new, such as a template, is in the accent.
  * A [valueTint] puts a dot of that color before the value, such as a calendar's color before its name.
  * A value that does not fit beside the label goes under it, and fades out only where a whole line is
- * too short. Without [onClick] the row only says something.
+ * too short. A [detail] explains the label on a second line. Without [onClick] the row only says
+ * something. A row that [toggles] takes its value in and out of a list, so screen readers hear whether
+ * it is checked either way. [last] ends the row with a control of its own, such as a drag handle.
  */
 @Composable
 public fun SheetRow(
@@ -55,25 +60,43 @@ public fun SheetRow(
     checked: Boolean = false,
     adds: Boolean = false,
     valueTint: Color? = null,
+    detail: String? = null,
+    toggles: Boolean = false,
+    last: (@Composable () -> Unit)? = null,
 ) {
     val color = if (adds) OtusColors.accentLight else OtusColors.text1
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = PickTokens.rowHeight)
-            .semantics(mergeDescendants = onClick == null) { if (checked) selected = true }
-            .clickableWhenSet(onClick)
-            .sheetInset(),
+            .heightIn(min = if (detail == null) PickTokens.rowHeight else SheetTokens.rowHeight)
+            .semantics(mergeDescendants = onClick == null) {
+                when {
+                    toggles -> toggleableState = ToggleableState(checked)
+                    checked -> selected = true
+                }
+            }.clickableWhenSet(onClick)
+            .padding(
+                start = SheetTokens.inset,
+                end = if (last == null) SheetTokens.inset else SheetTokens.headerIconInset,
+            ),
         horizontalArrangement = Arrangement.spacedBy(SettingTokens.rowGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) RowSymbol(icon, color, SettingTokens.iconSize)
         if (value == null) {
-            RowLabel(label, color, adds, Modifier.weight(1f))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap)) {
+                RowLabel(label, color, adds)
+                if (detail != null) RowDetail(detail)
+            }
         } else {
             LabelAndValue({ RowLabel(label, color, adds) }, { RowValue(value, valueTint) }, Modifier.weight(1f))
         }
-        if (checked) RowSymbol(Res.drawable.symbol_check, OtusColors.accentLight, Sizes.iconSize)
+        if (checked || last != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (checked) RowSymbol(Res.drawable.symbol_check, OtusColors.accentLight, Sizes.iconSize)
+                last?.invoke()
+            }
+        }
         if (opens) {
             RowSymbol(
                 Res.drawable.symbol_chevron_right,
@@ -98,6 +121,16 @@ private fun RowLabel(
         style = panelTextStyle(),
         color = color,
         fontWeight = if (strong) FontWeight.SemiBold else null,
+    )
+}
+
+@Composable
+private fun RowDetail(text: String) {
+    Text(
+        text,
+        color = OtusColors.text2,
+        fontSize = SettingTokens.descriptionSize,
+        lineHeight = SettingTokens.descriptionLineHeight,
     )
 }
 

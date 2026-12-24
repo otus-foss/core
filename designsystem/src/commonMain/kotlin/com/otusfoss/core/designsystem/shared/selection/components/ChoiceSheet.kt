@@ -33,6 +33,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.LocalIconTint
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderColorSwatch
+import com.otusfoss.core.designsystem.shared.overlays.components.SheetFootnote
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
@@ -61,7 +62,9 @@ import org.jetbrains.compose.resources.DrawableResource
  * selected one. Choosing an option applies it through [onSelect] at once and moves the check; Done,
  * the scrim, Back, or dragging the sheet down closes it. With [saveOnDone], choosing only moves the
  * check, and Done applies the picked option. [row] says how each option reads, and [footnote] explains
- * the choice in `text2` below the options.
+ * the choice in `text2` below the options. A long list gets a [search] field, which that text fills
+ * while it is empty and which narrows the options by their labels. Sheets that an option opens go in
+ * [pages], so they become pages of this one.
  */
 @Composable
 public fun <T> ChoiceSheet(
@@ -72,7 +75,11 @@ public fun <T> ChoiceSheet(
     onDismiss: () -> Unit,
     footnote: String? = null,
     saveOnDone: SaveOnDone<T>? = null,
+    search: String? = null,
+    pages: @Composable () -> Unit = {},
 ) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val options = choices.ordered.filter { query.isBlank() || row(it).label.contains(query.trim(), ignoreCase = true) }
     // Held as the option, so options that change while the sheet is open never move the pick to another row.
     var held by rememberSaveable(stateSaver = positionSaver(choices)) { mutableStateOf(choices.selected) }
     val picked = if (saveOnDone == null || held !in choices.options) choices.selected else held
@@ -90,15 +97,19 @@ public fun <T> ChoiceSheet(
             )
         }
     SheetFrame(title, onDismiss, done = done) {
+        if (search != null) {
+            PickerSearch(query, { query = it }, search, Modifier.padding(horizontal = PageTokens.floatInset))
+        }
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = SheetTokens.inset)
                 .selectableGroup(),
         ) {
-            ChoiceList(choices.ordered, picked, row) { option ->
+            ChoiceList(options, picked, row) { option ->
                 if (saveOnDone == null) onSelect(option) else held = option
             }
+            if (options.isEmpty()) SheetFootnote("Nothing matches.", Modifier.sheetInset())
             val below = saveOnDone?.below
             if (below != null || footnote != null) {
                 Column(
@@ -117,6 +128,7 @@ public fun <T> ChoiceSheet(
                 }
             }
         }
+        pages()
     }
 }
 
@@ -145,6 +157,8 @@ public class SaveOnDone<T>(
  * picker shows each option as it looks. [indent] steps the row in by that many
  * levels, under the option it belongs to, and [action] adds a button at the end. [avatars] stand for the
  * accounts an option covers, side by side before the label; the labels of all such options line up.
+ * An option that [opens] another choice before it applies, such as a folder's, ends in a
+ * chevron until it is chosen.
  */
 public data class ChoiceRow(
     val label: String,
@@ -158,6 +172,7 @@ public data class ChoiceRow(
     val indent: Int = 0,
     val action: ChoiceAction? = null,
     val avatars: List<ChipAvatar> = emptyList(),
+    val opens: Boolean = false,
 )
 
 /**
@@ -179,7 +194,7 @@ internal fun ChoiceOption(
     onClick: () -> Unit,
 ) {
     PickRowFrame(
-        PickMark(selected, style = PickStyle.Check),
+        PickMark(selected, style = PickStyle.Check, opens = row.opens),
         onClick,
         Modifier
             .heightIn(min = PickTokens.optionHeight)

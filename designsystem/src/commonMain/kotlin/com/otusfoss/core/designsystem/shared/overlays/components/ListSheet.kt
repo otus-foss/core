@@ -63,10 +63,13 @@ public fun ListSheet(
 
 /** A `text2` note at the end of a [ListSheet]'s list that explains the choice. */
 @Composable
-public fun SheetFootnote(text: String) {
+public fun SheetFootnote(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     Text(
         text,
-        Modifier.padding(vertical = SheetTokens.gap),
+        modifier.padding(vertical = SheetTokens.gap),
         color = OtusColors.text2,
         fontSize = SheetTokens.detailSize,
     )
@@ -78,7 +81,7 @@ private fun Modifier.listScroll(scrollsItself: Boolean): Modifier =
 
 /** Clear, which clears on every tap; a quick second tap also runs [onApply]. */
 @Composable
-private fun ClearAction(
+internal fun ClearAction(
     onClear: () -> Unit,
     onApply: () -> Unit,
 ) {

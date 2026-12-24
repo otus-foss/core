@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -18,6 +19,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_check_circle_fill
+import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.resources.symbol_radio_button_unchecked
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -37,17 +39,21 @@ public fun PickMarkView(mark: PickMark) {
         PickStyle.Card -> if (mark.multiple) DrawnMark(mark)
         PickStyle.CheckCircle -> CheckCircle(mark.selected)
         PickStyle.Fill -> if (mark.multiple) DrawnMark(mark)
-        PickStyle.Check -> EndCheck(mark.selected)
+        PickStyle.Check -> EndCheck(mark)
     }
 }
 
 /** The check of a chosen row; the room stays while it is not, so the row's text never moves. */
 @Composable
-private fun EndCheck(selected: Boolean) {
-    Box(Modifier.size(Sizes.iconSize)) {
-        if (selected) {
+private fun EndCheck(mark: PickMark) {
+    Box(Modifier.size(Sizes.iconSize), Alignment.CenterEnd) {
+        if (mark.selected) {
             CompositionLocalProvider(LocalContentColor provides OtusColors.accentLight) {
                 Symbol(Res.drawable.symbol_check)
+            }
+        } else if (mark.opens) {
+            CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
+                Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true, size = SettingTokens.chevronSize)
             }
         }
     }

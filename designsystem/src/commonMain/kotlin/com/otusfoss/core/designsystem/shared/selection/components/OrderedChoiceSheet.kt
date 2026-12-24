@@ -1,8 +1,7 @@
 package com.otusfoss.core.designsystem.shared.selection.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -10,15 +9,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.folders.elements.nestedByPath
-import com.otusfoss.core.designsystem.shared.overlays.components.ListSheet
+import com.otusfoss.core.designsystem.shared.overlays.components.ClearAction
+import com.otusfoss.core.designsystem.shared.overlays.components.SheetFootnote
+import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetRowInset
 import com.otusfoss.core.designsystem.shared.reorder.components.ReorderableColumn
 import com.otusfoss.core.designsystem.shared.reorder.components.ReorderableScope
-import com.otusfoss.core.designsystem.shared.rows.elements.Caption
+import com.otusfoss.core.designsystem.shared.rows.components.SheetRow
+import com.otusfoss.core.designsystem.shared.rows.elements.RowCaption
 import com.otusfoss.core.designsystem.shared.rows.elements.nestIndent
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
@@ -44,7 +46,8 @@ public fun <T> OrderedChoiceSheet(
     var draft by rememberSaveable { mutableStateOf(selected.map(keyOf)) }
     val shown = draft.mapNotNull { key -> choices.firstOrNull { it.key == key } }
     val values = selected.associateBy(keyOf) + choices.associate { it.key to it.value }
-    ListSheet(
+    val full = shown.size >= limit
+    SheetFrame(
         title,
         onDismiss,
         done =
@@ -52,49 +55,40 @@ public fun <T> OrderedChoiceSheet(
                 onApply(draft.mapNotNull(values::get))
                 onDismiss()
             }),
-        onClear = { draft = emptyList() },
-        scrolls = true,
+        leadingAction = { finish -> ClearAction({ draft = emptyList() }, finish) },
     ) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
-        ) {
-            Caption("Shown")
-            if (shown.isEmpty()) Caption("Nothing shown yet.", heading = false)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = SheetTokens.inset)) {
+            RowCaption("Shown", Modifier.sheetRowInset())
+            if (shown.isEmpty()) SheetFootnote("Nothing shown yet.", Modifier.sheetInset())
             ReorderableColumn(
                 shown,
                 key = { it.key },
                 onMove = { from, to -> draft = draft.reordered(shown.map { it.key }, from, to) },
-                spacing = SheetTokens.gap,
                 background = OtusColors.bgDark,
             ) { choice ->
                 ShownChoice(choice) { draft = draft - choice.key }
             }
-            val full = shown.size >= limit
-            if (full && choices.size > shown.size) Caption("Take one out to add another.", heading = false)
             AvailableChoices(choices.filter { it.key !in draft }) { key -> if (!full) draft = draft + key }
+            if (full && choices.size > shown.size) {
+                SheetFootnote("Take one out to add another.", Modifier.sheetInset())
+            }
         }
     }
 }
 
+/** A chosen value, checked, with the handle that moves it. */
 @Composable
 private fun <T> ReorderableScope.ShownChoice(
     choice: OrderedChoice<T>,
     onRemove: () -> Unit,
-) {
-    PickRow(
-        choice.label,
-        null,
-        PickMark(true, multiple = true, style = PickStyle.Card),
-        onRemove,
-        leading = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                DragHandle(choice.label)
-                Symbol(choice.icon)
-            }
-        },
-    )
-}
+) = SheetRow(
+    choice.icon,
+    choice.label,
+    onRemove,
+    checked = true,
+    toggles = true,
+    last = { DragHandle(choice.label) },
+)
 
 @Composable
 private fun <T> AvailableChoices(
@@ -102,15 +96,14 @@ private fun <T> AvailableChoices(
     onAdd: (String) -> Unit,
 ) {
     choices.groupBy { it.group }.forEach { (group, options) ->
-        Caption(group)
+        RowCaption(group, Modifier.sheetRowInset())
         options.nestedByPath { it.path }.forEach { (choice, name, depth) ->
-            PickRow(
+            SheetRow(
+                choice.icon,
                 name,
-                null,
-                PickMark(false, multiple = true, style = PickStyle.Card),
                 { onAdd(choice.key) },
-                modifier = Modifier.nestIndent(PageTokens.nestIndent, depth),
-                leading = { Symbol(choice.icon) },
+                Modifier.nestIndent(PageTokens.nestIndent, depth),
+                toggles = true,
             )
         }
     }

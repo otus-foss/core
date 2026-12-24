@@ -83,6 +83,7 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 | `OptionsItem.Divider` | `designsystem` | 2026-12-24 | `fb433303` on `v1-launch` | Drew a line between groups of options; `OptionsItem.Space` sets them apart with room alone. |
 | `SpecificDatePicker` | `designsystem` | 2026-12-23 | `73d17a62` | A wheel picker for one date; `DateSheet` picks it from a month, with `CalendarDates.allowed` for its limits. |
 | `GroupRow` | `designsystem` | 2026-12-23 | `73d17a62` | A row of a `RowGroup` card with an icon, a label, and a value; `SheetRow` is the same row across a sheet. |
+| `SketchMarker`, `PreviewCard(marker)`, `ActionBarTokens.addSlotSize`, `ActionBarTokens.addSymbolSize` | `designsystem` | 2026-12-24 | `7f58c9ad` on `v1-launch` | Drew a sketch of a page above a bar's preview, and a dashed ring around the bar's empty slot. |
 | `ComposeTokens.formatBarHeight`, `ComposeTokens.formatDividerHeight`, `ComposeTokens.guideDash`, `ComposeTokens.quoteRadius` | `designsystem` | 2026-12-23 | `73d17a62` | The formatting row's own height and its divider, the dashes of the image size guides, and the quote chip's corners; the row takes `ActionBarTokens.height`, the guides are solid, and the quote chip takes `ComposeTokens.attachmentRadius`. |
 
 `ContactCardFilter` stays: the `avatar` module searches cards with it.

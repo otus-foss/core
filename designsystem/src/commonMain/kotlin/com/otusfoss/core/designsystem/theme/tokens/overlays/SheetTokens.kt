@@ -32,7 +32,7 @@ public object SheetTokens {
     public val multilineHeight: Dp = 120.dp
     public val multilinePadding: Dp = 17.dp
 
-    /** Between the sheet's edge and an icon button in its header, so the icon lines up with the rows. */
+    /** Between the sheet's edge and an icon button that ends its header or a row, so the icons line up. */
     public val headerIconInset: Dp = 8.dp
 
     /** The most a page blurs halfway through changing to another page of the sheet. */
