@@ -2,12 +2,14 @@ package com.otusfoss.core.designsystem.shared.selection.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
@@ -33,8 +35,10 @@ import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderColorSwatch
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
+import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.NamedAvatar
 import com.otusfoss.core.designsystem.shared.people.components.PersonText
+import com.otusfoss.core.designsystem.shared.people.components.SilentAvatarStack
 import com.otusfoss.core.designsystem.shared.rows.elements.nestIndent
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -139,7 +143,8 @@ public class SaveOnDone<T>(
  * colors the icon, such as a folder's color. A [swatch] is a dot of that color before the
  * label; screen readers hear only the label. A [font] draws the row's text in that font, so a font
  * picker shows each option as it looks. [indent] steps the row in by that many
- * levels, under the option it belongs to, and [action] adds a button at the end.
+ * levels, under the option it belongs to, and [action] adds a button at the end. [avatars] stand for the
+ * accounts an option covers, side by side before the label; the labels of all such options line up.
  */
 public data class ChoiceRow(
     val label: String,
@@ -152,6 +157,7 @@ public data class ChoiceRow(
     val font: AppFont? = null,
     val indent: Int = 0,
     val action: ChoiceAction? = null,
+    val avatars: List<ChipAvatar> = emptyList(),
 )
 
 /**
@@ -179,7 +185,7 @@ internal fun ChoiceOption(
             .heightIn(min = PickTokens.optionHeight)
             .nestIndent(PageTokens.nestIndent, row.indent),
         leading =
-            if (row.icon != null || row.swatch != null) {
+            if (row.icon != null || row.swatch != null || row.avatars.isNotEmpty()) {
                 { ChoiceLeading(row) }
             } else {
                 null
@@ -209,6 +215,17 @@ private fun ChoiceLeading(row: ChoiceRow) {
             }
         }
         if (row.swatch != null) FolderColorSwatch(row.swatch, size = Sizes.calendarDot)
+        if (row.avatars.isNotEmpty()) ChoiceAvatars(row.avatars)
+    }
+}
+
+@Composable
+private fun ChoiceAvatars(avatars: List<ChipAvatar>) {
+    Box(
+        Modifier.widthIn(min = ChoiceSheetTokens.avatarColumn).padding(vertical = ChoiceSheetTokens.avatarPadding),
+        contentAlignment = Alignment.Center,
+    ) {
+        SilentAvatarStack(avatars, ChoiceSheetTokens.avatar, overlap = ChoiceSheetTokens.avatarOverlap)
     }
 }
 

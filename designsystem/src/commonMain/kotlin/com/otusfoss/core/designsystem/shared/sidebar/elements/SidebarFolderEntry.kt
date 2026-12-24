@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -17,13 +16,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderToggle
 import com.otusfoss.core.designsystem.shared.rows.elements.nestIndent
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * A folder in the sidebar tree. With subfolders, [expanded] is non-null and the icon is a toggle:
@@ -47,7 +44,7 @@ public fun SidebarFolderEntry(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = Sizes.compactRowHeight)
+            .heightIn(min = SidebarTokens.entryHeight)
             .semantics { this.selected = selected }
             .combinedClickable(
                 interactions,
@@ -62,15 +59,9 @@ public fun SidebarFolderEntry(
     ) {
         // Untinted folders step back in text3, so colored ones stand out.
         CompositionLocalProvider(LocalContentColor provides OtusColors.text3) {
-            FolderToggle(folder.label, expanded, onExpandedChange)
+            FolderToggle(folder.label, expanded, onExpandedChange, height = SidebarTokens.entryHeight)
         }
-        Text(
-            folder.label,
-            Modifier.weight(1f),
-            style = panelTextStyle().copy(color = Color.Unspecified),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (folder.count != null) SidebarDetail(folder.count)
+        FadingText(folder.label, Modifier.weight(1f), OtusColors.text1)
+        if (folder.count != null) SidebarDetail(folder.count, Modifier.padding(start = SidebarTokens.inset))
     }
 }

@@ -81,5 +81,7 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 | `OptionsItem.Divider` | `designsystem` | 2026-12-24 | `fb433303` on `v1-launch` | Drew a line between groups of options; `OptionsItem.Space` sets them apart with room alone. |
 | `MoveTokens`, `IconPill(size)` | `designsystem` | 2026-12-24 | `89744720` on `v1-launch` | The sizes of the 40 dp pills in the Move to sheet, and a size for the round pill beside them; both are as tall as every other pill now. |
 | `SummaryCard` | `designsystem` | 2026-12-24 | `89744720` on `v1-launch` | Showed what a sheet acts on, on a raised card; `SummaryRow` shows it flat, with the sheet's inset built in. |
+| `SpecificDatePicker` | `designsystem` | 2026-12-23 | `73d17a62` | A wheel picker for one date; `DateSheet` picks it from a month, with `CalendarDates.allowed` for its limits. |
+| `GroupRow` | `designsystem` | 2026-12-23 | `73d17a62` | A row of a `RowGroup` card with an icon, a label, and a value; `SheetRow` is the same row across a sheet. |
 
 `ContactCardFilter` stays: the `avatar` module searches cards with it.

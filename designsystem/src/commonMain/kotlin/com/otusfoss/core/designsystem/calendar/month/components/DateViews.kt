@@ -46,7 +46,8 @@ public fun WeekStrip(
 /**
  * [month]'s weeks under their weekday letters, as wide as it is given and as tall as its weeks. A
  * tap on a day gives [onSelect] that day, and [onShow] its month when it is another one. A
- * sideways swipe gives [onShow] the month after or before.
+ * sideways swipe gives [onShow] the month after or before. A grid that is not [dotted] keeps no room
+ * for dots, so its numbers are in the middle of their fill.
  */
 @Composable
 public fun MonthGrid(
@@ -55,9 +56,10 @@ public fun MonthGrid(
     onSelect: (LocalDate) -> Unit,
     onShow: (YearMonth) -> Unit,
     modifier: Modifier = Modifier,
+    dotted: Boolean = true,
 ) {
     val sizes = rememberDateSizes()
-    val stage = remember { DateStage({ 1f }, side = 0.dp, top = 0.dp) }
+    val stage = remember(dotted) { DateStage({ 1f }, side = 0.dp, top = 0.dp, dotted = dotted) }
     val height by animateDpAsState(sizes.grid(monthWeeks(month, dates.weekStart).size), motionTween(), "Month height")
     val glyphs = rememberDateGlyphs()
     DateSlider(
