@@ -17,7 +17,7 @@ public object Sizes {
     public val calendarDot: Dp = 12.dp
 
     /**
-     * One row of a folder list: in the sidebar, the move sheet, and settings. Rows follow each
+     * One row of a folder list: in the sidebar and in settings. Rows follow each
      * other without gaps, so they are shorter than [touchTarget] to fit more folders on screen.
      */
     public val compactRowHeight: Dp = 36.dp

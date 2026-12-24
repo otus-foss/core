@@ -51,6 +51,7 @@ import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
+import com.otusfoss.core.designsystem.theme.tokens.selection.PickTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 import org.jetbrains.compose.resources.DrawableResource
 import kotlin.math.min
@@ -168,7 +169,12 @@ private fun SettingRowLayout(
     fadesDescription: Boolean = false,
 ) {
     val compact = density == RowDensity.Compact
-    val height = if (compact) Sizes.compactRowHeight else SettingTokens.rowHeight
+    val height =
+        when (density) {
+            RowDensity.Regular -> SettingTokens.rowHeight
+            RowDensity.Sheet -> PickTokens.rowHeight
+            RowDensity.Compact -> Sizes.compactRowHeight
+        }
     val verticalPadding = if (compact) SettingTokens.compactRowPadding else SettingTokens.rowPadding
     Row(
         modifier

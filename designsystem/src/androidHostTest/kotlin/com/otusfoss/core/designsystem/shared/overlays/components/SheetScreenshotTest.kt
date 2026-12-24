@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.Chip
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
-import com.otusfoss.core.designsystem.shared.rows.components.SummaryCard
+import com.otusfoss.core.designsystem.shared.rows.components.SummaryRow
 import com.otusfoss.core.designsystem.shared.selection.components.PickerSearch
 import com.otusfoss.core.designsystem.shared.settings.components.SettingToggleRow
 import org.junit.Rule
@@ -24,7 +24,7 @@ class SheetScreenshotTest {
     fun sheetFrame() =
         compose.screenScreenshot("sheet_frame") {
             SheetFrame("Move to", onDismiss = {}) {
-                SummaryCard("Invoice 2026-031", "Tomas Berg", Modifier.padding(16.dp))
+                SummaryRow("Invoice 2026-031", "Tomas Berg", Modifier.padding(16.dp))
             }
         }
 

@@ -79,5 +79,7 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 | `DetailsTable` | `designsystem` | 2026-11-07 | `2b8a290b` | Detail rows on a raised card; the Read view draws `DetailRows` straight on its panel at both stops. |
 | `ContactCardPatch`, `CardPatchProperty`, `CardPatchMap`, `CardPatchSet` | `jmap-contacts` | 2026-11-06 | `2b8a290b` | Built a ContactCard PatchObject from typed handles; `cardPatch(before, after)` replaces them. |
 | `OptionsItem.Divider` | `designsystem` | 2026-12-24 | `fb433303` on `v1-launch` | Drew a line between groups of options; `OptionsItem.Space` sets them apart with room alone. |
+| `MoveTokens`, `IconPill(size)` | `designsystem` | 2026-12-24 | `89744720` on `v1-launch` | The sizes of the 40 dp pills in the Move to sheet, and a size for the round pill beside them; both are as tall as every other pill now. |
+| `SummaryCard` | `designsystem` | 2026-12-24 | `89744720` on `v1-launch` | Showed what a sheet acts on, on a raised card; `SummaryRow` shows it flat, with the sheet's inset built in. |
 
 `ContactCardFilter` stays: the `avatar` module searches cards with it.
