@@ -9,13 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.onboarding.elements.OnboardingTitle
+import com.otusfoss.core.designsystem.shared.pages.components.pageSideInset
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.onboarding.OnboardingTokens
 
@@ -34,39 +33,34 @@ public fun ColumnScope.OnboardingStepBody(
         val pinned = maxHeight >= OnboardingTokens.pinnedFooterFrom
         Column(Modifier.fillMaxSize()) {
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = PageTokens.rowGap),
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = OnboardingTokens.titleTop, bottom = PageTokens.rowGap)
+                    .pageSideInset(),
                 verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
             ) {
-                StepTitle(title)
+                OnboardingTitle(title, Modifier.padding(horizontal = PageTokens.textInset))
                 content()
-                if (!pinned) StepFooter(footer)
+                if (!pinned) StepFooter(PageTokens.floatInset - PageTokens.pageInset, footer)
             }
-            if (pinned) StepFooter(footer)
+            if (pinned) StepFooter(PageTokens.floatInset, footer)
         }
     }
 }
 
 @Composable
-private fun StepFooter(footer: @Composable ColumnScope.() -> Unit) {
+private fun StepFooter(
+    sideInset: Dp,
+    footer: @Composable ColumnScope.() -> Unit,
+) {
     Column(
-        Modifier.fillMaxWidth().padding(top = PageTokens.rowGap),
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = sideInset)
+            .padding(top = PageTokens.rowGap, bottom = PageTokens.floatInset),
         verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
         horizontalAlignment = Alignment.CenterHorizontally,
         content = footer,
-    )
-}
-
-/** The step's title, inset like free-standing page text. */
-@Composable
-private fun StepTitle(title: String) {
-    Text(
-        title,
-        Modifier
-            .padding(horizontal = PageTokens.textInset)
-            .padding(bottom = PageTokens.rowGap)
-            .semantics { heading() },
-        fontSize = OnboardingTokens.stepTitleSize,
-        lineHeight = OnboardingTokens.stepTitleLineHeight,
-        fontWeight = FontWeight.SemiBold,
     )
 }

@@ -26,12 +26,5 @@ class ConnectedAccountRowScreenshotTest {
 
     @Composable
     private fun Row(account: ConnectedAccount) =
-        ConnectedAccountRow(
-            account,
-            avatar = { DemoAccounts.avatars.avatar(account, it) },
-            accountAvatar = DemoAccounts.avatars.accountAvatar(account),
-            onRemove = {},
-            onEditAvatar = {},
-            onEditAll = {},
-        )
+        ConnectedAccountRow(account, DemoAccounts.avatars.accountAvatar(account), onRemove = {})
 }
