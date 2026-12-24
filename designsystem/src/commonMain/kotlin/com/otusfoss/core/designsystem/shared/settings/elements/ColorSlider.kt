@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 
@@ -42,6 +43,7 @@ internal fun ColorSlider(
 ) {
     val change by rememberUpdatedState(onValueChange)
     val span = range.endInclusive - range.start
+    val behind = if (LocalOnSurface.current) OtusColors.bgDark else OtusColors.bgRegular
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -75,7 +77,7 @@ internal fun ColorSlider(
                 .offset(x = (maxWidth - ThemeTokens.sliderThumb) * fraction)
                 .size(ThemeTokens.sliderThumb)
                 .background(OtusColors.text1, CircleShape)
-                .border(ThemeTokens.sliderThumbBorder, OtusColors.bgDark, CircleShape),
+                .border(ThemeTokens.sliderThumbBorder, behind, CircleShape),
         )
     }
 }

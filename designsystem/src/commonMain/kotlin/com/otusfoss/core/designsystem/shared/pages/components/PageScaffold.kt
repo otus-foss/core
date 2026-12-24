@@ -22,11 +22,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.offset
 import androidx.compose.ui.zIndex
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -64,18 +62,8 @@ public fun PageScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val header = PageHeader(title, navigationLabel, onNavigation, chips, search)
-    PageLayout(header, footer, backdrop = null, content = content)
+    PageLayout(header, footer, content = content)
 }
-
-/**
- * Something drawn edge to edge at the top of a [Subpage]'s body, which scrolls with it. Its top
- * tucks under the panel's rounded corners, so it reads as the panel's continuation.
- * [panelOverlay] draws over the panel at its size, such as to turn it into something else.
- */
-public class PageBackdrop(
-    public val content: @Composable () -> Unit,
-    public val panelOverlay: @Composable BoxScope.() -> Unit = {},
-)
 
 /** The panel's parts: the title, the chevron's label and action, and the optional chips, action, and search. */
 private class PageHeader(
@@ -94,7 +82,6 @@ private class PageHeader(
 private fun PageLayout(
     header: PageHeader,
     footer: (@Composable ColumnScope.() -> Unit)?,
-    backdrop: PageBackdrop?,
     scrolls: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -116,15 +103,13 @@ private fun PageLayout(
         Column(Modifier.fillMaxSize().belowControlPanel()) {
             Box(Modifier.zIndex(1f)) {
                 PagePanel(header, searching, { if (it) searching = true else closeSearch() }, expansion)
-                backdrop?.panelOverlay?.invoke(this)
             }
-            Box(Modifier.weight(1f).then(if (backdrop != null) Modifier.underPanelCorners() else Modifier)) {
+            Box(Modifier.weight(1f)) {
                 Column(
                     Modifier.fillMaxSize().then(
                         if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier,
                     ),
                 ) {
-                    backdrop?.content?.invoke()
                     Column(
                         Modifier
                             .fillMaxWidth()
@@ -174,14 +159,6 @@ private fun PagePanel(
     }
 }
 
-/** Moves the body up under the panel's rounded corners and makes it that much taller. */
-private fun Modifier.underPanelCorners(): Modifier =
-    layout { measurable, constraints ->
-        val overlap = PanelTokens.bottomRadius.roundToPx()
-        val placeable = measurable.measure(constraints.offset(vertical = overlap))
-        layout(placeable.width, placeable.height - overlap) { placeable.place(0, -overlap) }
-    }
-
 /** Dims the body while the search field is open and empty; a tap there closes the search. */
 @Composable
 private fun BoxScope.SearchDim(
@@ -200,9 +177,9 @@ private fun BoxScope.SearchDim(
 
 /**
  * A child page. The chevron and the system back gesture both return to its parent. [chips],
- * [footer], and [search] work as on [PageScaffold]; a [backdrop] runs edge to edge under the panel.
- * An [action], such as an add button, ends the header. With [scrolls] false the [content] does not
- * scroll but fills the page under the panel, such as an empty state that centers itself.
+ * [footer], and [search] work as on [PageScaffold]. An [action], such as an add button, ends the
+ * header. With [scrolls] false the [content] does not scroll but fills the page under the panel,
+ * such as an empty state that centers itself.
  */
 @Composable
 public fun Subpage(
@@ -211,7 +188,6 @@ public fun Subpage(
     chips: (@Composable ContextPanelScope.() -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     search: PageSearch? = null,
-    backdrop: PageBackdrop? = null,
     action: (@Composable () -> Unit)? = null,
     scrolls: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
@@ -220,7 +196,7 @@ public fun Subpage(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
         onBackCompleted = onBack,
     )
-    PageLayout(PageHeader(title, "Back", onBack, chips, search, action), footer, backdrop, scrolls, content)
+    PageLayout(PageHeader(title, "Back", onBack, chips, search, action), footer, scrolls, content)
 }
 
 /** A titled group of rows on a page. */
