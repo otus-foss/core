@@ -1,6 +1,7 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
+import com.otusfoss.core.jmap.calendars.PARTICIPATION_STATUS
 import com.otusfoss.core.jmap.calendars.flag
 import com.otusfoss.core.jmap.calendars.text
 import kotlinx.datetime.LocalDateTime
@@ -72,7 +73,8 @@ internal class Series(
     /**
      * What [override] says of the occurrence at [id] that the series does not say by itself, since a
      * server keeps no more. While the series uses the default alerts, its `alerts` are the calendar's,
-     * so an occurrence that leaves the defaults says its own, also when they read the same.
+     * so an occurrence that leaves the defaults says its own, also when they read the same. An answer
+     * stays too: Stalwart tells the organizer about a date only while the date itself says the answer.
      */
     fun ownOf(
         id: LocalDateTime,
@@ -82,7 +84,7 @@ internal class Series(
         val leaves = override["useDefaultAlerts"] == JsonPrimitive(false) && instance.flag("useDefaultAlerts") == true
         return JsonObject(
             override.filter { (key, value) ->
-                (leaves && key == "alerts") || !instance.holds(key, value)
+                (leaves && key == "alerts") || isAnswer(key) || !instance.holds(key, value)
             },
         )
     }
@@ -106,6 +108,10 @@ internal class Series(
                 ?.let { Series(event, it) }
     }
 }
+
+/** Whether [path] leads to what one participant answers. */
+private fun isAnswer(path: String): Boolean =
+    tokensOf(path).let { it.first() == PARTICIPANTS && it.drop(2) == listOf(PARTICIPATION_STATUS) }
 
 // Whether the object already is as the patch entry would leave it.
 private fun JsonObject.holds(

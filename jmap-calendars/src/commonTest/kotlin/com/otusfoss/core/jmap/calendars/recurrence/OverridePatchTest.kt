@@ -58,7 +58,7 @@ class OverridePatchTest {
     }
 
     @Test
-    fun anAnswerForAllNamesOnlyTheOverridesItClears() {
+    fun anAnswerForAllNamesOnlyTheOverridesThatHadOne() {
         val invited =
             """
             {"participants": {"p": {"calendarAddress": "mailto:eli6@cal.test"}}, "recurrenceOverrides": {
@@ -72,7 +72,7 @@ class OverridePatchTest {
             json(
                 """
                 {"participants/p/participationStatus": "accepted",
-                 "recurrenceOverrides/2026-10-21T09:00:00/participants~1p~1participationStatus": null}
+                 "recurrenceOverrides/2026-10-21T09:00:00/participants~1p~1participationStatus": "accepted"}
                 """,
             ),
             eventPatch(event, answered),

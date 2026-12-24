@@ -57,6 +57,9 @@ gets only the properties that differ, so an answer that someone gave for that da
 goes whole where a server could not follow: when it was empty, when it has to hold a null, when an
 object in it changes, and when the date is deleted. When every override is empty, they go whole.
 
+A value that is the series' own again leaves the override. An answer to an invitation stays, since the
+organizer would not hear about it otherwise.
+
 | The user picks | Function |
 | --- | --- |
 | Change only this event | `patchedOccurrence(recurrenceId, changes)` |

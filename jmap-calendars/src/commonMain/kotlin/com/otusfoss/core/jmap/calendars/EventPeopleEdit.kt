@@ -48,8 +48,10 @@ internal fun MutableMap<String, JsonElement>.answer(
     status: ParticipationStatus,
 ) {
     val mine = CalendarEvent(JsonObject(this)).participants.filterValues { it.isOneOf(identities) }.keys
+    // Stalwart tells the organizer about a date only while the date itself says the answer.
+    val said = JsonPrimitive(status.value)
     // An override can add the user to its date under a key that is someone else's in the series.
-    setAnswers(status, emptyMap()) { key, participant -> participant?.isOneOf(identities) ?: (key in mine) }
+    setAnswers(status, emptyMap(), said) { key, participant -> participant?.isOneOf(identities) ?: (key in mine) }
 }
 
 internal fun MutableMap<String, JsonElement>.askAgain() {
@@ -57,7 +59,7 @@ internal fun MutableMap<String, JsonElement>.askAgain() {
     val asked = event.participants.filterValues { !event.isOrganizer(it) }.keys
     val reply = mapOf("expectReply" to JsonPrimitive(true))
     // A date can have guests of its own under any key. A path to an answer alone is the series'.
-    setAnswers(ParticipationStatus.NeedsAction, reply) { key, participant ->
+    setAnswers(ParticipationStatus.NeedsAction, reply, said = null) { key, participant ->
         participant?.let { !event.isOrganizer(it) } ?: (key in asked)
     }
 }
@@ -68,23 +70,26 @@ private typealias Chosen = (key: String, participant: EventParticipant?) -> Bool
 /**
  * Gives the [chosen] participants the answer [status], with [extra] for those whose answer changes,
  * and does the same to what they answered for single occurrences, which would still count over it.
+ * Where an override has nothing but the answer, [said] takes its place, or nothing when null.
  * An override this empties stays: on a date the rule does not give, it is what makes the occurrence.
  */
 private fun MutableMap<String, JsonElement>.setAnswers(
     status: ParticipationStatus,
     extra: Map<String, JsonElement>,
+    said: JsonElement?,
     chosen: Chosen,
 ) {
-    val answer = JsonObject(extra + (STATUS to JsonPrimitive(status.value)))
+    val answer = JsonObject(extra + (PARTICIPATION_STATUS to JsonPrimitive(status.value)))
     val participants = child("participants").answered(chosen, answer)
     if (participants.isNotEmpty()) put("participants", JsonObject(participants))
-    editOverrides { it.answering(chosen, answer) }
+    editOverrides { it.answering(chosen, answer, said) }
 }
 
 // An override says an answer by its path, or holds the participant, or all of them.
 private fun JsonObject.answering(
     chosen: Chosen,
     answer: JsonObject,
+    said: JsonElement?,
 ): JsonObject =
     JsonObject(
         mapNotNull { (path, value) ->
@@ -94,7 +99,7 @@ private fun JsonObject.answering(
                 tokens.firstOrNull() != "participants" -> path to value
                 key == null -> path to value.allAnswered(chosen, answer)
                 tokens.size == 2 -> path to if (chosen(key, value.participant)) value.answered(answer) else value
-                tokens[2] == STATUS && chosen(key, null) -> null
+                tokens[2] == PARTICIPATION_STATUS && chosen(key, null) -> said?.let { path to it }
                 else -> path to value
             }
         }.toMap(),
@@ -116,9 +121,9 @@ private val JsonElement.participant: EventParticipant?
 
 // Only a changed answer takes the other parts of [answer] too.
 private fun JsonElement.answered(answer: JsonObject): JsonElement {
-    val participant = this as? JsonObject
-    val changes = participant != null && EventParticipant(participant).participationStatus != answer.text(STATUS)
-    return if (changes) JsonObject(participant + answer) else this
+    val participant = this as? JsonObject ?: return this
+    val given = EventParticipant(participant).participationStatus
+    return if (given != answer.text(PARTICIPATION_STATUS)) JsonObject(participant + answer) else this
 }
 
 private fun invitee(
@@ -145,4 +150,4 @@ private fun organizing(
         put("participationStatus", ParticipationStatus.Accepted.value)
     }
 
-private const val STATUS = "participationStatus"
+internal const val PARTICIPATION_STATUS = "participationStatus"

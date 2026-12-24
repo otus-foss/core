@@ -112,7 +112,7 @@ class EventPeopleTest {
     }
 
     @Test
-    fun anAnswerForTheSeriesDropsTheOnesForSingleTimes() {
+    fun anAnswerForTheSeriesReplacesTheOnesForSingleTimes() {
         // As Stalwart stores an answer to one occurrence; a later answer to the series leaves it.
         val series =
             event(
@@ -124,7 +124,7 @@ class EventPeopleTest {
         assertEquals(
             parse(
                 """{"participants/p/participationStatus": "accepted",
-                    "recurrenceOverrides/2026-10-21T09:00:00/participants~1p~1participationStatus": null}""",
+                    "recurrenceOverrides/2026-10-21T09:00:00/participants~1p~1participationStatus": "accepted"}""",
             ),
             series.patchFor { answer(listOf(alex), ParticipationStatus.Accepted) },
         )
