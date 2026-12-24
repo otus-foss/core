@@ -12,7 +12,7 @@ import com.otusfoss.core.designsystem.theme.tokens.selection.RuleChipTokens
 
 /**
  * A group of conditions inside a rule, such as "any of these senders": an outline around
- * [content], usually its all-or-any switch, its [RuleChip]s, and an [AddRuleChip]. Its corners
+ * [content], usually its all-or-any switch, its [RuleChip]s, and a chip that adds one. Its corners
  * follow the chips' inside it.
  */
 @Composable
@@ -22,7 +22,7 @@ public fun RuleGroupCard(
 ) {
     Column(
         modifier
-            .valueOutline(SmoothCornerShape(RuleChipTokens.radius + RuleChipTokens.groupInset))
+            .valueOutline(SmoothCornerShape(RuleChipTokens.groupRadius))
             .padding(RuleChipTokens.groupInset),
         verticalArrangement = Arrangement.spacedBy(RuleChipTokens.groupInset),
         content = content,

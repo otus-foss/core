@@ -36,7 +36,7 @@ public fun QuickActionBar(
     val gap = with(density) { MenuTokens.barGap.roundToPx() }
     val position = remember(at, edge, gap) { AbovePopup(gap, edge, PopupAlign.Center, at.round()) }
     MenuPopup(position, onDismiss) {
-        Row(Modifier.menuSurface(MenuLook.Outlined).padding(MenuTokens.inset)) {
+        Row(Modifier.menuSurface(MenuLook.Held).padding(MenuTokens.inset)) {
             actions.forEach { action ->
                 IconButton(
                     action.label,
@@ -44,7 +44,7 @@ public fun QuickActionBar(
                         onDismiss()
                         action.onClick()
                     },
-                    look = IconButtonLook.Plain,
+                    look = IconButtonLook.Bare,
                 ) {
                     val icon = action.symbol
                     if (icon != null) Symbol(icon)
