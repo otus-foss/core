@@ -14,9 +14,11 @@ class EventPeopleTest {
             parse(
                 """
                 {"participants": {
-                  "p_eli5_cal_test": {"@type": "Participant", "name": "Eli Baum", "calendarAddress": "mailto:eli5@cal.test",
+                  "p_eli5_40_cal_2e_test": {"@type": "Participant", "name": "Eli Baum",
+                         "calendarAddress": "mailto:eli5@cal.test",
                          "roles": {"owner": true}, "participationStatus": "accepted"},
-                  "p_eli7_cal_test": {"@type": "Participant", "name": "Nina Rossi", "calendarAddress": "mailto:eli7@cal.test",
+                  "p_eli7_40_cal_2e_test": {"@type": "Participant", "name": "Nina Rossi",
+                         "calendarAddress": "mailto:eli7@cal.test",
                          "participationStatus": "needs-action", "expectReply": true}}}
                 """,
             ),
@@ -31,7 +33,8 @@ class EventPeopleTest {
             parse(
                 """
                 {"participants/x": null,
-                 "participants/p_eli7_cal_test": {"@type": "Participant", "calendarAddress": "mailto:eli7@cal.test",
+                 "participants/p_eli7_40_cal_2e_test": {"@type": "Participant",
+                        "calendarAddress": "mailto:eli7@cal.test",
                                      "participationStatus": "needs-action", "expectReply": true}}
                 """,
             ),
@@ -65,9 +68,9 @@ class EventPeopleTest {
             parse(
                 """
                 {"participants": {
-                  "p_alias_cal_test": {"@type": "Participant", "calendarAddress": "mailto:alias@cal.test",
+                  "p_alias_40_cal_2e_test": {"@type": "Participant", "calendarAddress": "mailto:alias@cal.test",
                          "roles": {"owner": true}, "participationStatus": "accepted"},
-                  "p_eli7_cal_test": {"@type": "Participant", "calendarAddress": "mailto:eli7@cal.test",
+                  "p_eli7_40_cal_2e_test": {"@type": "Participant", "calendarAddress": "mailto:eli7@cal.test",
                          "participationStatus": "needs-action", "expectReply": true}}}
                 """,
             ),

@@ -4,3 +4,4 @@
   meetings to one `recurrenceId`, where one of them used to be lost.
 - JMAP calendars: `EventBuilder.time` leaves the stored start alone when only the end changes, also when the clock
   skips that start or shows it twice.
+- JMAP calendars: the key of a new participant is different for every address, such as `p_mara_40_studio_2e_test`.
