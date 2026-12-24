@@ -142,7 +142,7 @@ private fun PrimaryLabel(
 ) {
     face.Swapping(
         modifier
-            .padding(start = ActionBarTokens.labelInset, end = ActionBarTokens.collapsedActionWidth)
+            .padding(start = ActionBarTokens.labelInset, end = ActionBarTokens.labelEnd)
             .graphicsLayer { this.alpha = alpha().coerceIn(0f, 1f) }
             .clearAndSetSemantics {},
         contentAlignment = Alignment.CenterStart,

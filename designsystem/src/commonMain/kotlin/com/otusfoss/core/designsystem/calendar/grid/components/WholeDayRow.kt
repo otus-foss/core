@@ -76,7 +76,7 @@ private fun WholeDays(
     val density = LocalDensity.current
     // At least tall enough for a title at the user's text size.
     val row =
-        with(density) { DayTokens.blockTitleLine.toDp() + DayTokens.blockInset * 2 }
+        with(density) { DayTokens.blockTextTop + DayTokens.blockTitleLine.toDp() }
             .coerceAtLeast(TimeGridTokens.wholeDayHeight)
     val most = row * TimeGridTokens.WHOLE_DAY_ROWS + TimeGridTokens.wholeDayGap * TimeGridTokens.WHOLE_DAY_ROWS
     Row(

@@ -26,7 +26,6 @@ import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.shared.selection.components.DropdownPanel
 import com.otusfoss.core.designsystem.shared.selection.components.dropdownHeight
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
-import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.PreviewTokens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -65,6 +64,7 @@ public fun <T : Any> PreviewOverlay(
                 .toDp()
         }
     Dialog(onDismiss, properties = sheetDialogProperties()) {
+        UndimmedWindow()
         CompositionLocalProvider(LocalDensity provides density) {
             Scrim("Dismiss ${card.title}", position.dim, onDismiss)
             PreviewLayout(
@@ -89,7 +89,7 @@ public fun <T : Any> PreviewOverlay(
                         Modifier
                             .pulledAway(position, onDismiss)
                             .ignoreTouches(!menuRests)
-                            .width(MenuTokens.optionsMenuWidth)
+                            .width(PreviewTokens.menuWidth)
                             .dropdownHeight(),
                     ) {
                         OptionsList(actions(shown).map { OptionsItem.Action(it) }, onDismiss)

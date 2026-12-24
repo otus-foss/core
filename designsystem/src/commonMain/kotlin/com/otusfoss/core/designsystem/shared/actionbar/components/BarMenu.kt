@@ -15,15 +15,20 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
-import com.otusfoss.core.designsystem.shared.overlays.components.ContextMenu
+import com.otusfoss.core.designsystem.shared.overlays.components.GrowingMenu
+import com.otusfoss.core.designsystem.shared.overlays.components.MenuPopup
+import com.otusfoss.core.designsystem.shared.overlays.components.MenuRows
+import com.otusfoss.core.designsystem.shared.overlays.components.buttonMenuLook
+import com.otusfoss.core.designsystem.shared.overlays.components.menuSurface
 import com.otusfoss.core.designsystem.shared.overlays.elements.AbovePopup
 import com.otusfoss.core.designsystem.shared.overlays.elements.PopupAlign
+import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 
 /**
- * Whether a bar button's [ContextMenu] is open. [click] runs an action, or opens its menu when it
- * has one; [Menu] draws the open menu and belongs inside the button it opens from.
+ * Whether a bar button's menu is open. [click] runs an action, or opens its menu when it has one;
+ * [Menu] draws the menu and belongs inside the button it opens from.
  */
 internal class BarMenu {
     private var open by mutableStateOf(false)
@@ -35,15 +40,14 @@ internal class BarMenu {
     ): () -> Unit = { if (menu.isEmpty()) run() else open = true }
 
     /**
-     * [actions] in the open menu, one bar gap above the button and lined up with its [end] or start
-     * edge. It shows at once, without unrolling, since the button's tap asked for it.
+     * [actions] in the menu, one bar gap above the button and lined up with its [end] or start edge.
+     * It grows out of the button and shrinks back into it.
      */
     @Composable
     fun Menu(
         actions: List<UiAction>,
         end: Boolean = false,
-    ) {
-        if (!open) return
+    ) = GrowingMenu(actions, open) { shown, progress ->
         val density = LocalDensity.current
         val position =
             remember(end, density) {
@@ -55,7 +59,10 @@ internal class BarMenu {
                     )
                 }
             }
-        ContextMenu(actions, position, { open = false }, unrolls = false)
+        val close = { open = false }
+        MenuPopup(position, close, focusable = open, progress, { position.origin }) {
+            MenuRows(shown, close, Modifier.menuSurface(buttonMenuLook()).ignoreTouches(!open))
+        }
     }
 }
 

@@ -12,7 +12,13 @@ public object MenuTokens {
     public val radius: Dp = CornerTokens.surface
     public val minWidth: Dp = 180.dp
     public val inset: Dp = 4.dp
+
+    /** Above the first row of a menu and below its last. */
+    public val verticalInset: Dp = 8.dp
     public val rowPadding: Dp = Spacing.gutter
+
+    /** Between groups of a menu's rows. */
+    internal val groupGap: Dp = 8.dp
 
     /** The tallest a dropdown grows before its rows scroll. */
     public val dropdownMaxHeight: Dp = 480.dp
@@ -23,11 +29,9 @@ public object MenuTokens {
     /** The widest a dropdown row's end detail grows, such as an address, so its title keeps room. */
     public val detailMaxWidth: Dp = 200.dp
 
-    /** Between a row's icon and its label. */
-    public val iconGap: Dp = 12.dp
-
-    /** Between groups of options that no caption sets apart. */
-    internal val groupGap: Dp = 8.dp
+    /** A row's icon, and the gap between it and the label. */
+    public val symbolSize: Dp = 22.dp
+    public val iconGap: Dp = 14.dp
 
     /** An options row whose label has a detail under it. */
     internal val detailRowHeight: Dp = 64.dp

@@ -12,25 +12,26 @@ internal object DayTokens {
     /** The bar in the color of the calendar a line or a block belongs to. */
     val barWidth: Dp = 3.dp
 
-    /** A block's corner, its insets, and the room before its text, past the bar. */
+    /** A block's corner, its bar's insets, the room before and above its text, and the heights of its lines. */
     val blockRadius: Dp = CornerTokens.small
-    val blockInset: Dp = 5.dp
+    val blockInset: Dp = 4.dp
     val blockTextStart: Dp = 16.dp
-    val blockTitleLine: TextUnit = 17.sp
-    val blockDetailLine: TextUnit = 15.sp
+    val blockTextTop: Dp = 7.dp
+    val blockTitleLine: TextUnit = 20.sp
+    val blockDetailLine: TextUnit = 16.sp
 
-    /** The room after the text of a block that stands on the page rather than in a card. */
-    val raisedTextEnd: Dp = 6.dp
+    /** The room after the text of any block. */
+    val blockTextEnd: Dp = 6.dp
 
-    /** The same insets and lines of a block in a card, which has more room. */
+    /** The insets and the detail line of a block in a card, which has more room. */
     val flatInset: Dp = Spacing.s
     val flatBarStart: Dp = 7.dp
     val flatTextStart: Dp = 18.dp
-    val flatTitleLine: TextUnit = 20.sp
     val flatDetailLine: TextUnit = 18.sp
 
-    /** How much of the calendar's color a block's fill takes. */
+    /** How much of the calendar's color a block's fill takes, less in a light theme, whose colors are stronger. */
     const val BLOCK_TINT: Float = 0.2f
+    const val BLOCK_TINT_LIGHT: Float = 0.13f
 
     /** The dashed outline of a time that is only proposed. */
     val proposedBorder: Dp = 1.5.dp
@@ -48,5 +49,5 @@ internal object DayTokens {
     val blockGap: Dp = Spacing.xs
 
     /** The least height of one of its blocks that still fits a title. */
-    val blockMinHeight: Dp = 24.dp
+    val blockMinHeight: Dp = 28.dp
 }

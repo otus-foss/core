@@ -12,7 +12,12 @@ internal object PreviewTokens {
     val maxWidth: Dp = SheetTokens.maxWidth
 
     /** The space the card and its menu keep from the screen edges, and from each other. */
-    val edge: Dp = MenuTokens.edge
+    val edge: Dp = PageTokens.floatInset
+    val gap: Dp = 8.dp
+    val menuWidth: Dp = 236.dp
+
+    /** How much wider than the lifted card its row is on each side, which the card cuts off. */
+    val rowOverhang: Dp = edge - PageTokens.pageInset
 
     /** The tallest the card grows, on a screen with room for it, before its content scrolls. */
     val maxHeight: Dp = 480.dp

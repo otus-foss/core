@@ -101,7 +101,7 @@ private fun ToastGroup(
                 key(entry.id) { ToastItem(state, entry, depth = count - 1 - index, fan) }
             }
         },
-        modifier = Modifier.padding(horizontal = ActionBarTokens.barInset + navigation),
+        modifier = Modifier.padding(horizontal = ActionBarTokens.barSide + navigation),
     ) { measurables, constraints ->
         if (measurables.isEmpty()) return@Layout layout(0, 0) {}
         val progress = fan()

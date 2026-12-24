@@ -53,7 +53,7 @@ public fun AvailabilityGrid(
         val width = personWidth(maxWidth - gutter - TimeGridTokens.end, columns.size)
         val beside = Modifier.padding(start = gutter, end = TimeGridTokens.end)
         Column {
-            val names = beside.fillMaxWidth().padding(bottom = TimeGridTokens.columnLabelGap)
+            val names = beside.fillMaxWidth().padding(bottom = TimeGridTokens.personLabelGap)
             Row(names.sidewaysFade(across, TimeGridTokens.sideFade).horizontalScroll(across)) {
                 columns.forEach { ColumnLabel(it.name, Modifier.width(width)) }
             }

@@ -167,11 +167,12 @@ surface with `Modifier.raisedSurface`.
 An open control panel dims the page and leaves the action bar bright and usable. `PanelScrim` and
 `PanelSheet` do this when they sit inside the content of an `ActionBarHost`. An open `ContextMenu` or
 `OptionsMenu`, or the bar's own menu, dims the whole app with the bar. `OtusTheme` draws that dim, so it
-fades out after a `ContextMenu` has gone, and in step with an `OptionsMenu`, which shrinks back into its
-button. The menu of a button or a preview has the raised color, and the menu of a held row or element has
+fades out after a `ContextMenu` has gone, and in step with the menu of a button, which shrinks back into
+it. The menu of a button or a preview has the raised color, and the menu of a held row or element has
 the controls' color. Neither has an outline. A menu in a sheet and a dropdown keep one, since they may
-lie on a surface of their own color with no dim between. Cards that open over the page dim the bar too. A theme card's menu
-is the exception: it leaves the page undimmed, as ADR 0014 says.
+lie on a surface of their own color with no dim between. Text on a menu is `text1` or `text2`, since
+`text3` has less than 4.5:1 on the controls' color. Cards that open over the page dim the bar too. A
+theme card's menu is the exception: it leaves the page undimmed, as ADR 0014 says.
 
 Rows lie flat on the page or the sheet: no card, outline, or line between them, and only a selected row
 has a fill. A control that holds a value, such as a `ValueButton` or an `InputField`, is filled one step
@@ -205,7 +206,8 @@ parameter only when a caller needs it.
 - **Previews.** `PreviewOverlay` shows a held row's item over its list, with its actions in a menu.
   A tap on its card opens the item, so nothing inside the card takes taps of its own.
 - **Held rows.** `HeldRow` lifts a flat row off its dimmed page while it is held, with its actions in a
-  menu under it. Its text stays where it is, so give the row the page's side inset.
+  menu under it. Its text stays where it is, so give the row the page's side inset. The lifted row is
+  as far from the screen's sides as the action bar, `PageTokens.floatInset`.
 - **Dismissing.** Sheets, previews, panel sheets, and toasts close by one `DismissRule`: past a distance or
   faster than a fling.
 - **Chips.** `Chip` is the one selectable chip. It has no outline: it is filled one step up from what it

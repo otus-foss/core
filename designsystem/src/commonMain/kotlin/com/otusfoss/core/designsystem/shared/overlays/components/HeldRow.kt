@@ -11,7 +11,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.theme.tokens.overlays.PreviewTokens
 
 /**
  * A flat [row] that lifts off its page while it is held, with [actions] in a menu under it. The rest
@@ -31,11 +33,12 @@ public fun HeldRow(
 ) {
     var held by remember { mutableStateOf(false) }
     val place = remember { RowPlace() }
+    val overhang = with(LocalDensity.current) { PreviewTokens.rowOverhang.toPx() }
     Box(modifier.onGloballyPositioned { place.coordinates = it }) {
         row({ held = true }.takeIf { actions.isNotEmpty() })
         PreviewOverlay(
             item = Unit.takeIf { held },
-            origin = place::bounds,
+            origin = { place.bounds()?.let { Rect(it.left + overhang, it.top, it.right - overhang, it.bottom) } },
             card = PreviewCard(title, header = { row(null) }, lifts = true),
             actions = { actions },
             onOpen = {

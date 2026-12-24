@@ -27,7 +27,7 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.calendar.EventRowTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
+import com.otusfoss.core.designsystem.theme.typography.wholeLineStyle
 
 /**
  * One event of a list, flat on its page: the [start] time over the [end] time, a bar in the
@@ -71,8 +71,21 @@ public fun EventRow(
             hollow = proposed,
         )
         Column(Modifier.weight(1f)) {
-            FadingText(title, Modifier.fillMaxWidth(), OtusColors.text1, TypeScale.body, FontWeight.SemiBold)
-            if (place != null) FadingText(place, Modifier.fillMaxWidth(), OtusColors.text2, TypeScale.label)
+            FadingText(
+                title,
+                Modifier.fillMaxWidth(),
+                OtusColors.text1,
+                fontWeight = FontWeight.SemiBold,
+                style = wholeLineStyle(TypeScale.body, EventRowTokens.titleLine),
+            )
+            if (place != null) {
+                FadingText(
+                    place,
+                    Modifier.fillMaxWidth(),
+                    OtusColors.text2,
+                    style = wholeLineStyle(TypeScale.label, EventRowTokens.detailLine),
+                )
+            }
         }
     }
 }
@@ -85,12 +98,8 @@ private fun EventTimes(
     modifier: Modifier,
 ) {
     Column(modifier) {
-        Text(
-            start,
-            color = OtusColors.text1,
-            fontSize = TypeScale.label,
-            style = panelTextStyle(),
-        )
-        if (end != null) Text(end, color = OtusColors.text3, fontSize = TypeScale.label, style = panelTextStyle())
+        val style = wholeLineStyle(TypeScale.label, EventRowTokens.detailLine)
+        Text(start, color = OtusColors.text1, style = style)
+        if (end != null) Text(end, color = OtusColors.text3, style = style)
     }
 }

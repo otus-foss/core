@@ -38,32 +38,32 @@ class BarTabsTest {
 
     @Test
     fun aWideBarKeepsThePrimaryLabelAndTheTabsOwnWidth() {
-        val fit = fitTabs(count = 4, width = 396.dp, widestLabel = 44.dp, primaryLabel = 86.dp)
+        val fit = fitTabs(count = 4, width = 388.dp, widestLabel = 41.dp, primaryLabel = 75.dp)
         assertFalse(fit.iconOnly)
-        assertEquals(52.dp, fit.tabWidth)
-        assertEquals(220.dp, fit.groupWidth)
+        assertEquals(54.dp, fit.tabWidth)
+        assertEquals(234.dp, fit.groupWidth)
     }
 
     @Test
     fun tabsNarrowBeforeThePrimaryGivesUpItsLabel() {
-        val fit = fitTabs(count = 4, width = 384.dp, widestLabel = 44.dp, primaryLabel = 86.dp)
+        val fit = fitTabs(count = 4, width = 380.dp, widestLabel = 41.dp, primaryLabel = 75.dp)
         assertFalse(fit.iconOnly)
-        assertEquals(49.5.dp, fit.tabWidth)
+        assertEquals(52.75.dp, fit.tabWidth)
     }
 
     @Test
     fun aNarrowBarShowsThePrimaryAsItsIcon() {
         val fit = fitTabs(count = 4, width = 344.dp, widestLabel = 44.dp, primaryLabel = 86.dp)
         assertTrue(fit.iconOnly)
-        assertEquals(276.dp, fit.groupWidth)
-        assertEquals(66.dp, fit.tabWidth)
+        assertEquals(274.dp, fit.groupWidth)
+        assertEquals(64.dp, fit.tabWidth)
         assertEquals(1f, fit.labelScale)
     }
 
     @Test
     fun labelsKeepAsMuchOfALargeTextSizeAsFits() {
         val fit = fitTabs(count = 4, width = 344.dp, widestLabel = 88.dp, primaryLabel = 170.dp)
-        assertEquals(62f / 88f, fit.labelScale)
+        assertEquals(60f / 88f, fit.labelScale)
     }
 
     @Test

@@ -50,7 +50,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * A small menu of [actions] that opens at [at], a point inside the element it is called from, such
  * as where the user long-pressed. The app dims behind it when it [dimsApp]. It flips above or to the
- * left of the point when it would not fit, and a tap outside it or Back runs [onDismiss].
+ * left of the point when it would not fit, and a tap outside it or Back runs [onDismiss]. Its rows
+ * scroll once it reaches [MenuTokens.dropdownMaxHeight].
  */
 @Composable
 internal fun ContextMenu(
@@ -61,25 +62,9 @@ internal fun ContextMenu(
     onDismiss: () -> Unit,
 ) {
     val edge = with(LocalDensity.current) { MenuTokens.edge.roundToPx() }
-    ContextMenu(actions, remember(at, edge) { AtPoint(at.round(), edge) }, onDismiss, dimsApp = dimsApp, look = look)
-}
-
-/**
- * A [ContextMenu] at [position]; its rows scroll once it reaches [MenuTokens.dropdownMaxHeight].
- * It unrolls as it opens while [unrolls] is true, and the app dims behind it when it [dimsApp].
- */
-@Composable
-internal fun ContextMenu(
-    actions: List<UiAction>,
-    position: PopupPositionProvider,
-    onDismiss: () -> Unit,
-    unrolls: Boolean = true,
-    dimsApp: Boolean = true,
-    look: MenuLook = buttonMenuLook(),
-) {
+    val position = remember(at, edge) { AtPoint(at.round(), edge) }
     if (dimsApp) DimsApp()
-    val progress = if (unrolls) rememberUnrolled() else ({ 1f })
-    MenuPopup(position, onDismiss, progress = progress) { MenuRows(actions, onDismiss, Modifier.menuSurface(look)) }
+    MenuPopup(position, onDismiss) { MenuRows(actions, onDismiss, Modifier.menuSurface(look)) }
 }
 
 /**
@@ -101,7 +86,7 @@ internal fun MenuRows(
             .then(surface)
             .fadeEdges(scroll, Sizes.touchTarget)
             .verticalScroll(scroll)
-            .padding(MenuTokens.inset),
+            .padding(MenuTokens.inset, MenuTokens.verticalInset),
     ) {
         actions.forEach { action ->
             MenuRow(action) {
@@ -175,12 +160,12 @@ private fun MenuRow(
             .heightIn(min = Sizes.touchTarget)
             .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
             .controlPressFeedback(interactions, shape)
-            .padding(horizontal = MenuTokens.rowPadding),
+            .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset),
         horizontalArrangement = Arrangement.spacedBy(MenuTokens.iconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val icon = action.symbol
-        if (icon != null) Symbol(icon)
+        if (icon != null) Symbol(icon, size = MenuTokens.symbolSize)
         Text(action.label, style = panelTextStyle())
     }
 }

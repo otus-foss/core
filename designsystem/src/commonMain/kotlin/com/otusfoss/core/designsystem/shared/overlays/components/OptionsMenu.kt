@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,11 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,9 +32,7 @@ import com.otusfoss.core.designsystem.shared.rows.elements.listCaptionInset
 import com.otusfoss.core.designsystem.shared.selection.components.DropdownPanel
 import com.otusfoss.core.designsystem.shared.selection.components.rememberBelowAnchor
 import com.otusfoss.core.designsystem.shared.selection.components.roomHeight
-import com.otusfoss.core.designsystem.theme.DimsApp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -62,24 +54,18 @@ public fun OptionsMenu(
     open: Boolean,
     onDismiss: () -> Unit,
 ) {
-    val curve = if (open) MotionCurve.Standard else MotionCurve.Reverse
-    val progress = animateFloatAsState(if (open) 1f else 0f, motionTween(curve = curve), label = "Options menu")
-    val visible by remember { derivedStateOf { progress.value > 0f } }
-    // A picked row can change the items, such as Flag to Unflag. The menu leaves with the ones it had.
-    var shown by remember { mutableStateOf(items) }
-    if (open) shown = items
-    if (!open && !visible) return
-    DimsApp { progress.value }
-    val position = rememberBelowAnchor(alignEnd = true)
-    MenuPopup(position, onDismiss, focusable = open, { progress.value }, { position.origin }) {
-        DropdownPanel(
-            buttonMenuLook(),
-            Modifier
-                .width(MenuTokens.optionsMenuWidth)
-                .heightIn(max = position.roomHeight())
-                .animateContentSize(motionTween(MotionSpeed.Fast))
-                .ignoreTouches(!open),
-        ) { OptionsList(shown, onDismiss) }
+    GrowingMenu(items, open) { shown, progress ->
+        val position = rememberBelowAnchor(alignEnd = true)
+        MenuPopup(position, onDismiss, focusable = open, progress, { position.origin }) {
+            DropdownPanel(
+                buttonMenuLook(),
+                Modifier
+                    .width(MenuTokens.optionsMenuWidth)
+                    .heightIn(max = position.roomHeight())
+                    .animateContentSize(motionTween(MotionSpeed.Fast))
+                    .ignoreTouches(!open),
+            ) { OptionsList(shown, onDismiss) }
+        }
     }
 }
 
@@ -93,7 +79,8 @@ internal fun OptionsList(
     items: List<OptionsItem>,
     onDone: () -> Unit,
 ) {
-    Column {
+    // The panel around the rows already keeps `inset` from them.
+    Column(Modifier.padding(vertical = MenuTokens.verticalInset - MenuTokens.inset)) {
         items.forEach { item ->
             when (item) {
                 is OptionsItem.Action -> ActionOption(item, onDone)
@@ -162,10 +149,10 @@ private fun OptionsRow(
             .fillMaxWidth()
             .heightIn(min = if (detail == null) Sizes.touchTarget else MenuTokens.detailRowHeight)
             .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset),
-        horizontalArrangement = Arrangement.spacedBy(MenuTokens.rowPadding),
+        horizontalArrangement = Arrangement.spacedBy(MenuTokens.iconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) Symbol(icon)
+        if (icon != null) Symbol(icon, size = MenuTokens.symbolSize)
         Column(Modifier.weight(1f)) {
             Text(label, style = panelTextStyle())
             if (detail != null) {

@@ -1,7 +1,9 @@
 package com.otusfoss.core.designsystem.theme.tokens.calendar
 
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 
@@ -14,4 +16,6 @@ internal object EventRowTokens {
     public val contentGap: Dp = 14.dp
     public val timeWidth: Dp = 44.dp
     public val barHeight: Dp = 40.dp
+    public val titleLine: TextUnit = 22.sp
+    public val detailLine: TextUnit = 20.sp
 }

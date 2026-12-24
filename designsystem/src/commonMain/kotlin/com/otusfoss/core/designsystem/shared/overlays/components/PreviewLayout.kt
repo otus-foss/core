@@ -62,7 +62,7 @@ private class PreviewRoom(
     density: Density,
     private val constraints: Constraints,
 ) {
-    private val gap = with(density) { PreviewTokens.edge.roundToPx() }
+    private val gap = with(density) { PreviewTokens.gap.roundToPx() }
     private val maxWidth = with(density) { PreviewTokens.maxWidth.roundToPx() }
     private val maxHeight = with(density) { PreviewTokens.maxHeight.roundToPx() }
     private val minHeight = with(density) { PreviewTokens.minHeight.roundToPx() }

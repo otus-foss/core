@@ -8,7 +8,7 @@ public sealed interface OptionsItem {
     /**
      * Runs the [action] and closes the menu; one that [opens] something more shows a chevron. A
      * [detail], such as "Usually Invoices", shows as a smaller second line. The [current] choice,
-     * such as the label a field has now, fills with the accent.
+     * such as the label a field has now, is filled.
      */
     public class Action(
         public val action: UiAction,
@@ -25,7 +25,7 @@ public sealed interface OptionsItem {
         public val onCheckedChange: (Boolean) -> Unit,
     ) : OptionsItem
 
-    /** A small `text3` heading over the items after it, such as the sender's name. */
+    /** A small `text2` heading over the items after it, such as the sender's name. */
     public class Caption(
         public val text: String,
     ) : OptionsItem

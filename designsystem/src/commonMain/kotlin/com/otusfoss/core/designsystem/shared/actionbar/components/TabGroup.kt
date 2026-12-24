@@ -49,6 +49,7 @@ import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
+import com.otusfoss.core.designsystem.theme.typography.wholeLineStyle
 
 /** The [TabFit] of [tabs] in a bar [width] wide, measured in the current font and text size. */
 @Composable
@@ -59,7 +60,7 @@ internal fun rememberTabFit(
 ): TabFit {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val base = panelTextStyle().copy(fontWeight = FontWeight.SemiBold)
+    val base = panelTextStyle()
 
     fun measured(
         text: String,
@@ -71,9 +72,9 @@ internal fun rememberTabFit(
                 .size.width
                 .toDp()
         }
-    // Measured SemiBold, the selected weight, so choosing a tab never moves the others.
     val widest = tabs.tabs.maxOf { measured(it.label, base.copy(fontSize = TypeScale.detail)) }
-    val primary = measured(primaryLabel, base.copy(fontSize = ActionBarTokens.titleSize))
+    val primary =
+        measured(primaryLabel, base.copy(fontSize = ActionBarTokens.titleSize, fontWeight = FontWeight.SemiBold))
     return fitTabs(tabs.tabs.size, width, widest, primary)
 }
 
@@ -107,6 +108,7 @@ internal fun TabGroup(
                 .height(IntrinsicSize.Min)
                 .selectableGroup()
                 .slidingPill(position, fit.tabWidth),
+            horizontalArrangement = Arrangement.spacedBy(ActionBarTokens.tabSpacing),
         ) {
             tabs.tabs.forEachIndexed { index, tab ->
                 Tab(tab, index == tabs.selected, labelSize, Modifier.width(fit.tabWidth).fillMaxHeight())
@@ -125,7 +127,7 @@ private fun Modifier.slidingPill(
     val pill = SmoothCornerShape(ActionBarTokens.radius - ActionBarTokens.tabPadding)
     return drawBehind {
         val width = tabWidth.roundToPx().toFloat()
-        val along = position.value * width
+        val along = position.value * (width + ActionBarTokens.tabSpacing.roundToPx())
         val left = if (layoutDirection == LayoutDirection.Ltr) along else size.width - width - along
         translate(left = left) {
             drawOutline(pill.createOutline(Size(width, size.height), layoutDirection, this), fill)
@@ -141,10 +143,14 @@ private fun Tab(
     modifier: Modifier,
 ) {
     val interactions = remember { MutableInteractionSource() }
-    val label by animateColorAsState(
-        if (selected) OtusColors.text1 else OtusColors.text2,
+    val color by animateColorAsState(
+        when {
+            !tab.enabled -> OtusColors.text3
+            selected -> OtusColors.text1
+            else -> OtusColors.text2
+        },
         motionTween(MotionSpeed.Quick),
-        label = "Tab label",
+        label = "Tab color",
     )
     Column(
         modifier
@@ -161,15 +167,9 @@ private fun Tab(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ActionBarTokens.tabGap, Alignment.CenterVertically),
     ) {
-        CompositionLocalProvider(LocalContentColor provides if (tab.enabled) OtusColors.text1 else OtusColors.text3) {
+        CompositionLocalProvider(LocalContentColor provides color) {
             Symbol(requireNotNull(tab.symbol), size = ActionBarTokens.tabSymbolSize)
         }
-        FadingText(
-            tab.label,
-            Modifier,
-            if (tab.enabled) label else OtusColors.text3,
-            labelSize,
-            if (selected) FontWeight.SemiBold else FontWeight.Normal,
-        )
+        FadingText(tab.label, Modifier, color, style = wholeLineStyle(labelSize, ActionBarTokens.tabLine))
     }
 }

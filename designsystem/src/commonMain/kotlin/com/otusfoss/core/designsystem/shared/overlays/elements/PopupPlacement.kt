@@ -1,5 +1,9 @@
 package com.otusfoss.core.designsystem.shared.overlays.elements
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -7,7 +11,14 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.PopupPositionProvider
 
 /** Which edge of its anchor a popup lines up with, or its center. Start and end follow the layout direction. */
-internal enum class PopupAlign { Start, Center, End }
+internal enum class PopupAlign(
+    /** How far along the popup, from its start, it touches the anchor. */
+    val fraction: Float,
+) {
+    Start(0f),
+    Center(TransformOrigin.Center.pivotFractionX),
+    End(1f),
+}
 
 /**
  * Puts a popup [gap] pixels above its anchor, lined up by [align], and below it when there is no
@@ -20,6 +31,10 @@ internal class AbovePopup(
     private val align: PopupAlign,
     private val point: IntOffset? = null,
 ) : PopupPositionProvider {
+    /** The part of the popup's edge that touches the anchor, which a menu grows from. */
+    var origin by mutableStateOf(TransformOrigin(align.fraction, 1f))
+        private set
+
     override fun calculatePosition(
         anchorBounds: IntRect,
         windowSize: IntSize,
@@ -30,6 +45,8 @@ internal class AbovePopup(
         val above = anchor.top - gap - popupContentSize.height
         val y = if (above >= edge) above else anchor.bottom + gap
         val x = anchor.popupStart(align, popupContentSize.width, layoutDirection)
+        val across = if (layoutDirection == LayoutDirection.Ltr) align.fraction else 1f - align.fraction
+        origin = TransformOrigin(across, if (y == above) 1f else 0f)
         return IntOffset(
             x.keptInside(popupContentSize.width, windowSize.width, edge),
             y.keptInside(popupContentSize.height, windowSize.height, edge),
