@@ -129,6 +129,9 @@ internal class SeriesMove(
      * occurrence, and without what the series says by itself [after] it. One with a start of its own
      * keeps the [timing] it had. Those on dates the rule no longer gives are dropped. Null when the
      * repeating ends.
+     *
+     * Throws [IllegalArgumentException] when two meetings would get one date, since a series keeps
+     * only one for each.
      */
     fun overrides(
         changed: Map<String, JsonElement>,
@@ -142,13 +145,16 @@ internal class SeriesMove(
             series.overrides
                 .mapNotNull { (id, override) -> movedId(id)?.let { PlacedOverride(id, it, override) } }
                 .filter { next == null || !series.expansion.includes(it.id) || it.isGivenBy(next) }
-        val gone = replaced?.let { it.toJsonText() to JsonObject(mapOf(EXCLUDED to JsonPrimitive(true))) }
-        return placed
+        val excluded = JsonObject(mapOf(EXCLUDED to JsonPrimitive(true)))
+        val gone = replaced?.let { PlacedOverride(it, it, Override(it.toJsonText(), excluded)) }
+        val given = if (newRule == null) after.expansion else null
+        return (placed + listOfNotNull(gone))
+            .withOwnDates { series.isAdded(it.id) && given?.includes(it.moved) == true }
             .associate { (id, moved, override) ->
                 val key = if (moved == id) override.key else moved.toJsonText()
                 val own = if (START in override.patch) timing + override.patch else override.patch
                 key to after.ownOf(moved, own.overlaid(changed) - changed.keys)
-            }.let { JsonObject(it + listOfNotNull(gone)) }
+            }.let(::JsonObject)
     }
 
     // Where a new rule starts, the edited occurrence takes the place of the old rule's.

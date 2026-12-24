@@ -120,6 +120,9 @@ changes set `recurrenceRule` as a whole, not a path into it.
   the chosen day what the rule leaves out. Overrides on dates it no longer gives are dropped. Added
   dates stay.
 - `{"recurrenceRule": null}` leaves one event at the series' start, without overrides.
+- A series keeps one meeting for each `recurrenceId`. A move that brings two to the same one, such as a
+  9:00 meeting to 10:00 on a day with an added one at 10:00, throws `IllegalArgumentException`, because
+  one of them would be lost. A deleted date gives way to the added one.
 
 ### This and future events
 
