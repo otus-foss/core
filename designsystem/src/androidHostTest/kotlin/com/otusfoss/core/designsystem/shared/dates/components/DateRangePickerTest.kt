@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +16,7 @@ import com.otusfoss.core.dateformat.DateFormatPreference
 import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.dateformat.currentLocalDate
 import com.otusfoss.core.designsystem.shared.pages.components.PageText
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -59,8 +62,14 @@ internal class DateRangePickerTest {
         val first = LocalDate(2024, 3, 4)
         val last = LocalDate(2024, 3, 10)
         compose.setContent { Picker(null, latest = null, shortcuts = listOf(DateShortcut("That week", first, last))) }
-        compose.onNodeWithText("That week").performClick()
+        compose.onNodeWithText("That week").assertHeightIsEqualTo(Sizes.touchTarget).performClick()
         assertEquals(listOf<Pair<String?, String?>>(first.toString() to last.toString()), picked)
+    }
+
+    @Test
+    fun theRangeIsReadAsOneLine() {
+        compose.setContent { Picker("2024-03-04", latest = null) }
+        compose.onNodeWithText("2024-03-04 → Choose an end date").assertIsDisplayed()
     }
 
     @Composable
