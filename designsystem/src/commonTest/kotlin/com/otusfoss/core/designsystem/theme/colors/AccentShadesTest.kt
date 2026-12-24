@@ -18,9 +18,9 @@ class AccentShadesTest {
     }
 
     @Test
-    fun inkAndBlackDeriveTheirOtusBlue() {
+    fun everyDarkThemeHasTheSameOtusBlue() {
         listOf(ThemeBase.Ink, ThemeBase.Black).forEach {
-            assertEquals(AccentPreset.OtusBlue.color, it.accentShades(AccentPreset.OtusBlue.color).regular, it.name)
+            assertEquals(OtusPalette.Otus.accentDark, ThemeChoice(it).palette.accentDark, it.name)
         }
     }
 
