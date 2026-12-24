@@ -7,7 +7,10 @@ import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
-/** The quick view a control panel grows into when dragged down: rows of counts and faces, and the Jump to row under them. */
+/**
+ * The quick view a control panel grows into when dragged down: rows of counts and faces, and the Jump to
+ * row under them.
+ */
 public object QuickViewTokens {
     /** The gap below the panel's header row, above whatever the panel grows. */
     public val topGap: Dp = 8.dp

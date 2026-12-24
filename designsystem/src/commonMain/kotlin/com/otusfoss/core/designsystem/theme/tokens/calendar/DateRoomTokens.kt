@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
@@ -85,6 +86,9 @@ public object DateRoomTokens {
     public val pillGap: Dp = 8.dp
     public val pillChevron: Dp = 14.dp
     public val pillArrow: Dp = 16.dp
+
+    /** How far the touch targets in the pill reach past it, above and below. */
+    public val pillOverhang: Dp = (Sizes.touchTarget - pillHeight) / 2
 
     /** How much of a swipe across the week or the grid turns it, and the flick that does. */
     public const val PAGE_FRACTION: Float = 0.35f

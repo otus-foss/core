@@ -101,14 +101,17 @@ internal fun DropdownPanel(
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        modifier.menuSurface(look),
-    ) {
-        header?.let {
-            Box(Modifier.padding(start = MenuTokens.inset, top = MenuTokens.inset, end = MenuTokens.inset)) { it() }
-        }
+    CompositionLocalProvider(
+        LocalOnSurface provides true,
         // Rows sit inside the panel's inset, so their fills round to match its corners.
-        CompositionLocalProvider(LocalPickRowShape provides SmoothCornerShape(MenuTokens.radius - MenuTokens.inset)) {
+        LocalPickRowFill provides PickRowFill(SmoothCornerShape(MenuTokens.radius - MenuTokens.inset)),
+    ) {
+        Column(
+            modifier.menuSurface(look),
+        ) {
+            header?.let {
+                Box(Modifier.padding(start = MenuTokens.inset, top = MenuTokens.inset, end = MenuTokens.inset)) { it() }
+            }
             val scroll = rememberScrollState()
             Column(
                 Modifier

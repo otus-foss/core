@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,6 +24,9 @@ import com.otusfoss.core.designsystem.shared.rows.components.EntrySize
 import com.otusfoss.core.designsystem.shared.rows.components.EntryTaps
 import com.otusfoss.core.designsystem.shared.rows.components.EntryTitle
 import com.otusfoss.core.designsystem.shared.rows.components.RowSelection
+import com.otusfoss.core.designsystem.shared.selection.components.PickMark
+import com.otusfoss.core.designsystem.shared.selection.components.PickMarkView
+import com.otusfoss.core.designsystem.shared.selection.components.PickStyle
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
@@ -33,7 +37,8 @@ import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * A person in a sheet, without a card: the [avatar], the [title] over a `text2` [subtitle] such
- * as their preferred address. A list of people on a page uses [ContactEntry] instead.
+ * as their preferred address. In a list to pick people from, [picked] says whether this one is, with
+ * a check at the end. A list of people on a page uses [ContactEntry] instead.
  */
 @Composable
 public fun ContactRow(
@@ -42,12 +47,13 @@ public fun ContactRow(
     avatar: ChipAvatar,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    picked: Boolean? = null,
 ) {
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = ContactTokens.rowHeight)
-            .clickable(role = Role.Button, onClick = onClick)
+            .openOrPick(picked, onClick)
             .padding(horizontal = PageTokens.textInset),
         horizontalArrangement = Arrangement.spacedBy(ContactTokens.rowGap),
         verticalAlignment = Alignment.CenterVertically,
@@ -57,8 +63,20 @@ public fun ContactRow(
             FadingText(title, Modifier)
             FadingText(subtitle, Modifier, OtusColors.text2, SheetTokens.detailSize)
         }
+        if (picked != null) PickMarkView(PickMark(picked, multiple = true, PickStyle.Check))
     }
 }
+
+/** A button, or a checkbox while [picked] is not null. */
+private fun Modifier.openOrPick(
+    picked: Boolean?,
+    onClick: () -> Unit,
+): Modifier =
+    if (picked == null) {
+        clickable(role = Role.Button, onClick = onClick)
+    } else {
+        toggleable(picked, role = Role.Checkbox) { onClick() }
+    }
 
 /**
  * A person or group in a contact list, on an [EntryRow] as mail is in the inbox: the [avatar],
