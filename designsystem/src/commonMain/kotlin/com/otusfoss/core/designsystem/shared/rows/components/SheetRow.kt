@@ -83,13 +83,14 @@ public fun SheetRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) RowSymbol(icon, color, SettingTokens.iconSize)
+        val textArea = Modifier.weight(1f).padding(vertical = SheetTokens.rowPadding)
         if (value == null) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap)) {
+            Column(textArea, verticalArrangement = Arrangement.spacedBy(SettingTokens.textGap)) {
                 RowLabel(label, color, adds)
                 if (detail != null) RowDetail(detail)
             }
         } else {
-            LabelAndValue({ RowLabel(label, color, adds) }, { RowValue(value, valueTint) }, Modifier.weight(1f))
+            LabelAndValue({ RowLabel(label, color, adds) }, { RowValue(value, valueTint) }, textArea)
         }
         if (checked || last != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -165,10 +166,9 @@ private fun LabelAndValue(
                 detail.placeRelative(width - detail.width, Alignment.CenterVertically.align(detail.height, height))
             }
         } else {
-            val inset = SheetTokens.rowPadding.roundToPx()
-            layout(width, inset + name.height + detail.height + inset) {
-                name.placeRelative(0, inset)
-                detail.placeRelative(0, inset + name.height)
+            layout(width, name.height + detail.height) {
+                name.placeRelative(0, 0)
+                detail.placeRelative(0, name.height)
             }
         }
     }
