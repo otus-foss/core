@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
@@ -33,12 +34,12 @@ public fun PersonActionButton(
         val color = LocalContentColor.current
         Row(
             Modifier.clearAndSetSemantics { text = AnnotatedString(label) },
-            horizontalArrangement = Arrangement.spacedBy(ControlTokens.chipIconGap),
+            horizontalArrangement = Arrangement.spacedBy(ControlTokens.buttonAvatarGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(action, style = panelTextStyle(), color = color, maxLines = 1)
-            PersonAvatar(person.avatar, ControlTokens.chipAvatarSize)
-            FadingText(person.name, Modifier.weight(1f, fill = false), color)
+            Text(action, style = panelTextStyle(), color = color, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            PersonAvatar(person.avatar, ControlTokens.buttonAvatarSize)
+            FadingText(person.name, Modifier.weight(1f, fill = false), color, fontWeight = FontWeight.SemiBold)
         }
     }
 }

@@ -50,6 +50,10 @@ public object ControlTokens {
     public val chipAvatarSize: Dp = 22.dp
     public val chipIconGap: Dp = 6.dp
 
+    /** In a button that names a person: their avatar, and the gap at either side of it. */
+    public val buttonAvatarSize: Dp = 26.dp
+    public val buttonAvatarGap: Dp = 8.dp
+
     /** A picked person's name in a chip ends in an ellipsis past this width. */
     public val chipNameMaxWidth: Dp = 160.dp
 }

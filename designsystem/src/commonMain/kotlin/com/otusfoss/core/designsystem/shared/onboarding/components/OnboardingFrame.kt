@@ -38,17 +38,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.otusfoss.core.designsystem.resources.Res
-import com.otusfoss.core.designsystem.resources.symbol_chevron_left
-import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
-import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.RollingWords
-import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.panels.elements.PanelNavigation
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
+import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
+import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.onboarding.OnboardingTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -77,18 +73,18 @@ public fun OnboardingFrame(
             modifier
                 .fillMaxSize()
                 .background(OtusColors.bgRegular)
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(PageTokens.pageInset),
+                .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
-            Row(Modifier.height(Sizes.touchTarget), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(Sizes.touchTarget), contentAlignment = Alignment.Center) {
-                    if (onBack != null) {
-                        IconButton("Back", onBack, look = IconButtonLook.Plain) {
-                            Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true)
-                        }
-                    }
-                }
-                StepProgress(progress.first, progress.second, Modifier.weight(1f))
+            Box(
+                Modifier.height(PanelTokens.headerRowHeight).padding(start = PanelTokens.navigationStart),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                StepProgress(
+                    progress.first,
+                    progress.second,
+                    Modifier.padding(start = OnboardingTokens.progressStart, end = Spacing.gutter),
+                )
+                if (onBack != null) PanelNavigation("Back", onBack)
             }
             content()
         }
@@ -113,7 +109,6 @@ public fun StepProgress(
     Row(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = PageTokens.textInset)
             .clearAndSetSemantics { contentDescription = "Step $step of $steps" },
         horizontalArrangement = Arrangement.spacedBy(OnboardingTokens.progressGap),
         verticalAlignment = Alignment.CenterVertically,

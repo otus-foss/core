@@ -13,11 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
+import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
@@ -35,13 +36,19 @@ public fun DockedCardButton(
     Box(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = Sizes.touchTarget)
+            .heightIn(min = ActionBarTokens.height)
             .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .controlPressFeedback(interactions, DockedCardShape)
             .padding(horizontal = SheetTokens.inset, vertical = Spacing.iconGap),
         contentAlignment = Alignment.Center,
     ) {
         val color = if (enabled) LocalContentColor.current else OtusColors.text3
-        Text(label, style = panelTextStyle(), color = color, textAlign = TextAlign.Center)
+        Text(
+            label,
+            style = panelTextStyle(),
+            color = color,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
     }
 }
