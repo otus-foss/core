@@ -37,6 +37,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
 import com.otusfoss.core.designsystem.shared.overlays.elements.AtPoint
 import com.otusfoss.core.designsystem.theme.DimsApp
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
@@ -91,13 +92,15 @@ internal fun MenuRows(
     onDismiss: () -> Unit,
     surface: Modifier = Modifier,
 ) {
+    val scroll = rememberScrollState()
     Column(
         Modifier
             .width(IntrinsicSize.Max)
             .widthIn(min = MenuTokens.minWidth)
             .heightIn(max = MenuTokens.dropdownMaxHeight)
             .then(surface)
-            .verticalScroll(rememberScrollState())
+            .fadeEdges(scroll, Sizes.touchTarget)
+            .verticalScroll(scroll)
             .padding(MenuTokens.inset),
     ) {
         actions.forEach { action ->

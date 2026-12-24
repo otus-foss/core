@@ -30,5 +30,6 @@ public sealed interface OptionsItem {
         public val text: String,
     ) : OptionsItem
 
-    public data object Divider : OptionsItem
+    /** Sets the items after it apart, where no [Caption] does. */
+    public data object Space : OptionsItem
 }

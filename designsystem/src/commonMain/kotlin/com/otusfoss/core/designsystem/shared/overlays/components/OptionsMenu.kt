@@ -1,13 +1,14 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -35,15 +36,15 @@ import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.shared.rows.elements.Caption
 import com.otusfoss.core.designsystem.shared.rows.elements.listCaptionInset
 import com.otusfoss.core.designsystem.shared.selection.components.DropdownPanel
-import com.otusfoss.core.designsystem.shared.selection.components.maxHeight
 import com.otusfoss.core.designsystem.shared.selection.components.rememberBelowAnchor
+import com.otusfoss.core.designsystem.shared.selection.components.roomHeight
 import com.otusfoss.core.designsystem.theme.DimsApp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
+import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
@@ -52,7 +53,8 @@ import org.jetbrains.compose.resources.DrawableResource
  * The menu under a ⋯ button, aligned with its end: icon rows that act, open more, or switch an
  * option. Call it inside the button's layout, whether it is [open] or not, so it grows out of the
  * button and shrinks back into it. The app dims behind it in step. A picked row or a tap outside
- * runs [onDismiss], and a menu on its way out takes no touches.
+ * runs [onDismiss], and a menu on its way out takes no touches. The rows scroll once the window has no
+ * room for all of them.
  */
 @Composable
 public fun OptionsMenu(
@@ -74,7 +76,8 @@ public fun OptionsMenu(
             buttonMenuLook(),
             Modifier
                 .width(MenuTokens.optionsMenuWidth)
-                .heightIn(max = position.maxHeight())
+                .heightIn(max = position.roomHeight())
+                .animateContentSize(motionTween(MotionSpeed.Fast))
                 .ignoreTouches(!open),
         ) { OptionsList(shown, onDismiss) }
     }
@@ -96,7 +99,7 @@ internal fun OptionsList(
                 is OptionsItem.Action -> ActionOption(item, onDone)
                 is OptionsItem.Toggle -> ToggleOption(item)
                 is OptionsItem.Caption -> Caption(item.text, Modifier.listCaptionInset())
-                OptionsItem.Divider -> OptionsDivider()
+                OptionsItem.Space -> OptionsSpace()
             }
         }
     }
@@ -140,16 +143,10 @@ private fun Modifier.currentChoice(current: Boolean): Modifier =
         this
     }
 
-/** The line between groups of options, inset like their rows. */
+/** The room between groups of options without a caption. */
 @Composable
-internal fun OptionsDivider() {
-    Box(
-        Modifier
-            .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset, vertical = Spacing.iconGap)
-            .fillMaxWidth()
-            .height(Sizes.borderWidth)
-            .background(OtusColors.bgLight),
-    )
+internal fun OptionsSpace() {
+    Spacer(Modifier.height(MenuTokens.groupGap))
 }
 
 @Composable

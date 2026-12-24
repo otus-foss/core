@@ -8,8 +8,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import com.otusfoss.core.designsystem.resources.Res
@@ -27,6 +29,7 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -85,8 +88,32 @@ class OptionsMenuMotionTest {
         assertGone()
     }
 
-    /** Shows the closed menu, and returns where its row lies once it is open. */
-    private fun show(): Rect {
+    /** The menu learns its room only after its first layout, and its window's height decides on which side it opens. */
+    @Test
+    @Config(qualifiers = "w360dp-h360dp-xhdpi")
+    fun aMenuTallerThanTheWindowTakesItsFinalHeightAtOnce() {
+        show(List(12) { OptionsItem.Action(UiAction(if (it == 0) "Label" else "Label $it") {}) })
+        turn(true)
+        val heights =
+            List(SETTLED) {
+                frames(1)
+                if (rowShows()) {
+                    compose
+                        .onAllNodes(isRoot())
+                        .onLast()
+                        .fetchSemanticsNode()
+                        .size.height
+                } else {
+                    null
+                }
+            }.filterNotNull()
+
+        // Nothing is drawn yet in the first frame.
+        assertEquals(listOf(heights.last()), heights.drop(1).distinct(), "Its height changes: $heights")
+    }
+
+    /** Shows the closed menu of [items], and returns where its row lies once it is open. */
+    private fun show(items: List<OptionsItem> = this.items): Rect {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             OtusTheme(OtusPalette.Otus) {
