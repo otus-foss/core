@@ -541,7 +541,7 @@ event shows in the open month only.
 | --- | --- |
 | `WeekStrip`, `MonthGrid` | One view each. A sideways swipe pages it |
 | `DateRoom` | Week, month, year, and the month's events as the stops of a control panel, in one drawing that follows the drag |
-| `MonthPill` | The header pill, with a chevron over a `DateRoom` or with arrows over a month on a page. Where the full name has no room it says "Oct 2026" |
+| `MonthPill` | The header pill, with a chevron over a `DateRoom` or with arrows over a month on a page. Where the full name has no room it says "Oct 2026". The name turns sideways like the pages, and the year stays still until it changes |
 | `MonthCard` | A `MonthGrid` in a card on a page, for a window too short for a month in the panel |
 | `DateSheet` | A sheet that picks one day |
 

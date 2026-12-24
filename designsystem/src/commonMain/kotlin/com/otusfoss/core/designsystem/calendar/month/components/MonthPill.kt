@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.collapse
@@ -35,18 +34,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.otusfoss.core.dateformat.fullName
-import com.otusfoss.core.dateformat.shortName
-import com.otusfoss.core.designsystem.calendar.month.elements.monthNumber
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_left
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.resources.symbol_expand_more
-import com.otusfoss.core.designsystem.shared.controls.elements.AnimatedText
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
 import com.otusfoss.core.designsystem.shared.controls.elements.FittingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
@@ -79,7 +72,7 @@ public fun MonthPill(
     val turn by animateFloatAsState(if (yearly) DateRoomTokens.HALF_TURN else 0f, motionTween(), label = "Chevron")
     PillSurface(modifier, onToday) { space ->
         val interactions = remember { MutableInteractionSource() }
-        val label = if (yearly) name else month.nameWithin(space - DateRoomTokens.pillGap - DateRoomTokens.pillChevron)
+        val nameSpace = space - DateRoomTokens.pillGap - DateRoomTokens.pillChevron
         Row(
             Modifier
                 .weight(1f)
@@ -95,7 +88,7 @@ public fun MonthPill(
             horizontalArrangement = Arrangement.spacedBy(DateRoomTokens.pillGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PillLabel(label, month, Modifier.weight(1f, fill = false))
+            PillLabel(month, nameSpace, Modifier.weight(1f, fill = false), yearly)
             CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
                 Box(
                     Modifier.rotate(turn),
@@ -128,7 +121,7 @@ public fun MonthPill(
                 contentDescription = month.fullName
                 if (room != null) opensOn(room)
             }
-        PillLabel(month.nameWithin(space - Sizes.touchTarget * 2), month, described.weight(1f))
+        PillLabel(month, space - Sizes.touchTarget * 2, described.weight(1f))
         IconButton("Previous month", onPrevious, look = IconButtonLook.Bare) {
             Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true, size = DateRoomTokens.pillArrow)
         }
@@ -183,30 +176,17 @@ private fun PillSurface(
     }
 }
 
-private val YearMonth.fullName: String get() = "${month.fullName} $year"
-
-/** The month's full name, or a short one such as "Oct 2026" where the full one is wider than [space]. */
-@Composable
-private fun YearMonth.nameWithin(space: Dp): String {
-    val text = rememberTextMeasurer().measure(fullName, pillLabelStyle(), softWrap = false, maxLines = 1)
-    val fits = text.size.width <= with(LocalDensity.current) { space.roundToPx() }
-    return if (fits) fullName else "${month.shortName} $year"
-}
-
-/** The month's name, which rolls up for a later one. */
 @Composable
 private fun PillLabel(
-    name: String,
     month: YearMonth,
+    space: Dp,
     modifier: Modifier,
+    yearly: Boolean = false,
 ) {
     Box(modifier.padding(start = DateRoomTokens.pillStart)) {
-        AnimatedText(name, month.monthNumber, style = pillLabelStyle(), textAlign = TextAlign.Start)
+        MonthName(month, space, panelTextStyle().copy(fontWeight = FontWeight.SemiBold), yearly = yearly)
     }
 }
-
-@Composable
-private fun pillLabelStyle() = panelTextStyle().copy(fontWeight = FontWeight.SemiBold)
 
 /** Today at its drawn width, so it leaves the month's name its room at large text too. */
 @Composable
