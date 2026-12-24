@@ -190,10 +190,15 @@ parameter only when a caller needs it.
   wide, with the way forward in the accent.
 - **Sheets.** `SheetFrame` is the one sheet chrome: a grab handle over a centered title, with the word
   that finishes the sheet at the end, such as Done, Save, or Add 2, in the accent. A sheet has no ✕. One
-  whose answer is a pair of buttons, such as a warning, passes `done = null`. A sheet about a person passes
+  whose answer is a pair of buttons, such as a warning, passes `done = null`. A sheet opened inside another's
+  content becomes a page of it, with a back arrow at its start. A sheet about a person passes
   `showsTitle = false` and starts with a `PersonHeading`, which names it larger than the header could. `ListSheet` adds a search slot and Clear for sheets that
   list things, whose list may end with a `SheetFootnote`. `ChoiceSheet`
   picks one option, at once or on Done with `saveOnDone`, and marks it with a check at the row's end.
+  A `search` text gives it a search field, and an option that `opens` one more choice ends in a chevron.
+  `OrderedChoiceSheet` picks several in an order, with a handle on each chosen row.
+- **Preview cards.** `PreviewCard` names a part of the app over the real thing, such as an action bar with
+  `onSurface = true`. The whole card opens its editor.
 - **Rows that pick.** `PickRow` with a `PickMark` (radio, checkbox, check, check circle, or card) is
   the one choice row; `PersonPickRow` is its form for a person, with the address at the end.
 - **Cards with a bar.** `DockedCard` docks a bar to the top or bottom edge of a card, with a slot for each. A
