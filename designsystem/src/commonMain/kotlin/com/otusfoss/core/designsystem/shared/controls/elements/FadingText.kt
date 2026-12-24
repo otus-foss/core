@@ -77,7 +77,7 @@ internal fun FadingText(
 }
 
 /** Whether a line of this layout ends inside a word. */
-private fun TextLayoutResult.breaksAWord(): Boolean {
+internal fun TextLayoutResult.breaksAWord(): Boolean {
     val text = layoutInput.text
     return (0 until lineCount - 1).any { line ->
         val end = getLineEnd(line)

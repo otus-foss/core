@@ -20,6 +20,10 @@ internal object DayTokens {
     val blockTitleLine: TextUnit = 20.sp
     val blockDetailLine: TextUnit = 16.sp
 
+    /** The same for a title that only fits a low block with its lines closer together. */
+    val blockTightTop: Dp = 5.dp
+    val blockTightLine: TextUnit = 18.sp
+
     /** The room after the text of any block. */
     val blockTextEnd: Dp = 6.dp
 

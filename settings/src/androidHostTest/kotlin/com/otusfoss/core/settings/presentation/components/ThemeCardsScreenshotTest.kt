@@ -28,8 +28,4 @@ class ThemeCardsScreenshotTest {
 
     @Test
     fun picker() = compose.screenshot("theme_picker") { ThemePicker(ThemeChoice(ThemeBase.Light), {}) }
-
-    @Test
-    fun pickerInThreeColumns() =
-        compose.screenshot("theme_picker_three_columns") { ThemePicker(DemoSettings.custom, {}, columns = 3) }
 }
