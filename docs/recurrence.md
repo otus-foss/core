@@ -150,6 +150,10 @@ other in `relatedTo`, with `next` on the old one and `first` on the new one.
   it as added dates.
 - A rule whose days cannot move keeps them. The edited occurrence goes where the user put it, in
   place of the rule's date.
+- With a new rule, the series starts where the edited occurrence is seen, also when it was moved or
+  added, and takes its zone, kind of day, and length. A daily series whose Wednesday was moved to
+  Thursday at noon goes on every Thursday at noon. The old rule's dates end there. Later overrides stay
+  on their day at the new time while the rule gives that day, and added dates stay where they are.
 - `{"recurrenceRule": null}` makes the new event the one occurrence.
 - At the first occurrence there is nothing to end, so `following` is null and `patch` changes all
-  events.
+  events. A new rule starts where that occurrence is seen, as above.

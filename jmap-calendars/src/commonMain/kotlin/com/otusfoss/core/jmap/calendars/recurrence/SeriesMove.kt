@@ -11,21 +11,22 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Where a series and its overrides go when the occurrence at [edited] moves from [movedFrom] to the
- * start [asked], or the series takes the rule [newRule]. [editedDay] is the day that occurrence is
- * seen on afterwards.
+ * start [asked], or the series takes the rule [newRule]. [target] is where that occurrence starts
+ * afterwards. A new rule that is not for the [wholeSeries] starts there.
  */
 internal class SeriesMove(
     private val series: Series,
     private val edited: LocalDateTime,
     movedFrom: LocalDateTime,
     private val asked: LocalDateTime?,
-    private val editedDay: LocalDate,
+    private val target: LocalDateTime,
     private val newRule: JsonElement?,
     private val wholeSeries: Boolean,
 ) {
     private val start = series.start
     private val days = asked?.let { movedFrom.date.daysUntil(it.date) } ?: 0
-    private val time = asked?.time ?: start.time
+    private val startsAtTarget = newRule != null && !wholeSeries
+    private val time = if (startsAtTarget) target.time else asked?.time ?: start.time
     private val old = series.rule?.takeIf { series.expansion.expands }
     private val chosen = (newRule as? JsonObject)?.let { RecurrenceRule.fromJson(it) }
 
@@ -53,7 +54,8 @@ internal class SeriesMove(
     private fun startDate(): LocalDate {
         val shifted = start.date.plusDays(days)
         return when {
-            chosen != null && wholeSeries -> chosen.completedFrom(editedDay).firstDate(shifted, editedDay) ?: shifted
+            startsAtTarget -> target.date
+            chosen != null -> chosen.completedFrom(target.date).firstDate(shifted, target.date) ?: shifted
             stays && wholeSeries -> start.date
             else -> firstMovedDate() ?: shifted
         }
@@ -100,14 +102,17 @@ internal class SeriesMove(
     // A new rule leaves parts to the date it was chosen on, which the new start may not say.
     private fun chosenRule(asked: JsonElement): JsonElement {
         if (chosen == null || !wholeSeries) return asked
-        val meant = chosen.completedFrom(editedDay)
+        val meant = chosen.completedFrom(target.date)
         return if (chosen.completedFrom(newStart.date) == meant) asked else meant.toJson()
     }
 
     // Null when the period of [id] has no date in the moved rule.
     private fun movedId(id: LocalDateTime): LocalDateTime? =
         when {
-            id == edited && asked != null && series.isAdded(id) -> asked
+            id == edited && (startsAtTarget || (asked != null && series.isAdded(id))) -> target
+
+            // Only a start the user set takes added dates along.
+            asked == null && series.isAdded(id) -> id
 
             shift != null && series.expansion.includes(id) -> shift.dateOf(id.date)?.atTime(time)
 
@@ -121,23 +126,32 @@ internal class SeriesMove(
 
     /**
      * The overrides after the move, without the properties of [changed], which now hold for every
-     * occurrence, and without what the series says by itself [after] it. Those on dates the rule no
-     * longer gives are dropped. Null when the repeating ends.
+     * occurrence, and without what the series says by itself [after] it. One with a start of its own
+     * keeps the [timing] it had. Those on dates the rule no longer gives are dropped. Null when the
+     * repeating ends.
      */
     fun overrides(
         changed: Map<String, JsonElement>,
+        timing: Map<String, JsonElement>,
         after: Series,
     ): JsonObject? {
         if (newRule is JsonNull) return null
         val written = (rule as? JsonObject)?.let { RecurrenceRule.fromJson(it) }
         val next = newRule?.let { RuleExpansion(written, newStart) }
+        val placed =
+            series.overrides
+                .mapNotNull { (id, override) -> movedId(id)?.let { PlacedOverride(id, it, override) } }
+                .filter { next == null || !series.expansion.includes(it.id) || it.isGivenBy(next) }
         val gone = replaced?.let { it.toJsonText() to JsonObject(mapOf(EXCLUDED to JsonPrimitive(true))) }
-        return series.overrides.entries
-            .mapNotNull { (id, override) -> movedId(id)?.let { Triple(id, it, override) } }
-            .filter { (id, moved, _) -> next == null || !series.expansion.includes(id) || next.includes(moved) }
+        return placed
             .associate { (id, moved, override) ->
                 val key = if (moved == id) override.key else moved.toJsonText()
-                key to after.ownOf(moved, override.patch.overlaid(changed) - changed.keys)
+                val own = if (START in override.patch) timing + override.patch else override.patch
+                key to after.ownOf(moved, own.overlaid(changed) - changed.keys)
             }.let { JsonObject(it + listOfNotNull(gone)) }
     }
+
+    // Where a new rule starts, the edited occurrence takes the place of the old rule's.
+    private fun PlacedOverride.isGivenBy(next: RuleExpansion): Boolean =
+        next.includes(moved) && (id == edited || !startsAtTarget || moved != newStart)
 }
