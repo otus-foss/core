@@ -47,7 +47,7 @@ class OptionsMenuScreenshotTest {
             Box(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.TopEnd) {
                 Box {
                     IconButton("More", {}) { Symbol(Res.drawable.symbol_more_horiz) }
-                    OptionsMenu(items, onDismiss = {})
+                    OptionsMenu(items, open = true, onDismiss = {})
                 }
             }
         }
