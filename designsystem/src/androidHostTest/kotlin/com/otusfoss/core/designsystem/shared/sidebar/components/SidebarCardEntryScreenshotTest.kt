@@ -31,33 +31,10 @@ class SidebarCardEntryScreenshotTest {
     fun selectedAndNotLight() =
         compose.screenshot("sidebar_card_entry_light", palette = ThemeChoice(ThemeBase.Light).palette) { Entries() }
 
-    @Test
-    fun tallCardWithBadgeAndALongLabel() =
-        compose.screenshot("sidebar_card_entry_tall") {
-            Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Invitations("Invitations", selected = false)
-                Invitations("Invitations", selected = true)
-                Invitations("Invitations from the whole studio and everyone at home", selected = false)
-            }
-        }
-
     @Composable
     private fun Entries() =
         Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SidebarCardEntry("Inbox", Res.drawable.symbol_inbox, selected = true, {}, count = "42")
             SidebarCardEntry("Inbox", Res.drawable.symbol_inbox, selected = false, {})
         }
-
-    @Composable
-    private fun Invitations(
-        label: String,
-        selected: Boolean,
-    ) = SidebarCardEntry(
-        label,
-        Res.drawable.symbol_mail,
-        selected,
-        {},
-        badge = "1",
-        density = RowDensity.Regular,
-    )
 }

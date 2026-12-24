@@ -33,11 +33,11 @@ public object ReadTokens {
     internal val shipmentUpdateHeight: Dp = 32.dp
 
     /**
-     * A row of the message history, which fits two lines of text, the inset it adds to a message row's
-     * own, its avatar, and the space under the last row.
+     * A row of the message history, which fits two lines of text, its inset, its avatar, and the space
+     * under the last row.
      */
     internal val historyRowHeight: Dp = 64.dp
-    internal val historyInset: Dp = Spacing.xs
+    internal val historyInset: Dp = Spacing.xl
     internal val historyAvatarSize: Dp = 36.dp
     internal val historyBottom: Dp = 8.dp
 

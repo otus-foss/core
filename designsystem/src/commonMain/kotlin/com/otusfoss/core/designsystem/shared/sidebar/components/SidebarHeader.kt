@@ -38,6 +38,7 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
+import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * The [Sidebar]'s header: [avatars], [title], and an optional [subtitle], then an unfold button
@@ -60,17 +61,24 @@ public fun SidebarHeader(
     Row(
         modifier
             .fillMaxWidth()
-            .height(PanelTokens.headerHeight)
+            .height(PanelTokens.headerRowHeight)
             .padding(horizontal = SidebarTokens.inset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HeaderTitle(title, subtitle, avatars, pickLabel, onPick, Modifier.weight(1f))
-        CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
-            if (onPick != null) {
-                IconButton(pickLabel, onPick, look = IconButtonLook.Plain) { Symbol(Res.drawable.symbol_unfold_more) }
-            }
-            IconButton("Settings", onSettings, look = IconButtonLook.Plain) { Symbol(Res.drawable.symbol_settings) }
-        }
+        if (onPick != null) HeaderButton(pickLabel, Res.drawable.symbol_unfold_more, onPick)
+        HeaderButton("Settings", Res.drawable.symbol_settings, onSettings)
+    }
+}
+
+@Composable
+private fun HeaderButton(
+    description: String,
+    icon: DrawableResource,
+    onClick: () -> Unit,
+) = IconButton(description, onClick, look = IconButtonLook.Bare) {
+    CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
+        Symbol(icon, size = SidebarTokens.iconSize)
     }
 }
 
@@ -86,11 +94,11 @@ private fun HeaderTitle(
     Row(
         modifier
             .fillMaxHeight()
-            .padding(vertical = SidebarTokens.inset)
+            .padding(vertical = PanelTokens.headerContentPadding)
             .pickButton(pickLabel, onPick)
             .padding(horizontal = SidebarTokens.entryPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SidebarTokens.entryPadding),
+        horizontalArrangement = Arrangement.spacedBy(SidebarTokens.headerGap),
     ) { ScopeTitle(title, subtitle, avatars) }
 }
 
@@ -108,17 +116,19 @@ private fun Modifier.pickButton(
         .controlPressFeedback(interactions, shape)
 }
 
-/**
- * [avatars], then a SemiBold [title] over an optional `text2` [subtitle], as in the [SidebarHeader].
- * Place it in a row spaced by [SidebarTokens.entryPadding].
- */
 @Composable
-internal fun RowScope.ScopeTitle(
+private fun RowScope.ScopeTitle(
     title: String,
     subtitle: String?,
     avatars: List<ChipAvatar>,
 ) {
-    if (avatars.isNotEmpty()) SilentAvatarStack(avatars, SidebarTokens.headerAvatar)
+    if (avatars.isNotEmpty()) {
+        SilentAvatarStack(
+            avatars,
+            PanelTokens.stackAvatarSize,
+            overlap = PanelTokens.stackAvatarOverlap,
+        )
+    }
     Column(Modifier.weight(1f)) {
         FadingText(
             title,
