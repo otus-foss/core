@@ -48,6 +48,7 @@ class EventRowScreenshotTest {
         val place: String? = null,
         val color: FolderColor = FolderColor.Blue,
         val proposed: Boolean = false,
+        val declined: Boolean = false,
     )
 
     private val day =
@@ -63,6 +64,7 @@ class EventRowScreenshotTest {
                 FolderColor.Teal,
             ),
             Sample("Portfolio review", "16:00", "16:45", "Studio 3", proposed = true),
+            Sample("Pottery class", "18:00", "19:30", "Studio 3", FolderColor.Teal, declined = true),
         )
 
     @Test
@@ -94,6 +96,14 @@ class EventRowScreenshotTest {
         compose.onNodeWithContentDescription("Work calendar, proposed", substring = true).assertExists()
         compose.onNodeWithText("Portfolio review").assertHasClickAction().performClick()
         assertEquals(1, opened)
+    }
+
+    @Test
+    fun aRowSaysThatItIsDeclined() {
+        compose.setContent {
+            OtusTheme { EventRow("Pottery class", "18:00", "Work", FolderColor.Teal, {}, declined = true) }
+        }
+        compose.onNodeWithContentDescription("Work calendar, declined", substring = true).assertExists()
     }
 
     @Test
@@ -167,6 +177,7 @@ class EventRowScreenshotTest {
                     end = event.end,
                     place = event.place,
                     proposed = event.proposed,
+                    declined = event.declined,
                 )
             }
         }

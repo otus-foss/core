@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.breaksAWord
+import com.otusfoss.core.designsystem.shared.day.elements.mutedBy
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.content.DayTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
@@ -25,6 +26,7 @@ internal fun BlockText(
     face: BlockFace,
     height: Dp,
     look: DayBlockLook,
+    declined: Float,
 ) {
     BoxWithConstraints(Modifier.padding(start = look.textStart, end = DayTokens.blockTextEnd)) {
         val density = LocalDensity.current
@@ -37,7 +39,7 @@ internal fun BlockText(
             FadingText(
                 face.title,
                 Modifier,
-                OtusColors.text1,
+                OtusColors.text1.mutedBy(declined),
                 fontWeight = FontWeight.SemiBold,
                 maxLines = fit.titleLines,
                 wholeWords = look == DayBlockLook.Raised,
@@ -47,7 +49,7 @@ internal fun BlockText(
                 FadingText(
                     face.detail.orEmpty(),
                     Modifier,
-                    OtusColors.text2,
+                    OtusColors.text2.mutedBy(declined),
                     style = wholeLineStyle(TypeScale.detail, fit.detailLine),
                 )
             }

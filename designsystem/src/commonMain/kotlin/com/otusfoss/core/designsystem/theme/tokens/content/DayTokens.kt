@@ -42,6 +42,12 @@ internal object DayTokens {
     val dash: Dp = 5.dp
     val dashGap: Dp = 4.dp
 
+    /** The ground of a declined time: how much of the color its fill takes, and the slanted lines on it. */
+    const val DECLINED_TINT: Float = 0.05f
+    const val SLANT_ALPHA: Float = 0.14f
+    val slantGap: Dp = 8.dp
+    val slantWidth: Dp = 1.dp
+
     /** The unfolding day: one hour, and how much of it shows at once, less on a short screen. */
     val hourHeight: Dp = 62.dp
     val dayMaxHeight: Dp = 340.dp

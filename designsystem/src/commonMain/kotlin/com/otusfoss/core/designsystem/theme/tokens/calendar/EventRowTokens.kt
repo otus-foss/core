@@ -18,4 +18,7 @@ internal object EventRowTokens {
     public val barHeight: Dp = 40.dp
     public val titleLine: TextUnit = 22.sp
     public val detailLine: TextUnit = 20.sp
+
+    /** How far a declined row's lines stay from the rows above and below it. */
+    public val declinedInset: Dp = 4.dp
 }
