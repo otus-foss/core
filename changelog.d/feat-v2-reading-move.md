@@ -12,3 +12,4 @@
 - Design system: a search field in a `Dropdown` is filled one step up from the dropdown.
 - Design system: the rail of a `ContextPanel` ends one `railGap` before its trailing action. A chip that fills the
   rail is 12 dp wider there.
+- Design system: `SenderTokens.pillMinWidth`, for a sender's pill whose name gives way to what is beside it.
