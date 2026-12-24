@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.shared.panels.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
@@ -13,8 +12,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -44,6 +41,7 @@ import androidx.compose.ui.util.lerp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.otusfoss.core.designsystem.shared.controls.elements.GrabHandle
 import com.otusfoss.core.designsystem.shared.swipe.components.DismissRule
 import com.otusfoss.core.designsystem.shared.swipe.components.settleBack
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -159,8 +157,7 @@ private fun SheetSurface(
                 .grownTo(progress, collapsedHeight)
                 // Taps on the panel's own space must not reach the scrim below.
                 .pointerInput(Unit) { detectTapGestures { } },
-            content = content,
-        )
+        ) { OnPanel { content() } }
     }
 }
 
@@ -257,15 +254,12 @@ private fun Modifier.grownTo(
         layout(placeable.width, height) { placeable.place(0, 0) }
     }
 
-/** The grab handle at the bottom of a panel's room or sheet, which says the panel can be dragged. */
+/** The grab handle at the bottom of a panel's room or sheet. */
 @Composable
 internal fun ColumnScope.PanelHandle() {
-    Box(
+    GrabHandle(
         Modifier
             .align(Alignment.CenterHorizontally)
-            .padding(vertical = PanelTokens.handlePadding)
-            .size(PanelTokens.handleWidth, PanelTokens.handleHeight)
-            .clip(CircleShape)
-            .background(OtusColors.bgLight),
+            .padding(top = PanelTokens.handleTop, bottom = PanelTokens.handleBottom),
     )
 }

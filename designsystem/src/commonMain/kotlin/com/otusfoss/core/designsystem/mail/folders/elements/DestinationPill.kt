@@ -6,9 +6,9 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
-import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrameStyle
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLayout
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -35,7 +35,6 @@ public fun DestinationPill(
         modifier,
         selected = selected,
         enabled = true,
-        style = ChipFrameStyle(OtusColors.bgRegular),
         layout = ChipLayout(height = MoveTokens.pillHeight, start = MoveTokens.pillStart, end = MoveTokens.pillEnd),
     ) {
         Row(
@@ -47,7 +46,7 @@ public fun DestinationPill(
                 label,
                 Modifier.weight(1f, fill = false),
                 style = panelTextStyle(),
-                color = OtusColors.text1,
+                color = Color.Unspecified,
                 fontSize = MoveTokens.labelSize,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

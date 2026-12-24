@@ -1,31 +1,29 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.shared.controls.elements.FittingText
+import com.otusfoss.core.designsystem.shared.controls.elements.GrabHandle
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.TextAction
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ChoiceSheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import org.jetbrains.compose.resources.DrawableResource
@@ -119,13 +117,7 @@ private fun BesideActions(
 /** The grab handle at the top of a sheet, placed by [modifier]. */
 @Composable
 internal fun SheetHandle(modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .padding(top = ChoiceSheetTokens.handleTop)
-            .size(ChoiceSheetTokens.handleWidth, ChoiceSheetTokens.handleHeight)
-            .clip(CircleShape)
-            .background(OtusColors.text3.copy(alpha = ChoiceSheetTokens.HANDLE_ALPHA)),
-    )
+    GrabHandle(modifier.padding(top = PanelTokens.handleTop))
 }
 
 /**

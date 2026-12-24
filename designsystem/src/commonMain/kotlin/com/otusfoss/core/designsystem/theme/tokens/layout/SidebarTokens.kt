@@ -49,9 +49,9 @@ internal object SidebarTokens {
      * The ring sits outside a fill the size of the filter button's count, so both counts read alike.
      */
     val badgeRing = 2.dp
-    val badgeHeight = ControlTokens.badgeSize + badgeRing * 2
+    val badgeHeight = 16.dp + badgeRing * 2
     val badgePadding = 4.dp + badgeRing
-    val badgeSize = ControlTokens.badgeTextSize
+    val badgeSize = 10.sp
 
     /** The gap between mailbox tiles. */
     val tileGap = 8.dp

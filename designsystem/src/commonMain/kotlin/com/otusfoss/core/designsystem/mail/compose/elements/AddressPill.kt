@@ -17,7 +17,6 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_expand_less
 import com.otusfoss.core.designsystem.resources.symbol_expand_more
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
-import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrameStyle
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLayout
 import com.otusfoss.core.designsystem.shared.controls.elements.Cut
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -49,7 +48,6 @@ public fun AddressPill(
         modifier.semantics { contentDescription = description },
         selected = null,
         enabled = true,
-        style = ChipFrameStyle(OtusColors.bgDark),
         layout = ChipLayout(avatarFirst = true),
     ) {
         avatar()

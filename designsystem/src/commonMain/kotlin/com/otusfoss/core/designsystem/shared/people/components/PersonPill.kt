@@ -30,6 +30,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.ChipDivider
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -101,7 +102,7 @@ internal fun PersonPillFrame(
         modifier
             // A minimum, so a large name grows the pill instead of being cut.
             .heightIn(min = size.height)
-            .background(if (small) OtusColors.bgDark else Color.Transparent, CircleShape)
+            .background(if (small || LocalOnSelectedFill.current) OtusColors.bgDark else Color.Transparent, CircleShape)
             .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape)
             .then(action)
             .semantics { if (description != null) contentDescription = description }
@@ -112,7 +113,7 @@ internal fun PersonPillFrame(
         PersonAvatar(avatar, size.avatar)
         FadingText(name, Modifier, if (small) OtusColors.text2 else Color.Unspecified, size.textSize)
         if (detail != null) {
-            ChipDivider(selected = false)
+            ChipDivider()
             Text(
                 detail.text,
                 style = panelTextStyle(),
