@@ -16,7 +16,7 @@ public enum class ThemeBase(
     public val text2: Color,
     public val text3: Color,
     /** The hand-tuned shades of Otus blue. */
-    internal val otusBlue: AccentShades,
+    internal val otusBlue: AccentShades = darkOtusBlue,
 ) {
     /** Soft dark, the default. */
     Otus(
@@ -27,7 +27,6 @@ public enum class ThemeBase(
         text1 = Color(0xFFF4F4F5),
         text2 = Color(0xFFA6A6AE),
         text3 = Color(0xFF85858E),
-        otusBlue = darkOtusBlue,
     ),
 
     /** Darker than [Otus], with surfaces closer together so the page reads as one calm plane. */
@@ -39,7 +38,6 @@ public enum class ThemeBase(
         text1 = Color(0xFFE3E4E5),
         text2 = Color(0xFFB9BABB),
         text3 = Color(0xFF86878A),
-        otusBlue = darkOtusBlue,
     ),
 
     /** White pages with light gray surfaces. */
@@ -68,7 +66,6 @@ public enum class ThemeBase(
         text1 = Color(0xFFE7E9EA),
         text2 = Color(0xFFA1A6AB),
         text3 = Color(0xFF7B8086),
-        otusBlue = darkOtusBlue,
     ),
     ;
 
