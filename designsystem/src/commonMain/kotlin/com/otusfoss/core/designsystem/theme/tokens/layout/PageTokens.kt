@@ -27,7 +27,6 @@ public object PageTokens {
 
     /** Below this height a window is short, as Android's compact height class has it. */
     public val shortWindow: Dp = 480.dp
-    public val dialogMaxWidth: Dp = 340.dp
 
     /** Each nesting level of a tree row moves its icon this far toward the trailing edge. */
     public val nestIndent: Dp = Spacing.indent

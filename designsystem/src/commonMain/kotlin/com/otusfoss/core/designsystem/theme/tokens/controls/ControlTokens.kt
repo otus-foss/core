@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.theme.tokens.controls
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 
 /** Chips, button pairs, toggles, badges on icon buttons, and progress rings. */
 public object ControlTokens {
@@ -24,8 +25,10 @@ public object ControlTokens {
     public val chipFileRing: Dp = 1.5.dp
     public const val CHIP_AVATAR_LIMIT: Int = 4
 
-    /** The primary pill's share of a button pair's width; the secondary label gets the rest. */
-    public const val PAIR_PRIMARY_SHARE: Float = 0.62f
+    /** Two buttons side by side: their height, the gap between them, and the room beside each label. */
+    public val pairHeight: Dp = 52.dp
+    public val pairGap: Dp = 8.dp
+    public val pairInset: Dp = Spacing.xl
 
     /** A segmented toggle: its height and the inset of the selected segment, and a compact segment's height. */
     public val toggleHeight: Dp = 48.dp
