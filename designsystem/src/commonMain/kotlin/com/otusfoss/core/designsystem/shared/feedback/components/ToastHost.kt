@@ -58,7 +58,7 @@ import kotlinx.coroutines.flow.collectLatest
  * done. A toast whose time is up or whose action ran sinks, shrinks, and fades on the exit curve,
  * behind the bar when there is one; a new one rises the same way on the enter curve. A swiped
  * toast slides off the screen and fades out over the bar inset at the screen's sides. The group
- * is as wide as its widest toast. Align the host to the bottom of the window with [modifier]; it
+ * fills a phone's width, as the action bar does. Align the host to the bottom of the window with [modifier]; it
  * spans the window's width and rises above any bar in
  * [LocalBottomClearance][com.otusfoss.core.designsystem.shared.pages.components.LocalBottomClearance].
  */
@@ -81,7 +81,8 @@ public fun ToastHost(
 }
 
 /**
- * The toasts themselves, as wide as the widest one, as far from the screen's sides as the bar.
+ * The toasts themselves, as far from the screen's sides as the bar, and in a wide window
+ * [ToastTokens.width] wide unless one needs more.
  * They are placed by their measured heights in one layout pass, so a toast whose text wraps onto
  * more lines keeps the ones behind it peeking out above it while stacked, and below one another
  * once fanned out. Stacked, the toasts behind take the front one's height, so only their top edges
@@ -105,7 +106,8 @@ private fun ToastGroup(
     ) { measurables, constraints ->
         if (measurables.isEmpty()) return@Layout layout(0, 0) {}
         val progress = fan()
-        val width = measurables.maxOf { it.maxIntrinsicWidth(Constraints.Infinity) }.coerceAtMost(constraints.maxWidth)
+        val widest = measurables.maxOf { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val width = maxOf(widest, ToastTokens.width.roundToPx()).coerceAtMost(constraints.maxWidth)
         val front = measurables.last().measure(Constraints.fixedWidth(width))
         val own = measurables.map { if (it == measurables.last()) front.height else it.minIntrinsicHeight(width) }
         val heights = own.map { lerp(front.height, it, progress) }
