@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_error
@@ -111,8 +112,9 @@ private fun RevealButton(
         Text(
             if (revealed) "Hide" else "Show",
             style = panelTextStyle(),
-            color = OtusColors.text2,
+            color = OtusColors.accentLight,
             fontSize = SheetTokens.detailSize,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }

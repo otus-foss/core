@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.otusfoss.core.avatar.ContactAvatar
-import com.otusfoss.core.avatar.ui.presentation.AccountAvatarEdit
+import com.otusfoss.core.avatar.ui.presentation.EveryAvatarEdit
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
@@ -19,22 +19,22 @@ import com.otusfoss.core.designsystem.shared.selection.components.PickRow
 import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
 
 /**
- * Edits one avatar for every address of [edit]'s account. When some addresses already have an
- * avatar of their own, asks which of them the new one replaces. Shows nothing for an account
- * without addresses.
+ * Edits one avatar for every address of [edit]. When some addresses already have an
+ * avatar of their own, asks which of them the new one replaces. Shows nothing without
+ * addresses.
  */
 @Composable
-internal fun AccountAvatarEditor(
-    edit: AccountAvatarEdit,
+internal fun EveryAvatarSheet(
+    edit: EveryAvatarEdit,
     onDismiss: () -> Unit,
 ) {
     val emails = edit.emails
     val first = emails.firstOrNull() ?: return
-    var asking by remember { mutableStateOf<AccountAvatarChoice?>(null) }
+    var asking by remember { mutableStateOf<EveryAvatarChoice?>(null) }
     val choice = asking
     if (choice == null) {
         AvatarSheet(
-            "All addresses of ${edit.name}",
+            "Every address",
             first.substringAfterLast('@'),
             edit.shown,
             pickPhoto = edit.pickPhoto,
@@ -43,7 +43,7 @@ internal fun AccountAvatarEditor(
                 if (replaced.isEmpty()) {
                     edit.saveAll(emails, avatar)
                 } else {
-                    asking = AccountAvatarChoice(avatar, replaced)
+                    asking = EveryAvatarChoice(avatar, replaced)
                 }
             },
             // A save that asks first keeps the editor until the user answers.
@@ -61,8 +61,8 @@ internal fun AccountAvatarEditor(
  */
 @Composable
 private fun ReplaceSheet(
-    edit: AccountAvatarEdit,
-    choice: AccountAvatarChoice,
+    edit: EveryAvatarEdit,
+    choice: EveryAvatarChoice,
     onDismiss: () -> Unit,
 ) {
     var ticked by remember(choice) { mutableStateOf(choice.replaced.toSet()) }
@@ -98,8 +98,8 @@ private fun ReplaceSheet(
     }
 }
 
-/** A new account avatar waiting for the user to say whether it replaces [replaced]' own. */
-private class AccountAvatarChoice(
+/** A new avatar waiting for the user to say whether it replaces [replaced]' own. */
+private class EveryAvatarChoice(
     val avatar: ContactAvatar?,
     val replaced: List<String>,
 )
