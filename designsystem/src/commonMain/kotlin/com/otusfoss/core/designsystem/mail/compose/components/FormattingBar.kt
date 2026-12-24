@@ -1,16 +1,14 @@
 package com.otusfoss.core.designsystem.mail.compose.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -20,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Surface
@@ -34,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.mail.compose.elements.RichText
 import com.otusfoss.core.designsystem.mail.compose.elements.TextFormat
 import com.otusfoss.core.designsystem.resources.Res
@@ -48,21 +44,17 @@ import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.editing.ComposeTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * The row docked above the keyboard while formatted [text] is being written. [leading], such as
- * Attach, stays put at the start behind a divider. A button for each [TextFormat] follows; these
- * scroll sideways and fade at the divider and the end when they do not fit. While words are
- * selected, [leading] and the list buttons step aside. Link runs
- * [onLink] so the caller can ask for an address, or removes the link at the cursor. [trailing],
- * such as a [CompactSendButton], stays pinned at the end, flush with the row's edge and drawn over
- * its border. Inside a
+ * Attach, stays put at the start. A button for each [TextFormat] follows; these scroll sideways and
+ * fade at both ends when they do not fit. While words are selected, [leading] and the list buttons
+ * step aside. Link runs [onLink] so the caller can ask for an address, or removes the link at the
+ * cursor. [trailing], such as a [CompactSendButton], sits beside the row. Inside a
  * [BarMorph][com.otusfoss.core.designsystem.shared.actionbar.components.BarMorph], the row and [trailing]
  * move into the other bar's parts.
  */
@@ -74,18 +66,18 @@ public fun FormattingBar(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val shape = SmoothCornerShape(ActionBarTokens.formatBarRadius)
     val parts = LocalBarParts.current
-    Box(
-        parts.group
-            .then(modifier)
-            .fillMaxWidth()
-            .height(ComposeTokens.formatBarHeight)
-            .background(OtusColors.bgDark, shape),
+    Row(
+        modifier.fillMaxWidth().height(ActionBarTokens.height),
+        horizontalArrangement = Arrangement.spacedBy(ComposeTokens.formatBarGap),
     ) {
-        // Drawn before the buttons, so the Send's accent border covers it where the two meet.
-        Box(Modifier.matchParentSize().strokeBorder(Sizes.borderWidth, OtusColors.strokeBgDark, shape))
-        FormattingRow(text, onLink, leading, trailing?.let { { Box(parts.primary) { it() } } })
+        FormattingRow(
+            text,
+            onLink,
+            leading,
+            parts.group.weight(1f).raisedSurface(SmoothCornerShape(ActionBarTokens.radius)),
+        )
+        if (trailing != null) Box(parts.primary) { trailing() }
     }
 }
 
@@ -94,39 +86,21 @@ private fun FormattingRow(
     text: RichText,
     onLink: () -> Unit,
     leading: (@Composable () -> Unit)?,
-    trailing: (@Composable () -> Unit)?,
+    modifier: Modifier,
 ) {
     Row(
-        Modifier
-            .fillMaxSize()
-            .padding(
-                start = ComposeTokens.formatBarInset,
-                end = if (trailing == null) ComposeTokens.formatBarInset else 0.dp,
-            ),
+        modifier.fillMaxHeight().padding(horizontal = ComposeTokens.formatBarInset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val selecting by remember(text) { derivedStateOf { text.hasSelection } }
-        if (leading != null) {
-            Shown(!selecting) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    leading()
-                    LeadingDivider()
-                }
-            }
-        }
-        val gap by animateDpAsState(
-            if (leading == null || selecting) 0.dp else Spacing.iconGap,
-            motionTween(MotionSpeed.Fast),
-            label = "Format gap",
-        )
+        if (leading != null) Shown(!selecting) { leading() }
         val scroll = rememberScrollState()
         LaunchedEffect(selecting) { if (selecting) scroll.animateScrollTo(0) }
         Row(
             Modifier
                 .weight(1f)
                 .scrollFade(scroll)
-                .horizontalScroll(scroll)
-                .padding(start = gap),
+                .horizontalScroll(scroll),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val shown = TextFormat.entries.filter { !selecting || it in SELECTION_FORMATS }
@@ -146,22 +120,7 @@ private fun FormattingRow(
                 }
             }
         }
-        trailing?.invoke()
     }
-}
-
-/**
- * The line between [FormattingBar]'s leading button and the formats. The formats scroll and fade
- * out at this line, so it has no gap on its end side; the scrolling row pads its content instead.
- */
-@Composable
-private fun LeadingDivider() {
-    Box(
-        Modifier
-            .padding(start = Spacing.iconGap)
-            .size(Sizes.borderWidth, ComposeTokens.formatDividerHeight)
-            .background(OtusColors.bgLight),
-    )
 }
 
 /** The formats that change selected words; lists work on whole lines either way. */
@@ -194,7 +153,7 @@ private fun RichText.applyFormat(
 
 /**
  * The Send at the end of a [FormattingBar]: the [icon], the send symbol by default, on the accent.
- * It is a circle as tall as the row, so its end lines up with the row's rounded end.
+ * It is a circle as tall as the row.
  */
 @Composable
 public fun CompactSendButton(
@@ -218,7 +177,6 @@ public fun CompactSendButton(
             shape = shape,
             color = if (enabled) OtusColors.accentDark else OtusColors.bgDark,
             contentColor = if (enabled) OtusColors.onAccent else OtusColors.text3,
-            border = if (enabled) null else BorderStroke(Sizes.borderWidth, OtusColors.strokeBgDark),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Symbol(icon, mirrorInRtl = true, size = ActionBarTokens.symbolSize)
