@@ -35,15 +35,21 @@ public object OnboardingTokens {
     /** The least height of a step at which its footer stays at the bottom while the rest scrolls. */
     public val pinnedFooterFrom: Dp = 320.dp
 
+    /** Between a preset's title, its marks, its settings, and the toggle that shows those. */
+    public val presetGap: Dp = 10.dp
+
     /**
-     * A preset's marks: the circle each icon sits in, its icon, the gap to its words, and the line
-     * that strikes out what is off.
+     * A preset's marks: the circle each icon sits in, its icon, the gap to its words and between
+     * them, and what is off: its fainter icon and the line across it, that far in from the circle's
+     * corners.
      */
-    public val markSize: Dp = 52.dp
-    public val markIcon: Dp = 26.dp
-    public val markGap: Dp = 6.dp
-    public val markStrike: Dp = 2.dp
-    public const val MARK_STRIKE_INSET: Float = 0.24f
+    public val markSize: Dp = 48.dp
+    public val markIcon: Dp = 22.dp
+    public val markGap: Dp = 8.dp
+    public val markLineGap: Dp = 2.dp
+    public const val MARK_OFF_ALPHA: Float = 0.6f
+    public val markStrike: Dp = 2.5.dp
+    public val markStrikeInset: Dp = 13.dp
 
     /**
      * The picture of stacked notifications: the room around the stack, the widest it gets, the

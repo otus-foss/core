@@ -16,4 +16,7 @@ internal object CaptionTokens {
     /** Over a group of rows, such as a contact's addresses. */
     val sectionTop: Dp = 14.dp
     val sectionBottom: Dp = 6.dp
+
+    /** Over a control in a first-run step. */
+    val stepBottom: Dp = 4.dp
 }
