@@ -10,7 +10,8 @@ import kotlin.concurrent.Volatile
  * made the device's first key. Any other start reads an unsealed store as empty, so a store
  * planted in the files is never used. A sealed value that no longer opens, as after the device's
  * key was lost, reads as an empty map. While the key lasts for this process only, writes stay in
- * memory, so they never replace what the kept key sealed.
+ * memory, so they never replace what the kept key sealed, and a [commit] changes nothing and
+ * returns false.
  */
 public class SealedMapStore(
     private val store: StringMapStore,
@@ -41,13 +42,9 @@ public class SealedMapStore(
         }
     }
 
-    override fun commit(values: Map<String, String>): Boolean {
-        if (cipher.keyLife != KeyLife.ProcessOnly) {
-            return runCatching { store.commit(sealed(values)) }.getOrDefault(false)
-        }
-        unsaved = values
-        return true
-    }
+    override fun commit(values: Map<String, String>): Boolean =
+        cipher.keyLife != KeyLife.ProcessOnly &&
+            runCatching { store.commit(sealed(values)) }.getOrDefault(false)
 
     private fun sealed(values: Map<String, String>): Map<String, String> =
         mapOf(SEALED_KEY to cipher.seal(encodeEntries(values), name))

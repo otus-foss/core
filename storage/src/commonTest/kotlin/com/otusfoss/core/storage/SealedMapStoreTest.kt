@@ -62,6 +62,18 @@ class SealedMapStoreTest {
     }
 
     @Test
+    fun aCommitWithAKeyForThisProcessOnlySaysThatNothingWasKept() {
+        store.write(mapOf("template" to "old"))
+        val meanwhile = SealedMapStore(plain, BrokenCipher(KeyLife.ProcessOnly), "outbox")
+        meanwhile.write(mapOf("mark" to "read"))
+
+        assertFalse(meanwhile.commit(mapOf("template" to "new")))
+
+        assertEquals(mapOf("mark" to "read"), meanwhile.read())
+        assertEquals(mapOf("template" to "old"), store.read())
+    }
+
+    @Test
     fun aKeyLostForGoodLetsTheStoreStartOver() {
         store.write(mapOf("outbox" to "waits"))
         val replaced = SealedMapStore(plain, BrokenCipher(KeyLife.Kept), "outbox")

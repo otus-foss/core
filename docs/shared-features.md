@@ -78,7 +78,7 @@ text the cipher did not seal or that changed. Sealed text starts with `SEALED_PR
   one alone. `keyLife` tells which: `First`, `Kept`, or `ProcessOnly`.
 - `SealedMapStore` keeps a `StringMapStore` as one sealed value, so its keys are hidden too.
   While the key is `ProcessOnly`, its writes stay in memory, so they never replace what the kept
-  key sealed.
+  key sealed. A `commit` returns false then and changes nothing, so a screen can say that nothing was saved.
 - A store saved before sealing began is taken in only when the `SealedMapStore` is built by the
   process that made the device's first key, which is `First` only when the Keystore or Keychain
   key is new as well. No later start can tell such a store from one planted in the app's files,
