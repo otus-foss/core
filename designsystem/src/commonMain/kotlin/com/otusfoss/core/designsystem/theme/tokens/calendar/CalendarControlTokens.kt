@@ -9,7 +9,7 @@ internal object CalendarControlTokens {
     public val dotGap: Dp = 4.dp
 
     /** The least space between two weekday circles. */
-    public val weekdayGap: Dp = 4.dp
+    public val weekdayGap: Dp = 6.dp
 
     /** The widest a weekday circle gets; on a narrow screen the seven share the width. */
     public val weekdaySize: Dp = 48.dp
