@@ -60,13 +60,7 @@ public class ContextPanelScope internal constructor(
      * [PickerChip][com.otusfoss.core.designsystem.shared.selection.components.PickerChip], across the rail's
      * visible width, inside the inset [PanelChipRail] keeps at both ends.
      */
-    public fun Modifier.fillRail(): Modifier =
-        layout { measurable, constraints ->
-            val width = geometry.railWidth - PanelTokens.railInset.roundToPx() * 2
-            val fitted = if (width > 0) constraints.copy(minWidth = width, maxWidth = width) else constraints
-            val placeable = measurable.measure(fitted)
-            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-        }
+    public fun Modifier.fillRail(): Modifier = this then RailFill(geometry)
 
     /**
      * Chips in one row as wide as the rail, which does not scroll: a chip with a weight, such as a long
