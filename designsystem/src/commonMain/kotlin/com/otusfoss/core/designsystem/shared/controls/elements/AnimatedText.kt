@@ -28,8 +28,7 @@ import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
  * Replace a label with a clipped vertical slide and fade. Increasing order moves upward;
  * decreasing order moves downward. The caller supplies ordering, without calendar knowledge here.
  * Unchanged text does not animate. [LocalMotionScale] and the system animator scale set the pace.
- * A label as wide as its text takes on the new text's width at the same pace, so what stands beside it
- * slides along. It keeps to one line; see [FittingText].
+ * It keeps to one line; see [FittingText].
  */
 @Composable
 internal fun AnimatedText(
@@ -37,21 +36,20 @@ internal fun AnimatedText(
     order: Int,
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
-    textAlign: TextAlign = TextAlign.Center,
 ) {
     val motionScale = LocalMotionScale.current
     AnimatedContent(
         targetState = OrderedLabel(text, order),
         modifier = modifier.clipToBounds().clearAndSetSemantics { this.text = AnnotatedString(text) },
         contentKey = { it.text },
-        contentAlignment = if (textAlign == TextAlign.Start) Alignment.CenterStart else Alignment.Center,
+        contentAlignment = Alignment.Center,
         transitionSpec = {
             roll(if (targetState.order >= initialState.order) 1 else -1, motionScale) using
                 SizeTransform(clip = false) { _, _ -> textEnterSpec(motionScale) }
         },
         label = "Text replacement",
     ) { label ->
-        FittingText(label.text, style.copy(textAlign = textAlign))
+        FittingText(label.text, style.copy(textAlign = TextAlign.Center))
     }
 }
 

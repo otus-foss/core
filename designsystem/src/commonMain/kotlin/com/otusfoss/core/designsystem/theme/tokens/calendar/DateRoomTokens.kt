@@ -116,6 +116,9 @@ public object DateRoomTokens {
     public val pillChevron: Dp = 14.dp
     public val pillArrow: Dp = 16.dp
 
+    /** How far beside its place the month's name fades out as it turns, and how far apart two names turn. */
+    public val nameFade: Dp = pillGap
+
     /** How far the touch targets in the pill reach past it, above and below. */
     public val pillOverhang: Dp = (Sizes.touchTarget - pillHeight) / 2
 

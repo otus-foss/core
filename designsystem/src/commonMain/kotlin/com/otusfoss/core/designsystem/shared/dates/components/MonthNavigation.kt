@@ -13,7 +13,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_left
 import com.otusfoss.core.designsystem.shared.controls.elements.AnimatedText
@@ -78,14 +77,12 @@ private fun MonthLabel(label: MonthNavigationLabel) {
             label.chronologicalOrder,
             Modifier.weight(CalendarTokens.MONTH_COLUMN_WEIGHT),
             style = style,
-            textAlign = TextAlign.Center,
         )
         AnimatedText(
             label.year,
             label.chronologicalOrder,
             Modifier.weight(1f),
             style = style,
-            textAlign = TextAlign.Center,
         )
     }
 }
