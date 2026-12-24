@@ -1,0 +1,1 @@
+- Design system: a day of the open month with more events than fit says how many more in its last row, such as "+2".
