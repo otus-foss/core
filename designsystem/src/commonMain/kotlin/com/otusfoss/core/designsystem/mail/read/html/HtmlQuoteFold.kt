@@ -2,14 +2,11 @@ package com.otusfoss.core.designsystem.mail.read.html
 
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
-import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
-import com.otusfoss.core.designsystem.theme.tokens.people.PersonPillTokens
-import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
 
 /**
- * The fold for [quote] after the body: a header pill with the author's initials and name and the
+ * The fold for [quote] after the body: a header with the author's initials and name and the
  * date, each left out when blank, the quote cut to a few lines that fade out, and a toggle that
  * unfolds it. The toggle is a `<details>` element, so it works without scripts and reads as an
  * expandable button. It comes first in the markup and shows below the quote; the quote stays
@@ -30,7 +27,8 @@ internal fun quoteFold(
     return "<style>${foldStyle(palette, key)}</style><div class=\"$fold\">" +
         "<details class=\"$toggle\"><summary class=\"${key.className("label")}\">" +
         "<span class=\"$more\">Show quoted text</span>" +
-        "<span class=\"$less\">Hide quoted text</span></summary></details>" +
+        "<span class=\"$less\">Hide quoted text</span>" +
+        "<span class=\"${key.className("chevron")}\" aria-hidden=\"true\">›</span></summary></details>" +
         "<div class=\"$body\">$header" +
         "<div class=\"$text\">${inertAndSealed(quote.html)}${deeperQuotes(quote.deeper, key)}</div></div></div>"
 }
@@ -48,24 +46,23 @@ private fun foldStyle(
             "display:flex",
             "flex-direction:column",
             "margin-top:${ReadTokens.quoteGap.css()}",
+            "border-left:${ReadTokens.quoteBorder.css()} solid ${palette.bgLight.css()}",
+            "padding-left:${(ReadTokens.quoteInset - ReadTokens.quoteBorder).css()}",
             "font-size:${ReadTokens.quoteTextSize.css()}",
             "line-height:${ReadTokens.quoteLineHeight.css()}",
-            "color:${palette.text3.css()}",
+            "color:${palette.text2.css()}",
         ),
         cssRule(className("toggle"), "order:2", "display:block"),
-        cssRule(
-            className("body"),
-            "order:1",
-            "border-left:${ReadTokens.quoteBorder.css()} solid ${palette.bgLight.css()}",
-            "padding-left:${ReadTokens.quoteInset.css()}",
-        ),
+        cssRule(className("body"), "order:1"),
         cssRule(
             className("label"),
             "display:flex",
             "align-items:center",
+            "gap:${Spacing.inlineGap.css()}",
             "min-height:${Sizes.touchTarget.css()}",
+            "font-size:${ReadTokens.quoteLabelSize.css()}",
+            "font-weight:500",
             "list-style:none",
-            "color:${palette.text2.css()}",
             "-webkit-tap-highlight-color:transparent",
             "outline:none",
             "user-select:none",
@@ -89,30 +86,33 @@ private fun foldStyle(
         cssRule(className("less"), "display:none"),
         cssRule("$open ${className("more")}", "display:none"),
         cssRule("$open ${className("less")}", "display:inline"),
+        cssRule(className("chevron"), "display:inline-block", "transform:rotate(90deg)"),
+        cssRule("$open ${className("chevron")}", "transform:rotate(-90deg)"),
     ).joinToString("")
 }
 
-/** The quote header's pill, with the author's initials in a circle. */
+/** The quote's header, with the author's initials in a circle. */
 private fun headerStyle(
     palette: OtusPalette,
     className: (String) -> String,
 ): String =
     listOf(
         cssRule(
-            className("pill"),
-            "display:inline-flex",
+            className("header"),
+            "display:flex",
             "align-items:center",
-            "gap:${StripTokens.glyphGap.css()}",
-            "height:${PersonPillTokens.quoteHeight.css()}",
-            "box-sizing:border-box",
-            "padding:0 ${ControlTokens.chipPadding.css()} 0 ${PersonPillTokens.quoteStart.css()}",
-            "border-radius:${(PersonPillTokens.quoteHeight / 2).css()}",
-            "background:${palette.bgDark.css()}",
-            "border:${Sizes.borderWidth.css()} solid ${palette.bgLight.css()}",
-            "color:${palette.text2.css()}",
-            // One line, like the Compose pill: a long date ends in an ellipsis instead of wrapping.
+            "gap:${ReadTokens.quoteHeaderGap.css()}",
+            "min-height:${ReadTokens.quoteHeaderHeight.css()}",
+            "font-size:${ReadTokens.quoteLabelSize.css()}",
+            // One line, as in Compose: a long name or date is cut instead of wrapping.
             "white-space:nowrap",
-            "max-width:100%",
+            "overflow:hidden",
+        ),
+        cssRule(
+            className("name"),
+            "color:${palette.text1.css()}",
+            "font-weight:500",
+            "min-width:0",
             "overflow:hidden",
         ),
         cssRule(
@@ -120,31 +120,16 @@ private fun headerStyle(
             "display:inline-flex",
             "align-items:center",
             "justify-content:center",
-            "width:${PersonPillTokens.quoteAvatarSize.css()}",
-            "height:${PersonPillTokens.quoteAvatarSize.css()}",
-            "border-radius:${(PersonPillTokens.quoteAvatarSize / 2).css()}",
+            "width:${ReadTokens.quoteAvatarSize.css()}",
+            "height:${ReadTokens.quoteAvatarSize.css()}",
+            "border-radius:${(ReadTokens.quoteAvatarSize / 2).css()}",
             "background:${palette.bgLight.css()}",
-            "color:${palette.text1.css()}",
             "font-size:${ReadTokens.quoteInitialsSize.css()}",
+            "font-weight:500",
             "flex-shrink:0",
         ),
-        // The date follows the name inside the pill, after a line like a chip's divider.
-        cssRule(
-            className("divider"),
-            "display:inline-block",
-            "width:${Sizes.borderWidth.css()}",
-            "height:${ControlTokens.chipDividerHeight.css()}",
-            "margin:0 ${Spacing.iconGap.css()}",
-            "background:${palette.bgLight.css()}",
-        ),
-        cssRule(
-            className("date"),
-            "color:${palette.text3.css()}",
-            "min-width:0",
-            "overflow:hidden",
-            "text-overflow:ellipsis",
-        ),
-        dateToggleStyle(palette, className),
+        cssRule(className("date"), "flex-shrink:0"),
+        dateToggleStyle(className),
         deeperStyle(palette, className),
     ).joinToString("")
 
@@ -156,20 +141,22 @@ internal class QuoteAuthor(
     val fullDate: String,
 )
 
-/**
- * Who wrote a quote and its date in one pill, divided by a line; the date alone without a name,
- * and the name alone without a date.
- */
+/** Who wrote a quote and its date; the date alone without a name, and nothing without either. */
 internal fun quoteHeader(
     author: QuoteAuthor,
     key: RenderKey,
 ): String {
-    val date = dateHtml(author, key).takeIf { author.date.isNotBlank() }
-    val name = author.name.takeIf { it.isNotBlank() } ?: return date.orEmpty()
-    val dated = date?.let { "<span class=\"${key.className("divider")}\"></span>$it" }.orEmpty()
-    return "<span class=\"${key.className("pill")}\"><span class=\"${key.className("avatar")}\">" +
-        "${escaped(author.initials)}</span>${escaped(name)}$dated</span>"
+    val date = if (author.date.isBlank()) "" else dateHtml(author, key)
+    val name = if (author.name.isBlank()) "" else nameHtml(author, key)
+    return if (name.isEmpty() && date.isEmpty()) "" else "<div class=\"${key.className("header")}\">$name$date</div>"
 }
+
+private fun nameHtml(
+    author: QuoteAuthor,
+    key: RenderKey,
+): String =
+    "<span class=\"${key.className("avatar")}\">${escaped(author.initials)}</span>" +
+        "<span class=\"${key.className("name")}\">${escaped(author.name)}</span>"
 
 /**
  * The short date, or, when there is more to it, a `<details>` that shows the full date and time

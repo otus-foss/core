@@ -174,18 +174,18 @@ class HtmlViewTest {
         assertContains(body, "<details class=\"otus-k1-toggle\"><summary class=\"otus-k1-label\">")
         assertContains(
             body,
-            "<span class=\"otus-k1-avatar\">AL</span>Ada &lt;Lovelace&gt;" +
-                "<span class=\"otus-k1-divider\"></span><span class=\"otus-k1-date\">10 Oct</span></span>",
+            "<span class=\"otus-k1-avatar\">AL</span><span class=\"otus-k1-name\">Ada &lt;Lovelace&gt;</span>" +
+                "<span class=\"otus-k1-date\">10 Oct</span></div>",
         )
         assertContains(body, "<div class=\"otus-k1-text\"><p>Earlier <a href=\"otus-images:show?k=k1\"")
         assertContains(body, "Show quoted text")
     }
 
     @Test
-    fun aQuoteWithoutAnAuthorHasNoPill() {
+    fun aQuoteWithoutAnAuthorHasNoHeader() {
         val quote = HtmlQuote(name = "", initials = "", date = "", html = "<p>Earlier</p>")
         val page = renderHtml("<p>Reply</p>", loadRemote = true, quote = quote)
-        assertFalse("<span class=\"otus-k1-pill\">" in page)
+        assertFalse("<div class=\"otus-k1-header\">" in page)
         assertContains(page, "<div class=\"otus-k1-body\"><div class=\"otus-k1-text\"><p>Earlier</p>")
     }
 
