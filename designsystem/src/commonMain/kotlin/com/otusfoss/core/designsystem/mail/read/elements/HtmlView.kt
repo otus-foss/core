@@ -93,11 +93,19 @@ public fun HtmlView(
         // The room under the page stays out of the document, so what floats there can change without loading it again.
         val spacers =
             insets.spacers(maxWidth).copy(top = room.spacer(top.value, maxTop.value), bottom = documentRoomBelow)
-        rememberSandboxedPage(html, loadRemote, onShowRemote != null, quote, spacers, renderKey, localImages?.states)
-            ?.let { page ->
-                room.built = true
-                SandboxedWebView(page, html, renderKey, callbacks, scroll, insets, Modifier.slidTo(top, page))
-            }
+        rememberSandboxedPage(
+            html,
+            loadRemote,
+            onShowRemote != null,
+            quote,
+            spacers,
+            renderKey,
+            localImages?.states,
+            onCard = preview,
+        )?.let { page ->
+            room.built = true
+            SandboxedWebView(page, html, renderKey, callbacks, scroll, insets, Modifier.slidTo(top, page))
+        }
     }
 }
 
@@ -180,7 +188,8 @@ private const val SETTLE_FRAMES = 2
  * [HtmlView]'s page, built off the main thread since a message can be large, or null until the
  * first one is ready. While a change of an argument rebuilds it, the last page stays. Arguments
  * that change frame after frame, such as the room in [spacers] being measured, give one page, since
- * each page is a new view that loads the document again.
+ * each page is a new view that loads the document again. A page [onCard] has the card's color
+ * behind it.
  */
 @Composable
 internal fun rememberSandboxedPage(
@@ -191,6 +200,7 @@ internal fun rememberSandboxedPage(
     spacers: HtmlSpacers,
     key: RenderKey,
     localImages: Map<String, LocalImageState>? = null,
+    onCard: Boolean = false,
 ): SandboxedPage? {
     val palette = OtusColors.palette
     val page by produceState<SandboxedPage?>(
@@ -209,7 +219,8 @@ internal fun rememberSandboxedPage(
         repeat(SETTLE_FRAMES) { withFrameNanos {} }
         value =
             withContext(Dispatchers.Default) {
-                sandboxedPage(html, loadRemote, palette, key, PageParts(placeholders, quote, spacers, localImages))
+                val parts = PageParts(placeholders, quote, spacers, localImages, onCard)
+                sandboxedPage(html, loadRemote, palette, key, parts)
             }
     }
     return page
