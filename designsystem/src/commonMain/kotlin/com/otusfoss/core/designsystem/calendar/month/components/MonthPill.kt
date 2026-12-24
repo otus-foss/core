@@ -151,7 +151,7 @@ private fun PillSurface(
             Modifier
                 .matchParentSize()
                 .padding(vertical = DateRoomTokens.pillOverhang)
-                .background(OtusColors.strokeBgDark, CircleShape),
+                .background(OtusColors.bgLight, CircleShape),
         )
         Row(
             Modifier.fillMaxWidth().padding(end = DateRoomTokens.pillEnd),

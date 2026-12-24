@@ -1,0 +1,1 @@
+- Design system: `RichTextField` starts its text where an `InputField` above it does.
