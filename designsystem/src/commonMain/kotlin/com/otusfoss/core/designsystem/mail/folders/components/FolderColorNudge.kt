@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.LocalContentColor
@@ -24,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_close
 import com.otusfoss.core.designsystem.resources.symbol_palette
@@ -32,13 +34,14 @@ import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedb
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.feedback.NudgeTokens
+import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
 
 /**
  * A card above a list that offers a color for a folder that has none. [title] is a line of its
- * own in SemiBold text1, with [body] below it. Each of [colors] is a filled circle the user
+ * own in SemiBold, with [body] below it. Each of [colors] is a filled circle the user
  * can tap; [onDismiss] runs from the close button.
  */
 @Composable
@@ -54,8 +57,8 @@ public fun FolderColorNudge(
     Column(
         modifier
             .fillMaxWidth()
-            .darkSurface(shape)
-            .padding(horizontal = NudgeTokens.paddingHorizontal, vertical = NudgeTokens.paddingVertical),
+            .raisedSurface(shape)
+            .padding(NudgeTokens.padding),
         verticalArrangement = Arrangement.spacedBy(NudgeTokens.rowGap),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(NudgeTokens.iconGap)) {
@@ -66,11 +69,16 @@ public fun FolderColorNudge(
             CloseButton(onDismiss)
         }
         Row(
-            Modifier.padding(start = NudgeTokens.iconSize + NudgeTokens.iconGap),
-            horizontalArrangement = Arrangement.spacedBy(NudgeTokens.swatchGap),
+            Modifier
+                .padding(start = NudgeTokens.iconSize + NudgeTokens.iconGap)
+                .widthIn(max = swatchRowWidth(colors.size))
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) { colors.forEach { ColorChoice(it) { onPick(it) } } }
     }
 }
+
+private fun swatchRowWidth(count: Int): Dp = NudgeTokens.swatchSize * count + NudgeTokens.swatchGap * (count - 1)
 
 @Composable
 private fun NudgeText(
@@ -78,15 +86,20 @@ private fun NudgeText(
     body: String,
     modifier: Modifier,
 ) {
-    Column(modifier) {
+    Column(modifier, Arrangement.spacedBy(NudgeTokens.lineGap)) {
         Text(
             title,
             color = OtusColors.text1,
-            fontSize = NudgeTokens.textSize,
-            lineHeight = NudgeTokens.lineHeight,
+            fontSize = EntryTokens.titleSize,
+            lineHeight = EntryTokens.titleLineHeight,
             fontWeight = FontWeight.SemiBold,
         )
-        Text(body, color = OtusColors.text2, fontSize = NudgeTokens.textSize, lineHeight = NudgeTokens.lineHeight)
+        Text(
+            body,
+            color = OtusColors.text2,
+            fontSize = EntryTokens.detailSize,
+            lineHeight = EntryTokens.detailLineHeight,
+        )
     }
 }
 
@@ -106,8 +119,8 @@ private fun CloseButton(onClick: () -> Unit) {
                 .controlPressFeedback(interactions),
             contentAlignment = Alignment.Center,
         ) {
-            CompositionLocalProvider(LocalContentColor provides OtusColors.text3) {
-                Symbol(Res.drawable.symbol_close, size = NudgeTokens.iconSize)
+            CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
+                Symbol(Res.drawable.symbol_close, size = NudgeTokens.closeIconSize)
             }
         }
     }

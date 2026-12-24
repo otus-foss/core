@@ -4,11 +4,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 
 public object InboxTokens {
     public val pageInset: Dp = 8.dp
-    public val rowPadding: Dp = 8.dp
-    public val metadataSize: TextUnit = 12.sp
 
     // The compact two-line row; see CompactContentRow.
     public val markGap: Dp = 6.dp
@@ -22,8 +21,8 @@ public object InboxTokens {
     /** From a line to an end that went under it, enough for a quick use, which is taller than its line. */
     internal val wrappedGap: Dp = 8.dp
 
-    /** Below a strip above the first row, on top of the list's own gap. */
-    public val stripGap: Dp = 10.dp
+    /** Below a line or a strip above the first row, on top of the list's own gap. */
+    public val stripGap: Dp = Spacing.s
 
     // MailboxQuickUse, a little taller than a row's second line, which it overhangs.
     public val quickUseHeight: Dp = 24.dp

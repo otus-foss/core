@@ -10,7 +10,7 @@ import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
- * The read view: the strips above its action bar, the banner and quote fold in a message body,
+ * The read view: the strips above its action bar, the quote fold in a message body,
  * and the sender details. Strips round like the action bar they sit on.
  */
 public object ReadTokens {
@@ -96,7 +96,7 @@ public object ReadTokens {
     public val textGapUnderCard: Dp = Spacing.xl
 
     /**
-     * A banner, or the heading of a card: its height, the corner and inset of the surface it sits on,
+     * The heading of a card: its height, the corner and inset of the surface it sits on,
      * and its text. A button at its end sits [lineEnd] in, so its corners stay concentric with the
      * surface's.
      */
@@ -108,9 +108,6 @@ public object ReadTokens {
     public val lineTextSize: TextUnit = 14.sp
     internal val lineTextLineHeight: TextUnit = 20.sp
     public val lineButtonHeight: Dp = 36.dp
-
-    /** The text of a banner above a list, which shares the size and insets of a line. */
-    public val bannerTextSize: TextUnit = 13.sp
 
     /**
      * The quote fold: its start border, how far in from the border's outer edge its text starts, the
