@@ -192,7 +192,7 @@ public fun ActionBarHost(
 }
 
 /** What the fade behind a bar takes of the page, beyond the bar and the gap above it. */
-private val FadeRoom = ActionBarTokens.fadeAbove - ActionBarTokens.barInset
+internal val FadeRoom = ActionBarTokens.fadeAbove - ActionBarTokens.barInset
 
 /** How high a hosted bar and the gap above it reach, of the bottom padding that an [ActionBarHost] gives its page. */
 public fun PaddingValues.barReach(): Dp = (calculateBottomPadding() - FadeRoom).coerceAtLeast(0.dp)
