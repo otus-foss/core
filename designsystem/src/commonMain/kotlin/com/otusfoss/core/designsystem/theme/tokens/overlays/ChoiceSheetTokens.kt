@@ -20,9 +20,9 @@ internal object ChoiceSheetTokens {
     val belowGap = 12.dp
 
     /** An `IconChoice`'s padding around its icon and label, and the gap between them. */
-    val iconChoicePadding = 12.dp
+    val iconChoicePadding = 16.dp
     val iconChoiceGap = 8.dp
-    val iconChoiceRadius = CornerTokens.row
+    val iconChoiceRadius = CornerTokens.large
 
     /** A downward fling faster than this closes the sheet, wherever it is released. */
     val dismissVelocity = 600.dp

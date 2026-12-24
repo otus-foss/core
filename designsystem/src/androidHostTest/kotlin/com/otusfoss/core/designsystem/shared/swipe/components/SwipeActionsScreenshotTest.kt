@@ -67,7 +67,7 @@ class SwipeActionsScreenshotTest {
             down(center)
             repeat(STEPS) { moveBy(Offset(distance / STEPS, 0f)) }
         }
-        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeBy(WORD_MILLIS)
     }
 
     @Composable
@@ -104,5 +104,8 @@ class SwipeActionsScreenshotTest {
     private companion object {
         const val SWIPED = "swiped"
         const val STEPS = 10
+
+        /** Long enough for the word beside the icon to open. */
+        const val WORD_MILLIS = 300L
     }
 }

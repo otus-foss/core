@@ -17,6 +17,7 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_check
 import com.otusfoss.core.designsystem.resources.symbol_check_circle_fill
 import com.otusfoss.core.designsystem.resources.symbol_radio_button_unchecked
+import com.otusfoss.core.designsystem.shared.controls.elements.RowChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.theme.OnAccent
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -37,18 +38,20 @@ public fun PickMarkView(mark: PickMark) {
         PickStyle.Card -> if (mark.multiple) CheckBox(mark.selected)
         PickStyle.CheckCircle -> CheckCircle(mark.selected)
         PickStyle.Fill -> if (mark.multiple) CheckBox(mark.selected)
-        PickStyle.Check -> EndCheck(mark.selected)
+        PickStyle.Check -> EndCheck(mark)
     }
 }
 
 /** The check of a chosen row; the room stays while it is not, so the row's text never moves. */
 @Composable
-private fun EndCheck(selected: Boolean) {
-    Box(Modifier.size(Sizes.iconSize)) {
-        if (selected) {
+private fun EndCheck(mark: PickMark) {
+    Box(Modifier.size(Sizes.iconSize), Alignment.CenterEnd) {
+        if (mark.selected) {
             CompositionLocalProvider(LocalContentColor provides OtusColors.accentLight) {
                 Symbol(Res.drawable.symbol_check)
             }
+        } else if (mark.opens) {
+            RowChevron()
         }
     }
 }

@@ -3,12 +3,14 @@ package com.otusfoss.core.designsystem.shared.selection.components
 /**
  * The mark of a [PickRow]. Screen readers hear a checkbox when several may be [multiple] and a radio
  * button otherwise. [style] says how it is drawn; every style shows a chosen row as chosen without
- * a radio, and a [multiple] one adds a checkbox at the end.
+ * a radio, and a [multiple] one adds a checkbox at the end. A [PickStyle.Check] row that [opens]
+ * another choice first has a chevron where the check goes.
  */
 public data class PickMark(
     val selected: Boolean,
     val multiple: Boolean = false,
     val style: PickStyle = PickStyle.Fill,
+    val opens: Boolean = false,
 )
 
 /** How a [PickMark] is drawn. */

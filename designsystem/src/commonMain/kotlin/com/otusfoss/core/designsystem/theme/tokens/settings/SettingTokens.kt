@@ -32,6 +32,9 @@ internal object SettingTokens {
     val iconSize: Dp = 22.dp
     val chevronSize: Dp = 14.dp
 
+    /** Between a color and the chevron after it. */
+    val dotGap: Dp = 14.dp
+
     /**
      * One 22 sp line between these paddings fills
      * [Sizes.compactRowHeight][com.otusfoss.core.designsystem.theme.tokens.core.Sizes.compactRowHeight].

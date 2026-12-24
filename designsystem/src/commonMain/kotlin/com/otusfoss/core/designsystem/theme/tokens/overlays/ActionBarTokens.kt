@@ -44,10 +44,6 @@ public object ActionBarTokens {
     public val tabLabelInset: Dp = 2.dp
     public val tabVerticalInset: Dp = 4.dp
 
-    /** The dashed circle of an empty slot, inside its 48 dp target, and the plus inside it. */
-    public val addSlotSize: Dp = 36.dp
-    public val addSymbolSize: Dp = 20.dp
-
     /** Where the no-context label starts inside the action, and the room it leaves its symbol at the end. */
     public val labelInset: Dp = 22.dp
     public val labelEnd: Dp = (collapsedActionWidth + symbolSize) / 2 + Spacing.xs

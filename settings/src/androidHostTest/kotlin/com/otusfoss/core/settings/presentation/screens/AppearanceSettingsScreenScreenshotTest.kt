@@ -49,11 +49,6 @@ class AppearanceSettingsScreenScreenshotTest {
         name: String,
         act: ComposeContentTestRule.() -> Unit = {},
     ) {
-        val look =
-            listOf(
-                appIconRow(AppIconSettingsState(inMemoryChoice())) { MailAppIcon(it) },
-                ToggleRowSpec("Show avatars", checked = true, {}),
-            )
         val sections =
             appearanceSections(
                 DateFormatSettingsState(inMemoryChoice()),
@@ -61,7 +56,8 @@ class AppearanceSettingsScreenScreenshotTest {
                 AnimationSettingsState(inMemoryChoice()),
                 FontSettingsState(inMemoryChoice()),
                 openTheme = {},
-                look = look,
+                appIcon = appIconRow(AppIconSettingsState(inMemoryChoice())) { MailAppIcon(it) },
+                look = listOf(ToggleRowSpec("Show avatars", checked = true, {})),
             ).map { section ->
                 SettingsSectionSpec(
                     section.title,

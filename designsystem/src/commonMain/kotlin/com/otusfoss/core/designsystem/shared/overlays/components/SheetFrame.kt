@@ -15,6 +15,8 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_chevron_left
 import com.otusfoss.core.designsystem.shared.controls.elements.FittingText
 import com.otusfoss.core.designsystem.shared.controls.elements.GrabHandle
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
@@ -39,7 +41,8 @@ import org.jetbrains.compose.resources.DrawableResource
  * screen; content with a weighted child fills that height. The keyboard lifts the content, and the
  * sheet never gets shorter than it has been, so its top stays put when the keyboard closes. A sheet
  * opened from this one's content becomes a page of it: the content cross-fades with a blur and the
- * height moves to fit, and Back or its own close returns to this content. Without [showsTitle], the
+ * height moves to fit, and Back or its own close returns to this content. Such a page starts with a
+ * back arrow, unless it has a [leadingAction]. Without [showsTitle], the
  * content names the sheet larger than the header could, as a person's sheet does below their avatar.
  */
 @Composable
@@ -52,10 +55,16 @@ public fun SheetFrame(
     showsTitle: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val isPage = LocalSheetPages.current != null
     SheetSurface(title, onDismiss, onDone = { done?.onClick?.invoke() }) { close, finish, closing ->
         SheetHeader(
             title.takeIf { showsTitle },
-            start = { leadingAction?.invoke(finish) },
+            start = {
+                when {
+                    leadingAction != null -> leadingAction(finish)
+                    isPage -> SheetHeaderAction("Back", close, icon = Res.drawable.symbol_chevron_left)
+                }
+            },
             end = {
                 if (done != null) {
                     SheetHeaderAction(done.label, { if (beforeDone()) finish() }, enabled = done.enabled && !closing)
@@ -147,7 +156,7 @@ public fun SheetHeaderAction(
             enabled,
             IconButtonLook.Bare,
         ) {
-            Symbol(icon)
+            Symbol(icon, mirrorInRtl = icon == Res.drawable.symbol_chevron_left)
         }
     }
 }
