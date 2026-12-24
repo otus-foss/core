@@ -2,7 +2,6 @@ package com.otusfoss.core.accounts.presentation.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -21,11 +20,12 @@ import com.otusfoss.core.accounts.presentation.AccountsState
 import com.otusfoss.core.accounts.presentation.ConnectStatus
 import com.otusfoss.core.accounts.presentation.message
 import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
-import com.otusfoss.core.designsystem.shared.pages.components.PageNote
+import com.otusfoss.core.designsystem.shared.controls.elements.wideButtonSize
+import com.otusfoss.core.designsystem.shared.pages.elements.ProblemNote
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
-import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
+import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
@@ -50,7 +50,7 @@ internal fun ProviderSignIn(
         }
     // More room than between fields, so this reads as another way in and not as part of the form.
     Column(Modifier.padding(bottom = Spacing.xl)) {
-        ActionButton(label, { state.signIn(provider) }, Modifier.fillMaxWidth(), enabled = enabled) {
+        ActionButton(label, { state.signIn(provider) }, Modifier.wideButtonSize(), enabled = enabled) {
             // A server's name can be long enough to wrap, and a wrapped label must stay centered.
             Text(
                 label,
@@ -59,12 +59,12 @@ internal fun ProviderSignIn(
                 textAlign = TextAlign.Center,
             )
         }
-        FoldingPart((own as? ConnectStatus.Failed)?.reason?.message(service)) { PageNote(it) }
+        FoldingPart((own as? ConnectStatus.Failed)?.reason?.message(service)) { ProblemNote(it) }
     }
 }
 
 /**
- * [content] for [value], a row's gap below what is above it, which unfolds when there is a value
+ * [content] for [value], a gap below what is above it, which unfolds when there is a value
  * and folds away when there is none. Screen readers hear it when it appears.
  */
 @Composable
@@ -76,6 +76,6 @@ internal fun <T : Any> FoldingPart(
     var shown by remember { mutableStateOf(value) }
     if (value != null) shown = value
     Collapsible(value != null, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        Box(Modifier.padding(top = PageTokens.rowGap)) { shown?.let { content(it) } }
+        Box(Modifier.padding(top = SheetTokens.gap)) { shown?.let { content(it) } }
     }
 }
