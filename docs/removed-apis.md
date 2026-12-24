@@ -7,7 +7,9 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `SignatureTokens.addressLabelMaxWidth` | `designsystem` | 2026-12-24 | `58673141` on `feat/v2-writing-bars` | The most width of the address on the signature page; the pill now takes what the buttons beside it leave. |
 | `RecipientLine(collapsedAfter)` | `designsystem` | 2026-12-23 | `fb433303` on `v1-launch` | The first people of a long line and "+3 more"; `FoldedRecipients` names everyone a message goes to on one line instead. |
+| `QuickJump`, `quickViewHeight(modules: Int)`, `QuickViewTokens.moduleHeight`, `tileHeight`, `tileGap`, `tileLabelGap`, `badgeInset`, `JUMP_FADE`, `fileCardWidth`, `fileGap`, `fileEnd`, `fileNameSize`, `fileNameLineHeight`, `FILE_FILL_LIMIT` | `designsystem` | 2026-12-24 | `89744720` on `v1-launch` | A quick view of tiles of one height, with its own row of destinations; `PillRow(inset)` is that row now, and `quickViewHeight` takes the height of each module. |
 | `ChipStyle`, `ChipLook` | `designsystem` | 2026-12-23 | `017136fe` on `v1-launch` | A chip's role and its fill; `Chip` takes the `ChipRole`, and finds its fill from what it lies on. |
 | `FilterRowCard`, `PeopleLine`, `RemovablePersonChip` | `designsystem` | 2026-12-23 | `017136fe` on `v1-launch` | An outlined card around filter rows, and its line of people with a button to add more; `FilterRows` and `FilterCard` replace the card, and `RecipientLine` in the `FormRowStyle.Card` style replaces the line. |
 | `LocalEntriesOnRaised` | `designsystem` | 2026-12-23 | `017136fe` on `v1-launch` | Whether a list lies on a raised panel; panels and sheets now say so themselves. |
@@ -81,5 +83,6 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 | `OptionsItem.Divider` | `designsystem` | 2026-12-24 | `fb433303` on `v1-launch` | Drew a line between groups of options; `OptionsItem.Space` sets them apart with room alone. |
 | `SpecificDatePicker` | `designsystem` | 2026-12-23 | `73d17a62` | A wheel picker for one date; `DateSheet` picks it from a month, with `CalendarDates.allowed` for its limits. |
 | `GroupRow` | `designsystem` | 2026-12-23 | `73d17a62` | A row of a `RowGroup` card with an icon, a label, and a value; `SheetRow` is the same row across a sheet. |
+| `ComposeTokens.formatBarHeight`, `ComposeTokens.formatDividerHeight`, `ComposeTokens.guideDash`, `ComposeTokens.quoteRadius` | `designsystem` | 2026-12-23 | `73d17a62` | The formatting row's own height and its divider, the dashes of the image size guides, and the quote chip's corners; the row takes `ActionBarTokens.height`, the guides are solid, and the quote chip takes `ComposeTokens.attachmentRadius`. |
 
 `ContactCardFilter` stays: the `avatar` module searches cards with it.
