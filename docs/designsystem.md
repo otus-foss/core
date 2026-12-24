@@ -568,8 +568,7 @@ A panel without it looks and behaves as before.
 
 A page that always shows its month passes `restsAt = DateStop.Month`. The strip then unfolds into the
 month and stays there. From there the room opens on `DateStop.Events`, the month as tall as the page
-allows, where every line and dot has grown into a bar with its event's name. A day with more events
-than fit says how many more in its last row, such as "+2". A day of it takes taps
+allows, where every line and dot has grown into a bar with its event's name. A day of it takes taps
 over its whole cell, and a tapped day closes the room. In a window too short for the names the month
 is the only stop, and `room.opens` is false. A room that is open while its rest changes closes by
 itself. `MonthPill` with arrows takes the `room` too, so a screen reader can open and close it there.

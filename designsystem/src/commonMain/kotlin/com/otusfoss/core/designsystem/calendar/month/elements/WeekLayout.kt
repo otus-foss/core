@@ -42,13 +42,17 @@ internal fun weekPlaces(
             val shown = bars.filter { it.line == null && !it.event.declined }
             DayDots(column, shown.map { it.event.calendar }.distinct(), restRows.take(column..column))
         }
-    val full = days.indices.filter { column -> byDay[column].any { it.row >= rows } }
-    // A day with more than fits says in its last row how many are left out, so no bar takes that one.
-    val fits = { bar: Bar -> bar.row < if (bar.columns.any { it in full }) rows - 1 else rows }
     return WeekPlaces(
-        (joined + single.flatten()).flatMap { it.placesIn(days, dots, fits(it)) }.leading().sortedWith(backToFront),
+        (joined + single.flatten())
+            .flatMap {
+                it.placesIn(
+                    days,
+                    dots,
+                    fits = it.row < rows,
+                )
+            }.leading()
+            .sortedWith(backToFront),
         byDay.map { day -> day.sortedBy { it.row }.map { it.event } },
-        full.map { column -> LeftOut(byDay[column].count { !fits(it) }, dots[column].first) },
     )
 }
 
@@ -112,8 +116,6 @@ private class DayDots(
     private val calendars: List<String>,
     private val row: Int,
 ) {
-    val first: RestPlace.Dot = dotAt(0)
-
     /** The dot of [event]. A declined one alone in its calendar comes from the first. */
     fun dotOf(event: DateEvent): RestPlace.Dot = dotAt(calendars.indexOf(event.calendar).coerceAtLeast(0))
 

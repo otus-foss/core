@@ -35,18 +35,8 @@ internal data class EventPlace(
     val endsAfter: Boolean = false,
 )
 
-/**
- * The shapes of one week, those in front last, and by column its events in their order. The
- * days of [leftOut] have more than the open month has room for.
- */
+/** The shapes of one week, those in front last, and by column its events in their order. */
 internal class WeekPlaces(
     val places: List<EventPlace>,
     val events: List<List<DateEvent>>,
-    val leftOut: List<LeftOut>,
-)
-
-/** How many events of a day the open month leaves out, and the first of its dots, where their number comes [from]. */
-internal data class LeftOut(
-    val count: Int,
-    val from: RestPlace.Dot,
 )

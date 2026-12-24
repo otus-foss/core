@@ -24,13 +24,6 @@ internal fun DatePose.eventRect(
     return grownInto(bar, ends, row, place.rest.row)
 }
 
-/** Where the last of [barRows] is on a day of the month's [row], as far out of the dot [from] as the bars above it. */
-internal fun DatePose.lastBarRect(
-    from: RestPlace.Dot,
-    row: Int,
-    barRows: Int,
-): Rect = grownInto(openBar(row, barRows - 1, from.column..from.column), dotEnds(from, row), row, from.row)
-
 private fun DatePose.openBar(
     row: Int,
     bar: Int,

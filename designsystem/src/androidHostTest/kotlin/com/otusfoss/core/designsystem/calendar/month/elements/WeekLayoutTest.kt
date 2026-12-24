@@ -111,12 +111,9 @@ class WeekLayoutTest {
     }
 
     @Test
-    fun aDayWithMoreThanFitsKeepsItsLastRowForTheirNumber() {
+    fun aDayLeavesOutWhatDoesNotFit() {
         val calls = List(5) { event("Call $it", FolderColor.Blue, 25..25) }
 
-        assertEquals(emptyList(), places(*calls.toTypedArray(), rows = 5).leftOut)
-        val full = places(*calls.toTypedArray(), rows = 4)
-        assertEquals(listOf(LeftOut(2, RestPlace.Dot(0, 4, 0, 1))), full.leftOut)
-        assertEquals(3, full.places.count { it.stays })
+        assertEquals(4, places(*calls.toTypedArray(), rows = 4).places.count { it.stays })
     }
 }
