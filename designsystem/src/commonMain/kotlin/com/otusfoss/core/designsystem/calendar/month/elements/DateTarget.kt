@@ -34,18 +34,22 @@ internal fun DateTarget(
                 contentDescription = look.description
                 selected = look.selected
                 customActions = look.actions
-            }.clickable(interactions, indication = null, role = Role.Button, onClick = onClick),
+            }.clickable(interactions, indication = null, enabled = look.enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Box(look.press.controlPressFeedback(interactions, look.shape))
     }
 }
 
-/** What a [DateTarget] says and how a press on it looks; [actions] turn the page for screen readers. */
+/**
+ * What a [DateTarget] says and how a press on it looks; [actions] turn the page for screen readers.
+ * One that is not [enabled] takes no tap.
+ */
 internal class DateTargetLook(
     val description: String,
     val selected: Boolean,
     val shape: Shape,
     val press: Modifier = Modifier.fillMaxSize(),
     val actions: List<CustomAccessibilityAction> = emptyList(),
+    val enabled: Boolean = true,
 )

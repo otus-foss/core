@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.input.elements.InputField
 import com.otusfoss.core.designsystem.shared.input.elements.InputNote
-import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetFieldInset
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 
 /**
@@ -55,7 +55,7 @@ public fun InputSheet(
                 value = it
                 refusal = null
             },
-            Modifier.sheetInset().padding(bottom = SheetTokens.inset),
+            Modifier.padding(bottom = SheetTokens.inset).sheetFieldInset(),
             note = error?.let { InputNote(it, announced = true) },
             startsFocused = true,
         )
