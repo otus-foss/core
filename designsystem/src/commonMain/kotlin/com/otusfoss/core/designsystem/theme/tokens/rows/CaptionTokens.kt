@@ -9,6 +9,10 @@ import androidx.compose.ui.unit.sp
 internal object CaptionTokens {
     val lineHeight: TextUnit = 20.sp
 
+    /** Over a part of a long list, such as a letter. */
+    val listTop: Dp = 12.dp
+    val listBottom: Dp = 4.dp
+
     /** Over a group of rows, such as a contact's addresses. */
     val sectionTop: Dp = 14.dp
     val sectionBottom: Dp = 6.dp

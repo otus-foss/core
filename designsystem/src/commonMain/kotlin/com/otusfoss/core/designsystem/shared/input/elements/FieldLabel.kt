@@ -1,6 +1,8 @@
 package com.otusfoss.core.designsystem.shared.input.elements
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +22,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
@@ -46,6 +49,19 @@ public fun FieldLabel(
             color = OtusColors.text2,
         )
         if (action != null) Box(Modifier.overhang()) { action() }
+    }
+}
+
+/** A [FieldLabel] over [fields] that belong together, such as every address. */
+@Composable
+public fun FieldGroup(
+    label: String,
+    action: (@Composable () -> Unit)? = null,
+    fields: @Composable () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(FormTokens.fieldGap)) {
+        FieldLabel(label, action = action)
+        Column(verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap)) { fields() }
     }
 }
 
