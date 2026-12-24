@@ -34,7 +34,6 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_more_horiz
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
-import com.otusfoss.core.designsystem.shared.overlays.components.OptionsDivider
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
@@ -78,7 +77,6 @@ internal fun ExpandingBarGroup(
         ) {
             Column(Modifier.padding(top = MenuTokens.inset)) {
                 panel(close)
-                OptionsDivider()
             }
         }
         GroupRow(open, moreLabel, onMore = { open = !open }, content)

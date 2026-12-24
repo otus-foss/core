@@ -26,6 +26,9 @@ public object MenuTokens {
     /** Between a row's icon and its label. */
     public val iconGap: Dp = 12.dp
 
+    /** Between groups of options that no caption sets apart. */
+    internal val groupGap: Dp = 8.dp
+
     /** An options row whose label has a detail under it. */
     internal val detailRowHeight: Dp = 64.dp
 
