@@ -13,7 +13,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalDensity
@@ -24,9 +23,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.day.elements.ColorBar
+import com.otusfoss.core.designsystem.shared.day.elements.blockFill
 import com.otusfoss.core.designsystem.shared.day.elements.declinedShare
 import com.otusfoss.core.designsystem.shared.day.elements.drawSlantedLines
 import com.otusfoss.core.designsystem.shared.day.elements.slantedLines
@@ -113,9 +112,8 @@ private fun Modifier.blockFrame(
     edged: Boolean,
     proposed: () -> Float,
     declined: () -> Float,
-): Modifier {
-    val tint = if (OtusColors.palette.isLight) DayTokens.BLOCK_TINT_LIGHT else DayTokens.BLOCK_TINT
-    return drawWithCache {
+): Modifier =
+    drawWithCache {
         val shape = SmoothCornerShape(DayTokens.blockRadius)
 
         fun inside(inset: Float) =
@@ -132,13 +130,11 @@ private fun Modifier.blockFrame(
         val outline = inside(stroke / 2)
         val dashes =
             PathEffect.dashPathEffect(floatArrayOf(DayTokens.dash.toPx(), DayTokens.dashGap.toPx()))
-        val lines = slantedLines()
+        val lines = slantedLines(size)
         onDrawBehind {
-            val tinted = color.copy(alpha = lerp(tint, DayTokens.DECLINED_TINT, declined())).compositeOver(ground)
             drawPath(card, ground)
-            drawPath(fill, tinted, alpha = 1f - proposed())
+            drawPath(fill, blockFill(color, ground, declined()), alpha = 1f - proposed())
             clipPath(fill) { drawSlantedLines(lines, color, declined()) }
             if (proposed() > 0f) drawPath(outline, color, proposed(), Stroke(stroke, pathEffect = dashes))
         }
     }
-}

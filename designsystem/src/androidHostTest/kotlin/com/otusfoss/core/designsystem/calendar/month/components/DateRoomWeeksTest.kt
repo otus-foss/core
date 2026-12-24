@@ -44,7 +44,7 @@ class DateRoomWeeksTest {
         firstDay: String,
     ) {
         // No dots and no fill, so every month has its text on the same lines.
-        val days = ScheduleDays(sampleDates(dots = emptyMap()).copy(showsSelection = false))
+        val days = ScheduleDays(sampleDates(events = emptyList()).copy(showsSelection = false))
         compose.setContent { OtusTheme { WithBackDispatcher { SchedulePage(days) } } }
         compose.runOnIdle { days.room.show(DateStop.Month) }
         // A shut room goes back to the selected month, so another one is shown once it is open.

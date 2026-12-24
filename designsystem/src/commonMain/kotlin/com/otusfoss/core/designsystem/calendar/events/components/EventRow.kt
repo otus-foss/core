@@ -117,7 +117,7 @@ private fun Modifier.declinedLines(
         val area =
             SmoothCornerShape(EventRowTokens.radius)
                 .toPath(Rect(side, inset, size.width - side, size.height - inset), layoutDirection, this)
-        val lines = slantedLines()
+        val lines = slantedLines(size)
         onDrawBehind { clipPath(area) { drawSlantedLines(lines, color, share()) } }
     }
 

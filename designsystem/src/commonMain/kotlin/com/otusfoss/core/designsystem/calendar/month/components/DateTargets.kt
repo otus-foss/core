@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.dateformat.fullName
 import com.otusfoss.core.designsystem.calendar.month.elements.DatePose
 import com.otusfoss.core.designsystem.calendar.month.elements.DateScene
@@ -39,25 +40,27 @@ internal fun DayTargets(
     val open by remember(stage) { derivedStateOf { stage.position() > 0f } }
     val rows = if (open) scene.weeks.indices else scene.focusRow..scene.focusRow
     val days = rows.flatMap { row -> scene.weeks[row].mapIndexed { column, day -> Triple(row, column, day) } }
+    val named by remember(stage) { derivedStateOf { stage.named() > 0f } }
     val press =
-        remember {
+        remember(named) {
             Modifier
                 .padding(horizontal = DateRoomTokens.fillInset, vertical = DateRoomTokens.rowGap / 2)
-                .widthIn(max = DateRoomTokens.fillMaxWidth)
+                .widthIn(max = if (named) Dp.Infinity else DateRoomTokens.fillMaxWidth)
                 .fillMaxSize()
         }
     val shape = remember { SmoothCornerShape(DateRoomTokens.fillRadius) }
     Placed(
         rects = { width, height ->
             val pose = poses.at(width, height)
-            days.map { (row, column) -> pose.columnRect(row, column, height) }
+            days.map { (row, column) -> pose.dayRect(row, column, height) }
         },
     ) {
-        days.forEach { (_, _, day) ->
+        days.forEach { (row, column, day) ->
             key(day) {
                 val selected = scene.dates.showsSelection && day in scene.page.selected
                 val enabled = scene.dates.allows(day)
-                val look = DateTargetLook(scene.dates.spoken(day), selected, shape, press, taps.turns, enabled)
+                val spoken = scene.dates.spoken(day, scene.places[row].events[column])
+                val look = DateTargetLook(spoken, selected, shape, press, taps.turns, enabled)
                 DateTarget(look, { taps.onDay(day) })
             }
         }
@@ -92,22 +95,17 @@ internal fun MonthTargets(
 }
 
 /**
- * The day's whole column, out to halfway to the next week, so the gaps between fills take taps too.
- * It ends with the page at [bottom], or scrolling to the last week would go on to move the panel.
+ * The day's whole place, so the gaps between fills take taps too. It ends with the page at [bottom],
+ * or scrolling to the last week would go on to move the panel.
  */
-private fun DatePose.columnRect(
+private fun DatePose.dayRect(
     row: Int,
     column: Int,
     bottom: Float,
 ): Rect {
+    val day = grid.day(row, column.toFloat(), open)
     val fill = grid.fill(row, column.toFloat(), column.toFloat(), open)
-    val middle = grid.x(column.toFloat())
-    return Rect(
-        middle - grid.columnWidth / 2,
-        fill.top - grid.rowGap / 2,
-        middle + grid.columnWidth / 2,
-        (fill.bottom + grid.rowGap / 2).coerceAtMost(maxOf(bottom, fill.bottom)),
-    )
+    return Rect(day.left, day.top, day.right, day.bottom.coerceAtMost(maxOf(bottom, fill.bottom)))
 }
 
 /** Puts each child on its rect, read in layout, so a dragged page moves them without recomposing. */

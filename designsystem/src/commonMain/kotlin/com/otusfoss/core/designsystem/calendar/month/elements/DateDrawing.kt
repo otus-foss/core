@@ -90,11 +90,21 @@ internal fun DrawScope.drawFill(
     squaredEnd: Boolean = false,
     alpha: Float = 1f,
 ) {
+    val path = Path().apply { addRoundRect(endsOf(rect, radius, squaredStart, squaredEnd)) }
+    drawPath(path, OtusColors.selectedFill, alpha.coerceIn(0f, 1f))
+}
+
+/** [rect] with round ends, or square ones where what it shows goes on into another week. */
+internal fun DrawScope.endsOf(
+    rect: Rect,
+    radius: Float,
+    squaredStart: Boolean,
+    squaredEnd: Boolean,
+): RoundRect {
     val rtl = layoutDirection == LayoutDirection.Rtl
     val left = CornerRadius(if (if (rtl) squaredEnd else squaredStart) 0f else radius)
     val right = CornerRadius(if (if (rtl) squaredStart else squaredEnd) 0f else radius)
-    val path = Path().apply { addRoundRect(RoundRect(rect, left, right, right, left)) }
-    drawPath(path, OtusColors.selectedFill, alpha.coerceIn(0f, 1f))
+    return RoundRect(rect, left, right, right, left)
 }
 
 private fun DrawScope.drawWeek(
@@ -108,10 +118,9 @@ private fun DrawScope.drawWeek(
     days.forEachIndexed { column, day ->
         val inMonth = day.yearMonth == scene.page.month
         val alpha = if (inMonth) reveal else reveal * (1f - pose.shrunk)
-        val center = pose.cell(row, column)
-        drawNumber(scene, pose, day, center, alpha)
-        drawDots(scene, pose, day, center, alpha)
+        drawNumber(scene, pose, day, pose.cell(row, column.toFloat()), alpha)
     }
+    drawEvents(scene, pose, row, reveal)
 }
 
 /** A day's number, today's heavier. On its way into the year it shrinks to the year's own. */
@@ -141,29 +150,3 @@ private fun DrawScope.drawNumber(
 /** How much the year's numbers shrink below their size, so large text still leaves room between them. */
 internal fun YearGeometry.miniScale(glyphs: DateGlyphs): Float =
     minOf(1f, cellWidth * DateRoomTokens.MINI_SHARE / glyphs.widestMini)
-
-/** Up to [DateRoomTokens.MAX_DOTS] dots under a day, gone by halfway into the year. */
-private fun DrawScope.drawDots(
-    scene: DateScene,
-    pose: DatePose,
-    day: LocalDate,
-    number: Offset,
-    alpha: Float,
-) {
-    val colors =
-        scene.dates.dots[day]
-            .orEmpty()
-            .take(DateRoomTokens.MAX_DOTS)
-    val shown = alpha * (1f - pose.shrunk * 2)
-    if (colors.isEmpty() || shown <= 0f) return
-    val dot: Float = DateRoomTokens.dotSize.toPx()
-    val gap: Float = DateRoomTokens.dotGap.toPx()
-    val y = number.y + lerp(pose.grid.dotDrop(pose.open), pose.year.dayHeight / 2, pose.shrunk)
-    val start = number.x - (colors.size * dot + (colors.size - 1) * gap) / 2 + dot / 2
-    colors.forEachIndexed { index, color ->
-        val tint = color.tintIn(OtusColors.palette) ?: OtusColors.text2
-        // Dots run from the line's start, as the calendars are ordered.
-        val at = if (layoutDirection == LayoutDirection.Rtl) colors.lastIndex - index else index
-        drawCircle(tint, dot / 2, Offset(start + at * (dot + gap), y), shown)
-    }
-}

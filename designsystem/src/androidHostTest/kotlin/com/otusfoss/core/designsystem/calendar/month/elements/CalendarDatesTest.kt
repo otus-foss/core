@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.calendar.month.elements
 
 import com.otusfoss.core.designsystem.calendar.month.TODAY
+import com.otusfoss.core.designsystem.calendar.month.event
 import com.otusfoss.core.designsystem.calendar.month.sampleDates
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import kotlinx.datetime.DayOfWeek
@@ -58,18 +59,21 @@ class CalendarDatesTest {
     }
 
     @Test
-    fun aDayIsNamedWithWhatMarksIt() {
+    fun aDayIsNamedWithItsEvents() {
         val dates = sampleDates()
-        assertEquals("Wednesday, 14 October, today, 3 calendars with events", dates.spoken(TODAY))
-        assertEquals("Thursday, 1 October, 1 calendar with events", dates.spoken(LocalDate(2026, 10, 1)))
-        assertEquals("Thursday, 8 October", dates.spoken(LocalDate(2026, 10, 8)))
-    }
-
-    @Test
-    fun moreThanThreeCalendarsKeepTheirNumberInTheName() {
-        val four = listOf(FolderColor.Red, FolderColor.Green, FolderColor.Pink, FolderColor.Teal)
-        val dates = sampleDates(dots = mapOf(TODAY to four))
-        assertEquals("Wednesday, 14 October, today, 4 calendars with events", dates.spoken(TODAY))
+        val lunch = event("Christmas lunch", FolderColor.Green, 25..25)
+        assertEquals("Wednesday, 14 October, today", dates.spoken(TODAY, emptyList()))
+        assertEquals(
+            "Friday, 25 December, PTO, Christmas lunch, proposed, Vendor call, declined",
+            dates.spoken(
+                LocalDate(2026, 12, 25),
+                listOf(
+                    event("PTO", FolderColor.Red, 21..32, joined = true),
+                    lunch.copy(proposed = true),
+                    lunch.copy(title = "Vendor call", declined = true),
+                ),
+            ),
+        )
     }
 
     @Test

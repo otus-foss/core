@@ -12,8 +12,9 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
  * The heights the week, the month, and the year come to at the user's text size, from the [letter],
- * the [number], and the [miniTitle] lines' heights, and the least legible [miniDay] of the year. The
- * month's rows keep room under the number while they are [dotted].
+ * the [number], and the [miniTitle] lines' heights, the least legible [miniDay] of the year, and
+ * the line of an event's [name] in the open month. The month's rows keep room under the number while
+ * they are [dotted].
  */
 @Immutable
 internal data class DateSizes(
@@ -21,6 +22,7 @@ internal data class DateSizes(
     val number: Dp,
     val miniTitle: Dp,
     val miniDay: Dp,
+    val name: Dp,
     val dotted: Boolean,
 ) {
     /** A week strip day's fill, around its letter, number, and dots. */
@@ -39,6 +41,21 @@ internal data class DateSizes(
 
     /** The weekday letters and [rows] weeks. */
     fun grid(rows: Int): Dp = letter + DateRoomTokens.weekdaysGap + pitch * rows - DateRoomTokens.rowGap
+
+    /** From one of [rows] weeks to the next in an open month whose grid, letters included, takes [height]. */
+    fun pitchIn(
+        height: Dp,
+        rows: Int,
+    ): Dp = (height - letter - DateRoomTokens.weekdaysGap) / rows
+
+    /** The bar of an event in the open month. */
+    val bar: Dp = name + DateRoomTokens.barPadding * 2
+
+    /** The top of an open day's first bar, under its number. */
+    val barsTop: Dp = DateRoomTokens.barsNumberTop + number + DateRoomTokens.barNumberGap
+
+    /** How many bars a day has room for in an open month with [pitch] from one week to the next. */
+    fun barRows(pitch: Dp): Int = ((pitch - barsTop) / (bar + DateRoomTokens.barGap)).toInt().coerceAtLeast(0)
 
     /** The year at its own size. */
     val year: Dp = year(DateRoomTokens.miniDayHeight) + DateRoomTokens.yearRowGap * (DateRoomTokens.YEAR_ROWS - 1)
@@ -68,6 +85,7 @@ internal fun rememberDateSizes(dotted: Boolean = true): DateSizes {
                         max(DateRoomTokens.miniDayMinHeight, TypeScale.badge.toDp()),
                         DateRoomTokens.miniDayHeight,
                     ),
+                name = DateRoomTokens.barLineHeight.toDp(),
                 dotted = dotted,
             )
         }

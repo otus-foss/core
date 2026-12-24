@@ -24,6 +24,17 @@ public object DateRoomTokens {
     public val dotGap: Dp = 3.dp
     public const val MAX_DOTS: Int = 3
 
+    /**
+     * An event over several days is a line as tall as a dot, its ends this far in from the edge of
+     * their days. At most [MAX_LINES] stand above each other, and [markGap] parts them and the dots.
+     */
+    public val lineInset: Dp = 10.dp
+    public val markGap: Dp = 1.5.dp
+    public const val MAX_LINES: Int = 2
+
+    /** The most width a day's fill and its lines go by in a wide window. */
+    public val columnMaxWidth: Dp = fillMaxWidth + fillInset * 2
+
     /** The weekday letter over a day. */
     public val letterLineHeight: TextUnit = 16.sp
 
@@ -34,11 +45,11 @@ public object DateRoomTokens {
      * The week strip, from the header row down: space above its fill, then the fill around the
      * letter, the number, and the dots, then space down to the panel's grab handle.
      */
-    public val stripTop: Dp = 6.dp
-    public val stripFillTop: Dp = 6.dp
-    public val stripLetterGap: Dp = 4.dp
-    public val stripDotGap: Dp = 4.dp
-    public val stripFillBottom: Dp = 7.dp
+    public val stripTop: Dp = 4.dp
+    public val stripFillTop: Dp = 4.dp
+    public val stripLetterGap: Dp = 2.dp
+    public val stripDotGap: Dp = 3.dp
+    public val stripFillBottom: Dp = 14.dp
     public val stripBottom: Dp = 2.dp
 
     /** The month grid: the row of weekday letters, then a row a week. */
@@ -46,9 +57,27 @@ public object DateRoomTokens {
     public val weekdaysGap: Dp = 4.dp
     public val rowHeight: Dp = 46.dp
     public val rowGap: Dp = 4.dp
-    public val rowNumberTop: Dp = 8.dp
-    public val rowDotGap: Dp = 5.dp
-    public val rowNumberBottom: Dp = 18.dp
+    public val rowNumberTop: Dp = 4.dp
+    public val rowDotGap: Dp = 3.dp
+    public val rowNumberBottom: Dp = 22.dp
+
+    /** The open month: its numbers at the top of their days, and the bars of the events under them. */
+    public val barsNumberTop: Dp = 3.dp
+    public val barNumberGap: Dp = 5.dp
+    public val barLineHeight: TextUnit = 14.sp
+    public val barPadding: Dp = 1.dp
+    public val barGap: Dp = 2.dp
+    public val barRadius: Dp = CornerTokens.tiny
+    public val barStripWidth: Dp = 2.5.dp
+    public val barStripInset: Dp = 3.dp
+    public val barTextStart: Dp = 8.dp
+    public val barTextEnd: Dp = 3.dp
+
+    /** How far a cut name fades, and the dashed outline of a proposed event. */
+    public val barTextFade: Dp = Spacing.l
+    public val barBorder: Dp = 1.dp
+    public val barDash: Dp = 3.dp
+    public val barDashGap: Dp = 2.dp
 
     /** The year grid: three months across and four down, each a title over its days. */
     public const val YEAR_COLUMNS: Int = 3

@@ -58,7 +58,7 @@ public fun DateSheet(
         MonthHeading(month, dates, show)
         MonthGrid(
             month,
-            dates.copy(selected = day..day, dots = emptyMap(), showsSelection = true),
+            dates.copy(selected = day..day, events = emptyList(), showsSelection = true),
             onSelect = { picked = it.toEpochDays() },
             onShow = show,
             Modifier.daySides(DateRoomTokens.sideInset).padding(bottom = SheetTokens.inset),

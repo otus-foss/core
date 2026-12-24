@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.dateformat.formatLongDay
 import com.otusfoss.core.designsystem.shared.dates.elements.startOfWeek
-import com.otusfoss.core.designsystem.theme.colors.FolderColor
+import com.otusfoss.core.designsystem.shared.day.elements.spokenAnswer
 import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
@@ -15,10 +15,11 @@ import kotlinx.datetime.plus
 
 /**
  * What a week, month, or year of days shows: [today], the [selected] days, such as one day or
- * three in a row, the day the week starts on, and the [dots] of each day, one color per calendar
- * with events that day. The [formatter] names the days for screen readers. With [showsSelection]
- * off, no day is filled, such as on a month page that lists the coming days instead of one. Only
- * the days in [allowed] can be picked, or every day without it, and no page turns past its months.
+ * three in a row, the day the week starts on, and the [events] on them, in the order of a day: whole
+ * days first, then by their start. The [formatter] names the days for screen readers. With
+ * [showsSelection] off, no day is filled, such as on a month page that lists the coming days instead
+ * of one. Only the days in [allowed] can be picked, or every day without it, and no page turns past
+ * its months.
  */
 @Immutable
 public data class CalendarDates(
@@ -26,7 +27,7 @@ public data class CalendarDates(
     public val selected: ClosedRange<LocalDate>,
     public val weekStart: DayOfWeek,
     public val formatter: DateFormatter,
-    public val dots: Map<LocalDate, List<FolderColor>> = emptyMap(),
+    public val events: List<DateEvent> = emptyList(),
     public val showsSelection: Boolean = true,
     public val allowed: ClosedRange<LocalDate>? = null,
 )
@@ -63,15 +64,14 @@ internal fun monthDays(
     return weeks.first().first()..weeks.last().last()
 }
 
-/** How a screen reader names [day], such as "Wednesday, 14 October, today, 3 calendars with events". */
-internal fun CalendarDates.spoken(day: LocalDate): String {
-    val calendars = dots[day]?.size ?: 0
-    return listOfNotNull(
-        formatter.formatLongDay(day),
-        "today".takeIf { day == today },
-        "$calendars ${if (calendars == 1) "calendar" else "calendars"} with events".takeIf { calendars > 0 },
-    ).joinToString()
-}
+/** How a screen reader names [day] with its [events], such as "Friday, 25 December, today, PTO, Christmas lunch". */
+internal fun CalendarDates.spoken(
+    day: LocalDate,
+    events: List<DateEvent>,
+): String =
+    listOfNotNull(formatter.formatLongDay(day), "today".takeIf { day == today })
+        .plus(events.map { it.title.spokenAnswer(it.proposed, it.declined) })
+        .joinToString()
 
 /** The selection moved to start on [day], as long as it was. */
 internal fun CalendarDates.selectionFrom(day: LocalDate): ClosedRange<LocalDate> =
