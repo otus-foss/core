@@ -2,3 +2,5 @@
   moved to Thursday repeats on Thursdays at its new time. It no longer copies the old rule's dates into it.
 - JMAP calendars: `patchedSeries` and `splitAt` throw `IllegalArgumentException` for a move that would bring two
   meetings to one `recurrenceId`, where one of them used to be lost.
+- JMAP calendars: `EventBuilder.time` leaves the stored start alone when only the end changes, also when the clock
+  skips that start or shows it twice.

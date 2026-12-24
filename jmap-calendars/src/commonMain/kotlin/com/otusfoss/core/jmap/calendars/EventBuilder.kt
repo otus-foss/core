@@ -57,7 +57,8 @@ public class EventBuilder internal constructor(
     /**
      * From [start] to [end] as a clock in [zone] shows them. An event keeps its own time zone, or
      * none when it floats; a new one, and one that lasted whole days, takes [zone]. With [allDay]
-     * it lasts from the day of [start] to the midnight [end], in every zone.
+     * it lasts from the day of [start] to the midnight [end], in every zone. A [start] that is the
+     * one it shows now leaves the stored start alone.
      */
     public fun time(
         start: LocalDateTime,
@@ -65,8 +66,13 @@ public class EventBuilder internal constructor(
         zone: TimeZone,
         allDay: Boolean = false,
     ) {
-        if (event.allDay == allDay && event.period(zone) == EventPeriod(start, end)) return
-        if (allDay) json.lastDays(start.date, end.date) else json.lastTime(start, end, zone)
+        val shown = event.period(zone).takeIf { event.allDay == allDay }
+        when {
+            shown == EventPeriod(start, end) -> return
+            allDay -> json.lastDays(start.date, end.date)
+            shown?.start == start -> json.lastUntil(end, zone)
+            else -> json.lastTime(start, end, zone)
+        }
     }
 
     /** Names the first location [name], or removes it for a blank one. Other locations stay. */

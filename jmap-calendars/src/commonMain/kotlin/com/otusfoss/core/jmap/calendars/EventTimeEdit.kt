@@ -34,12 +34,27 @@ internal fun MutableMap<String, JsonElement>.lastTime(
     val kept = before.timeZone?.takeUnless { before.allDay }
     val own = kept?.let(::zoneOrNull)
     val from = start.toInstant(zone)
-    val length = (end.toInstant(zone) - from).coerceAtLeast(Duration.ZERO)
     put("start", JsonPrimitive(LOCAL_DATE_TIME.format(from.toLocalDateTime(own ?: zone))))
-    // Exact time and no days, which would stretch or shrink over a clock change.
-    put("duration", JsonPrimitive(length.toIsoString()))
+    lastFor(end.toInstant(zone) - from)
     if (!floats) put("timeZone", JsonPrimitive(if (own != null) kept else zone.ianaId()))
     if (before.allDay) put("showWithoutTime", JsonPrimitive(false))
+}
+
+/**
+ * Makes the event last until [end] in [zone] and leaves its start as it is written. What the clock
+ * shows cannot say that start when the clock skips it or shows it twice.
+ */
+internal fun MutableMap<String, JsonElement>.lastUntil(
+    end: LocalDateTime,
+    zone: TimeZone,
+) {
+    val from = CalendarEvent(JsonObject(this)).startsAt(zone) ?: return
+    lastFor(end.toInstant(zone) - from)
+}
+
+// Exact time and no days, which would stretch or shrink over a clock change.
+private fun MutableMap<String, JsonElement>.lastFor(length: Duration) {
+    put("duration", JsonPrimitive(length.coerceAtLeast(Duration.ZERO).toIsoString()))
 }
 
 /** A device set to plain UTC names its zone `Z` or `UTC`, which JSCalendar does not take. */

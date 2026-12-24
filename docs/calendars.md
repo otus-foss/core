@@ -53,7 +53,8 @@ cannot double it.
 
 - `time` keeps the zone the event is in and writes the given times there. A floating event stays
   floating. A new event, and one that was whole days, takes the given zone. Whole days have no zone.
-  The same period sends nothing.
+  The same period sends nothing, and the same start sends only the new length, so a start that the
+  clock skips stays as it is written.
 - `place` names the first named location, or removes it for a blank name. The others stay.
 - `repeat` sets or drops the rule. Dropping it drops the exceptions too.
 - `reminders` replaces the alerts that are reminders with ones before the start. Email alerts, other
