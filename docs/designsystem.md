@@ -162,7 +162,7 @@ Where a pill cuts into the control panel's edge, the points left between them ro
 The control panel and the action bar are `bgDark` and have no outline: their color sets them apart
 from the page. A theme whose surface looks like its page, such as Black, gets one, because
 `OtusPalette.surfaceEdge` is `strokeBgDark` while the two have less than 1.05:1 contrast. Draw such a
-surface with `Modifier.raisedSurface`.
+surface with `Modifier.raisedSurface`. Sheets and dialogs follow the same rule on the dimmed page.
 
 An open control panel dims the page and leaves the action bar bright and usable. `PanelScrim` and
 `PanelSheet` do this when they sit inside the content of an `ActionBarHost`. An open `ContextMenu` or
@@ -217,6 +217,11 @@ parameter only when a caller needs it.
 - **Chips.** `Chip` is the one selectable chip. It has no outline: it is filled one step up from what it
   lies on, and with the accent while it is selected. `ChipRole` sets how it toggles; a `ChipLabel` can
   carry a prefix and a detail after a divider line. A `Symbol` inside takes the chip's icon size.
+  `ChipLook.Quiet` keeps the selection gray, for a panel that already has a button in the accent.
+- **Captions.** `RowCaption` names a few rows inside a page or a sheet, and `ListCaption` a letter or a day in a
+  long list. `SectionCaption` names a section of cards or settings.
+- **Loading and empty lists.** `LoadingRows` holds the place of rows that are on their way. `EmptyState` says
+  why a list has none, with at most one button.
 - **Filters.** `FilterSection` puts chips under a small label, and `FilterGroup` one wide control, such as a
   `SegmentedToggle` or a `FilterCard` with lines to type into. `FilterRows` stacks the `FilterValueRow`s that
   open a page.

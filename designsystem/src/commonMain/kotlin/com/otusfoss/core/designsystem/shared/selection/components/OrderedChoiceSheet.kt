@@ -16,6 +16,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.folders.elements.nestedByPath
 import com.otusfoss.core.designsystem.shared.overlays.components.ListSheet
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.shared.reorder.components.ReorderableColumn
 import com.otusfoss.core.designsystem.shared.reorder.components.ReorderableScope
 import com.otusfoss.core.designsystem.shared.rows.elements.Caption
@@ -56,7 +57,7 @@ public fun <T> OrderedChoiceSheet(
         scrolls = true,
     ) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()),
+            Modifier.verticalScroll(rememberScrollState()).sheetInset(),
             verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
         ) {
             Caption("Shown")

@@ -23,10 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
@@ -38,8 +38,10 @@ import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
+import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
 import com.otusfoss.core.designsystem.theme.tokens.selection.PickTokens
 import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
 
@@ -60,7 +62,10 @@ public fun PickRow(
     leading: (@Composable () -> Unit)? = null,
 ) {
     val height = if (density == RowDensity.Compact) Sizes.touchTarget else mark.style.rowHeight(subtitle != null)
-    PickRowFrame(mark, onClick, modifier.heightIn(min = height), leading) { PickRowText(title, subtitle, density) }
+    val padding = if (density == RowDensity.Regular) mark.style.verticalPadding else Spacing.iconGap
+    PickRowFrame(mark, onClick, modifier.heightIn(min = height), leading, verticalPadding = padding) {
+        PickRowText(title, subtitle, density)
+    }
 }
 
 /**
@@ -95,10 +100,17 @@ private fun PickRowText(
     subtitle: String?,
     density: RowDensity,
 ) {
-    FadingText(title, Modifier)
+    FadingText(title, Modifier, lineHeight = EntryTokens.titleLineHeight)
     if (subtitle != null) {
         val lines = if (density == RowDensity.Compact) 1 else Int.MAX_VALUE
-        FadingText(subtitle, Modifier, OtusColors.text2, SheetTokens.detailSize, maxLines = lines)
+        FadingText(
+            subtitle,
+            Modifier.padding(top = EntryTokens.gap),
+            OtusColors.text2,
+            SheetTokens.detailSize,
+            lineHeight = EntryTokens.detailLineHeight,
+            maxLines = lines,
+        )
     }
 }
 
@@ -124,18 +136,16 @@ internal fun PickRowFrame(
 ) {
     val interactions = remember { MutableInteractionSource() }
     val card = mark.style == PickStyle.Card
-    val shape: Shape = if (card) SmoothCornerShape(SheetTokens.rowRadius) else LocalPickRowShape.current
+    val fill = if (card) CardFill else LocalPickRowFill.current
     Row(
         modifier
             .fillMaxWidth()
             .pick(mark, onClick, interactions)
             .alpha(if (onClick != null) 1f else OtusAlpha.DISABLED)
-            .clip(shape)
-            .background(selectionFill(mark))
-            .controlPressFeedback(interactions, shape)
-            .padding(horizontal = if (card) SheetTokens.gap else SheetTokens.inset, vertical = verticalPadding),
-        horizontalArrangement =
-            Arrangement.spacedBy(if (mark.style == PickStyle.Check) SettingTokens.rowGap else SheetTokens.gap),
+            .pickRowFill(fill, selectionFill(mark), interactions)
+            .padding(horizontal = if (card) SheetTokens.gap else SheetTokens.inset - fill.inset)
+            .padding(vertical = verticalPadding - fill.gap),
+        horizontalArrangement = Arrangement.spacedBy(mark.style.leadingGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalOnSelectedFill provides mark.fillsRow) {
@@ -163,10 +173,32 @@ private fun Modifier.pick(
     }
 
 /**
- * The shape of a row's fill: square where the row runs edge to edge, as in a [ChoiceSheet], and rounded
- * where rows stand alone, as in a [Dropdown].
+ * Where a row's fill and press feedback lie: in [shape], [inset] from the row's sides and [gap] from its
+ * top and bottom, so the fills of two rows never touch.
  */
-internal val LocalPickRowShape = staticCompositionLocalOf<Shape> { RectangleShape }
+internal class PickRowFill(
+    val shape: Shape,
+    val inset: Dp = 0.dp,
+    val gap: Dp = 0.dp,
+)
+
+private val RowFill = PickRowFill(SmoothCornerShape(SheetTokens.rowRadius), PageTokens.pageInset, PickTokens.fillGap)
+private val CardFill = PickRowFill(SmoothCornerShape(SheetTokens.rowRadius))
+
+/** The fill of rows as wide as their sheet, unless they stand in a [Dropdown], which sets its own. */
+internal val LocalPickRowFill = staticCompositionLocalOf { RowFill }
+
+/** Draws [color] and the press feedback of [interactions] where [fill] lies. */
+@Composable
+internal fun Modifier.pickRowFill(
+    fill: PickRowFill,
+    color: Color,
+    interactions: MutableInteractionSource,
+): Modifier =
+    padding(horizontal = fill.inset, vertical = fill.gap)
+        .clip(fill.shape)
+        .background(color)
+        .controlPressFeedback(interactions, fill.shape)
 
 /** Whether the selected row turns gray, rather than only showing a check. */
 private val PickMark.fillsRow: Boolean
@@ -191,3 +223,15 @@ internal fun PickStyle.rowHeight(hasSubtitle: Boolean): Dp =
         PickStyle.CheckCircle, PickStyle.Fill -> PickTokens.rowHeight
         PickStyle.Card -> if (hasSubtitle) SheetTokens.rowHeight else Sizes.touchTarget
     }
+
+/** Above and below a regular row's content: with an avatar, or a second line, a row that fills is taller. */
+private val PickStyle.verticalPadding: Dp
+    get() = if (this == PickStyle.Fill) PickTokens.verticalPadding else Spacing.iconGap
+
+private val PickStyle.leadingGap: Dp
+    get() =
+        when (this) {
+            PickStyle.Check -> SettingTokens.rowGap
+            PickStyle.CheckCircle, PickStyle.Fill -> PickTokens.leadingGap
+            PickStyle.Card -> SheetTokens.gap
+        }
