@@ -3,12 +3,17 @@ package com.otusfoss.core.designsystem.shared.actionbar.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
-import com.otusfoss.core.designsystem.resources.symbol_schedule_send
+import com.otusfoss.core.designsystem.resources.symbol_attach_file
+import com.otusfoss.core.designsystem.resources.symbol_error
+import com.otusfoss.core.designsystem.resources.symbol_hourglass_empty
 import com.otusfoss.core.designsystem.screenshot.screenshot
+import com.otusfoss.core.designsystem.theme.colors.ThemeBase
+import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,18 +24,25 @@ class BarNoticeScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    /** A short notice, and one whose text fades out before the button. */
     @Test
-    fun shortAndLong() =
-        compose.screenshot("bar_notice") {
-            Column(Modifier.width(344.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                BarNotice(Res.drawable.symbol_schedule_send, "Scheduled for Mon 19 Oct, 8:00", "Change", {})
-                BarNotice(
-                    Res.drawable.symbol_schedule_send,
-                    "Scheduled for Wednesday 21 October 2026 at 8:00 in the morning",
-                    "Change",
-                    {},
-                )
-            }
+    fun dark() = compose.screenshot("bar_notice", content = strips)
+
+    @Test
+    fun light() =
+        compose.screenshot("bar_notice_light", palette = ThemeChoice(ThemeBase.Light).palette, content = strips)
+
+    /** Notices and summaries, each with a short text and one that fades out before the end. */
+    private val strips: @Composable () -> Unit = {
+        Column(Modifier.width(388.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BarNotice(Res.drawable.symbol_error, "Budget.xlsx couldn't upload", "Retry", {})
+            BarNotice(
+                Res.drawable.symbol_error,
+                "Recording of the whole meeting on Thursday.mov is too large",
+                "Remove",
+                {},
+            )
+            BarSummary(Res.drawable.symbol_attach_file, "3 files, reminds Mon Nov 9", {})
+            BarSummary(Res.drawable.symbol_hourglass_empty, "Reminds Wednesday 21 October 2026 if no reply comes", {})
         }
+    }
 }

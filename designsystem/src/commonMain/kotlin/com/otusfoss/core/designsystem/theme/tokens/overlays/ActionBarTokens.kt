@@ -41,10 +41,6 @@ public object ActionBarTokens {
     public val tabLabelInset: Dp = 2.dp
     public val tabVerticalInset: Dp = 4.dp
 
-    /** The dashed circle of an empty slot, inside its 48 dp target, and the plus inside it. */
-    public val addSlotSize: Dp = 36.dp
-    public val addSymbolSize: Dp = 20.dp
-
     /** Where the no-context label starts inside the action, and the room it leaves its symbol at the end. */
     public val labelInset: Dp = 22.dp
     public val labelEnd: Dp = (collapsedActionWidth + symbolSize) / 2 + Spacing.xs
@@ -62,6 +58,18 @@ public object ActionBarTokens {
     public val subtitleSize: TextUnit = 14.sp
     public val dateMonthSize: TextUnit = 9.sp
     public val dateDaySize: TextUnit = 16.sp
+
+    /** A strip above the bar: a notice with a button, and a summary, which is a button itself. */
+    public val noticeHeight: Dp = 52.dp
+    public val noticeRadius: Dp = CornerTokens.large
+    public val summaryRadius: Dp = CornerTokens.page
+    public val noticeStart: Dp = Spacing.xl
+    public val summaryStart: Dp = 18.dp
+    public val noticeGap: Dp = Spacing.l
+    public val summaryChevronSize: Dp = 16.dp
+
+    /** Around the word of a notice's button, and after it. */
+    public val noticeActionInset: Dp = 8.dp
 
     /** Share of the width animation after which the context fades in, and before which the label fades out. */
     public const val CONTEXT_FADE_START: Float = 0.4f

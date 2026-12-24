@@ -10,10 +10,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -63,6 +65,23 @@ class SheetPagesTest {
         compose.onNodeWithText("Add").performClick()
         compose.waitForIdle()
         assertEquals("test", saved)
+    }
+
+    @Test
+    fun aPagesBackArrowReturnsToItsSheet() {
+        compose.setContent {
+            var open by remember { mutableStateOf(false) }
+            SheetFrame("Templates", {}) {
+                Text("Open", Modifier.clickable { open = true })
+                if (open) SheetFrame("Template", { open = false }) { Text("Body") }
+            }
+        }
+        compose.onNodeWithContentDescription("Back").assertDoesNotExist()
+        compose.onNodeWithText("Open").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Body").assertDoesNotExist()
+        compose.onNodeWithText("Open").assertIsDisplayed()
     }
 
     @Test

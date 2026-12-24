@@ -7,13 +7,13 @@ public enum class ThemeColor {
     Page,
     Raised,
     Controls,
+    AccentFill,
+    AccentOutline,
+    AccentText,
     Borders,
     Text,
     SecondaryText,
     MutedText,
-    AccentFill,
-    AccentOutline,
-    AccentText,
     ;
 
     /** True for the shades Otus derives from the accent, which a new accent replaces. */

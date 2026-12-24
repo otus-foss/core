@@ -19,7 +19,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.mail.folders.components.FolderName
 import com.otusfoss.core.designsystem.mail.folders.components.FolderNameGlyph
 import com.otusfoss.core.designsystem.resources.Res
@@ -76,6 +75,16 @@ private fun PersonFact(
         person.description,
         if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick),
     )
+}
+
+/** A line about a mail with controls as its [content] after a [label], such as the time it goes out as a button. */
+@Composable
+public fun MailDetailLine(
+    label: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    LabeledFlow(label, Sizes.chipHeight, modifier, content)
 }
 
 /** A fact about a mail as [text] after its [label], such as the domain it is verified for, with an [icon] before it. */
@@ -149,33 +158,6 @@ private fun AddButton(onClick: () -> Unit) {
             .semantics { contentDescription = "Add to a folder" },
         contentAlignment = Alignment.Center,
     ) { Symbol(Res.drawable.symbol_add) }
-}
-
-/** A muted [label], then [content] after it on lines at least [height] tall, which wrap under the label. */
-@Composable
-private fun LabeledFlow(
-    label: String,
-    height: Dp,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    FlowRow(
-        modifier,
-        horizontalArrangement = Arrangement.spacedBy(MailDetailsTokens.gap),
-        verticalArrangement = Arrangement.spacedBy(MailDetailsTokens.gap),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.heightIn(min = height), contentAlignment = Alignment.Center) {
-            Text(
-                label,
-                style = panelTextStyle(),
-                color = OtusColors.text3,
-                fontSize = MailDetailsTokens.labelSize,
-                maxLines = 1,
-            )
-        }
-        content()
-    }
 }
 
 @Composable

@@ -35,18 +35,13 @@ public val ThemeColor.title: String
             ThemeColor.AccentText -> "Accent text"
         }
 
-/** Where the color shows, as the description under its row. */
-internal val ThemeColor.description: String
+/** Where a color shows whose name does not say it. */
+internal val ThemeColor.description: String?
     get() =
         when (this) {
             ThemeColor.Page -> "Behind every screen"
             ThemeColor.Raised -> "Sheets, cards and the sidebar"
             ThemeColor.Controls -> "Chips, buttons and outlines"
-            ThemeColor.Borders -> "Lines around cards and panels"
-            ThemeColor.Text -> "Titles and body text"
-            ThemeColor.SecondaryText -> "Previews and labels"
-            ThemeColor.MutedText -> "Dates and hints"
             ThemeColor.AccentFill -> "Selected items and primary buttons"
-            ThemeColor.AccentOutline -> "Outlines of primary buttons"
-            ThemeColor.AccentText -> "Links, rings and accent text"
+            else -> null
         }

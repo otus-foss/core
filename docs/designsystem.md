@@ -190,10 +190,15 @@ parameter only when a caller needs it.
   wide, with the way forward in the accent.
 - **Sheets.** `SheetFrame` is the one sheet chrome: a grab handle over a centered title, with the word
   that finishes the sheet at the end, such as Done, Save, or Add 2, in the accent. A sheet has no ✕. One
-  whose answer is a pair of buttons, such as a warning, passes `done = null`. A sheet about a person passes
+  whose answer is a pair of buttons, such as a warning, passes `done = null`. A sheet opened inside another's
+  content becomes a page of it, with a back arrow at its start. A sheet about a person passes
   `showsTitle = false` and starts with a `PersonHeading`, which names it larger than the header could. `ListSheet` adds a search slot and Clear for sheets that
   list things, whose list may end with a `SheetFootnote`. `ChoiceSheet`
   picks one option, at once or on Done with `saveOnDone`, and marks it with a check at the row's end.
+  A `search` text gives it a search field, and an option that `opens` one more choice ends in a chevron.
+  `OrderedChoiceSheet` picks several in an order, with a handle on each chosen row.
+- **Preview cards.** `PreviewCard` names a part of the app over the real thing, such as an action bar with
+  `onSurface = true`. The whole card opens its editor.
 - **Rows that pick.** `PickRow` with a `PickMark` (radio, checkbox, check, check circle, or card) is
   the one choice row; `PersonPickRow` is its form for a person, with the address at the end.
 - **Cards with a bar.** `DockedCard` docks a bar to the top or bottom edge of a card, with a slot for each. A
@@ -382,14 +387,14 @@ ease-in-out and linear timing. `LocalMotionScale` scales all of it.
 
 ## Theme preview
 
-`ThemePhonePreview` draws the phone of the Theme page and of a first run: its frame, its bezel, and how it grows on a
-tap or a drag. A drag it cannot follow any further scrolls the page, and a scrolled page comes back before the phone grows. The app says what the phone shows in the `screen` slot, and what the phone's own control panel holds in
-the slot of `ThemePhonePanel`. Both are pictures: their parts take no taps and no focus, and a screen reader hears the
-phone alone. A list on the phone grows with `growingRows`.
+`ThemePhonePreview` draws the phone of the Theme page and of a first run: a card in the middle of the page that grows
+on a tap or a drag. A drag it cannot follow any further scrolls the page, and a scrolled page comes back before the
+phone grows. The app says what the phone shows in the `screen` slot. It is a picture: its parts take no taps and no
+focus, and a screen reader hears the phone alone. A list on the phone grows with `growingRows`.
 
-`InboxPhoneScreen` and `InboxPhonePanel` are Mail's. They draw sketches in the phone's palette, so Mail can try
-colors before they apply. `SchedulePhoneScreen` is Calendar's: the real week strip, event rows, and action bar, drawn
-at `ThemeTokens.previewScale`. Those parts take the app's theme, so this screen cannot show colors that are only being
+`InboxPhoneScreen` is Mail's. It draws a sketch in the phone's palette, so Mail can try colors before they apply.
+`SchedulePhoneScreen` is Calendar's: the real week strip, event rows, and action bar, drawn at
+`ThemeTokens.previewScale`. Those parts take the app's theme, so this screen cannot show colors that are only being
 tried.
 
 ## Notification picture
@@ -427,6 +432,8 @@ The parts the Calendar screens are built from; see
   labels. A line that opens and closes is a row inside `Collapsible`. A value that opens a picker is
   a `ValueButton` with a description. `DetailRows` shows the same values on a page of their own, lined up
   with the form's, and leaves room for such buttons.
+- **Above the bar.** `BarNotice` says what keeps the main action from running, with one way past it.
+  `BarSummary` sums up what the action takes along and opens all of it. Show one of them at a time.
 - **Sidebar.** `SidebarEntry` is a destination, with a `CountBadge` at its end when something in it
   waits for the user. `SidebarCalendarEntry` shows or hides a calendar, and `SidebarCaption` names the
   account above its calendars. A `ChoiceSheet` picks the account, each option with its `avatars`.
@@ -448,8 +455,9 @@ Done confirms it. Mail picks the day of a scheduled mail or reminder with it, an
 of an event.
 
 `MonthYearPicker`, `TimeWheelPicker`, and `BirthdayPicker` are sheets with snapping wheels. The
-chosen row lies on a gray pill, and the rows around it are smaller and fade out. The action at the
-end of the header confirms, and dismissing the sheet or going back discards the choice.
+chosen row lies on a gray pill, and the rows around it are smaller and fade out. The hours and
+minutes go round without an end while every hour or every step can be picked. The action at the end
+of the header confirms, and dismissing the sheet or going back discards the choice.
 
 `MonthYearPicker` takes an initial `YearMonth`, an optional day, and an inclusive `allowedDates`
 range. The day starts at Any, and Go gives the chosen `YearMonth` with a `LocalDate?` that is null

@@ -9,12 +9,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.shared.pages.components.LocalBottomClearance
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.editing.ComposeTokens
@@ -22,7 +26,10 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import kotlin.math.roundToInt
 
-/** The pill under the guides while dragging: the preset's name, or the size in pixels. */
+/**
+ * The pill under the guides while dragging: the preset's name, or the size in pixels. It stays above
+ * the bar where the image reaches down to it or below it.
+ */
 @Composable
 internal fun SizeLabel(
     sizing: ImageSizing,
@@ -32,6 +39,7 @@ internal fun SizeLabel(
     val label =
         sizing.presets.firstOrNull { it.width == sizing.width }?.name
             ?: "${sizing.width.value.roundToInt()} × ${height.value.roundToInt()} px"
+    val bars = LocalBottomClearance.current
     Text(
         label,
         modifier
@@ -39,7 +47,14 @@ internal fun SizeLabel(
             .layout { measurable, constraints ->
                 val pill = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
                 val drop = (ComposeTokens.chosenGuideReach + ComposeTokens.guideLabelHeight).roundToPx()
-                layout(0, 0) { pill.place(-pill.width / 2, drop) }
+                layout(0, 0) {
+                    val room =
+                        coordinates?.let { image ->
+                            val bottom = image.findRootCoordinates().size.height - image.positionInRoot().y
+                            (bottom - (bars?.height ?: 0.dp).toPx()).roundToInt() - pill.height
+                        }
+                    pill.place(-pill.width / 2, minOf(drop, room ?: drop))
+                }
             }.background(OtusColors.text1, CircleShape)
             .padding(horizontal = Spacing.l, vertical = Spacing.s),
         style = panelTextStyle(),

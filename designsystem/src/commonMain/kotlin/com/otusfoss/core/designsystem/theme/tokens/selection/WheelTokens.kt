@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 
 internal object WheelTokens {
@@ -24,6 +25,12 @@ internal object WheelTokens {
     val pillWidth: Dp = 120.dp
     val pillRadius: Dp = CornerTokens.button
 
-    /** How much of the wheel fades out at its top and at its bottom. */
-    const val FADE: Float = 0.1f
+    /** The room above a resting row's text, so only rows on their way out fade. */
+    val edgeFade: Dp = 14.dp
+
+    /** The room around wheels in a sheet, and between a wheel and the caption over it. */
+    val side: Dp = 24.dp
+    val top: Dp = Spacing.xs
+    val bottom: Dp = 34.dp
+    val captionGap: Dp = 2.dp
 }
