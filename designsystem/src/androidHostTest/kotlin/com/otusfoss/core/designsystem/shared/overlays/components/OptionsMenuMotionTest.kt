@@ -68,6 +68,6 @@ class OptionsMenuMotionTest : MenuMotionTest(corner = TransformOrigin(1f, 0f)) {
         listOf(
             OptionsItem.Action(UiAction("Contact", Res.drawable.symbol_person) {}),
             OptionsItem.Action(UiAction("Label", Res.drawable.symbol_label) { picks++ }),
-        )
+        ),
     )
 }

@@ -17,7 +17,7 @@ public data class AccentShades(
 /**
  * Derives [AccentShades] from [accent] so text stays readable on this theme: white, or [ThemeBase.text1]
  * on a dark theme, on [AccentShades.fill], and [AccentShades.text] on the page and raised surfaces, at
- * 4.5:1 or more. Otus blue takes the theme's hand-tuned [ThemeBase.otusBlue] where it has them.
+ * 4.5:1 or more. Otus blue takes the theme's hand-tuned [ThemeBase.otusBlue].
  */
 internal fun ThemeBase.accentShades(accent: Color): AccentShades = accentShades(accent, page, raised, text1)
 
@@ -29,7 +29,7 @@ internal fun ThemeBase.accentShades(
     text1: Color,
 ): AccentShades {
     val readable = { shade: Color -> contrast(shade, raised) >= MIN_CONTRAST && contrast(shade, page) >= MIN_CONTRAST }
-    val tuned = otusBlue?.takeIf { accent == AccentPreset.OtusBlue.color && page.isLightPage == isLight }
+    val tuned = otusBlue.takeIf { accent == AccentPreset.OtusBlue.color && page.isLightPage == isLight }
     if (tuned != null) return tuned.copy(text = tuned.text.readableWhere(readable, page))
     val (hue, saturation, lightness) = accent.toHsl()
     val start = if (page.isLightPage) lightness else lightness * DARK_FILL_FACTOR
