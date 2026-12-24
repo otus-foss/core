@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -24,10 +25,12 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.ToggleSwitch
+import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.shared.rows.elements.Caption
 import com.otusfoss.core.designsystem.shared.rows.elements.listCaptionInset
-import com.otusfoss.core.designsystem.shared.selection.components.Dropdown
-import com.otusfoss.core.designsystem.theme.DimsApp
+import com.otusfoss.core.designsystem.shared.selection.components.DropdownPanel
+import com.otusfoss.core.designsystem.shared.selection.components.maxHeight
+import com.otusfoss.core.designsystem.shared.selection.components.rememberBelowAnchor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -37,17 +40,27 @@ import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * The menu under a ⋯ button, aligned with its end: icon rows that act, open more, or switch an
- * option. Call it inside the button's layout, so it opens there. It shows at once, without
- * unrolling, so a tap on ⋯ answers in the same frame, and the app dims behind it.
+ * option. Call it inside the button's layout, whether it is [open] or not, so it grows out of the
+ * button and shrinks back into it. The app dims behind it in step. A picked row or a tap outside
+ * runs [onDismiss], and a menu on its way out takes no touches.
  */
 @Composable
 public fun OptionsMenu(
     items: List<OptionsItem>,
+    open: Boolean,
     onDismiss: () -> Unit,
 ) {
-    DimsApp()
-    Dropdown(onDismiss, alignEnd = true, width = MenuTokens.optionsMenuWidth, unrolls = false) {
-        OptionsList(items, onDismiss)
+    GrowingMenu(items, open) { shown, progress ->
+        val position = rememberBelowAnchor(alignEnd = true)
+        MenuPopup(position, onDismiss, focusable = open, progress, { position.origin }) {
+            DropdownPanel(
+                buttonMenuLook(),
+                Modifier
+                    .width(MenuTokens.optionsMenuWidth)
+                    .heightIn(max = position.maxHeight())
+                    .ignoreTouches(!open),
+            ) { OptionsList(shown, onDismiss) }
+        }
     }
 }
 
@@ -102,11 +115,11 @@ private fun ToggleOption(item: OptionsItem.Toggle) {
     ) { ToggleSwitch(item.checked) }
 }
 
-/** The current choice: read as selected, on a rounded `bgDark` fill, which shows on the menu's `bgLight`. */
+/** The current choice: a `selectedFill` fill, rounded inside the menu, read as selected. */
 private fun Modifier.currentChoice(current: Boolean): Modifier =
     if (current) {
         clip(SmoothCornerShape(MenuTokens.radius - MenuTokens.inset))
-            .background(OtusColors.bgDark)
+            .background(OtusColors.selectedFill)
             .semantics { selected = true }
     } else {
         this
@@ -123,7 +136,7 @@ private fun OptionsRow(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = Sizes.touchTarget)
+            .heightIn(min = if (detail == null) Sizes.touchTarget else MenuTokens.detailRowHeight)
             .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset),
         horizontalArrangement = Arrangement.spacedBy(MenuTokens.iconGap),
         verticalAlignment = Alignment.CenterVertically,

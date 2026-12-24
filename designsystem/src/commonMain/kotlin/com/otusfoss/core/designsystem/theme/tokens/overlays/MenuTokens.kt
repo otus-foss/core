@@ -33,8 +33,11 @@ public object MenuTokens {
     public val symbolSize: Dp = 22.dp
     public val iconGap: Dp = 14.dp
 
+    /** An options row whose label has a detail under it. */
+    internal val detailRowHeight: Dp = 64.dp
+
     /** A row's smaller second line, such as an option's detail. */
-    public val detailSize: TextUnit = TypeScale.detail
+    public val detailSize: TextUnit = TypeScale.label
 
     /**
      * How far a [com.otusfoss.core.designsystem.shared.actionbar.components.QuickActionBar] sits from the pressed
@@ -46,5 +49,5 @@ public object MenuTokens {
     public val edge: Dp = 8.dp
 
     /** The more-options menu under the panel's ⋯ button. */
-    public val optionsMenuWidth: Dp = 286.dp
+    public val optionsMenuWidth: Dp = 304.dp
 }
