@@ -102,7 +102,7 @@ these builders. Changing the start of a series leaves `recurrenceOverrides` keye
 - The server adds `uid`, `created`, `updated`, `isDraft`, `isOrigin`, and `useDefaultAlerts`. An
   event with participants also gets `organizerCalendarAddress`, and the organizer as a participant
   when the list lacks them. `participants: null` keeps that one participant.
-- A rule comes back without `@type`. Unknown and vendor properties stay.
+- A rule and a `relatedTo` entry come back without `@type`. Unknown and vendor properties stay.
 - A patch cannot create a path: `participants/<key>`, `alerts/<id>`, `locations/<id>`, or
   `recurrenceOverrides/<time>/<property>` under a map or override that does not exist is
   `invalidPatch`, also when the value is null. Send the whole property then.
@@ -112,7 +112,10 @@ these builders. Changing the start of a series leaves `recurrenceOverrides` keye
   occurrence.
 - `recurrenceOverrides/<time>` adds, replaces, or removes one override, and null for a missing one
   is accepted. Without a `recurrenceOverrides` property, any such path is `invalidPatch`. The server
-  drops the property together with its last override.
+  drops the property together with its last override. So a patch that removes the last one is refused
+  when it is sent a second time, although the first one was done.
+- A whole override replaces `excluded`, so it brings back a date that someone deleted meanwhile. A path
+  into an excluded override is accepted and changes nothing: the date stays excluded.
 - `recurrenceOverrides/<time>/<property>` changes one property of an override that exists. A property
   that is a path itself is escaped, such as `participants~1<key>`. Null takes the property out, so an
   override that has to hold a null, such as for a person who is off for one date, is sent whole.
@@ -130,6 +133,7 @@ these builders. Changing the start of a series leaves `recurrenceOverrides` keye
 - An invitation lands in the invited person's default calendar with `isOrigin` false and
   `needs-action`. The case of the address does not matter.
 - An answer reaches the organizer. The organizer's `updated` does not change, so use `/changes`.
+- An update that changes nothing sends nothing, so repeating one does not tell the guests twice.
 - Moving an event keeps the answers. Call `askAgain` when the time changes.
 - Removing a person or destroying the event leaves their copy with `status: cancelled` until they
   delete it. When an invited person destroys their copy, the organizer sees `declined`.
@@ -148,6 +152,8 @@ dropped without an error, so `reminders` gives each alert a new one.
 
 - An expanded `CalendarEvent/query` gives ids of its own per occurrence, with `baseEventId` and
   `recurrenceId`.
+- `ifInState` works for `CalendarEvent/set`: another state is the method error `stateMismatch`. The state
+  is the account's, so a change of any event moves it.
 - A `sinceState` the server does not know gives no `cannotCalculateChanges`: everything comes back as
   created.
 - An account allows expanded queries over at most `P52W1D`, the same span for availability, and 20
