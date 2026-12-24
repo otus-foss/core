@@ -25,6 +25,7 @@ import com.otusfoss.core.dateformat.formatNamedDay
 import com.otusfoss.core.dateformat.formatRelative
 import com.otusfoss.core.dateformat.shortWeekday
 import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.animateScrollToItem
@@ -57,7 +58,7 @@ public fun DateRangePicker(
     onChange: (String?, String?) -> Unit,
 ) {
     val calendar = rememberRangeCalendar(start, today, days, latest)
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize().sheetInset()) {
         val controlsHeight = maxHeight * CalendarTokens.CONTROLS_HEIGHT_FRACTION
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(SheetTokens.gap)) {
             Column(

@@ -82,6 +82,8 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 | `QuickPerson`, `QuickViewTokens.personStart`, `personEnd`, `personGap`, `personNameSize`, `personAddressSize` | `designsystem` | 2026-11-07 | `2b8a290b` | A quick view module for one person, such as who sent the open message; the Read view's expanded stop shows the message details instead. |
 | `DetailsTable` | `designsystem` | 2026-11-07 | `2b8a290b` | Detail rows on a raised card; the Read view draws `DetailRows` straight on its panel at both stops. |
 | `ContactCardPatch`, `CardPatchProperty`, `CardPatchMap`, `CardPatchSet` | `jmap-contacts` | 2026-11-06 | `2b8a290b` | Built a ContactCard PatchObject from typed handles; `cardPatch(before, after)` replaces them. |
+| `FilterTokens.chevronSize` | `designsystem` | 2026-12-24 | `7f58c9ad` | The chevron of a filter row; every row that opens something has the same one. |
+| `FilterTokens.folderRowHeight` | `designsystem` | 2026-12-24 | `1553a20a` on `v1-launch` | The height of a row in a folder filter; `FilterFolderRow` is as tall as every other pick row. |
 | `OptionsItem.Divider` | `designsystem` | 2026-12-24 | `fb433303` on `v1-launch` | Drew a line between groups of options; `OptionsItem.Space` sets them apart with room alone. |
 | `MoveTokens`, `IconPill(size)` | `designsystem` | 2026-12-24 | `89744720` on `v1-launch` | The sizes of the 40 dp pills in the Move to sheet, and a size for the round pill beside them; both are as tall as every other pill now. |
 | `SummaryCard` | `designsystem` | 2026-12-24 | `89744720` on `v1-launch` | Showed what a sheet acts on, on a raised card; `SummaryRow` shows it flat, with the sheet's inset built in. |

@@ -1,0 +1,1 @@
+- Design system: a sheet has an outline in a theme whose surfaces look like its page, such as Black.

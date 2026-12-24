@@ -27,7 +27,7 @@ import kotlin.time.TimeSource
 
 /**
  * A [SheetFrame] that picks from a list: [search], such as a `PickerSearch`, stays above the
- * [content], which may end with a [SheetFootnote]. [done] finishes the sheet,
+ * [content], whose rows run from side to side and may end with a [SheetFootnote]. [done] finishes the sheet,
  * such as by applying the caller's draft. With [onClear], Clear sits opposite Done, and a second
  * Clear tap within the double-tap timeout also runs [done]. The sheet scrolls the content and is
  * as tall as it; content that [scrolls] itself, such as a lazy list, gets the sheet's whole height.
@@ -49,18 +49,12 @@ public fun ListSheet(
         leadingAction = onClear?.let { clear -> { finish -> ClearAction(clear, finish) } },
     ) {
         Column(
-            Modifier
-                .weight(1f, fill = scrolls)
-                .padding(bottom = SheetTokens.inset),
+            Modifier.weight(1f, fill = scrolls),
             verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
         ) {
             if (search != null) Box(Modifier.sheetControlInset()) { search() }
             Column(
-                Modifier
-                    .weight(1f, fill = scrolls)
-                    .sheetInset()
-                    .listScroll(scrolls)
-                    .selectableGroup(),
+                Modifier.weight(1f, fill = scrolls).listScroll(scrolls).selectableGroup(),
                 content = content,
             )
         }
@@ -72,7 +66,7 @@ public fun ListSheet(
 public fun SheetFootnote(text: String) {
     Text(
         text,
-        Modifier.padding(vertical = SheetTokens.gap),
+        Modifier.sheetInset().padding(vertical = SheetTokens.gap),
         color = OtusColors.text2,
         fontSize = SheetTokens.detailSize,
     )
@@ -80,7 +74,8 @@ public fun SheetFootnote(text: String) {
 
 @Composable
 private fun Modifier.listScroll(scrollsItself: Boolean): Modifier =
-    if (scrollsItself) this else verticalScroll(rememberScrollState())
+    // The room below the last row scrolls with the list, so rows never stop short of the sheet's end.
+    (if (scrollsItself) this else verticalScroll(rememberScrollState())).padding(bottom = SheetTokens.inset)
 
 /** Clear, which clears on every tap; a quick second tap also runs [onApply]. */
 @Composable
@@ -88,7 +83,7 @@ private fun ClearAction(
     onClear: () -> Unit,
     onApply: () -> Unit,
 ) {
-    SheetHeaderAction("Clear", rememberRepeatedClear(onClear, onApply))
+    SheetHeaderAction("Clear", rememberRepeatedClear(onClear, onApply), color = OtusColors.text2, strong = false)
 }
 
 @Composable
