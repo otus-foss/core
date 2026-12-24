@@ -219,7 +219,8 @@ parameter only when a caller needs it.
   `OptionsItem.Action` whether the entry opens a page.
 - **Popups.** Menus, dropdowns, tooltips, and the quick action bar place themselves through
   `PopupPlacement.kt`, which keeps them inside the window.
-- **Holding.** `HoldMenu` opens an element's actions where the finger is when it is held.
+- **Holding.** `HoldMenu` opens an element's actions where the finger is when it is held. Pass the key of what the
+  element shows as `item`: when a sync puts another one in its place, the menu closes. `HeldRow` takes it too.
 - **Previews.** `PreviewOverlay` shows a held row's item over its list, with its actions in a menu.
   A tap on its card opens the item, so nothing inside the card takes taps of its own.
 - **Held rows.** `HeldRow` lifts a flat row off its dimmed page while it is held, with its actions in a
