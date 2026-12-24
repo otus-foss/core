@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.shared.dates.elements
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -10,13 +11,13 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -26,6 +27,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
@@ -34,8 +37,8 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * Plain calendar cell with a rectangular range band and softly squared endpoints. One that is not
- * [enabled] is dimmed and ignores taps.
+ * Plain calendar cell with a rectangular range band and softly squared endpoints in the accent. A
+ * [quiet] one is outside the shown month. One that is not [enabled] is dimmed and ignores taps.
  */
 @Composable
 internal fun CalendarDay(
@@ -45,6 +48,7 @@ internal fun CalendarDay(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    quiet: Boolean = false,
     onDoubleClick: (() -> Unit)? = null,
     monthLabel: String? = null,
 ) {
@@ -74,7 +78,7 @@ internal fun CalendarDay(
             .padding(vertical = CalendarTokens.rangeInset)
             .background(
                 when {
-                    selection.endpoint -> lerp(OtusColors.selectedFill, OtusColors.text1, CalendarTokens.ENDPOINT_STEP)
+                    selection.endpoint -> OtusColors.accentDark
                     selection.inRange -> OtusColors.selectedFill
                     else -> Color.Transparent
                 },
@@ -84,17 +88,36 @@ internal fun CalendarDay(
         contentAlignment = Alignment.Center,
     ) {
         val style = panelTextStyle()
-        Text(label, color = if (enabled) Color.Unspecified else OtusColors.text3, style = style, maxLines = 1)
+        val color = if (selection.endpoint) OtusColors.onAccent else dayColor(enabled, quiet && !selection.inRange)
+        Text(label, color = color, style = style, maxLines = 1)
         if (monthLabel != null) {
-            CalendarMonthLabel(monthLabel, selection.inRange, style)
+            CalendarMonthLabel(monthLabel, if (selection.inRange) color else OtusColors.text2, style)
         }
     }
+}
+
+/** Eases as the shown month changes, so its days come forward as the others step back. */
+@Composable
+private fun dayColor(
+    enabled: Boolean,
+    quiet: Boolean,
+): Color {
+    val color by animateColorAsState(
+        when {
+            !enabled -> OtusColors.text3
+            quiet -> OtusColors.text2
+            else -> OtusColors.text1
+        },
+        motionTween(MotionSpeed.Fast),
+        label = "Calendar day",
+    )
+    return color
 }
 
 @Composable
 private fun CalendarMonthLabel(
     label: String,
-    selected: Boolean,
+    color: Color,
     style: TextStyle,
 ) {
     val height = with(LocalDensity.current) { CalendarTokens.monthLabelLineHeight.toDp() }
@@ -103,7 +126,7 @@ private fun CalendarMonthLabel(
         label,
         modifier = Modifier.offset(y = -offset).height(height),
         style = style.copy(fontSize = CalendarTokens.monthLabelSize, lineHeight = CalendarTokens.monthLabelLineHeight),
-        color = if (selected) OtusColors.text1 else OtusColors.text2,
+        color = color,
         maxLines = 1,
     )
 }
