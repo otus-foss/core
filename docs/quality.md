@@ -35,7 +35,7 @@ the final batch, and repeat it only when later changes or failures require anoth
 | Command | Scope |
 | --- | --- |
 | `formatAll` | Spotless/ktlint Kotlin and Gradle formatting, project text whitespace, Ruff fixes/formatting |
-| `qualityCheck` | Spotless, detekt, architecture checks, the repository's tool tests, Ruff lint/format |
+| `qualityCheck` | Spotless, detekt, architecture checks, the repository's tool tests, Ruff lint/format; in the apps also `otherSoftwareCheck` |
 | `checkAll` | In Core, `qualityCheck` plus the `check` task of every library module; in the apps, see their guides |
 
 Project text formatting covers Markdown, YAML, JSON, XML/plist, and TOML with trailing-whitespace
@@ -74,6 +74,9 @@ jobs, and tasks such as Mail's `pushBridgeTest`. Every module's `check` depends 
 `tools` on `PYTHONPATH`; a repository without such tests, such as Calendar, has no
 `architectureTest`.
 
+An app's root project also has `otherSoftwareCheck` and `updateOtherSoftware`, for the licenses an app shows; see
+[other software](shared-features.md#other-software).
+
 Use `--profile` to write task timings to `build/reports/profile/` and `--info` to explain cache
 misses. For actual test timings, add `--rerun` to a specific test task, such as
 `./gradlew :designsystem:testAndroidHostTest --rerun --profile`. This reruns that test task without
@@ -100,6 +103,7 @@ in one place. Their tests live in `tools/tests` here.
 | `brand_drawables.py` | Core's brand drawables |
 | `nightly_version.py`, `nightly_notes.py` | an app's nightly number and release notes; see [hosting](hosting.md) |
 | `app_changelog.py` | the changelog an app carries; see [the changelog page](shared-features.md#changelog) |
+| `other_software.py` | the software and licenses an app lists; see [other software](shared-features.md#other-software) |
 
 One copy of `config/detekt.yml` serves all three repositories. `LongParameterList` allows eight
 parameters but skips the ones with a default value. Compose functions grow through optional

@@ -244,6 +244,8 @@ parameter only when a caller needs it.
   long list. `SectionCaption` names a section of cards or settings.
 - **Very long pages.** `ListSubpage` is a `Subpage` whose rows are a lazy list, such as a changelog's. It shows
   `LoadingRows` until it gets them.
+- **Long texts.** `DocumentTitle`, `DocumentHeading`, and `DocumentParagraph` set a text to read on a page, such as a
+  license. Each is an item of its own in a lazy list.
 - **Loading and empty lists.** `LoadingRows` holds the place of rows that are on their way. `EmptyState` says
   why a list has none, with at most one button.
 - **People as bubbles.** `AvatarBubbles` packs faces around the first and largest one, each as large as its

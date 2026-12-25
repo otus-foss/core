@@ -23,3 +23,6 @@ extensions.configure<KotlinMultiplatformExtension> {
         }
     }
 }
+
+// Kotlin/Native links the framework from these klibs.
+reportContainedArtifacts("iosArm64CompileKlibraries")

@@ -128,7 +128,7 @@ with the RFC 8621 mail capability and `Mailbox/get`; the library assumes no serv
 `avatar-ui` owns how avatars look on the design system and the own-avatar editor. It takes each
 account as an `OwnAccount` value, so it does not depend on `accounts`.
 
-`settings` owns the settings list and its search, the Appearance and Changelog screens, date-format
+`settings` owns the settings list and its search, the Appearance, Changelog, and License screens, date-format
 state and examples, and the Contributors page, whose people it reads from GitHub and whose pictures come through
 `avatar`'s public loader. The app builds a `settingsIndex` of its pages and settings, each page with a callback
 that opens it on a found setting, and supplies the `StoredChoice` of each choice and navigation.
