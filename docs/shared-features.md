@@ -5,8 +5,8 @@ is unchanged. Both target Android and iOS; screens compose the common design sys
 
 ## Settings
 
-`com.otusfoss.core:settings` owns `SettingsScreen`, `AppearanceSettingsScreen`, `DateFormatSettingsState`,
-date-format examples, and the settings index. The app builds the index with `settingsIndex`:
+`com.otusfoss.core:settings` owns `SettingsScreen`, `AppearanceSettingsScreen`, `LicenseScreen`,
+`DateFormatSettingsState`, date-format examples, and the settings index. The app builds the index with `settingsIndex`:
 top-level pages with summaries and icons, and inside each page its sections, settings, current
 values, options, and subpages. The app decides which pages exist and where they lead. The home
 lists the top-level pages. A search finds any page, setting, option, or keyword and groups the
@@ -40,6 +40,49 @@ finds the setting.
 A row whose description changes while it is on screen, such as one that tells how far a download is,
 needs nothing for it: the new words fade in as the row grows or shrinks to them, and a number that
 counts changes in place.
+
+### License
+
+`LicenseScreen(read, sourceUrl, onOtherSoftware, onBack)` shows the license of Otus in full, then the additional
+permission for app stores, under a row that opens the app's source code in the browser and a row that opens the
+software of others. An app passes `otusLicense` as `read`. The text is `LICENSE` and `LICENSE-EXCEPTION.md` from the
+top of this repository. The build copies both into the module's resources, so there is no second copy to keep. The
+apps have the same two files, and `otherSoftwareCheck` fails when one differs from Core's.
+
+`licenseBlocks` turns the plain text of a license into titles, headings, paragraphs, and points, because its file breaks
+lines at a fixed width that no phone has. It drops rules, boxes, `#` marks, and link addresses, and it keeps every word.
+`LicenseWordsTest` checks that for each license in this repository.
+
+### Other software
+
+`OtherSoftwareScreen(read, onOpen, onBack)` lists the software and data of others inside an app, each with the name of
+its license. `SoftwareLicenseScreen(name, read, onBack)` shows one's copyright line and the full license. `read`
+returns what `readSoftware` makes of `files/other_software.json`, a file in the app's resources. Android and iOS have
+a list each, in `androidMain` and `iosMain`, because each contains libraries the other does not.
+
+`tools/other_software.py` writes the lists from three sources:
+
+- What Gradle resolves for the app's Android release and its iOS framework. Test libraries and build tools are not
+  part of either.
+- `config/software.toml` in Core, for what both apps contain, and in the app, for what only it contains. An entry names
+  a project, its license, its copyright line, and the artifacts it covers. Fonts, data, and code inside another library
+  have entries too, because Gradle knows nothing of them.
+- The license texts, most of them in `LICENSES/`.
+
+After a change to the dependencies or the entries, run this in each app and commit the lists:
+
+```sh
+./gradlew updateOtherSoftware
+```
+
+`qualityCheck` runs `otherSoftwareCheck`, which fails when an artifact has no entry, when the license in an artifact's
+POM is not the one its entry names, or when a list is out of date. It cannot see code copied into a library or into
+Otus, so look for that by hand when you add or update one. An artifact whose license is not clear goes under
+`[[unclear]]` with the reason, and the page leaves it out until someone finds out.
+
+`LICENSES/Unicode-3.0-ICU.txt` leaves out the comment signs of its original, and
+`LICENSES/BSD-3-Clause-IJG-libjpeg-turbo.txt` puts together the parts of libjpeg-turbo's `LICENSE.md` and `README.ijg`
+that apply.
 
 ### Stored choices
 

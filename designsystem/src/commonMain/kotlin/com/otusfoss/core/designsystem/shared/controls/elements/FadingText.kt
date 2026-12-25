@@ -49,8 +49,7 @@ internal fun FadingText(
 
 /**
  * [text] that fades out at its end while it does not fit into [maxLines], and always shows its
- * start. The text itself decides which way it reads, so a Hebrew subject in an English app fades on
- * the left, and a code reads left to right in any language. The layout decides the side it stands on.
+ * start. It reads in its [ownDirection], so a Hebrew subject in an English app fades on the left.
  */
 @Composable
 internal fun FadingText(
@@ -61,11 +60,10 @@ internal fun FadingText(
     onTextLayout: (TextLayoutResult) -> Unit = {},
 ) {
     var layout by remember { mutableStateOf<TextLayoutResult?>(null, referentialEqualityPolicy()) }
-    val start = if (LocalLayoutDirection.current == LayoutDirection.Ltr) TextAlign.Left else TextAlign.Right
     Text(
         text,
         modifier.fadeHidden { layout },
-        style = style.copy(textAlign = start, textDirection = TextDirection.ContentOrLtr),
+        style = style.ownDirection(),
         maxLines = maxLines,
         softWrap = maxLines > 1,
         overflow = TextOverflow.Visible,
@@ -74,6 +72,16 @@ internal fun FadingText(
             onTextLayout(it)
         },
     )
+}
+
+/**
+ * This style for a text that itself decides which way it reads, so an English date or a code reads
+ * left to right in any language. The layout decides the side it stands on.
+ */
+@Composable
+internal fun TextStyle.ownDirection(): TextStyle {
+    val start = if (LocalLayoutDirection.current == LayoutDirection.Ltr) TextAlign.Left else TextAlign.Right
+    return copy(textAlign = start, textDirection = TextDirection.ContentOrLtr)
 }
 
 /** Whether a line of this layout ends inside a word. */

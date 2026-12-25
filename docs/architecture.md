@@ -128,8 +128,8 @@ with the RFC 8621 mail capability and `Mailbox/get`; the library assumes no serv
 `avatar-ui` owns how avatars look on the design system and the own-avatar editor. It takes each
 account as an `OwnAccount` value, so it does not depend on `accounts`.
 
-`settings` owns the settings list and its search, Appearance screen, date-format state, and
-examples. The app builds a `settingsIndex` of its pages and settings, each page with a callback
+`settings` owns the settings list and its search, the Appearance and License screens, date-format
+state, and examples. The app builds a `settingsIndex` of its pages and settings, each page with a callback
 that opens it on a found setting, and supplies the `StoredChoice` of each choice and navigation.
 A page's rows can be declared once as `SettingsSectionSpec` values that both its screen
 (`SettingSections`) and the index (`sections`) read.
