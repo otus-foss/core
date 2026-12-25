@@ -25,6 +25,9 @@ internal object SettingTokens {
     val sectionGap: Dp = 12.dp
     val sectionTitleGap: Dp = 8.dp
 
+    /** Above the first row of a group that only this room sets apart from the rows before it. */
+    val groupGap: Dp = 20.dp
+
     /** The space between a section title and its info button. */
     val sectionLeadingGap: Dp = 12.dp
     val rowHeight: Dp = 60.dp

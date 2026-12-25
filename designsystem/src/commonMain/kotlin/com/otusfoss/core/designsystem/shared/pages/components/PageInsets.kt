@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -55,3 +57,18 @@ public fun Modifier.acrossPageInset(): Modifier {
         layout(placeable.width - sides, placeable.height) { placeable.place(-left, 0) }
     }
 }
+
+/**
+ * Scrolls a part of a page that does not scroll itself, a [Subpage] with `scrolls` false, such as one that
+ * swaps its content for another. It moves under the control panel and reaches the bottom edge, as a page
+ * that scrolls does. Content shorter than the page gets the page's height as its least one.
+ */
+@Composable
+public fun Modifier.scrollAsPage(): Modifier =
+    layout { measurable, constraints ->
+        val top = PageTokens.rowGap.roundToPx()
+        val ends = top + PageTokens.contentInset.roundToPx()
+        val placeable = measurable.measure(constraints.offset(vertical = ends))
+        layout(placeable.width, placeable.height - ends) { placeable.place(0, -top) }
+    }.verticalScroll(rememberScrollState())
+        .padding(top = PageTokens.rowGap, bottom = PageTokens.contentInset)

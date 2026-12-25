@@ -21,6 +21,9 @@ public object AvatarTokens {
     /** The width a featured face and its name take, so names line up under their faces. */
     public val featuredWidth: Dp = 80.dp
 
+    /** The face at the top of a person's sheet. */
+    public val sheetSize: Dp = 88.dp
+
     /** A person in a row of a dropdown or picker, such as an address to send from. */
     public val menuSize: Dp = 32.dp
 

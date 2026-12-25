@@ -43,8 +43,10 @@ Leave it unset to save macOS minutes.
 - `issue link` warns when a pull request closes no issue, and `issue report` lists each Monday the
   open issues that merged pull requests name, in an issue called "Open issues with merged work".
 - `nightly`, in the apps, signs and publishes an APK of `main` each night that the app or Core changes. Both
-  take the build's number and notes from Core's `tools/nightly_version.py` and `tools/nightly_notes.py`, and both
-  sign with one key, which only the step named "Sign the APK" may read; the architecture check enforces that.
+  take the build's number and notes from Core's `tools/nightly_version.py` and `tools/nightly_notes.py`, and
+  write the changelog the app carries with `tools/app_changelog.py` before Gradle runs; see
+  [the changelog page](shared-features.md#changelog). Both sign with one key, which only the step named
+  "Sign the APK" may read; the architecture check enforces that.
   The number skips a model an app publishes in the same repository, such as `date-model-1`.
 - `land` merges a pull request once a maintainer adds `ready to land`, together with its partners
   in the other repositories; see [landing](landing.md). It runs on label changes and pushes, and

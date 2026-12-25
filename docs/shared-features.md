@@ -5,8 +5,9 @@ is unchanged. Both target Android and iOS; screens compose the common design sys
 
 ## Settings
 
-`com.otusfoss.core:settings` owns `SettingsScreen`, `AppearanceSettingsScreen`, `LicenseScreen`,
-`DateFormatSettingsState`, date-format examples, and the settings index. The app builds the index with `settingsIndex`:
+`com.otusfoss.core:settings` owns `SettingsScreen`, `AppearanceSettingsScreen`, `ChangelogScreen`,
+`LicenseScreen`, `DateFormatSettingsState`, date-format examples, and the settings index. The app
+builds the index with `settingsIndex`:
 top-level pages with summaries and icons, and inside each page its sections, settings, current
 values, options, and subpages. The app decides which pages exist and where they lead. The home
 lists the top-level pages. A search finds any page, setting, option, or keyword and groups the
@@ -40,6 +41,43 @@ finds the setting.
 A row whose description changes while it is on screen, such as one that tells how far a download is,
 needs nothing for it: the new words fade in as the row grows or shrinks to them, and a number that
 counts changes in place.
+
+A top-level page with `startsGroup = true` stands apart from the pages before it on the settings home, by a gap only. An
+app that lists its rows itself, as Calendar does, gives the row `Modifier.settingGroupGap()`.
+
+### Changelog
+
+`ChangelogScreen(read, onBack)` lists everything that changed in an app, newest day first. Each day is a heading in the
+user's date format, and each area of the app is a caption over its lines. The page needs no network: `read` returns
+`changelog.txt`, a file in the app's resources with a date and a commit title on each line:
+
+```text
+2026-12-24 feat(schedule): show events as lines and open the month on their names
+```
+
+`changelogDays` reads the file, off the main thread. `changeGroups` turns commit titles into areas and lines, for this
+page and for Mail's Update sheet.
+
+`tools/app_changelog.py` writes the file from the `feat`, `fix`, and `perf` commits of the app and Core, up to the
+commits that are checked out. Run it from the app's root, beside a Core checkout with its full history:
+
+```sh
+GH_TOKEN=$(gh auth token) python3 ../core/tools/app_changelog.py
+```
+
+It asks GitHub for the merged pull requests of the three repositories, about ten requests, to learn which branch each
+change came from. `GH_TOKEN` is optional, because the repositories are public. These rules decide which of Core's
+changes an app lists. Work on the repositories themselves, such as `fix(ci)`, is in no list (`INTERNAL_SCOPES`):
+
+- A change that landed in Core and the app from branches with the same name keeps only the app's line. An app pull
+  request that is no `feat`, `fix`, or `perf`, such as `docs`, does not count as a partner.
+- A change that landed in Core and only the other app stays out.
+- A change without a partner stays out when every source file it touches sits in the design system's folder for the
+  other app, or when its scope names a part only the other app shows, such as `month` for Calendar (`APP_SCOPES`).
+- Exact doubles appear once, and the pull request's number is dropped.
+
+The file is committed, so a local build has it and Gradle never needs the tool. Nightly builds write it again before
+Gradle runs. The tool stops in a shallow clone, whose history would be cut short.
 
 ### License
 
@@ -146,6 +184,17 @@ from its `phoneScreen` and `phonePanel` slots (see the
 themes as cards, the accent presets with a custom color sheet, and the three accent shades. A
 choice applies at once and is written to the theme's `StoredChoice` first. Pass
 `ThemeSettingsState.palette` to `OtusTheme`.
+
+### Contributors
+
+`ContributorsScreen` shows everyone who contributed to Otus as faces around the one with the most
+contributions, and a tap opens a sheet with the way to their GitHub profile. Its row and page share
+`CONTRIBUTORS_TITLE`. The app builds one `ContributorsState` per process over a `ContributorSource`:
+`GitHubContributors` asks GitHub, without a token, for the contributors of `mail`, `calendar`, `core`, and
+`relay-server`, and adds up what each person did. It leaves out bots, names GitHub would not allow, and
+pictures from any host but `avatars.githubusercontent.com`. Nothing is asked before the page opens, and what
+arrived stays in memory, so opening the page again asks nothing. An app that lists the hosts it contacts lists
+these two.
 
 ## Accounts
 

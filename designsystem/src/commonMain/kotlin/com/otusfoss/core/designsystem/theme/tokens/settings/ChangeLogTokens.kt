@@ -3,7 +3,7 @@ package com.otusfoss.core.designsystem.theme.tokens.settings
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** The sheets that say what changed: the room between lines, and a build's date in the history. */
+/** The lists that say what changed: the room between lines, and a build's or a day's date over its changes. */
 internal object ChangeLogTokens {
     val lineGap = 6.dp
     val releaseTitleSize = 18.sp

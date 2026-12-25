@@ -140,8 +140,8 @@ hostname, and absence of URL credentials. Relative paths and public CDN redirect
 Image loads refuse credential-bearing URLs, SVG/HTML responses, oversized bodies, and non-HTTPS
 URLs. Website discovery reads at most 64 KiB of HTML; it never executes scripts or displays HTML.
 The entire load, including redirects, times out after five seconds. Domain icons represent a website or organization;
-they are not proof that a sender is authentic. The image cache supports offline display; it does not
-synchronize contacts offline.
+they are not proof that a sender is authentic. An animated GIF shows its first picture. The image cache
+supports offline display; it does not synchronize contacts offline.
 
 A public hostname is an ASCII DNS name of at least two labels whose last label is alphabetic or an
 `xn--` IDN label. The same check covers the sender's domain and every request of the public

@@ -1,5 +1,6 @@
 // Shared settings pages: the settings list, Appearance & behavior with the date-format choice, the
-// theme page, and the licenses of Otus and of the software in it.
+// theme page, the changelog, the contributors, which it reads from GitHub, and the licenses of Otus
+// and of the software in it.
 plugins {
     id("otus.kmp-compose-library")
     id("otus.screenshots")
@@ -16,6 +17,7 @@ val licenseFiles =
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            api(projects.avatar)
             api(projects.designsystem)
             api(projects.dateformat)
             api(projects.storage)
@@ -25,6 +27,8 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
         getByName("androidHostTest").dependencies {
             implementation(libs.robolectric)

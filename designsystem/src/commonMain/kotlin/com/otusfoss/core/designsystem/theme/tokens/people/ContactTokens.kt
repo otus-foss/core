@@ -28,8 +28,7 @@ internal object ContactTokens {
     val penOverhangEnd: Dp = 6.dp + penRing
     val penOverhangBottom: Dp = 2.dp + penRing
 
-    /** A person's sheet: the avatar over the name, the gaps under each, and the room below the address. */
-    val sheetAvatarSize: Dp = 88.dp
+    /** A person's sheet: the gaps under the avatar and the name, and the room below the address. */
     val sheetAvatarGap: Dp = 12.dp
     val sheetNameGap: Dp = 4.dp
     val sheetPersonBottom: Dp = Spacing.xl
