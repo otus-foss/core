@@ -23,6 +23,7 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
+import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.ContactTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -41,8 +42,23 @@ public fun PersonHeading(
     actions: List<UiAction>,
     modifier: Modifier = Modifier,
 ) {
+    PersonHeading(name, address, actions, modifier) { ExpandingAvatar(avatar, AvatarTokens.sheetSize) }
+}
+
+/**
+ * The same heading around an [avatar] of the caller's own at [AvatarTokens.sheetSize], such as one whose
+ * picture is still on its way, with any [detail] under the [name].
+ */
+@Composable
+public fun PersonHeading(
+    name: String,
+    detail: String?,
+    actions: List<UiAction>,
+    modifier: Modifier = Modifier,
+    avatar: @Composable () -> Unit,
+) {
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        ExpandingAvatar(avatar, ContactTokens.sheetAvatarSize)
+        avatar()
         Spacer(Modifier.height(ContactTokens.sheetAvatarGap))
         Text(
             name,
@@ -54,7 +70,7 @@ public fun PersonHeading(
             lineHeight = TypeScale.nameLineHeight,
             style = panelTextStyle(),
         )
-        if (address != null) Address(address)
+        if (detail != null) Detail(detail)
         Spacer(Modifier.height(ContactTokens.sheetPersonBottom))
         Row(
             Modifier
@@ -78,9 +94,9 @@ public fun PersonHeading(
 }
 
 @Composable
-private fun Address(address: String) {
+private fun Detail(detail: String) {
     Text(
-        address,
+        detail,
         Modifier.padding(top = ContactTokens.sheetNameGap).padding(horizontal = SheetTokens.inset),
         color = OtusColors.text2,
         fontSize = SheetTokens.detailSize,

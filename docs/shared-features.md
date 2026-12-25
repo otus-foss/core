@@ -141,6 +141,17 @@ themes as cards, the accent presets with a custom color sheet, and the three acc
 choice applies at once and is written to the theme's `StoredChoice` first. Pass
 `ThemeSettingsState.palette` to `OtusTheme`.
 
+### Contributors
+
+`ContributorsScreen` shows everyone who contributed to Otus as faces around the one with the most
+contributions, and a tap opens a sheet with the way to their GitHub profile. Its row and page share
+`CONTRIBUTORS_TITLE`. The app builds one `ContributorsState` per process over a `ContributorSource`:
+`GitHubContributors` asks GitHub, without a token, for the contributors of `mail`, `calendar`, `core`, and
+`relay-server`, and adds up what each person did. It leaves out bots, names GitHub would not allow, and
+pictures from any host but `avatars.githubusercontent.com`. Nothing is asked before the page opens, and what
+arrived stays in memory, so opening the page again asks nothing. An app that lists the hosts it contacts lists
+these two.
+
 ## Accounts
 
 `com.otusfoss.core:accounts` owns account models/contracts, JMAP server-address parsing,
