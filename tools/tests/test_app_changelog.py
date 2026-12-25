@@ -77,12 +77,18 @@ class ChangelogTests(unittest.TestCase):
 
     def test_leaves_out_an_unpaired_change_to_the_other_apps_folder(self):
         test = "designsystem/src/androidHostTest/kotlin/shared/RowTest.kt"
-        only = change("fix(month): draw less", 1, CALENDAR, test, "docs/designsystem.md")
-        partly = change("fix(month): draw rows", 2, CALENDAR, SHARED)
-        without_sources = change("fix(tools): find the hook", 3, "tools/hook.py")
-        kept = ["2026-12-24 fix(month): draw rows", "2026-12-24 fix(tools): find the hook"]
+        only = change("fix(rows): draw less", 1, CALENDAR, test, "docs/designsystem.md")
+        partly = change("fix(rows): draw rows", 2, CALENDAR, SHARED)
+        without_sources = change("fix(rows): find the font", 3, "designsystem/build.gradle.kts")
+        kept = ["2026-12-24 fix(rows): draw rows", "2026-12-24 fix(rows): find the font"]
         self.assertEqual(kept, lines([], [only, partly, without_sources]))
         self.assertEqual(3, len(lines([], [only, partly, without_sources], app="calendar")))
+
+    def test_leaves_out_cores_change_with_a_scope_only_the_other_app_shows(self):
+        month = change("feat(month): turn the name sideways", 1, SHARED)
+        reading = change("fix(read): round the images banner", 2, SHARED)
+        self.assertEqual(["2026-12-24 " + reading.title], lines([], [month, reading]))
+        self.assertEqual(["2026-12-24 " + month.title], lines([], [month, reading], app="calendar"))
 
     def test_drops_exact_doubles(self):
         title = "feat: add motion tokens"
@@ -148,6 +154,7 @@ class CheckoutTests(unittest.TestCase):
     def test_reads_the_user_facing_commits_with_their_files(self):
         self.commit("feat(inbox): add filters (#12)", "a.kt")
         self.commit("docs(inbox): describe filters (#13)", "b.md")
+        self.commit("fix(ci): find the partner (#14)", "b.yml")
         self.commit("fix: close the sheet", "c.kt")
         found = app_changelog.user_facing_changes(self.repo)
         self.assertEqual(
