@@ -39,6 +39,8 @@ class DateNamesTest {
         assertEquals("Thursday, 8 October 2026", dayFirst.formatLongDay(date, withYear = true))
         assertEquals("Thursday, October 8", monthFirst.formatLongDay(date))
         assertEquals("Thursday, October 8, 2026", monthFirst.formatLongDay(date, withYear = true))
+        assertEquals("8 October 2026", dayFirst.formatLongDay(date, withYear = true, withWeekday = false))
+        assertEquals("October 8, 2026", monthFirst.formatLongDay(date, withYear = true, withWeekday = false))
     }
 
     @Test

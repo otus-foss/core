@@ -6,10 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.shared.pages.components.PageScaffold
 import com.otusfoss.core.designsystem.shared.pages.elements.EmptyNote
 import com.otusfoss.core.designsystem.shared.panels.components.PageSearch
 import com.otusfoss.core.designsystem.shared.settings.components.SettingPageRow
+import com.otusfoss.core.designsystem.shared.settings.components.settingGroupGap
 import com.otusfoss.core.settings.presentation.SettingsItem
 import com.otusfoss.core.settings.presentation.components.SettingsResultRow
 import com.otusfoss.core.settings.presentation.search
@@ -32,14 +34,18 @@ public fun SettingsScreen(
     ) {
         if (query.isBlank()) {
             Column {
-                index
-                    .filter { it.isPage && it.page == null }
-                    .forEach { SettingPageRow(it.title, it::onOpen, description = it.detail, icon = it.icon) }
+                index.filter { it.isPage && it.page == null }.forEach { HomeRow(it) }
             }
         } else {
             SearchResults(index.search(query))
         }
     }
+}
+
+@Composable
+private fun HomeRow(page: SettingsItem) {
+    val apart = if (page.startsGroup) Modifier.settingGroupGap() else Modifier
+    SettingPageRow(page.title, page::onOpen, apart, page.detail, page.icon)
 }
 
 @Composable

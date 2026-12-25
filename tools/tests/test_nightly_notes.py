@@ -55,7 +55,7 @@ class FakeResponse(io.BytesIO):
 
 class NightlyNotesTests(unittest.TestCase):
     def test_keeps_features_fixes_and_performance_changes(self):
-        # Mail's ChangeGroupTest parses these same lines.
+        # Core's ChangeGroupTest parses these same lines.
         subjects = [
             "feat(inbox): add filters (#177)",
             "fix: close the sheet",

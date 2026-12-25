@@ -1,5 +1,5 @@
 // Shared settings pages: the settings list, Appearance & behavior with the date-format choice, the
-// theme page, and the contributors, which it reads from GitHub.
+// theme page, the changelog, and the contributors, which it reads from GitHub.
 plugins {
     id("otus.kmp-compose-library")
     id("otus.screenshots")
