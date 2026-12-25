@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -43,6 +44,9 @@ public fun SettingPageRow(
         }
     }
 }
+
+/** The room above a row that starts a group of its own, which no title or line sets apart. */
+public fun Modifier.settingGroupGap(): Modifier = padding(top = SettingTokens.groupGap)
 
 /** [color] with an outline, since it may be the page's own. */
 @Composable

@@ -82,20 +82,25 @@ def fetch_json(path: str, token: str | None = None, *, anonymous_fallback: bool 
         raise
 
 
-def partner_branch(pull: dict) -> str | None:
-    """Head branch name of a merged same-repo PR to the default branch, or None."""
+def merged_branch(pull: dict) -> str | None:
+    """Head branch name of a merged same-repo PR, or None."""
     if not pull.get("merged_at"):
         return None
     head = pull.get("head") or {}
-    base = pull.get("base") or {}
     head_repo = (head.get("repo") or {}).get("full_name")
-    base_repo = base.get("repo") or {}
+    base_repo = (pull.get("base") or {}).get("repo") or {}
     if not head_repo or head_repo != base_repo.get("full_name"):
         return None
-    default_branch = base_repo.get("default_branch")
+    return head.get("ref") or None
+
+
+def partner_branch(pull: dict) -> str | None:
+    """Head branch name of a merged same-repo PR to the default branch, or None."""
+    base = pull.get("base") or {}
+    default_branch = (base.get("repo") or {}).get("default_branch")
     if default_branch and base.get("ref") != default_branch:
         return None
-    return head.get("ref") or None
+    return merged_branch(pull)
 
 
 def branches_for_commits(

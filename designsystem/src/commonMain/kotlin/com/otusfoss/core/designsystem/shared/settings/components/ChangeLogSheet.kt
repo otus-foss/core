@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -13,9 +14,9 @@ import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
 import com.otusfoss.core.designsystem.shared.controls.elements.PlainButton
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
+import com.otusfoss.core.designsystem.shared.controls.elements.ownDirection
 import com.otusfoss.core.designsystem.shared.controls.elements.wideButtonSize
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
-import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetRowInset
 import com.otusfoss.core.designsystem.shared.rows.elements.RowCaption
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -42,8 +43,14 @@ public fun ChangeLogSheet(
 ) {
     val scroll = rememberScrollState()
     SheetFrame(title, onDismiss) {
-        Column(Modifier.weight(1f, fill = false).fadeEdges(scroll).verticalScroll(scroll)) {
-            if (release != null) ChangeLine(release, OtusColors.text2, Modifier.sheetInset())
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .fadeEdges(scroll)
+                .verticalScroll(scroll)
+                .sheetRowInset(),
+        ) {
+            if (release != null) ChangeLine(release, OtusColors.text2, Modifier.textInset())
             ChangeSections(sections)
         }
         Column(
@@ -68,14 +75,21 @@ public fun ChangeLogSheet(
 /** Each of [sections] as a caption over its changes, or a note when there are none. */
 @Composable
 internal fun ChangeSections(sections: List<ChangeLogSection>) {
-    if (sections.isEmpty()) ChangeLine("No changes listed", OtusColors.text2, Modifier.sheetInset())
-    sections.forEach { section ->
-        RowCaption(section.title, Modifier.sheetRowInset())
-        Column(Modifier.sheetInset(), verticalArrangement = Arrangement.spacedBy(ChangeLogTokens.lineGap)) {
+    if (sections.isEmpty()) ChangeLine("No changes listed", OtusColors.text2, Modifier.textInset())
+    sections.forEach { ChangeSection(it) }
+}
+
+@Composable
+internal fun ChangeSection(section: ChangeLogSection) {
+    Column {
+        RowCaption(section.title)
+        Column(Modifier.textInset(), verticalArrangement = Arrangement.spacedBy(ChangeLogTokens.lineGap)) {
             section.changes.forEach { ChangeLine(it, OtusColors.text1) }
         }
     }
 }
+
+private fun Modifier.textInset() = padding(horizontal = PageTokens.textInset)
 
 @Composable
 private fun ChangeLine(
@@ -89,5 +103,6 @@ private fun ChangeLine(
         color = color,
         fontSize = SettingTokens.descriptionSize,
         lineHeight = SettingTokens.descriptionLineHeight,
+        style = LocalTextStyle.current.ownDirection(),
     )
 }

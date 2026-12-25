@@ -1,5 +1,5 @@
-// Shared settings pages: the settings list, Appearance & behavior with the date-format choice, and
-// the theme page.
+// Shared settings pages: the settings list, Appearance & behavior with the date-format choice, the
+// theme page, and the changelog.
 plugins {
     id("otus.kmp-compose-library")
     id("otus.screenshots")
@@ -12,6 +12,7 @@ kotlin {
             api(projects.dateformat)
             api(projects.storage)
             implementation(libs.compose.resources)
+            implementation(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

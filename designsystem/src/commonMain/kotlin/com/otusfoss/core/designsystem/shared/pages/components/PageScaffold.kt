@@ -64,28 +64,28 @@ public fun PageScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val header = PageHeader(title, navigationLabel, onNavigation, chips, search)
-    PageLayout(header, footer, content = content)
+    PageLayout(header, footer) { PageBody(header, scrolls = true, content) }
 }
 
 /** The panel's parts: the title, the chevron's label and action, and the optional chips, action, and search. */
-private class PageHeader(
+internal class PageHeader(
     val title: String,
     val navigationLabel: String,
     val onNavigation: () -> Unit,
-    val chips: (@Composable ContextPanelScope.() -> Unit)?,
-    val search: PageSearch?,
+    val chips: (@Composable ContextPanelScope.() -> Unit)? = null,
+    val search: PageSearch? = null,
     val action: (@Composable () -> Unit)? = null,
 ) {
     /** The body starts a gutter under the visible chips. Without them, its first row brings most of that room. */
     val contentTop: Dp = if (chips != null) PageTokens.contentInset - Sizes.chipOverhang else PageTokens.rowGap
 }
 
+/** The panel [header] describes over the [body], which fills the room above the [footer]. */
 @Composable
-private fun PageLayout(
+internal fun PageLayout(
     header: PageHeader,
-    footer: (@Composable ColumnScope.() -> Unit)?,
-    scrolls: Boolean = true,
-    content: @Composable ColumnScope.() -> Unit,
+    footer: (@Composable ColumnScope.() -> Unit)? = null,
+    body: @Composable () -> Unit,
 ) {
     val search = header.search
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -107,21 +107,7 @@ private fun PageLayout(
                 PagePanel(header, searching, { if (it) searching = true else closeSearch() }, expansion)
             }
             Box(Modifier.weight(1f)) {
-                Column(
-                    Modifier.fillMaxSize().then(
-                        if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier,
-                    ),
-                ) {
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .then(if (scrolls) Modifier else Modifier.weight(1f))
-                            .pageSideInset()
-                            .padding(top = header.contentTop, bottom = PageTokens.contentInset),
-                        verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
-                        content = content,
-                    )
-                }
+                body()
                 if (search != null && search.query.isEmpty()) SearchDim(expansion, closeSearch)
             }
             if (footer != null) {
@@ -136,6 +122,30 @@ private fun PageLayout(
                 )
             }
         }
+    }
+}
+
+/** The [content] under the [header], which scrolls, or fills the page for a part that places itself. */
+@Composable
+internal fun PageBody(
+    header: PageHeader,
+    scrolls: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        Modifier.fillMaxSize().then(
+            if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier,
+        ),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .then(if (scrolls) Modifier else Modifier.weight(1f))
+                .pageSideInset()
+                .padding(top = header.contentTop, bottom = PageTokens.contentInset),
+            verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
+            content = content,
+        )
     }
 }
 
@@ -195,11 +205,24 @@ public fun Subpage(
     scrolls: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val header = subpageHeader(title, onBack, chips, search, action)
+    PageLayout(header, footer) { PageBody(header, scrolls, content) }
+}
+
+/** A child page's header. While it shows, the system back gesture runs [onBack] as its chevron does. */
+@Composable
+internal fun subpageHeader(
+    title: String,
+    onBack: () -> Unit,
+    chips: (@Composable ContextPanelScope.() -> Unit)? = null,
+    search: PageSearch? = null,
+    action: (@Composable () -> Unit)? = null,
+): PageHeader {
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
         onBackCompleted = onBack,
     )
-    PageLayout(PageHeader(title, "Back", onBack, chips, search, action), footer, scrolls, content)
+    return PageHeader(title, "Back", onBack, chips, search, action)
 }
 
 /** A titled group of rows on a page. */

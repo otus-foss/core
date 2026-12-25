@@ -99,6 +99,7 @@ in one place. Their tests live in `tools/tests` here.
 | `launch_colors.py` | writes an app's launch-window colors from the theme |
 | `brand_drawables.py` | Core's brand drawables |
 | `nightly_version.py`, `nightly_notes.py` | an app's nightly number and release notes; see [hosting](hosting.md) |
+| `app_changelog.py` | the changelog an app carries; see [the changelog page](shared-features.md#changelog) |
 
 One copy of `config/detekt.yml` serves all three repositories. `LongParameterList` allows eight
 parameters but skips the ones with a default value. Compose functions grow through optional
