@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.shared.rows.components
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,16 +12,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.feedback.elements.loadingShapes
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.ContactTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.LoadingRowTokens
@@ -34,14 +28,7 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.LoadingRowTokens
  */
 @Composable
 public fun LoadingRows(modifier: Modifier = Modifier) {
-    val shown = remember { Animatable(0f) }
-    val fade = motionTween<Float>()
-    LaunchedEffect(Unit) { shown.animateTo(1f, fade) }
-    Column(
-        modifier
-            .graphicsLayer { alpha = shown.value }
-            .clearAndSetSemantics { contentDescription = "Loading" },
-    ) {
+    Column(modifier.loadingShapes()) {
         LoadingRowTokens.rows.forEach { (title, detail) -> LoadingRow(title, detail) }
     }
 }

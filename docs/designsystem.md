@@ -200,8 +200,10 @@ parameter only when a caller needs it.
   that finishes the sheet at the end, such as Done, Save, or Add 2, in the accent. A sheet has no ✕. One
   whose answer is a pair of buttons, such as a warning, passes `done = null`. A sheet opened inside another's
   content becomes a page of it, with a back arrow at its start. A sheet about a person passes
-  `showsTitle = false` and starts with a `PersonHeading`, which names it larger than the header could. `ListSheet` adds a search slot and Clear for sheets that
-  list things, whose list may end with a `SheetFootnote`. `ChoiceSheet`
+  `showsTitle = false` and starts with a `PersonHeading`, which names it larger than the header could; a
+  picture that is still on its way goes into its avatar slot as an `ArrivingAvatar`. Without a title or
+  an action, a sheet has no header row, only the grab handle. `ListSheet` adds a
+  search slot and Clear for sheets that list things, whose list may end with a `SheetFootnote`. `ChoiceSheet`
   picks one option, at once or on Done with `saveOnDone`, and marks it with a check at the row's end.
   A `search` text gives it a search field, and an option that `opens` one more choice ends in a chevron.
   `OrderedChoiceSheet` picks several in an order, with a handle on each chosen row.
@@ -242,6 +244,12 @@ parameter only when a caller needs it.
   long list. `SectionCaption` names a section of cards or settings.
 - **Loading and empty lists.** `LoadingRows` holds the place of rows that are on their way. `EmptyState` says
   why a list has none, with at most one button.
+- **People as bubbles.** `AvatarBubbles` packs faces around the first and largest one, each as large as its
+  weight asks for on a logarithmic scale and never below a touch target. `LoadingBubbles` holds their place.
+  `bubbleSizes` tells how large each face will be, to ask for a picture in that size.
+- **Content that swaps on a page.** A page whose loading, error, and loaded content fade into each other is a
+  `Subpage` with `scrolls = false`, where each content scrolls by itself with `Modifier.scrollAsPage()`. The
+  one that leaves then holds still.
 - **Filters.** `FilterSection` puts chips under a small label, and `FilterGroup` one wide control, such as a
   `SegmentedToggle` or a `FilterCard` with lines to type into. `FilterRows` stacks the `FilterValueRow`s that
   open a page.

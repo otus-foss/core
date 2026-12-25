@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.shared.overlays.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -44,6 +45,7 @@ import org.jetbrains.compose.resources.DrawableResource
  * height moves to fit, and Back or its own close returns to this content. Such a page starts with a
  * back arrow, unless it has a [leadingAction]. Without [showsTitle], the
  * content names the sheet larger than the header could, as a person's sheet does below their avatar.
+ * With no title and no action, only the grab handle is above the content.
  */
 @Composable
 public fun SheetFrame(
@@ -57,20 +59,27 @@ public fun SheetFrame(
 ) {
     val isPage = LocalSheetPages.current != null
     SheetSurface(title, onDismiss, onDone = { done?.onClick?.invoke() }) { close, finish, closing ->
-        SheetHeader(
-            title.takeIf { showsTitle },
-            start = {
-                when {
-                    leadingAction != null -> leadingAction(finish)
-                    isPage -> SheetHeaderAction("Back", close, icon = Res.drawable.symbol_chevron_left)
-                }
-            },
-            end = {
-                if (done != null) {
-                    SheetHeaderAction(done.label, { if (beforeDone()) finish() }, enabled = done.enabled && !closing)
-                }
-            },
-        )
+        val hasAction = done != null || leadingAction != null || isPage
+        if (showsTitle || hasAction) {
+            SheetHeader(
+                title.takeIf { showsTitle },
+                start = {
+                    when {
+                        leadingAction != null -> leadingAction(finish)
+                        isPage -> SheetHeaderAction("Back", close, icon = Res.drawable.symbol_chevron_left)
+                    }
+                },
+                end = {
+                    if (done != null) {
+                        val enabled = done.enabled && !closing
+                        SheetHeaderAction(done.label, { if (beforeDone()) finish() }, enabled = enabled)
+                    }
+                },
+            )
+        } else {
+            HandleRow()
+            Spacer(Modifier.height(SheetTokens.gap))
+        }
         content()
     }
 }
@@ -83,7 +92,7 @@ private fun SheetHeader(
     end: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(ChoiceSheetTokens.handleRowHeight), Alignment.TopCenter) { SheetHandle() }
+        HandleRow()
         BesideActions(start, end) {
             FittingText(
                 title.orEmpty(),
@@ -92,6 +101,11 @@ private fun SheetHeader(
             )
         }
     }
+}
+
+@Composable
+private fun HandleRow() {
+    Box(Modifier.fillMaxWidth().height(ChoiceSheetTokens.handleRowHeight), Alignment.TopCenter) { SheetHandle() }
 }
 
 /**
