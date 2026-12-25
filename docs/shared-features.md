@@ -5,7 +5,7 @@ is unchanged. Both target Android and iOS; screens compose the common design sys
 
 ## Settings
 
-`com.otusfoss.core:settings` owns `SettingsScreen`, `AppearanceSettingsScreen`, `DateFormatSettingsState`,
+`com.otusfoss.core:settings` owns `SettingsScreen`, `AppearanceSettingsScreen`, `ChangelogScreen`, `DateFormatSettingsState`,
 date-format examples, and the settings index. The app builds the index with `settingsIndex`:
 top-level pages with summaries and icons, and inside each page its sections, settings, current
 values, options, and subpages. The app decides which pages exist and where they lead. The home
@@ -40,6 +40,43 @@ finds the setting.
 A row whose description changes while it is on screen, such as one that tells how far a download is,
 needs nothing for it: the new words fade in as the row grows or shrinks to them, and a number that
 counts changes in place.
+
+A top-level page with `startsGroup = true` stands apart from the pages before it on the settings home, by a gap only. An
+app that lists its rows itself, as Calendar does, gives the row `Modifier.settingGroupGap()`.
+
+### Changelog
+
+`ChangelogScreen(read, onBack)` lists everything that changed in an app, newest day first. Each day is a heading in the
+user's date format, and each area of the app is a caption over its lines. The page needs no network: `read` returns
+`changelog.txt`, a file in the app's resources with a date and a commit title on each line:
+
+```text
+2026-12-24 feat(schedule): show events as lines and open the month on their names
+```
+
+`changelogDays` reads the file, off the main thread. `changeGroups` turns commit titles into areas and lines, for this
+page and for Mail's Update sheet.
+
+`tools/app_changelog.py` writes the file from the `feat`, `fix`, and `perf` commits of the app and Core, up to the
+commits that are checked out. Run it from the app's root, beside a Core checkout with its full history:
+
+```sh
+GH_TOKEN=$(gh auth token) python3 ../core/tools/app_changelog.py
+```
+
+It asks GitHub for the merged pull requests of the three repositories, about ten requests, to learn which branch each
+change came from. `GH_TOKEN` is optional, because the repositories are public. These rules decide which of Core's
+changes an app lists:
+
+- A change that landed in Core and the app from branches with the same name keeps only the app's line. An app pull
+  request that is no `feat`, `fix`, or `perf`, such as `docs`, does not count as a partner.
+- A change that landed in Core and only the other app stays out.
+- A change without a partner stays out when every source file it touches sits in the design system's folder for the
+  other app.
+- Exact doubles appear once, and the pull request's number is dropped.
+
+The file is committed, so a local build has it and Gradle never needs the tool. Nightly builds write it again before
+Gradle runs. The tool stops in a shallow clone, whose history would be cut short.
 
 ### Stored choices
 

@@ -27,16 +27,19 @@ public fun DateFormatter.formatNamedDay(
 
 /**
  * A day with its weekday and month written out, for headings, such as "Wednesday, 14 October" or
- * "Wednesday, October 14, 2026". The order follows [DateFormatter.preference] as in [formatNamedDay].
+ * "Wednesday, October 14, 2026", or "14 October 2026" without the weekday. The order follows
+ * [DateFormatter.preference] as in [formatNamedDay].
  */
 public fun DateFormatter.formatLongDay(
     date: LocalDate,
     withYear: Boolean = false,
+    withWeekday: Boolean = true,
 ): String {
     val month = date.month.fullName
     val day = if (dayFirst) "${date.day} $month" else "$month ${date.day}"
     val year = if (dayFirst) " ${date.year}" else ", ${date.year}"
-    return "${date.dayOfWeek.fullName}, $day${if (withYear) year else ""}"
+    val weekday = if (withWeekday) "${date.dayOfWeek.fullName}, " else ""
+    return "$weekday$day${if (withYear) year else ""}"
 }
 
 /**

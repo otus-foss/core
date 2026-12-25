@@ -3,6 +3,7 @@ package com.otusfoss.core.settings.presentation
 import androidx.compose.ui.graphics.Color
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_inbox
+import com.otusfoss.core.designsystem.resources.symbol_newspaper
 import com.otusfoss.core.designsystem.resources.symbol_notifications
 import com.otusfoss.core.designsystem.resources.symbol_palette
 import com.otusfoss.core.designsystem.resources.symbol_person
@@ -89,6 +90,7 @@ internal object DemoSettings {
             page("Gestures", {}, Res.drawable.symbol_swipe_left, summary = "Swipes and long presses") {
                 sections(sections.drop(1))
             }
+            page("Changelog", {}, Res.drawable.symbol_newspaper, startsGroup = true)
         }
 
     /** A custom theme made from Otus with a darker page. */

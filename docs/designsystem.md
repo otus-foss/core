@@ -240,6 +240,8 @@ parameter only when a caller needs it.
   to say, or something to do, shows an `EmptyState`.
 - **Captions.** `RowCaption` names a few rows inside a page or a sheet, and `ListCaption` a letter or a day in a
   long list. `SectionCaption` names a section of cards or settings.
+- **Very long pages.** `ListSubpage` is a `Subpage` whose rows are a lazy list, such as a changelog's. It shows
+  `LoadingRows` until it gets them.
 - **Loading and empty lists.** `LoadingRows` holds the place of rows that are on their way. `EmptyState` says
   why a list has none, with at most one button.
 - **Filters.** `FilterSection` puts chips under a small label, and `FilterGroup` one wide control, such as a
