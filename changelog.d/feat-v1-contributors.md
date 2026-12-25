@@ -1,0 +1,1 @@
+- Avatars: GIF pictures load, and show their first picture.
