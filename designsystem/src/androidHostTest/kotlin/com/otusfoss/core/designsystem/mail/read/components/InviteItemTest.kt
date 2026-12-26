@@ -1,21 +1,30 @@
 package com.otusfoss.core.designsystem.mail.read.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.day.components.InviteDay
@@ -47,23 +56,30 @@ class InviteItemTest {
     fun largeText() =
         compose.screenshot("invite_item_large_text") {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
-                MailCard { InviteItem(DemoInvite.content(chosen = "Accept", fit = null), onOpen = {}) }
+                MailCard {
+                    InviteItem(
+                        DemoInvite.content(chosen = "Accept", fit = null),
+                        day = null,
+                        open = false,
+                        onToggle = {},
+                    )
+                }
             }
         }
 
     @Test
     @Config(qualifiers = "w412dp-h892dp-xhdpi")
-    fun open() = compose.screenshot("invite_card") { OpenCard(DemoInvite.content(), DemoInvite.day()) }
+    fun open() = compose.screenshot("invite_item_open") { OpenCard(DemoInvite.content(), DemoInvite.day()) }
 
     @Test
     @Config(qualifiers = "w412dp-h892dp-xhdpi")
     fun overlapping() =
-        compose.screenshot("invite_card_overlap") { OpenCard(DemoInvite.content(), DemoInvite.day(start = 780)) }
+        compose.screenshot("invite_item_overlap") { OpenCard(DemoInvite.content(), DemoInvite.day(start = 780)) }
 
     @Test
     @Config(qualifiers = "w412dp-h892dp-xhdpi")
     fun acceptedLight() =
-        compose.screenshot("invite_card_accepted_light", palette = ThemeChoice(ThemeBase.Light).palette) {
+        compose.screenshot("invite_item_accepted_light", palette = ThemeChoice(ThemeBase.Light).palette) {
             OpenCard(DemoInvite.content(chosen = "Accept", fit = null), DemoInvite.day(proposed = false))
         }
 
@@ -72,7 +88,7 @@ class InviteItemTest {
         val taps = mutableListOf<String>()
         compose.screenshot("invite_item_taps") {
             val content = DemoInvite.content("Maybe", onAnswer = { taps += it })
-            MailCard { InviteItem(content, onOpen = { taps += "open" }) }
+            MailCard { InviteItem(content, DemoInvite.day(), open = false, onToggle = { taps += "open" }) }
         }
         compose.onNodeWithText("Wed 14 Oct, 14:00 to 15:30").performClick()
         compose.onNodeWithText("Maybe").assertIsSelected()
@@ -85,7 +101,7 @@ class InviteItemTest {
     @Config(qualifiers = "w412dp-h892dp-xhdpi")
     fun theCalendarOfAnOpenInviteCanBePicked() {
         var picked = false
-        compose.screenshot("invite_card_pick") {
+        compose.screenshot("invite_item_pick") {
             OpenCard(DemoInvite.content(onPick = { picked = true }), DemoInvite.day())
         }
         // Its touch target reaches past the small name.
@@ -99,9 +115,11 @@ class InviteItemTest {
     @Config(qualifiers = "w412dp-h892dp-xhdpi")
     fun anAnsweredInviteHasItsCalendarOnceUnderTheTime() {
         val taps = mutableListOf<String>()
-        compose.screenshot("invite_card_accepted") {
+        compose.screenshot("invite_item_accepted") {
             val content = DemoInvite.content(chosen = "Accept", fit = null, onPick = { taps += "pick" })
-            InviteCard(content, DemoInvite.day(proposed = false), progress = { 1f }, onFold = { taps += "fold" })
+            MailCard {
+                InviteItem(content, DemoInvite.day(proposed = false), open = true, onToggle = { taps += "fold" })
+            }
         }
         compose.onNodeWithText("Work").performClick()
         compose.onNodeWithText("Wed 14 Oct, 14:00 to 15:30").performClick()
@@ -110,8 +128,30 @@ class InviteItemTest {
 
     @Test
     @Config(qualifiers = "w412dp-h892dp-xhdpi")
+    fun anAnswerFoldsTheCalendarAwayWithoutAJump() {
+        var answered by mutableStateOf(false)
+        compose.setContent {
+            val content =
+                DemoInvite.content(
+                    chosen = "Accept".takeIf { answered },
+                    fit = "Free".takeUnless { answered },
+                )
+            Box(Modifier.testTag("card")) { OpenCard(content, DemoInvite.day()) }
+        }
+        val height = { compose.onNodeWithTag("card").getUnclippedBoundsInRoot().height }
+        val before = height()
+        compose.mainClock.autoAdvance = false
+        answered = true
+        repeat(2) { compose.mainClock.advanceTimeByFrame() }
+        assertTrue(before - height() < 2.dp, "the card jumped")
+        compose.mainClock.advanceTimeBy(1_000)
+        assertTrue(before - height() > 20.dp, "the calendar kept its row")
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h892dp-xhdpi")
     fun theDayOpensOnTheInviteAndSaysEachEventsTime() {
-        compose.screenshot("invite_card_early") { OpenCard(DemoInvite.content(), DemoInvite.day(start = 0)) }
+        compose.screenshot("invite_item_early") { OpenCard(DemoInvite.content(), DemoInvite.day(start = 0)) }
         compose.onNodeWithContentDescription("Poster design review, 0:00 to 1:30, Studio 3").assertIsDisplayed()
     }
 }
@@ -120,7 +160,7 @@ class InviteItemTest {
 private fun OpenCard(
     content: InviteContent,
     day: InviteDay,
-) = InviteCard(content, day, progress = { 1f }, onFold = {})
+) = MailCard { InviteItem(content, day, open = true, onToggle = {}) }
 
 @Composable
 private fun Lines() {
@@ -142,13 +182,21 @@ private fun Lines() {
             ),
         )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        invites.forEach { MailCard { InviteItem(it, onOpen = {}) } }
+        invites.forEach { MailCard { InviteItem(it, day = null, open = false, onToggle = {}) } }
     }
 }
 
+/** An invite with one step. How it fits into the day shows only once it is open. */
 private fun step(
     title: String,
     action: UiAction,
     note: String? = null,
     detail: String? = null,
-) = InviteContent(title, detail, listOf(InviteLine("Studio 3")), calendar = null, fit = null, InviteStep(action, note))
+) = InviteContent(
+    title,
+    detail,
+    listOf(InviteLine("Studio 3")),
+    calendar = null,
+    fit = "Free all day",
+    InviteStep(action, note),
+)

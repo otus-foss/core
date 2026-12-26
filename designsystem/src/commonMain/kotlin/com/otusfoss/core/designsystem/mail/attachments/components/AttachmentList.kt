@@ -16,9 +16,8 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 
 /**
  * The files of a message as an open list that sits straight on a panel: the [summary], such as
- * "3 attachments · 4.2 MB", with "Save all", then one row per file, which run the [actions]. It
- * draws no card; an [AttachmentCard] does. It runs across the whole panel, and its text and symbols
- * keep the sheet inset from both edges.
+ * "3 attachments · 4.2 MB", with "Save all", then one row per file, which run the [actions]. It runs
+ * across the whole panel, and its text and symbols keep the sheet inset from both edges.
  */
 @Composable
 public fun AttachmentList(

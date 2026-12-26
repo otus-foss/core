@@ -73,11 +73,11 @@ internal actual fun SandboxedWebView(
                 val links = LinkClient(renderKey, page.linkTexts, callbacks, images, session, scroll)
                 sandboxedWebView(context, page, darken = !palette.isLight, links).apply {
                     scroll.follow(this, page.topSpacer * resources.displayMetrics.density)
-                    if (memory.y == 0) scroll.scrolledTo(0f)
-                    setOnScrollChangeListener { _, _, y, _, _ ->
+                    if (memory.y == 0) scroll.scrolledTo(0f, atEnd = false)
+                    setOnScrollChangeListener { view, _, y, _, _ ->
                         if (session.ready) {
                             memory.y = y
-                            scroll.scrolledTo(y.toFloat())
+                            scroll.scrolledTo(y.toFloat(), atEnd = !view.canScrollVertically(1))
                         }
                     }
                     // Holding a preview selects nothing and opens nothing.

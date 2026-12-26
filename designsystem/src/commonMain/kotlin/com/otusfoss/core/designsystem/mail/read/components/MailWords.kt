@@ -51,7 +51,7 @@ import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * What else there is to know about a mail, a [MailWord] each, in one quiet row straight on the page.
+ * What else there is to know about a mail, a [MailWord] each, in one quiet row at the end of its [MailDock].
  * Where the words do not fit, their short labels take over and a word that yields fades out; large
  * text wraps the row instead, so nothing is cut. A word that changes rolls in place, and one that
  * leaves fades while its neighbors slide.

@@ -25,7 +25,7 @@ class HtmlScrollTest {
 
     @Test
     fun scrollingMovesTheTextUp() {
-        scroll.scrolledTo(40f)
+        scroll.scrolledTo(40f, atEnd = false)
 
         assertEquals(40f, scroll.offset)
     }

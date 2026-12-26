@@ -4,7 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 
-/** The invitation above a mail's text. The day it grows into is in [DayTokens]. */
+/** The invitation in the card above a mail's action bar. The day it opens is in [DayTokens]. */
 internal object InviteTokens {
     /** Between two lines of the invite's text, and below the last one. */
     val lineGap: Dp = Spacing.xs

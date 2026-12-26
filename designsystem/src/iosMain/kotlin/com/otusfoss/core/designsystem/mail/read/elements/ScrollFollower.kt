@@ -28,8 +28,10 @@ internal class ScrollFollower(
     // WebKit fits a wide page by itself, before the user can zoom it.
     private var zoomedByUser = false
 
-    override fun scrollViewDidScroll(scrollView: UIScrollView) =
-        scroll.scrolledTo(scrollView.contentOffset.useContents { y }.toFloat() * density)
+    override fun scrollViewDidScroll(scrollView: UIScrollView) {
+        val y = scrollView.contentOffset.useContents { y }
+        scroll.scrolledTo(y.toFloat() * density, atEnd = y >= scrollView.end - 1)
+    }
 
     override fun scrollViewWillBeginZooming(
         scrollView: UIScrollView,
@@ -46,11 +48,16 @@ internal class ScrollFollower(
     private fun scrollBy(delta: Float): Float {
         val view = view ?: return 0f
         val (x, y) = view.contentOffset.useContents { x to y }
-        // The view keeps the room under the page as an inset, outside its content.
-        val content = view.contentSize.useContents { height } + view.contentInset.useContents { bottom }
-        val end = content - view.bounds.useContents { size.height }
-        val target = (y + delta / density).coerceIn(0.0, end.coerceAtLeast(0.0))
+        val target = (y + delta / density).coerceIn(0.0, view.end.coerceAtLeast(0.0))
         view.setContentOffset(CGPointMake(x, target), animated = false)
         return ((target - y) * density).toFloat()
     }
 }
+
+/** How far down this view scrolls. It keeps the room under the page as an inset, outside its content. */
+@OptIn(ExperimentalForeignApi::class)
+private val UIScrollView.end: Double
+    get() {
+        val content = contentSize.useContents { height } + contentInset.useContents { bottom }
+        return content - bounds.useContents { size.height }
+    }

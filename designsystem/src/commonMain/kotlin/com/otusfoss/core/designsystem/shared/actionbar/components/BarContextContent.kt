@@ -1,9 +1,6 @@
 package com.otusfoss.core.designsystem.shared.actionbar.components
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -20,8 +17,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
-import com.otusfoss.core.designsystem.shared.controls.elements.textEnterSpec
-import com.otusfoss.core.designsystem.shared.controls.elements.textExitSpec
+import com.otusfoss.core.designsystem.shared.controls.elements.crossfade
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -81,6 +77,3 @@ private fun SwappingText(
         FadingText(it, Modifier, color = color, fontSize = size, fontWeight = weight)
     }
 }
-
-private fun crossfade(motionScale: Float) =
-    fadeIn(textEnterSpec(motionScale)) togetherWith fadeOut(textExitSpec(motionScale))

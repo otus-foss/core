@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.shared.pages.components
 
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.ime
@@ -9,7 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -47,6 +50,9 @@ public class BottomClearance {
     /** The highest bar on screen, or 0 dp without one; while a page slides in, both pages' bars count. */
     public val height: Dp get() = heights.values.maxOrNull() ?: 0.dp
 
+    /** The key of the bar that is [height] high, or null without one. */
+    internal val highest: Any? get() = heights.maxByOrNull { it.value }?.key
+
     internal fun report(
         key: Any,
         height: Dp,
@@ -64,10 +70,11 @@ public val LocalBottomClearance: ProvidableCompositionLocal<BottomClearance?> =
 
 /**
  * Reports a bar's top edge and the [ActionBarTokens.barInset] above it to the [LocalBottomClearance]
- * until the bar leaves the composition. Use it on the bar itself, inside the padding around it.
+ * until the bar leaves the composition. Use it on the bar itself, inside the padding around it. A part
+ * that can fill the window keeps [free] of its top for what floats, which then covers the part's own top.
  */
 @Composable
-internal fun Modifier.reportClearance(): Modifier {
+internal fun Modifier.reportClearance(free: Dp = 0.dp): Modifier {
     val clearance = LocalBottomClearance.current ?: return this
     val key = remember { Any() }
     val density = LocalDensity.current
@@ -77,24 +84,21 @@ internal fun Modifier.reportClearance(): Modifier {
     // out of view, such as the list's under an open message, has empty bounds at the top and
     // would claim the whole height.
     return onGloballyPositioned {
-        val reach = it.findRootCoordinates().size.height - it.positionInRoot().y
-        clearance.report(key, with(density) { reach.toDp() } + ActionBarTokens.barInset)
+        val window = it.findRootCoordinates().size.height
+        val reach = window - it.positionInRoot().y
+        with(density) { clearance.report(key, minOf(reach.toDp() + ActionBarTokens.barInset, window.toDp() - free)) }
     }
 }
 
 /**
  * Places a floating part as low as it can go: [ActionBarTokens.barInset] above the frontmost bar
  * in [LocalBottomClearance], or above the navigation bar and keyboard when no bar is on screen.
- * It moves between the two at the normal speed. Over a bar, anything it draws below the bar's top
- * edge is hidden, as if behind the bar. Use it on a part aligned to the window's bottom.
+ * It follows a bar that moves, and eases over to the next one at the normal speed. Over a bar, anything it
+ * draws below the bar's top edge is hidden, as if behind the bar. Use it on a part aligned to the window's bottom.
  */
 @Composable
 internal fun Modifier.aboveBottomBars(): Modifier {
-    val bars by animateDpAsState(
-        LocalBottomClearance.current?.height ?: 0.dp,
-        motionTween(MotionSpeed.Normal),
-        label = "Bottom clearance",
-    )
+    val bars = LocalBottomClearance.current?.let { followed(it) } ?: 0.dp
     val edge =
         WindowInsets.navigationBars
             .union(WindowInsets.ime)
@@ -103,12 +107,40 @@ internal fun Modifier.aboveBottomBars(): Modifier {
     val bottom = maxOf(bars, edge)
     if (bars == 0.dp) return padding(bottom = bottom)
     // What sinks past the bar's top edge, such as a leaving toast, goes behind the bar.
-    return drawWithContent {
-        clipRect(-size.width, -size.height, size.width * 2, size.height - (bars - ActionBarTokens.barInset).toPx()) {
+    return behindBar(bars - ActionBarTokens.barInset).padding(bottom = bottom)
+}
+
+/**
+ * The height of [clearance] for a part that floats over it. It is exact while the same bar is the highest,
+ * so the part moves with that bar. When another one takes over, the difference between the two eases out.
+ */
+@Composable
+private fun followed(clearance: BottomClearance): Dp {
+    val bars = clearance.height
+    val shown = remember { ShownHeight(bars) }
+    val rest = remember(clearance.highest) { Animatable(shown.height - bars, Dp.VectorConverter) }
+    val spec = motionTween<Dp>(MotionSpeed.Normal)
+    LaunchedEffect(rest) { rest.animateTo(0.dp, spec) }
+    val height = bars + rest.value
+    SideEffect { shown.height = height }
+    return height
+}
+
+/** The [height] that the last frame showed. */
+private class ShownHeight(
+    var height: Dp,
+)
+
+/**
+ * Hides what is drawn below a bar's top edge, as if it went behind the bar. The edge is [up] from the
+ * content's bottom, or under it when negative. The other sides cut nothing.
+ */
+internal fun Modifier.behindBar(up: Dp): Modifier =
+    drawWithContent {
+        clipRect(-size.width, -size.height, size.width * 2, size.height - up.toPx()) {
             this@drawWithContent.drawContent()
         }
-    }.padding(bottom = bottom)
-}
+    }
 
 /**
  * Places a popup in the part of the window above the frontmost bar in [LocalBottomClearance]. A popup's

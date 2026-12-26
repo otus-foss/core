@@ -5,7 +5,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * One word in the row above a mail's text: an [icon] and a [label], such as "3 files".
+ * One of the [MailWords]: an [icon] and a [label], such as "3 files".
  *
  * [key] tells the words of a row apart while their labels change. A [strong] word stands out from the
  * others, as files do. [short] is what stays of the label where the row runs out of room, and a

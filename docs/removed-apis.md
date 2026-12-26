@@ -2,11 +2,14 @@
 
 Public APIs that no code in Mail or Calendar called, outside their own tests, were removed on
 2026-11-06 and 2026-11-07 (decision 3 of the untangle refactor), on 2026-11-29,
-2026-12-22, 2026-12-23, and 2026-12-24. Each entry names the last commit that has it, on `origin/main` of core unless the entry names another branch. To bring one back, restore its files from that commit with
+2026-12-22, 2026-12-23, 2026-12-24, and 2026-12-26. Each entry names the last commit that has it, on `origin/main` of core unless the entry names another branch. To bring one back, restore its files from that commit with
 `git checkout 2b8a290b -- <path>` and its tests with them.
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `GrownCard`, `MailCard` | `designsystem` | 2026-12-26 | `818a88da` on `v1-launch` | A card above a mail's text and the same one grown over the page; `MailDock` is the one card above the action bar, and opens upward. |
+| `InviteCard`, `ThreadCard`, `AttachmentCard` | `designsystem` | 2026-12-26 | `818a88da` on `v1-launch` | The opened invitation, messages, and files on cards of their own; `InviteItem(open)`, `ThreadList`, and `AttachmentRows` open inside a `MailDock`. |
+| `ReadTokens.itemMargin`, `grownRoom`, `textGapUnderWords`, `textGapUnderCard` | `designsystem` | 2026-12-26 | `818a88da` on `v1-launch` | The room around a card above a mail's text and under one grown over it; `dockRoom` is the least height of a `MailDock`, and `textTop` the room between the header and the text. |
 | `SettingSpecRow(density)`, `LocalToggleRowDensity` | `settings`, `designsystem` | 2026-12-24 | `452abf37` on `v1-launch` | Packed rows for the settings under a first-run card; those rows now have the height of every other settings row. |
 | `ReadTokens.quoteLineHeight`, `quoteGap` | `designsystem` | 2026-12-24 | `15588bd3` on `v1-launch` | The lines of a quote and the space above it in an HTML mail; `textLineHeight` and `partGap` now hold for a mail's text and its quote alike. |
 | `SettingsGroupHeader` | `designsystem` | 2026-12-24 | `cb5e6856` on `feat/v2-contacts-person-sheet` | The heading over the settings search results of one page; each result now names where it is, `SettingsItem.place`. |

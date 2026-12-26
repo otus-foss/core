@@ -131,12 +131,21 @@ public object Motion {
 
     private fun baseMillis(speed: MotionSpeed): Float = BASE_MILLIS / speed.factor
 
-    /** A tween for code outside composition, such as state holders. Pass [scale] from [LocalMotionScale]. */
+    /**
+     * A tween for code outside composition, such as state holders. Pass [scale] from [LocalMotionScale].
+     * It waits until a tween at the speed [after] is over, for what follows on something that leaves first.
+     */
     public fun <T> tween(
         speed: MotionSpeed = MotionSpeed.Normal,
         curve: MotionCurve = MotionCurve.Standard,
         scale: Float = 1f,
-    ): TweenSpec<T> = TweenSpec(durationMillis = millis(speed, scale), easing = curve.easing)
+        after: MotionSpeed? = null,
+    ): TweenSpec<T> =
+        TweenSpec(
+            durationMillis = millis(speed, scale),
+            delay = after?.let { millis(it, scale) } ?: 0,
+            easing = curve.easing,
+        )
 }
 
 /** A tween that applies [LocalMotionScale]. Read it outside non-composable lambdas such as transition specs. */

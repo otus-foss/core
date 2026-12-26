@@ -116,6 +116,34 @@ class BottomClearanceTest {
     }
 
     @Test
+    fun aToastMovesWithABarThatGrows() {
+        val state = ToastState().apply { show(ToastMessage("Sent")) }
+        var bar by mutableStateOf(BAR)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            WithBackDispatcher {
+                CompositionLocalProvider(LocalBottomClearance provides remember { BottomClearance() }) {
+                    Box(Modifier.fillMaxSize()) {
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .reportClearance()
+                                .fillMaxWidth()
+                                .height(bar),
+                        )
+                        ToastHost(state, Modifier.align(Alignment.BottomCenter))
+                    }
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(SETTLE)
+        val before = textBottom()
+        bar = BAR * 2
+        repeat(FOLLOW_FRAMES) { compose.mainClock.advanceTimeByFrame() }
+        assertEquals(BAR, before - textBottom())
+    }
+
+    @Test
     fun undoSinksTheToastBehindTheBar() {
         val state = ToastState().apply { show(ToastMessage("Email deleted", UiAction("Undo") {})) }
         compose.mainClock.autoAdvance = false
@@ -214,5 +242,8 @@ class BottomClearanceTest {
         val HOST_PADDING = 24.dp
         const val SETTLE = 1_000L
         const val FRAME = 100L
+
+        /** One to draw the bar at its new height, and one for the toast to follow. */
+        const val FOLLOW_FRAMES = 2
     }
 }

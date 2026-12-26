@@ -78,7 +78,7 @@ internal actual fun SandboxedWebView(
                     scrollView.delegate = follower
                     // A UIKit point is one dp, as the room at the top is measured once the page fits.
                     scroll.follow(follower.scroller, page.topSpacer * density)
-                    scroll.scrolledTo(0f)
+                    scroll.scrolledTo(0f, atEnd = false)
                 }
             },
             modifier = if (callbacks.preview) modifier.height(pageHeight(loaded, bottom)) else modifier,

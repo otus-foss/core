@@ -63,6 +63,10 @@ internal fun roll(
             slideOutVertically(textExitSpec(motionScale)) { -direction * it } + fadeOut(textExitSpec(motionScale)),
         )
 
+/** The new text fades in where the old one fades out. */
+internal fun crossfade(motionScale: Float): ContentTransform =
+    fadeIn(textEnterSpec(motionScale)) togetherWith fadeOut(textExitSpec(motionScale))
+
 /** New text arrives at the normal speed. */
 internal fun <T> textEnterSpec(motionScale: Float): TweenSpec<T> =
     Motion.tween(MotionSpeed.Normal, MotionCurve.Enter, motionScale)
