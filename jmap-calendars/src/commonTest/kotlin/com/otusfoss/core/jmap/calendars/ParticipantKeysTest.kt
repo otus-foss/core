@@ -8,18 +8,18 @@ class ParticipantKeysTest {
 
     @Test
     fun aNewKeyIsMadeFromTheAddress() {
-        assertEquals("p_mara_2e_k_f6_nig_40_studio_2e_test", keys("{}").of("mailto:Mara.König@Studio.test"))
+        assertEquals("p_ruby_2e_k_f6_nig_40_studio_2e_test", keys("{}").of("mailto:Ruby.König@Studio.test"))
     }
 
     @Test
     fun itIsCountedOnWhileSomeoneElseHasIt() {
         val keys =
             keys(
-                """{"participants": {"p_mara_40_cal_2e_test": {"calendarAddress": "mailto:other@cal.test"}},
-                    "recurrenceOverrides": {"2026-10-21T09:00:00": {"participants/p_mara_40_cal_2e_test_2": null}}}""",
+                """{"participants": {"p_ruby_40_cal_2e_test": {"calendarAddress": "mailto:other@cal.test"}},
+                    "recurrenceOverrides": {"2026-10-21T09:00:00": {"participants/p_ruby_40_cal_2e_test_2": null}}}""",
             )
-        assertEquals("p_mara_40_cal_2e_test_3", keys.of("mara@cal.test"))
-        assertEquals("p_mara_40_cal_2e_test_3", keys.of("MARA@cal.test"))
+        assertEquals("p_ruby_40_cal_2e_test_3", keys.of("ruby@cal.test"))
+        assertEquals("p_ruby_40_cal_2e_test_3", keys.of("RUBY@cal.test"))
     }
 
     @Test
@@ -28,9 +28,9 @@ class ParticipantKeysTest {
             keys(
                 """{"participants": {"a": {"calendarAddress": "mailto:eli@cal.test"}},
                     "recurrenceOverrides": {"2026-10-21T09:00:00":
-                      {"participants/p1": {"calendarAddress": "mailto:mara@cal.test"}}}}""",
+                      {"participants/p1": {"calendarAddress": "mailto:ruby@cal.test"}}}}""",
             )
-        assertEquals(listOf("a", "p1"), listOf(keys.of("eli@cal.test"), keys.of("mara@cal.test")))
+        assertEquals(listOf("a", "p1"), listOf(keys.of("eli@cal.test"), keys.of("ruby@cal.test")))
     }
 
     @Test
@@ -44,7 +44,7 @@ class ParticipantKeysTest {
     // Each device knows only its own copy, so nothing but the address can keep the keys apart.
     @Test
     fun twoDevicesNeverGiveTwoAddressesOneKey() {
-        val event = """{"participants": {"o": {"calendarAddress": "mailto:mara@cal.test"}}}"""
+        val event = """{"participants": {"o": {"calendarAddress": "mailto:ruby@cal.test"}}}"""
         val addresses = listOf("alex.lee@cal.test", "alex-lee@cal.test", "alex_lee@cal.test", "alex@lee.cal.test")
         assertEquals(addresses.size, addresses.map { keys(event).of(it) }.toSet().size)
     }

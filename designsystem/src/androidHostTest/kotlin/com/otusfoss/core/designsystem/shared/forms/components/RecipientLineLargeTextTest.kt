@@ -20,7 +20,7 @@ class RecipientLineLargeTextTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val names = mapOf("Mara König" to "MK", "Alexandra Rossi-Baumgartner" to "AR")
+    private val names = mapOf("Ruby Stein" to "RS", "Alexandra Rossi-Baumgartner" to "AR")
 
     @Test
     @Config(fontScale = 2f)

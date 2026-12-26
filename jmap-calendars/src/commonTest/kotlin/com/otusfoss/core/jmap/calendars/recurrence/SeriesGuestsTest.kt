@@ -67,16 +67,16 @@ class SeriesGuestsTest {
 
     @Test
     fun someoneInvitedToEveryDateJoinsTheGuestADateHasByItsPath() {
-        val invited = byPath.inviteAll("mara")
-        assertEquals(listOf("alex", "eli", "mara"), invited.guests(second))
-        assertEquals(listOf("alex", "mara"), invited.guests(first))
+        val invited = byPath.inviteAll("ruby")
+        assertEquals(listOf("alex", "eli", "ruby"), invited.guests(second))
+        assertEquals(listOf("alex", "ruby"), invited.guests(first))
     }
 
     @Test
     fun someoneInvitedToEveryDateJoinsTheGuestsADateHoldsWhole() {
-        val invited = whole.inviteAll("mara")
-        assertEquals(listOf("alex", "eli", "mara"), invited.guests(second))
-        assertEquals(listOf("alex", "mara"), invited.guests(first))
+        val invited = whole.inviteAll("ruby")
+        assertEquals(listOf("alex", "eli", "ruby"), invited.guests(second))
+        assertEquals(listOf("alex", "ruby"), invited.guests(first))
     }
 
     @Test
@@ -102,13 +102,13 @@ class SeriesGuestsTest {
                 """{"participants": {"p1": ${person("alex", owner = true)}},
                     "recurrenceOverrides": {"$second": {"participants/p2": null}}}""",
             )
-        assertEquals(listOf("alex", "mara"), event.inviteAll("mara").guests(second))
+        assertEquals(listOf("alex", "ruby"), event.inviteAll("ruby").guests(second))
     }
 
     @Test
     fun invitingOnTheSeriesItselfAlsoLeavesADateItsGuest() {
         listOf(byPath, whole).forEach { event ->
-            val after = event.applying(eventPatch(event, event.edited { people(me, mapOf("mara@cal.test" to null)) }))
+            val after = event.applying(eventPatch(event, event.edited { people(me, mapOf("ruby@cal.test" to null)) }))
             assertEquals(true, "eli" in after.guests(second), "$after")
         }
     }

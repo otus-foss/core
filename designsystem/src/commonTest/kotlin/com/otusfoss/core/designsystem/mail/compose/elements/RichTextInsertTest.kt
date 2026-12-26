@@ -20,9 +20,9 @@ class RichTextInsertTest {
 
     @Test
     fun atTheEndOfALineItStartsAParagraphAfterABlankLine() {
-        val text = RichText("<p>Hi Mara,</p>")
+        val text = RichText("<p>Hi Ruby,</p>")
         text.insert(TEMPLATE)
-        assertEquals("<p>Hi Mara,</p><br><p>We're <b>open</b>.</p><p>Drop by.</p>", text.html)
+        assertEquals("<p>Hi Ruby,</p><br><p>We're <b>open</b>.</p><p>Drop by.</p>", text.html)
         assertEquals(TextRange(text.text.length), text.cursor())
     }
 
@@ -62,10 +62,10 @@ class RichTextInsertTest {
 
     @Test
     fun onAnEmptyLineNoBlankLineIsAdded() {
-        val text = RichText("<p>Hi Mara,</p><br><br>")
+        val text = RichText("<p>Hi Ruby,</p><br><br>")
         text.focusAt(10)
         text.insert("<p>See you.</p>")
-        assertEquals("<p>Hi Mara,</p><br><p>See you.</p><br>", text.html)
+        assertEquals("<p>Hi Ruby,</p><br><p>See you.</p><br>", text.html)
     }
 
     @Test
@@ -77,12 +77,12 @@ class RichTextInsertTest {
 
     @Test
     fun oneUndoTakesTheTemplateOutAndRedoPutsItBack() {
-        val text = RichText("<p>Hi Mara,</p>")
+        val text = RichText("<p>Hi Ruby,</p>")
         text.insert(TEMPLATE)
         val inserted = text.html
         val history = (text.blocks.single() as RichBlock.Text).state.history
         history.undo()
-        assertEquals("<p>Hi Mara,</p>", text.html)
+        assertEquals("<p>Hi Ruby,</p>", text.html)
         history.redo()
         assertEquals(inserted, text.html)
     }

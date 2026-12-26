@@ -22,7 +22,7 @@ class InvitationEntryTest {
 
     private val invitations =
         listOf(
-            "Print fair planning" to "Mara König, 10:30 to 11:00",
+            "Print fair planning" to "Ruby Stein, 10:30 to 11:00",
             "Exhibition walkthrough with the whole gallery team and the printers" to
                 "Alexandra Schwarzenberger-Lindqvist, all day until Sat 17 Oct",
         )
@@ -40,9 +40,9 @@ class InvitationEntryTest {
             OtusTheme {
                 InvitationEntry(
                     "Print fair planning",
-                    "Mara König",
+                    "Ruby Stein",
                     "Fri 16 Oct",
-                    ChipAvatar("MK", 0),
+                    ChipAvatar("RS", 0),
                     onClick = { calls += "opened" },
                     onLongClick = { calls += "held" },
                 )
@@ -62,7 +62,7 @@ class InvitationEntryTest {
                     title,
                     line,
                     "Fri 16 Oct",
-                    ChipAvatar("MK", index),
+                    ChipAvatar("RS", index),
                     onClick = {},
                 )
             }

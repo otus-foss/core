@@ -12,7 +12,7 @@ class DatePatchTest {
     private val eli = "e" to participant("eli")
     private val path = "recurrenceOverrides/$WEEK2"
 
-    /** Mara is a guest of the second week only, and Eli of every week. */
+    /** Ruby is a guest of the second week only, and Eli of every week. */
     private fun weekly(
         own: String,
         others: String = "",
@@ -25,7 +25,7 @@ class DatePatchTest {
             """,
     )
 
-    private fun mara(status: String = "needs-action") = """"participants/m": ${participant("mara", status)}"""
+    private fun ruby(status: String = "needs-action") = """"participants/m": ${participant("ruby", status)}"""
 
     private fun CalendarEvent.onWeek2(changes: String) = patchedOccurrence(at(WEEK2), json(changes))
 
@@ -33,9 +33,9 @@ class DatePatchTest {
 
     @Test
     fun answersGivenMeanwhileOutliveAChangeOfTheirDate() {
-        val known = weekly("""{"title": "Retro", ${mara()}}""")
+        val known = weekly("""{"title": "Retro", ${ruby()}}""")
         val server =
-            weekly("""{"title": "Retro", ${mara("accepted")}, "participants/e/participationStatus": "declined"}""")
+            weekly("""{"title": "Retro", ${ruby("accepted")}, "participants/e/participationStatus": "declined"}""")
         val alone = known.onWeek2("""{"title": "Sync", "start": "2026-10-21T11:00:00"}""")
         val all = known.patchedSeries(at(WEEK2), json("""{"title": "Sync"}"""))
         listOf(alone, all).forEach { patch ->
@@ -48,14 +48,14 @@ class DatePatchTest {
     @Test
     fun aGuestJoinsADateByTheirOwnPath() {
         val nina = participant("nina")
-        val joined = weekly("""{${mara()}}""").onWeek2("""{"participants/n": $nina}""")
+        val joined = weekly("""{${ruby()}}""").onWeek2("""{"participants/n": $nina}""")
         assertEquals(json("""{"$path/participants~1n": $nina}"""), joined)
     }
 
-    // Once the series has Mara too, Stalwart stores only her answer there, below the path of her entry.
+    // Once the series has Ruby too, Stalwart stores only her answer there, below the path of her entry.
     @Test
     fun aGuestLeavesADateWithTheWholeDate() {
-        val left = weekly("""{"title": "Retro", ${mara()}}""").onWeek2("""{"participants/m": null}""")
+        val left = weekly("""{"title": "Retro", ${ruby()}}""").onWeek2("""{"participants/m": null}""")
         assertEquals(json("""{"$path": {"title": "Retro"}}"""), left)
     }
 
@@ -96,7 +96,7 @@ class DatePatchTest {
 
     @Test
     fun aDeletedDateKeepsNothing() {
-        val deleted = weekly("""{"title": "Retro", ${mara()}}""").excludedOccurrence(at(WEEK2))
+        val deleted = weekly("""{"title": "Retro", ${ruby()}}""").excludedOccurrence(at(WEEK2))
         assertEquals(json("""{"$path": {"excluded": true}}"""), deleted)
     }
 
@@ -106,10 +106,10 @@ class DatePatchTest {
             listOf(
                 """{}""",
                 """{"title": "Retro"}""",
-                """{"title": "Sync", "start": "2026-10-22T11:00:00", ${mara()}}""",
-                """{${mara("accepted")}, "participants/e": null}""",
+                """{"title": "Sync", "start": "2026-10-22T11:00:00", ${ruby()}}""",
+                """{${ruby("accepted")}, "participants/e": null}""",
                 """{"participants/e/participationStatus": "declined", "locations/l/name": "Roof"}""",
-                """{"locations": {"x": {"name": "Roof"}}, "participants": {"m": ${participant("mara")}}}""",
+                """{"locations": {"x": {"name": "Roof"}}, "participants": {"m": ${participant("ruby")}}}""",
                 """{"locations": null}""",
                 """{"excluded": true}""",
             ).map(::weekly) + weekly("{}").let { CalendarEvent(JsonObject(it.json - "recurrenceOverrides")) }
@@ -120,8 +120,8 @@ class DatePatchTest {
 
     @Test
     fun invitingForAllEventsLeavesTheAnswerOfADatesGuest() {
-        val known = weekly("""{${mara()}}""")
-        val server = weekly("""{${mara("accepted")}}""")
+        val known = weekly("""{${ruby()}}""")
+        val server = weekly("""{${ruby("accepted")}}""")
         val shown = known.shown(WEEK1)
         val changes = eventPatch(shown, shown.edited { invite(shown, "nina") })
         val after = server.applying(known.patchedSeries(at(WEEK1), changes))
