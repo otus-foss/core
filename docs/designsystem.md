@@ -321,6 +321,9 @@ AnimatedContent(
 ) { ... }
 ```
 
+Where one thing must be gone before the next appears, pass the speed of what leaves as `after`:
+`Motion.tween(MotionSpeed.Fast, MotionCurve.Enter, motionScale, after = MotionSpeed.Quick)`.
+
 State holders that animate outside composition, such as `SidebarState`, the sheet position, and
 the swipe settle, receive the scale from the composable that creates or drives them, and call
 `Motion.tween(speed, curve, scale)` or `Motion.millis(speed, scale)`. The sidebar, for example,
