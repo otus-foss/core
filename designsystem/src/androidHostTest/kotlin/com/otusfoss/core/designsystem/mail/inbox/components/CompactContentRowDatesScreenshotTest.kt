@@ -18,6 +18,7 @@ import com.otusfoss.core.designsystem.resources.symbol_event
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.pages.components.pageScreenshot
 import com.otusfoss.core.designsystem.shared.people.elements.Avatar
+import com.otusfoss.core.designsystem.shared.rows.components.EntryTaps
 import com.otusfoss.core.designsystem.shared.rows.components.RowSelection
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
@@ -150,7 +151,7 @@ class CompactContentRowDatesScreenshotTest {
         CompactContentRow(
             text,
             read = read,
-            onClick = {},
+            taps = EntryTaps({}),
             selection = RowSelection(selected),
         ) {
             Avatar(initials, size = EntryTokens.avatarSize)

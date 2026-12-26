@@ -38,23 +38,21 @@ import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
  * A [read] row steps back through weight and color, never opacity, so its avatar stays as bright as
  * an unread one. Only a date that leads, see [CompactRowText.trailingLeads], stays in text1. While
  * selected it keeps its weight but takes the unread colors, so the text reads on the selected fill.
- * Give [leading] an avatar of `EntryTokens.avatarSize`. Screen readers name what holding the row does
- * by [onLongClickLabel].
+ * Give [leading] an avatar of `EntryTokens.avatarSize`. [taps] says what a tap and a hold do, on the
+ * row and on its avatar.
  */
 @Composable
 public fun CompactContentRow(
     text: CompactRowText,
     read: Boolean,
-    onClick: () -> Unit,
+    taps: EntryTaps,
     modifier: Modifier = Modifier,
     selection: RowSelection? = null,
     size: EntrySize = EntrySize.Compact,
-    onLongClick: (() -> Unit)? = null,
-    onLongClickLabel: String? = null,
     leading: @Composable () -> Unit,
 ) {
     EntryRow(
-        EntryTaps(onClick, onLongClick, onLongClickLabel),
+        taps,
         leading,
         modifier.semantics(mergeDescendants = true) {
             contentDescription = text.description

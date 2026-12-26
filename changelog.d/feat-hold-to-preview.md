@@ -4,7 +4,4 @@
 - Design system: `MailPreviewHeader`, the subject, sender, and date at the top of a mail's preview.
 - Design system: `HtmlView(preview = true)`, a view as tall as its page that selects no text and
   hands a downward drag at its top to the scrolling parent.
-- Design system: `EntryTaps.onLongClickLabel` and `CompactContentRow(onLongClickLabel = ...)`, what
-  screen readers call holding a row.
-- Design system, breaking: `Modifier.dragToSelect` takes `startsAt`, which says whether holding a
-  row selects it. Pass `{ true }` where every row does.
+- Design system: `EntryTaps.onLongClickLabel`, what screen readers call holding a row.

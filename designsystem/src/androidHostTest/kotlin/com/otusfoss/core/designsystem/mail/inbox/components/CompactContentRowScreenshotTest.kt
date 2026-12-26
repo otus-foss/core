@@ -19,6 +19,7 @@ import com.otusfoss.core.designsystem.shared.people.elements.Avatar
 import com.otusfoss.core.designsystem.shared.people.elements.AvatarBadge
 import com.otusfoss.core.designsystem.shared.people.elements.BadgedAvatar
 import com.otusfoss.core.designsystem.shared.rows.components.EntrySize
+import com.otusfoss.core.designsystem.shared.rows.components.EntryTaps
 import com.otusfoss.core.designsystem.shared.rows.components.RowSelection
 import com.otusfoss.core.designsystem.shared.rows.components.rowSelection
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
@@ -161,7 +162,7 @@ class CompactContentRowScreenshotTest {
         selection: RowSelection? = null,
         size: EntrySize = EntrySize.Comfortable,
         badge: Boolean = false,
-    ) = CompactContentRow(text, read, onClick = {}, selection = selection, size = size) {
+    ) = CompactContentRow(text, read, EntryTaps({}), selection = selection, size = size) {
         BadgedAvatar(if (badge) ({ AvatarBadge("S") }) else null) {
             Avatar(DemoPeople.grace.initials, size = EntryTokens.avatarSize)
         }
