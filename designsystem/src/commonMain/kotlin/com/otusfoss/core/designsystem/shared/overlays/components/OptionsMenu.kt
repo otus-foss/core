@@ -1,16 +1,18 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -20,39 +22,54 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import com.otusfoss.core.designsystem.resources.Res
-import com.otusfoss.core.designsystem.resources.symbol_chevron_right
+import com.otusfoss.core.designsystem.shared.controls.elements.RowChevron
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.ToggleSwitch
+import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.shared.rows.elements.Caption
 import com.otusfoss.core.designsystem.shared.rows.elements.listCaptionInset
-import com.otusfoss.core.designsystem.shared.selection.components.Dropdown
+import com.otusfoss.core.designsystem.shared.selection.components.DropdownPanel
+import com.otusfoss.core.designsystem.shared.selection.components.rememberBelowAnchor
+import com.otusfoss.core.designsystem.shared.selection.components.roomHeight
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
+import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * The menu under a ⋯ button, aligned with its end: icon rows that act, open more, or switch an
- * option. Call it inside the button's layout, so it opens there. It shows at once, without
- * unrolling, so a tap on ⋯ answers in the same frame.
+ * option. Call it inside the button's layout, whether it is [open] or not, so it grows out of the
+ * button and shrinks back into it. The app dims behind it in step. A picked row or a tap outside
+ * runs [onDismiss], and a menu on its way out takes no touches. The rows scroll once the window has no
+ * room for all of them.
  */
 @Composable
 public fun OptionsMenu(
     items: List<OptionsItem>,
+    open: Boolean,
     onDismiss: () -> Unit,
 ) {
-    Dropdown(onDismiss, alignEnd = true, width = MenuTokens.optionsMenuWidth, unrolls = false) {
-        OptionsList(items, onDismiss)
+    GrowingMenu(items, open) { shown, progress ->
+        val position = rememberBelowAnchor(alignEnd = true)
+        MenuPopup(position, onDismiss, focusable = open, progress, { position.origin }) {
+            DropdownPanel(
+                buttonMenuLook(),
+                Modifier
+                    .width(MenuTokens.optionsMenuWidth)
+                    .heightIn(max = position.roomHeight())
+                    .animateContentSize(motionTween(MotionSpeed.Fast))
+                    .ignoreTouches(!open),
+            ) { OptionsList(shown, onDismiss) }
+        }
     }
 }
 
 /**
- * The rows of [items], as an [OptionsMenu] shows them, for any surface that lists options, such
- * as an [ExpandingBarGroup][com.otusfoss.core.designsystem.shared.actionbar.components.ExpandingBarGroup].
+ * The rows of [items], as an [OptionsMenu] shows them, for any surface that lists options.
  * An action runs [onDone] before its own click, to close what holds it.
  */
 @Composable
@@ -60,13 +77,14 @@ internal fun OptionsList(
     items: List<OptionsItem>,
     onDone: () -> Unit,
 ) {
-    Column {
+    // The panel around the rows already keeps `inset` from them.
+    Column(Modifier.padding(vertical = MenuTokens.verticalInset - MenuTokens.inset)) {
         items.forEach { item ->
             when (item) {
                 is OptionsItem.Action -> ActionOption(item, onDone)
                 is OptionsItem.Toggle -> ToggleOption(item)
                 is OptionsItem.Caption -> Caption(item.text, Modifier.listCaptionInset())
-                OptionsItem.Divider -> OptionsDivider()
+                OptionsItem.Space -> OptionsSpace()
             }
         }
     }
@@ -87,7 +105,7 @@ private fun ActionOption(
                 onDone()
                 item.action.onClick()
             },
-    ) { if (item.opens) Symbol(Res.drawable.symbol_chevron_right, mirrorInRtl = true) }
+    ) { if (item.opens) RowChevron() }
 }
 
 @Composable
@@ -110,16 +128,10 @@ private fun Modifier.currentChoice(current: Boolean): Modifier =
         this
     }
 
-/** The line between groups of options, inset like their rows. */
+/** The room between groups of options without a caption. */
 @Composable
-internal fun OptionsDivider() {
-    Box(
-        Modifier
-            .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset, vertical = Spacing.iconGap)
-            .fillMaxWidth()
-            .height(Sizes.borderWidth)
-            .background(OtusColors.bgLight),
-    )
+internal fun OptionsSpace() {
+    Spacer(Modifier.height(MenuTokens.groupGap))
 }
 
 @Composable
@@ -133,16 +145,16 @@ private fun OptionsRow(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = Sizes.touchTarget + MenuTokens.inset * 2)
+            .heightIn(min = if (detail == null) Sizes.touchTarget else MenuTokens.detailRowHeight)
             .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset),
-        horizontalArrangement = Arrangement.spacedBy(MenuTokens.rowPadding),
+        horizontalArrangement = Arrangement.spacedBy(MenuTokens.iconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) Symbol(icon)
+        if (icon != null) Symbol(icon, size = MenuTokens.symbolSize)
         Column(Modifier.weight(1f)) {
             Text(label, style = panelTextStyle())
             if (detail != null) {
-                Text(detail, style = panelTextStyle(), color = OtusColors.text3, fontSize = MenuTokens.detailSize)
+                Text(detail, style = panelTextStyle(), color = OtusColors.text2, fontSize = MenuTokens.detailSize)
             }
         }
         trailing()

@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
@@ -18,6 +19,7 @@ import com.otusfoss.core.designsystem.mail.read.html.quoteFold
 import com.otusfoss.core.designsystem.mail.read.html.withBreaksInLongWords
 import com.otusfoss.core.designsystem.mail.read.html.withDeclaredRatios
 import com.otusfoss.core.designsystem.mail.read.html.withImagePlaceholders
+import com.otusfoss.core.designsystem.mail.read.html.withLinkMarks
 import com.otusfoss.core.designsystem.mail.read.html.withLocalImages
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import kotlin.math.roundToInt
@@ -27,13 +29,17 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * A [sandboxedHtml] [document] and whether it may load remote content, so its view can match it.
  * With [localImages], it shows remote images from the device, and [imageAddresses] holds the remote
- * address of each image it loads under its render key's image addresses, by index.
+ * address of each image it loads under its render key's image addresses, by index. [linkTexts]
+ * holds what each of its marked links shows, by index; see [withLinkMarks]. Its text starts
+ * [topSpacer] dp down, also once it zoomed out to fit.
  */
 internal data class SandboxedPage(
     val document: String,
     val loadRemote: Boolean,
     val localImages: Boolean = false,
     val imageAddresses: List<String> = emptyList(),
+    val linkTexts: List<String?> = emptyList(),
+    val topSpacer: Int = 0,
 )
 
 /**
@@ -75,14 +81,15 @@ internal fun sandboxedHtml(
 
 /**
  * What a page holds besides its [sandboxedHtml] document: whether remote images become
- * [placeholders], the [quote], the [spacers], and the states of the [localImages] it shows from
- * the device.
+ * [placeholders], the [quote], the [spacers], the states of the [localImages] it shows from the
+ * device, and whether it lies [onCard], a raised card, instead of on the app's page.
  */
 internal class PageParts(
     val placeholders: Boolean = false,
     val quote: HtmlQuote? = null,
     val spacers: HtmlSpacers = HtmlSpacers(),
     val localImages: Map<String, LocalImageState>? = null,
+    val onCard: Boolean = false,
 )
 
 /**
@@ -106,13 +113,14 @@ internal fun sandboxedPage(
         } else {
             inertAndSealed(html) + quoteFold(quote, palette, key)
         }
-    val inert = if (remote) document else inertLinks(document)
+    val links = withLinkMarks(document, key)
+    val inert = if (remote) links.html else inertLinks(links.html)
     val shown = local?.let { withLocalImages(inert, it, key, parts.placeholders) }
     val blocked = !remote && parts.placeholders
     val images = withDeclaredRatios(shown?.html ?: if (blocked) withImagePlaceholders(inert, key) else inert)
     val body = withBreaksInLongWords(images)
     val styles =
-        pageColors(html, quote, palette) +
+        pageColors(html, quote, palette, if (parts.onCard) palette.bgDark else palette.bgRegular) +
             (if (blocked) placeholderStyle(palette, key) else "") +
             (if (shown != null) localPlaceholderStyle(palette, key) else "")
     val sides = if (hasOwnLayout(html)) 0 to 0 else parts.spacers.right to parts.spacers.left
@@ -127,21 +135,30 @@ internal fun sandboxedPage(
             spacer(parts.spacers.top, width) +
             body +
             spacer(parts.spacers.bottom, width)
-    return SandboxedPage(page, remote, shown != null, shown?.addresses.orEmpty())
+    return SandboxedPage(
+        page,
+        remote,
+        shown != null,
+        shown?.addresses.orEmpty(),
+        links.texts,
+        topSpacer = parts.spacers.top,
+    )
 }
 
 /**
  * The page colors of a document of [html] and its [quote], as [sandboxedHtml] describes: the
- * [palette]'s text and link colors, or the white page of a document with colors of its own.
+ * [palette]'s text and link colors, or the white page of a document with colors of its own. Under a
+ * dark theme such a page takes the color [behind] the view.
  */
 private fun pageColors(
     html: String,
     quote: HtmlQuote?,
     palette: OtusPalette,
+    behind: Color,
 ): String =
     if (hasOwnColors(html) || quote?.html?.let(::hasOwnColors) == true) {
         "body{color:#000;background:#fff}" +
-            if (palette.isLight) "" else cssRule("html,body", "background:${palette.bgRegular.css()}")
+            if (palette.isLight) "" else cssRule("html,body", "background:${behind.css()}")
     } else {
         val scheme = if (palette.isLight) "light" else "dark"
         ":root{color-scheme:$scheme}body{color:${palette.text1.css()}}a{color:${palette.accentLight.css()}}"

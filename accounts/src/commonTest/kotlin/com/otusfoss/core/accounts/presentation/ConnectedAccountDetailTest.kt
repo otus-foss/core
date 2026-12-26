@@ -7,13 +7,13 @@ import kotlin.test.assertEquals
 
 class ConnectedAccountDetailTest {
     @Test
-    fun anAddressUsernameMovesToItsPill() {
+    fun theSignInStandsAboveTheServer() {
         val account = ConnectedAccount("ada", "Ada Lovelace", "ada@example.org", "mail.example.org")
-        assertEquals("mail.example.org", connectedAccountDetail(account))
+        assertEquals("ada@example.org\nmail.example.org", connectedAccountDetail(account))
     }
 
     @Test
-    fun aUsernameThatIsNoAddressStaysInTheDetail() {
+    fun aUsernameThatIsNoAddressIsShownToo() {
         val account = ConnectedAccount("ada", "Ada Lovelace", "ada", "mail.example.org")
         assertEquals("ada\nmail.example.org", connectedAccountDetail(account))
     }
@@ -25,7 +25,7 @@ class ConnectedAccountDetailTest {
     }
 
     @Test
-    fun onlyWildcardAddressesStayInTheDetail() {
+    fun ofTheOtherAddressesOnlyWildcardsAreShown() {
         val account =
             ConnectedAccount(
                 "ada",
@@ -34,11 +34,11 @@ class ConnectedAccountDetailTest {
                 "mail.example.org",
                 emailAddresses = listOf("Ada@example.org", "work@other.example", "work@other.example", "*@example.org"),
             )
-        assertEquals("*@example.org\nmail.example.org", connectedAccountDetail(account))
+        assertEquals("ada@example.org\n*@example.org\nmail.example.org", connectedAccountDetail(account))
     }
 
     @Test
-    fun addressesWithPillsLeaveOnlyTheServer() {
+    fun anAccountNamedByItsAddressShowsOnlyTheServer() {
         val account =
             ConnectedAccount(
                 "ada",

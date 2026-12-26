@@ -24,7 +24,7 @@ class ChoiceListTest {
         compose.setContent {
             // Like an app's lookup, the row knows only the current options.
             val looks = options.associateWith { ChoiceRow(it) }
-            ChoiceList(options.map { PlacedChoice(it, group = 0) }, "Orange", row = looks::getValue, onSelect = {})
+            ChoiceList(options, "Orange", row = looks::getValue, onSelect = {})
         }
         compose.mainClock.advanceTimeByFrame()
         options = listOf("Orange", "Orange 2")

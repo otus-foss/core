@@ -1,0 +1,52 @@
+package com.otusfoss.core.designsystem.calendar.month.elements
+
+import androidx.compose.ui.unit.Dp
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+
+/**
+ * One page of the week, month, or year: the shown [month], the [focus] day whose week the strip
+ * shows, and the days [selected] on it. Paging swaps one for the next.
+ */
+internal data class DatePage(
+    val month: YearMonth,
+    val focus: LocalDate,
+    val selected: ClosedRange<LocalDate>,
+)
+
+/**
+ * The page that shows [month] with the selection, its week strip on the selected week when the
+ * month's weeks hold it, which may be in the month before or after.
+ */
+internal fun pageOf(
+    month: YearMonth,
+    selected: ClosedRange<LocalDate>,
+    weekStart: DayOfWeek,
+): DatePage {
+    val focus = selected.start.takeIf { it in monthDays(month, weekStart) } ?: month.firstDay
+    return DatePage(month, focus, selected)
+}
+
+/**
+ * Everything a page draws from: its days, their events, the sizes, and the measured text. The grid
+ * grows to [namedHeight] in the open month, if it opens.
+ */
+internal class DateScene(
+    val page: DatePage,
+    val dates: CalendarDates,
+    val sizes: DateSizes,
+    val glyphs: DateGlyphs,
+    namedHeight: Dp? = null,
+) {
+    val weeks: List<List<LocalDate>> = monthWeeks(page.month, dates.weekStart)
+
+    /** From one week to the next in the open month. */
+    val namedPitch: Dp = if (namedHeight == null) sizes.pitch else sizes.pitchIn(namedHeight, weeks.size)
+
+    /** How many bars a day has room for in the open month. */
+    val barRows: Int = if (namedHeight == null) 0 else sizes.barRows(namedPitch)
+    val places: List<WeekPlaces> = weeks.map { weekPlaces(it, dates.events, barRows) }
+    val focusRow: Int = weeks.indexOfFirst { page.focus in it }.coerceAtLeast(0)
+    val monthIndex: Int = page.month.month.ordinal
+}

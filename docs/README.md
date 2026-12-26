@@ -9,7 +9,7 @@
 | [`jmap`](jmap.md) | `com.otusfoss.core:jmap` | JMAP client (RFC 8620), account lookup, login lifecycle, and protected login storage |
 | [`jscontact`](contacts.md) | `com.otusfoss.core:jscontact` | JSContact cards (RFC 9553) |
 | [`jmap-contacts`](contacts.md) | `com.otusfoss.core:jmap-contacts` | JMAP for Contacts (RFC 9610) |
-| [`jmap-calendars`](suite/jmap-features.md#calendars) | `com.otusfoss.core:jmap-calendars` | JMAP Calendars (IETF draft) |
+| [`jmap-calendars`](calendars.md) | `com.otusfoss.core:jmap-calendars` | JMAP Calendars (IETF draft) |
 | [`jmap-push`](push.md) | `com.otusfoss.core:jmap-push` | JMAP push subscriptions |
 | [`dateformat`](dateformat.md) | `com.otusfoss.core:dateformat` | Date display, with day, month, and time names |
 | [`avatar`](avatar.md) | `com.otusfoss.core:avatar` | Contact photos, website icons, and generated initials |
@@ -42,7 +42,9 @@ More modules follow as code moves out of the apps. See
 - [JMAP](jmap.md): the `jmap` module's API, security rules, protocol coverage, and checks.
 - [Contacts](contacts.md): the `jscontact` and `jmap-contacts` modules for JSContact cards and
   JMAP for Contacts, with their RFC coverage.
+- [Calendars](calendars.md): the `jmap-calendars` module's types and edits, and what Stalwart does.
 - [Push subscriptions](push.md): the `jmap-push` module that keeps JMAP push subscriptions current.
+- [Recurring events](recurrence.md): how `jmap-calendars` expands a series, and what each edit does.
 - [Date formatting](dateformat.md): the `dateformat` module's choices, names, and API.
 - [Avatars](avatar.md): the `avatar` and `avatar-ui` modules: lookup order, caching, privacy
   limits, and the own-avatar editor.
@@ -80,5 +82,10 @@ More modules follow as code moves out of the apps. See
 - [0019: Landing partner pull requests together](decisions/0019-linked-landing.md), proposed
 - [0020: Core publishes no artifacts](decisions/0020-no-library-publishing.md)
 - [0021: One rule system for filing, notifications, and categories](decisions/0021-one-rule-system.md), proposed
+- [0022: The Calendar client on shared foundations](decisions/0022-calendar-client.md), proposed
+- [0023: Each app can copy a sign-in from the other](decisions/0023-copy-sign-in.md)
+- [0024: Sign-in with a provider, and how its tokens are kept and renewed](decisions/0024-provider-sign-in.md)
+- [0025: Dates in mail are read on the device](decisions/0025-dates-in-mail.md)
+- [0026: An optional model finds more dates in mail](decisions/0026-date-model.md)
 
 Decisions 0001 to 0004 were made in the app repositories and apply to every Otus repository.

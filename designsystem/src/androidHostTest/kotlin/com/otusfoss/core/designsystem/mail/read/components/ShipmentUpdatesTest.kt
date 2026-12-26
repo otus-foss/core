@@ -34,9 +34,7 @@ class ShipmentUpdatesTest {
         shown: Int = -1,
     ) = List(count) { index ->
         val label =
-            if (index ==
-                count - 1
-            ) {
+            if (index == count - 1) {
                 "Your order from Galaxus has a new delivery update"
             } else {
                 "Update ${index + 1}"
@@ -46,15 +44,18 @@ class ShipmentUpdatesTest {
 
     @Composable
     private fun Card(updates: List<ShipmentUpdate>) {
-        ShipmentStrip(
-            "99.35.123456.12345678",
-            "Out for delivery",
-            copy,
-            track,
-            estimate = "18 Oct · 10:00–12:00",
-            weekday = "Sun",
-            updates = updates,
-        )
+        MailCard {
+            ShipmentItem(
+                "Out for delivery",
+                "99.35.123456.12345678",
+                copy,
+                track,
+                open = true,
+                onToggle = {},
+                estimate = "Sun 18 Oct, 10:00 to 12:00",
+                updates = updates,
+            )
+        }
     }
 
     @Test

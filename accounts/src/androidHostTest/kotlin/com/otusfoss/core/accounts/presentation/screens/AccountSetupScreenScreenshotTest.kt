@@ -69,6 +69,7 @@ class AccountSetupScreenScreenshotTest {
             title = "Accounts",
             service = DemoAccounts.mail,
             onBack = {},
+            avatarsNote = "Otus shows it wherever it marks an address.",
             removalLoss = { removalLoss },
         )
     }

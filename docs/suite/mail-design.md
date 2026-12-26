@@ -8,24 +8,25 @@
 - Linked node: `0:1`
 - Inspection status: Figma MCP access verified. Inbox (`19:386`) and search (`19:322`) panels inspected through metadata, design context, and screenshots. File-wide variables and other frames are not fully audited.
 
-The palette below was supplied directly by the user. Preserve these values until a later explicit design decision changes them. Do not infer additional Figma modes, components, typography, or spacing from this list. This palette is the default Otus theme with the Otus blue accent. The user can now pick other themes and accents; see [decision 0014](../decisions/0014-user-themes.md).
+The palette below is the version 2 design's, from its Figma variables. Preserve these values until a later explicit design decision changes them. Do not infer additional components, typography, or spacing from this list. It holds the default Otus theme and the Light theme with the Otus blue accent. The user can now pick other themes and accents; see [decision 0014](../decisions/0014-user-themes.md).
 
 ## Mail palette
 
 All values are opaque sRGB hex colors.
 
-| Token | Hex |
-| --- | --- |
-| `accent-light` | `#7099C4` |
-| `accent-regular` | `#5A7EA4` |
-| `accent-dark` | `#435F7C` |
-| `bg-light` | `#252628` |
-| `bg-regular` | `#161617` |
-| `bg-dark` | `#111112` |
-| `text-1` | `#EBECED` |
-| `text-2` | `#C2C2C2` |
-| `text-3` | `#8A8A8A` |
-| `stroke-bg-dark` | `#1C1D1F` |
+| Token | Otus | Light |
+| --- | --- | --- |
+| `accent-light` | `#83B4F3` | `#245CBE` |
+| `accent-regular` | `#6CA6F5` | `#2C68D0` |
+| `accent-dark` | `#3A70B5` | `#2C68D0` |
+| `on-accent` | `#FFFFFF` | `#FFFFFF` |
+| `bg-light` | `#29292E` | `#E8E8EB` |
+| `bg-regular` | `#0E0E10` | `#FFFFFF` |
+| `bg-dark` | `#1A1A1D` | `#F4F4F6` |
+| `text-1` | `#F4F4F5` | `#17171A` |
+| `text-2` | `#A6A6AE` | `#5C5C65` |
+| `text-3` | `#85858E` | `#6E6E78` |
+| `stroke-bg-dark` | `#26262A` | `#E9E9EC` |
 
 ## Implementation guidance
 
@@ -33,7 +34,7 @@ Define the palette centrally as named Compose theme tokens. Use semantic compone
 
 Exact component assignments, interaction states, and foreground/background pairings still need design verification. In particular, do not assume every text/accent pairing has sufficient contrast merely because both colors are supplied.
 
-In both apps this palette is the default Otus theme; the user can pick another theme and accent, and only the System theme follows the device's light or dark mode. Default text is text-1 (#EBECED) at full opacity; background and default surfaces use bg-regular (#161617). Secondary text colors are opt-in.
+In both apps this palette is the default Otus theme; the user can pick another theme and accent, and only the System theme follows the device's light or dark mode. Default text is text-1 at full opacity; background and default surfaces use bg-regular. Text and symbols on accent-dark use on-accent, which is white, or black on a pale fill the user picked. Secondary text colors are opt-in.
 
 Android draws each app's launch window before Compose starts, from `androidApp/src/main/res/values/colors.xml`. Core's `tools/launch_colors.py` writes that file from the Otus theme's `bg-regular`, `text-1`, and `accent-regular`, and the architecture check fails when it drifts.
 
@@ -61,10 +62,10 @@ implementation. The empty state is new UI; no populated inbox was present in tha
 The message-row avatar's black fill and label border `#2A5E96` are outside the approved palette.
 `LabelPill` draws that label with palette tokens instead: a `text-3` border and `text-1` text
 when highlighted, otherwise a `bg-light` border and `text-2` text.
-Generated avatars choose `bgLight` or a grey a step from it toward `bgDark` or `text3` by email
-address, with `text1` initials, so a list of people does not fill with the accent and every avatar
-shows on raised cards. Contact photos fill the same circle. These avatar variants are app decisions, not newly
-verified Figma values. Metadata continues to use named text tokens. No palette values change.
+Generated avatars are `bgLight` with `text2` initials, so a list of people does not fill with the
+accent. On a surface of that same gray, such as a chip or a selected row, they take the page's color
+instead. Contact photos fill the same circle. Metadata continues to use named text tokens. No palette
+values change.
 See [Mail inbox documentation](https://github.com/otus-foss/mail/blob/main/docs/inbox.md) for implemented behavior and deferred work.
 
 ## Reusable pill sizing
@@ -113,31 +114,36 @@ The spec times the primary's collapse into a context at 220 ms. On the device th
 at the user's request it runs at `MotionSpeed.Fast`, 160 ms. The context still fades in after 40%
 of the width animation.
 
-The supplied action bar spec arrived without its first section, which held the dimensions and
-API. Only two sizes come from its text: the 62 dp bar height and the 60 dp collapsed primary
-action. The other sizes in `ActionBarTokens` were measured from the spec's U2 image. They are app
-decisions, not verified Figma values, and no Figma frame for the bar has been inspected.
+The bar takes its height, its insets, and its text and symbol sizes from the version 2 designs, which
+use one bar for Mail and Calendar. The context's insets and overlaps are app decisions.
 
 | Property | Value |
 | --- | --- |
+| Inset from the screen's sides | 12 dp |
 | Gap between group and shell | 8 dp |
-| Corner radius | 30 dp, the same as the control panel's bottom corners |
+| Corner radius | 31 dp |
 | Group horizontal padding | 7 dp |
 | Gap between secondary slots | 2 dp |
-| Symbol size | 24 dp |
-| Label inset, without context | 20 dp |
+| Symbol size | 22 dp |
+| Label inset, without context | 22 dp |
 | Context inset | 12 dp |
 | Token size | 36 dp |
 | Gap after the token | 10 dp |
 | Avatar and count overlap | 12 dp |
+| Overlap of two avatars | 6 dp |
 | Ring around the count | 2 dp |
 | Date token radius | 14 dp |
-| Title text | 18 sp |
+| Title text | 16 sp |
 | Subtitle text | 14 sp |
 
-The group and shell use `bg-dark` with a `stroke-bg-dark` border. The primary action is
-`accent-dark` with an `accent-regular` border, and a disabled one is `bg-dark` with a `stroke-bg-dark` border. Selected list rows
-use an `accent-dark` tint. The palette is unchanged.
+The main button with a context is a neutral shell with a colored round end. It shows a token on the
+left (a person, two people, a number, or a date), the action in bold, and one small line under it that
+says who, how many, or when. Without a context the whole button is colored.
+
+The group and shell use `bg-dark`, with an outline only in themes that need one; see
+[panel and bar surfaces](../designsystem.md#panel-and-bar-surfaces). The primary action is
+`accent-dark` without a border. While it is disabled it has no fill, so the button is gray. Text that
+does not fit fades out. Selected list rows use `bg-light`, with a white check on `accent-dark`.
 
 ## Selected states
 
@@ -147,7 +153,7 @@ The accent marks only these:
   conversations, Merge, or Connect an account
 - notification badges, such as `CountBadge`, the sidebar's Spam count, and the count on the
   filter pill
-- rows selected in multi-select (`RowSelectionLook`)
+- the checks of rows selected in multi-select (`RowSelectionLook`); the rows themselves are neutral
 - switches that are on (`ToggleSwitch`)
 - links in mail bodies, and text cursors
 

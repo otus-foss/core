@@ -1,16 +1,10 @@
 package com.otusfoss.core.designsystem.mail.brand.elements
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.Dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.brand_mail_icon_bi
 import com.otusfoss.core.designsystem.resources.brand_mail_icon_blue
@@ -25,14 +19,13 @@ import com.otusfoss.core.designsystem.resources.brand_mail_icon_rainbow
 import com.otusfoss.core.designsystem.resources.brand_mail_icon_sky
 import com.otusfoss.core.designsystem.resources.brand_mail_icon_trans
 import com.otusfoss.core.designsystem.resources.brand_mail_icon_violet
+import com.otusfoss.core.designsystem.shared.brand.elements.AppIconTile
 import com.otusfoss.core.designsystem.theme.brand.AppIconStyle
 import com.otusfoss.core.designsystem.theme.brand.BrandColors
 import com.otusfoss.core.designsystem.theme.brand.BrandTokens
 import com.otusfoss.core.designsystem.theme.colors.AccentPreset
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * Mail's launcher icon in [style], in a rounded square as most launchers show it.
@@ -43,20 +36,9 @@ import org.jetbrains.compose.resources.painterResource
 public fun MailAppIcon(
     style: AppIconStyle,
     modifier: Modifier = Modifier,
+    size: Dp = BrandTokens.appIconSize,
 ) {
-    Box(
-        modifier
-            .size(BrandTokens.appIconSize)
-            .clip(SmoothCornerShape(BrandTokens.appIconRadius))
-            .background(style.tile),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(
-            painterResource(style.foreground(AccentPreset.closest(OtusColors.accentRegular))),
-            contentDescription = null,
-            modifier = Modifier.requiredSize(BrandTokens.appIconSize * BrandTokens.ADAPTIVE_ICON_BLEED),
-        )
-    }
+    AppIconTile(style.foreground(AccentPreset.closest(OtusColors.accentRegular)), style.tile, modifier, size)
 }
 
 private val AppIconStyle.tile: Brush

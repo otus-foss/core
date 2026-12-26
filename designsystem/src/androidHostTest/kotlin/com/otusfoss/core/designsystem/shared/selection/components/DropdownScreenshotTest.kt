@@ -43,7 +43,6 @@ class DropdownScreenshotTest {
             Box(Modifier.padding(16.dp)) {
                 Dropdown(
                     {},
-                    unrolls = false,
                     header = {
                         PickerSearch(
                             "",

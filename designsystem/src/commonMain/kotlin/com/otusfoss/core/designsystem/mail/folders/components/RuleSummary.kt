@@ -10,45 +10,32 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.LocalContentColor
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import com.otusfoss.core.designsystem.resources.Res
-import com.otusfoss.core.designsystem.resources.symbol_filter_list
-import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
-import com.otusfoss.core.designsystem.shared.controls.elements.fadeRight
-import com.otusfoss.core.designsystem.shared.rows.components.topHairline
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 import com.otusfoss.core.designsystem.theme.tokens.selection.RuleChipTokens
-import com.otusfoss.core.designsystem.theme.typography.TypeScale
-import org.jetbrains.compose.resources.DrawableResource
+import com.otusfoss.core.designsystem.theme.tokens.settings.SettingTokens
+import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * A saved rule as one card, so a list of rules reads as separate things: an "If" part with its
- * [conditions], a hairline, and a "Then" part with its [actions]. Each condition is a line that
- * reads as a sentence, such as "From [ada@example.org] or [grace@example.org]", the joining words
- * dim and each value in a small tag that fades out when it is too long. The conditions need all of
- * them, or any one when [any]. [note] goes under the actions, such as where the rule runs. With
- * [onClick], the whole card is one button that opens the rule.
+ * A saved rule as one card, so a list of rules reads as separate things: "If" beside its
+ * [conditions], then "Then" beside its [actions]. Each condition is a line that reads as a sentence,
+ * such as "From [ada@example.org] or [grace@example.org]", with each value in a box that fades out when
+ * it is too long. The conditions need all of them, or any one when [any]. [note] goes under the
+ * actions, such as where the rule runs. With [onClick], the whole card is one button that opens the rule.
  */
 @Composable
 public fun RuleSummary(
@@ -63,177 +50,132 @@ public fun RuleSummary(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(OtusColors.bgDark)
-            .summaryTarget(onClick, shape)
-            .strokeBorder(Sizes.borderWidth, OtusColors.strokeBgDark, shape),
+            .cardTarget(onClick, shape)
+            .raisedSurface(shape)
+            .padding(horizontal = RuleChipTokens.cardPadding, vertical = RuleChipTokens.cardPaddingVertical),
+        verticalArrangement = Arrangement.spacedBy(RuleChipTokens.lineGap),
     ) {
-        SummaryPart(Res.drawable.symbol_filter_list, "If", if (any && conditions.size > 1) "any of these" else null) {
+        CardPart("If") {
             conditions.forEachIndexed { index, term ->
-                val join =
-                    if (index == 0) {
-                        null
-                    } else if (any) {
-                        "or"
-                    } else {
-                        "and"
-                    }
+                val join = (if (any) "or" else "and").takeIf { index > 0 }
                 when (term) {
-                    is RuleTerm.Test -> SummaryLine(listOf(term.line), join, any = false)
-                    is RuleTerm.Group -> SummaryLine(term.lines, join, term.any)
+                    is RuleTerm.Test -> SentenceLine(listOf(term.line), join, any = false)
+                    is RuleTerm.Group -> SentenceLine(term.lines, join, term.any)
                 }
             }
         }
-        SummaryPart(
-            actions.firstOrNull()?.icon,
-            "Then",
-            null,
-            Modifier.topHairline(OtusColors.bgLight, RuleChipTokens.summaryInset),
-        ) {
-            SummaryLine(actions, join = null, any = false)
-            note?.let {
-                Text(
-                    it,
-                    color = OtusColors.text3,
-                    fontSize = TypeScale.detail,
-                    lineHeight = RuleChipTokens.labelLineHeight,
-                )
-            }
+        CardPart("Then") {
+            SentenceLine(actions, join = null, any = false)
+            note?.let { SmallText(it) }
         }
     }
 }
 
-/** One part of the card: its grey [icon], the bold [title] with a dim [aside], and [content] under them. */
+/** One part of the card: its dim [title] in a column of its own, and [content] beside it. */
 @Composable
-private fun SummaryPart(
-    icon: DrawableResource?,
+private fun CardPart(
     title: String,
-    aside: String?,
-    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    Row(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = RuleChipTokens.summaryInset, vertical = RuleChipTokens.summaryPadding),
-        horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.summaryIconGap),
-    ) {
-        Box(Modifier.padding(top = RuleChipTokens.summaryIconTop).size(RuleChipTokens.slot)) {
-            icon?.let {
-                CompositionLocalProvider(
-                    LocalContentColor provides OtusColors.text2,
-                ) { Symbol(it, size = RuleChipTokens.slot) }
-            }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(RuleChipTokens.summaryLineGap)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.summaryWordGap),
-            ) {
-                Text(
-                    title,
-                    color = OtusColors.text1,
-                    fontSize = RuleChipTokens.summaryTitleSize,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                aside?.let { Word(it, dim = true) }
-            }
-            content()
-        }
+    Row(horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.wordGap)) {
+        Box(
+            Modifier.widthIn(min = RuleChipTokens.cardColumn).heightIn(min = RuleChipTokens.lineHeight),
+            contentAlignment = Alignment.CenterStart,
+        ) { SmallText(title) }
+        Column(verticalArrangement = Arrangement.spacedBy(RuleChipTokens.lineGap)) { content() }
     }
 }
 
+@Composable
+private fun SmallText(text: String) =
+    Text(
+        text,
+        color = OtusColors.text2,
+        fontSize = SettingTokens.descriptionSize,
+        lineHeight = SettingTokens.descriptionLineHeight,
+    )
+
 /**
- * [lines] as one sentence, after a dim [join] such as "and": each line's label, then its value
- * with dim words as text and the rest in a tag, joined by "or" when [any], else "and". A label
- * repeats only when it changes, lower case after the first, so "From [a] or [b]" and "Move to
- * [Receipts] and mark read" read naturally.
+ * [lines] as one sentence, after a [join] such as "and": each line's words, then its value in a box,
+ * joined by "or" when [any], else "and". A label repeats only when it changes, lower case after the
+ * first, so "From [a] or [b]" and "Move to [Receipts] and mark read" read naturally.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SummaryLine(
+private fun SentenceLine(
     lines: List<RuleChipLine>,
     join: String?,
     any: Boolean,
 ) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.summaryWordGap),
-        verticalArrangement = Arrangement.spacedBy(RuleChipTokens.summaryWordGap),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        join?.let { Word(it, dim = true) }
-        lines.forEachIndexed { index, line ->
-            if (index > 0) Word(if (any) "or" else "and", dim = true)
+    val parts =
+        lines.flatMapIndexed { index, line ->
+            val word =
+                if (index == 0) {
+                    join
+                } else if (any) {
+                    "or"
+                } else {
+                    "and"
+                }
             val label = line.label.takeUnless { index > 0 && lines[index - 1].label == it }
-            val lower = join != null || index > 0
-            LineWords(if (lower) label?.replaceFirstChar(Char::lowercaseChar) else label, line.value)
+            line.parts(listOfNotNull(word, if (word == null) label else label?.replaceFirstChar(Char::lowercaseChar)))
         }
-    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.wordGap),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) { parts.forEach { if (it.boxed) ValueBox(it) else Words(it) } }
 }
 
-/** One line's [label], unless it is null, then [value] with its dim words as text and the rest in tags. */
-@Composable
-internal fun LineWords(
-    label: String?,
-    value: RuleChipValue,
-) {
-    label?.let { Word(it, dim = false) }
-    value.segments
+/** Words of a rule's sentence that stand together, or a value [boxed] in a fill of its own. */
+private class SentencePart(
+    val value: RuleChipValue,
+    val boxed: Boolean,
+)
+
+/** [words] and this line's value, with every run of dim words joined to the words before it. */
+private fun RuleChipLine.parts(words: List<String>): List<SentencePart> {
+    val start = RuleSegment(words.joinToString(" "), RuleSegmentStyle.Dim)
+    return (listOf(start) + value.segments)
         .fold(emptyList<List<RuleSegment>>()) { runs, segment ->
             val last = runs.lastOrNull()
-            if (last != null &&
-                (last.first().style == RuleSegmentStyle.Dim) == (segment.style == RuleSegmentStyle.Dim)
-            ) {
+            if (last != null && last.first().isWord == segment.isWord) {
                 runs.dropLast(1) + listOf(last + segment)
             } else {
                 runs + listOf(listOf(segment))
             }
-        }.forEach { run ->
-            if (run.first().style == RuleSegmentStyle.Dim) {
-                Word(run.joinToString("") { it.text }.trim(), dim = true)
-            } else {
-                ValueTag(RuleChipValue(run))
-            }
-        }
+        }.map { run -> SentencePart(RuleChipValue(run), boxed = !run.first().isWord) }
+        .filter { it.value.text.isNotBlank() }
+}
+
+private val RuleSegment.isWord: Boolean get() = style == RuleSegmentStyle.Dim
+
+@Composable
+private fun Words(part: SentencePart) {
+    val words =
+        part.value.segments
+            .map { it.text.trim() }
+            .filter { it.isNotEmpty() }
+    Box(Modifier.heightIn(min = RuleChipTokens.lineHeight), contentAlignment = Alignment.CenterStart) {
+        Text(words.joinToString(" "), style = panelTextStyle())
+    }
 }
 
 @Composable
-private fun Word(
-    text: String,
-    dim: Boolean,
-) {
-    Text(
-        text,
-        color = if (dim) OtusColors.text3 else OtusColors.text1,
-        fontSize = TypeScale.label,
-        lineHeight = RuleChipTokens.summaryLineHeight,
-    )
-}
-
-/** A value in a small grey tag, fading at its right edge instead of ending in "…" when it is too long. */
-@Composable
-private fun ValueTag(value: RuleChipValue) {
-    var clipped by remember(value) { mutableStateOf(false) }
-    Text(
-        value.annotated(),
-        Modifier
-            .clip(SmoothCornerShape(CornerTokens.small))
-            .background(OtusColors.bgLight)
-            .padding(horizontal = RuleChipTokens.summaryTagPadding, vertical = RuleChipTokens.summaryTagPaddingVertical)
-            .fadeRight(clipped),
-        color = OtusColors.text1,
-        fontSize = TypeScale.label,
-        lineHeight = RuleChipTokens.summaryTagLineHeight,
-        maxLines = 1,
-        softWrap = false,
-        overflow = TextOverflow.Clip,
-        onTextLayout = { clipped = it.hasVisualOverflow },
-    )
+private fun ValueBox(part: SentencePart) {
+    Box(Modifier.heightIn(min = RuleChipTokens.lineHeight), contentAlignment = Alignment.CenterStart) {
+        Box(
+            Modifier
+                .background(OtusColors.bgLight, SmoothCornerShape(CornerTokens.chip))
+                .heightIn(min = RuleChipTokens.valueHeight)
+                .padding(horizontal = RuleChipTokens.valuePadding),
+            contentAlignment = Alignment.CenterStart,
+        ) { FadingText(part.value.annotated(), Modifier, panelTextStyle()) }
+    }
 }
 
 /** The whole card as one button with the rows' press feedback, or one element screen readers read whole. */
 @Composable
-private fun Modifier.summaryTarget(
+private fun Modifier.cardTarget(
     onClick: (() -> Unit)?,
     shape: SmoothCornerShape,
 ): Modifier {

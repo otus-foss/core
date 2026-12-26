@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -38,43 +37,34 @@ import androidx.compose.ui.window.PopupProperties
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
 import com.otusfoss.core.designsystem.shared.overlays.elements.AtPoint
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.DimsApp
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * A small menu of [actions] that opens at [at], a point inside the element it is called from, such
- * as where the user long-pressed. It leaves the screen behind it as it is. It flips above or to the
- * left of the point when it would not fit, and a tap outside it or Back runs [onDismiss].
+ * as where the user long-pressed. The app dims behind it when it [dimsApp]. It flips above or to the
+ * left of the point when it would not fit, and a tap outside it or Back runs [onDismiss]. Its rows
+ * scroll once it reaches [MenuTokens.dropdownMaxHeight].
  */
 @Composable
 internal fun ContextMenu(
     actions: List<UiAction>,
     at: Offset,
+    dimsApp: Boolean = true,
+    look: MenuLook = buttonMenuLook(),
     onDismiss: () -> Unit,
 ) {
     val edge = with(LocalDensity.current) { MenuTokens.edge.roundToPx() }
-    ContextMenu(actions, remember(at, edge) { AtPoint(at.round(), edge) }, onDismiss)
-}
-
-/**
- * A [ContextMenu] at [position]; its rows scroll once it reaches [MenuTokens.dropdownMaxHeight].
- * It unrolls as it opens while [unrolls] is true.
- */
-@Composable
-internal fun ContextMenu(
-    actions: List<UiAction>,
-    position: PopupPositionProvider,
-    onDismiss: () -> Unit,
-    unrolls: Boolean = true,
-) {
-    MenuPopup(position, onDismiss, unrolls = unrolls) { MenuRows(actions, onDismiss, Modifier.menuSurface()) }
+    val position = remember(at, edge) { AtPoint(at.round(), edge) }
+    if (dimsApp) DimsApp()
+    MenuPopup(position, onDismiss) { MenuRows(actions, onDismiss, Modifier.menuSurface(look)) }
 }
 
 /**
@@ -87,14 +77,16 @@ internal fun MenuRows(
     onDismiss: () -> Unit,
     surface: Modifier = Modifier,
 ) {
+    val scroll = rememberScrollState()
     Column(
         Modifier
             .width(IntrinsicSize.Max)
             .widthIn(min = MenuTokens.minWidth)
             .heightIn(max = MenuTokens.dropdownMaxHeight)
             .then(surface)
-            .verticalScroll(rememberScrollState())
-            .padding(MenuTokens.inset),
+            .fadeEdges(scroll, Sizes.touchTarget)
+            .verticalScroll(scroll)
+            .padding(MenuTokens.inset, MenuTokens.verticalInset),
     ) {
         actions.forEach { action ->
             MenuRow(action) {
@@ -106,46 +98,46 @@ internal fun MenuRows(
 }
 
 /**
- * A popup at [position]. When it [unrolls], it grows and fades in from [origin], the corner that
- * touches what opened it, such as the top end under an end-aligned button; otherwise it shows in
- * the same frame. While [focusable] it takes focus and closes on a tap outside; otherwise taps on
- * the keyboard count as outside, so the caller closes it.
+ * A popup at [position] that has grown and faded in as far as [progress] says, from 0 to 1, out of
+ * [origin], the corner that touches what opened it, such as the top end under an end-aligned
+ * button. While [focusable] it takes focus and closes on a tap outside; otherwise taps on the
+ * keyboard count as outside, so the caller closes it.
  */
 @Composable
 internal fun MenuPopup(
     position: PopupPositionProvider,
     onDismiss: () -> Unit,
     focusable: Boolean = true,
-    unrolls: Boolean = true,
+    progress: () -> Float = rememberUnrolled(),
     origin: () -> TransformOrigin = { TransformOrigin(0f, 0f) },
     content: @Composable () -> Unit,
 ) {
-    val progress = remember { Animatable(if (unrolls) 0f else 1f) }
-    val spec = motionTween<Float>(MotionSpeed.Fast)
-    LaunchedEffect(progress) { progress.animateTo(1f, spec) }
     val properties = PopupProperties(focusable = focusable, dismissOnClickOutside = focusable)
     Popup(position, onDismissRequest = onDismiss, properties = properties) {
         Box(
             Modifier.graphicsLayer {
                 // Read each frame, so the corner follows the side the position provider picked.
                 transformOrigin = origin()
-                val scale = START_SCALE + (1f - START_SCALE) * progress.value
+                val scale = START_SCALE + (1f - START_SCALE) * progress()
                 scaleX = scale
                 scaleY = scale
-                alpha = progress.value
+                alpha = progress()
             },
         ) { content() }
     }
 }
 
+/** How far a menu has grown, from 0 when it first shows to 1. */
+@Composable
+private fun rememberUnrolled(): () -> Float {
+    val progress = remember { Animatable(0f) }
+    val spec = motionTween<Float>(MotionSpeed.Fast)
+    LaunchedEffect(progress) { progress.animateTo(1f, spec) }
+    return { progress.value }
+}
+
 /** How large a menu starts as it grows from what opened it. */
 private const val START_SCALE = 0.85f
-
-/** The raised `bgDark` surface with a `bgLight` outline that every menu sits on. */
-internal fun Modifier.menuSurface(): Modifier {
-    val shape = SmoothCornerShape(MenuTokens.radius)
-    return background(OtusColors.bgDark, shape).strokeBorder(Sizes.borderWidth, OtusColors.bgLight, shape)
-}
 
 /** Calls [onPress] with the point of every press on the element, without taking the press from it. */
 public fun Modifier.onPressDown(onPress: (Offset) -> Unit): Modifier =
@@ -168,12 +160,12 @@ private fun MenuRow(
             .heightIn(min = Sizes.touchTarget)
             .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
             .controlPressFeedback(interactions, shape)
-            .padding(horizontal = MenuTokens.rowPadding),
+            .padding(horizontal = MenuTokens.rowPadding - MenuTokens.inset),
         horizontalArrangement = Arrangement.spacedBy(MenuTokens.iconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val icon = action.symbol
-        if (icon != null) Symbol(icon)
+        if (icon != null) Symbol(icon, size = MenuTokens.symbolSize)
         Text(action.label, style = panelTextStyle())
     }
 }

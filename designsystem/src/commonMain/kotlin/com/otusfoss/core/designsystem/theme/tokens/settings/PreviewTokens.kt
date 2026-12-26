@@ -4,15 +4,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.tokens.layout.CornerTokens
 
-/** A [com.otusfoss.core.designsystem.shared.settings.components.PreviewCard] and the page sketch above its preview. */
-internal object PreviewTokens {
-    val sketchPadding: Dp = 10.dp
-    val sketchRadius: Dp = CornerTokens.chip
-    val lineHeight: Dp = 5.dp
-    val lineGap: Dp = 6.dp
-    val dotSize: Dp = 8.dp
+/** A [com.otusfoss.core.designsystem.shared.settings.components.PreviewCard]. */
+public object PreviewTokens {
+    public val radius: Dp = CornerTokens.page
+    public val inset: Dp = 16.dp
 
-    /** Widths of the sketch's two text lines, as shares of the space beside the dot. */
-    const val FIRST_LINE: Float = 0.75f
-    const val SECOND_LINE: Float = 0.55f
+    /** Between the card's title and its preview. */
+    public val gap: Dp = 14.dp
+
+    /** Between the cards of a page. */
+    public val cardGap: Dp = 10.dp
+
+    /** Around a preview that stands in a sheet by itself. */
+    public val sheetInset: Dp = 28.dp
+    public val sheetTop: Dp = 12.dp
+    public val sheetBottom: Dp = 20.dp
 }

@@ -6,6 +6,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -29,4 +33,19 @@ public fun Collapsible(
         exit = shrinkVertically(motionTween(), shrinkTowards = Alignment.Top) + fadeOut(motionTween()),
         label = "Collapsible rows",
     ) { content() }
+}
+
+/**
+ * [Collapsible] with the [content] for a [value], such as a notice that comes and goes. Once the value
+ * is null, its last one folds away.
+ */
+@Composable
+public fun <T : Any> CollapsibleValue(
+    value: T?,
+    modifier: Modifier = Modifier,
+    content: @Composable (T) -> Unit,
+) {
+    var last by remember { mutableStateOf(value) }
+    if (value != null) last = value
+    Collapsible(expanded = value != null, modifier) { last?.let { content(it) } }
 }

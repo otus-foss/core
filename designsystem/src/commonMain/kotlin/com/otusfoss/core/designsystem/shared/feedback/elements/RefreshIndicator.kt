@@ -3,36 +3,33 @@ package com.otusfoss.core.designsystem.shared.feedback.elements
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
 import com.otusfoss.core.designsystem.theme.tokens.feedback.RefreshTokens
-import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.pow
 
 /**
- * A pill-styled circle for pull-to-refresh. Its arc grows and turns with [progress], where 1 is
- * the refresh threshold, and becomes an indeterminate spinner while [refreshing].
+ * A circle for pull-to-refresh. Its arc grows with [progress], where 1 is the refresh threshold,
+ * and becomes an indeterminate spinner while [refreshing]. It is a little faint until a release
+ * would refresh.
  */
 @Composable
 public fun RefreshIndicator(
@@ -40,11 +37,19 @@ public fun RefreshIndicator(
     refreshing: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val current by rememberUpdatedState(progress)
+    val armed by remember { derivedStateOf { current() >= 1f } }
+    val strength by animateFloatAsState(
+        if (armed || refreshing) 1f else RefreshTokens.ARMING_ALPHA,
+        motionTween(MotionSpeed.Quick),
+        label = "Refresh indicator",
+    )
     // Not a Surface: the hidden indicator rests over the panel and must not swallow its touches.
     Box(
         modifier
+            .graphicsLayer { alpha = strength }
             .size(RefreshTokens.indicatorSize)
-            .darkSurface(CircleShape),
+            .background(OtusColors.bgLight, CircleShape),
     ) {
         Crossfade(refreshing, animationSpec = motionTween(MotionSpeed.Quick)) { spinning ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -55,73 +60,27 @@ public fun RefreshIndicator(
 }
 
 @Composable
-private fun PullArc(progress: () -> Float) {
-    val armed = progress() >= 1f
-    val alpha by animateFloatAsState(if (armed) 1f else RefreshTokens.ARMING_ALPHA, motionTween(MotionSpeed.Quick))
-    val arrow = remember { Path() }
-    Canvas(Modifier.fillMaxSize()) {
-        val arc = ArcValues(progress())
-        val radius = RefreshTokens.arcRadius.toPx() + RefreshTokens.strokeWidth.toPx() / 2
-        val bounds = Rect(center, radius)
+private fun PullArc(progress: () -> Float) =
+    Canvas(Modifier.size(RefreshTokens.arcSize)) {
+        val stroke = RefreshTokens.strokeWidth.toPx()
         drawArc(
-            OtusColors.text1,
-            arc.startAngle,
-            arc.endAngle - arc.startAngle,
+            OtusColors.accentLight,
+            startAngle = TOP,
+            sweepAngle = progress().coerceIn(0f, 1f) * RefreshTokens.MAX_ARC * FULL_CIRCLE,
             useCenter = false,
-            topLeft = bounds.topLeft,
-            size = bounds.size,
-            alpha = alpha,
-            style = Stroke(RefreshTokens.strokeWidth.toPx(), cap = StrokeCap.Square),
+            topLeft = Offset(stroke / 2, stroke / 2),
+            size = Size(size.width - stroke, size.height - stroke),
+            style = Stroke(stroke, cap = StrokeCap.Round),
         )
-        drawArrow(arrow, bounds, alpha, arc)
     }
-}
-
-/** Arc geometry for a pull. Drawing starts partway to the threshold; overshoot adds damped turn. */
-private class ArcValues(
-    progress: Float,
-) {
-    val reveal = max(min(1f, progress) - REVEAL_START, 0f) / (1f - REVEAL_START)
-    private val overshoot = (abs(progress) - 1f).coerceIn(0f, MAX_OVERSHOOT)
-    private val tension = overshoot - overshoot.pow(2) / (2 * MAX_OVERSHOOT)
-    private val turns = (START_TURN + PULL_TURN * reveal + tension) / 2
-    val startAngle = turns * FULL_CIRCLE
-    val endAngle = (turns + reveal * RefreshTokens.MAX_ARC) * FULL_CIRCLE
-    val arrowScale = min(1f, reveal)
-}
-
-private const val REVEAL_START = 0.4f
-private const val MAX_OVERSHOOT = 2f
-private const val START_TURN = -0.25f
-private const val PULL_TURN = 0.4f
-private const val FULL_CIRCLE = 360f
-
-private fun DrawScope.drawArrow(
-    arrow: Path,
-    bounds: Rect,
-    alpha: Float,
-    arc: ArcValues,
-) {
-    val width = RefreshTokens.arrowWidth.toPx() * arc.arrowScale
-    arrow.reset()
-    arrow.moveTo(0f, 0f)
-    arrow.lineTo(width, 0f)
-    arrow.lineTo(width / 2, RefreshTokens.arrowHeight.toPx() * arc.arrowScale)
-    arrow.close()
-    arrow.translate(
-        Offset(
-            bounds.width / 2 + bounds.center.x - width / 2,
-            bounds.center.y + RefreshTokens.strokeWidth.toPx() / 2,
-        ),
-    )
-    rotate(arc.endAngle) { drawPath(arrow, OtusColors.text1, alpha) }
-}
 
 @Composable
-private fun RefreshSpinner() {
+private fun RefreshSpinner() =
     CircularProgressIndicator(
-        Modifier.size((RefreshTokens.arcRadius + RefreshTokens.strokeWidth) * 2),
-        color = OtusColors.text1,
+        Modifier.size(RefreshTokens.arcSize),
+        color = OtusColors.accentLight,
         strokeWidth = RefreshTokens.strokeWidth,
     )
-}
+
+private const val TOP = -90f
+private const val FULL_CIRCLE = 360f

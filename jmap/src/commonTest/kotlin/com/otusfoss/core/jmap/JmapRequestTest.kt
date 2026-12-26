@@ -48,6 +48,30 @@ class JmapRequestTest {
         }
 
     @Test
+    fun aRequestUsesTheCapabilitiesItsMethodExtends() =
+        runTest {
+            val (engine, requests) =
+                server {
+                    """{"methodResponses": [["Core/echo", {}, "c0"]], "sessionState": "s1"}"""
+                }
+            val client = JmapClient(engine)
+            val echo =
+                object : JmapMethod<Unit>(
+                    "Core/echo",
+                    JmapCapability.CORE,
+                    null,
+                    extends = setOf(JmapCapability.MAIL),
+                ) {
+                    override fun arguments() = JsonObject(emptyMap())
+
+                    override fun decode(arguments: JsonObject) = Unit
+                }
+            client.send(client.session(wellKnown, ADA), ADA) { call(echo) }
+            val body = requests.last().body
+            assertTrue("\"using\":[\"urn:ietf:params:jmap:core\",\"urn:ietf:params:jmap:mail\"]" in body, body)
+        }
+
+    @Test
     fun malformedResponsesAreJmapErrorsNeverCrashes() =
         runTest {
             val malformed =

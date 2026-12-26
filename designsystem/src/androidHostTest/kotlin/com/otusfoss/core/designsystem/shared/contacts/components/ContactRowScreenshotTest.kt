@@ -10,7 +10,6 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_group
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
-import com.otusfoss.core.designsystem.shared.rows.components.EntryNeighbors
 import com.otusfoss.core.designsystem.shared.rows.components.EntryTaps
 import com.otusfoss.core.designsystem.shared.rows.components.RowSelection
 import org.junit.Rule
@@ -47,7 +46,6 @@ class ContactRowScreenshotTest {
                     "mira@example.org",
                     DemoPeople.mira.avatar,
                     EntryTaps({}),
-                    neighbors = EntryNeighbors(below = true),
                     end = ContactEntryEnd(detail = "+1"),
                 )
                 ContactEntry(
@@ -55,7 +53,6 @@ class ContactRowScreenshotTest {
                     "6 people",
                     DemoPeople.lena.avatar,
                     EntryTaps({}),
-                    neighbors = EntryNeighbors(above = true, below = true),
                     end = ContactEntryEnd(label = ContactRowLabel("Team", Res.drawable.symbol_group)),
                 )
                 ContactEntry(
@@ -63,12 +60,21 @@ class ContactRowScreenshotTest {
                     "tomas@example.org",
                     DemoPeople.tomas.avatar,
                     EntryTaps({}),
-                    neighbors = EntryNeighbors(above = true),
                 )
             }
         }
 
-    /** Selecting: the selected entry turns accent with a check in place of its avatar. */
+    /** In a list to pick from, a check marks the people picked. */
+    @Test
+    fun picking() =
+        compose.screenshot("contact_rows_picking") {
+            Column(Modifier.width(344.dp)) {
+                ContactRow("Mira Chen", "mira@example.org", DemoPeople.mira.avatar, {}, picked = true)
+                ContactRow("Tomas Berg", "tomas@example.org", DemoPeople.tomas.avatar, {}, picked = false)
+            }
+        }
+
+    /** Selecting: the selected entry fills with a check in place of its avatar. */
     @Test
     fun selecting() =
         compose.screenshot("contact_entries_selecting") {
@@ -79,7 +85,6 @@ class ContactRowScreenshotTest {
                     DemoPeople.mira.avatar,
                     EntryTaps({}),
                     selection = RowSelection(selected = true),
-                    neighbors = EntryNeighbors(below = true),
                 )
                 ContactEntry(
                     "Tomas Berg",
@@ -87,7 +92,6 @@ class ContactRowScreenshotTest {
                     DemoPeople.tomas.avatar,
                     EntryTaps({}),
                     selection = RowSelection(selected = false),
-                    neighbors = EntryNeighbors(above = true),
                 )
             }
         }

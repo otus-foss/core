@@ -234,17 +234,31 @@ def _write_adaptive_icon(icon_name: str) -> None:
     )
 
 
+def icon_place(center_x: float, center_y: float) -> dict[str, str]:
+    """Fits an app icon's art in the 66 dp safe circle, centered on the art's given middle."""
+    scale = 0.535
+    return {
+        "scaleX": f"{scale}",
+        "scaleY": f"{scale}",
+        "translateX": f"{54 - center_x * scale:.3f}",
+        "translateY": f"{54 - center_y * scale:.3f}",
+    }
+
+
+def calendar_icon() -> None:
+    """Calendar's icon for Compose, without its background."""
+    icon = art("otus-calendar-icon.svg")[1:]
+    place = icon_place(63.96, 65.46)
+    write(
+        COMPOSE / "brand_calendar_icon.xml",
+        vector(108, group(place, vector_paths(icon, "    "))),
+    )
+
+
 def launcher_icons() -> None:
     """Mail's launcher icons and Compose previews in Monochrome, each accent, and each flag."""
     icon = art("otus-mail-icon.svg")
-    # Fits the owl and envelope in the 66 dp safe circle, centered on the art's middle (63, 64.5).
-    scale = 0.535
-    place = {
-        "scaleX": f"{scale}",
-        "scaleY": f"{scale}",
-        "translateX": f"{54 - 63 * scale:.3f}",
-        "translateY": f"{54 - 64.5 * scale:.3f}",
-    }
+    place = icon_place(63, 64.5)
     for name, color in {"monochrome": MONOCHROME, **ACCENTS}.items():
         icon_name = f"otus_mail_icon_{name}"
         painted = recolor(icon, color, ICON_BACKGROUND)
@@ -674,4 +688,5 @@ if __name__ == "__main__":
     logo_and_owl()
     launch_layers()
     launcher_icons()
+    calendar_icon()
     sidebar_owl_variants()

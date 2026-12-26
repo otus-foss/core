@@ -5,19 +5,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.input.elements.FieldLabel
 import com.otusfoss.core.designsystem.shared.input.elements.InputBox
 import com.otusfoss.core.designsystem.shared.input.elements.InputIcon
 import com.otusfoss.core.designsystem.shared.input.elements.InputLook
 import com.otusfoss.core.designsystem.shared.input.elements.RemoveFieldButton
 import com.otusfoss.core.designsystem.shared.input.elements.inputFrame
-import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
+import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
@@ -33,7 +32,7 @@ public fun ContactInputField(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.iconGap)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FormTokens.fieldGap)) {
         FieldLabel(label)
         InputBox(value, onValueChange, label, InputLook(icon = icon), onRemove = onRemove)
     }
@@ -53,14 +52,14 @@ public fun ContactPickerField(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.iconGap)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FormTokens.fieldGap)) {
         FieldLabel(label)
         Row(
             Modifier.clickable(role = Role.Button, onClick = onClick).inputFrame(endsWithButton = true),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             InputIcon(icon)
-            Text(value, Modifier.weight(1f), style = panelTextStyle(), maxLines = 1)
+            FadingText(value, Modifier.weight(1f))
             RemoveFieldButton("Remove $label", onRemove)
         }
     }

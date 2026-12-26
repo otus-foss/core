@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -56,6 +57,40 @@ class PanelRailViewportTest {
         assertScrolledEdge(LayoutDirection.Rtl)
     }
 
+    @Test
+    fun aChipThatFillsTheRailHasItsWidthFromTheFirstFrame() {
+        val widths = mutableListOf<Int>()
+        compose.setContent {
+            OtusTheme {
+                ContextPanel(
+                    placement = ChipPlacement.Overlapping,
+                    chips = { Box(Modifier.fillRail().onSizeChanged { widths += it.width }) { Chip("Grace", {}) } },
+                ) { BasicText("Notes") }
+            }
+        }
+        compose.waitForIdle()
+
+        assertEquals("The chip changed its width: $widths", 1, widths.size)
+    }
+
+    @Test
+    fun aChipThatFillsTheRailEndsOneGapBeforeTheAction() {
+        compose.setContent {
+            OtusTheme {
+                ContextPanel(
+                    placement = ChipPlacement.Overlapping,
+                    trailingAction = { IconButton("More filters", {}) { BasicText("+") } },
+                    chips = { Box(Modifier.fillRail().testTag("chip")) { Chip("Grace", {}) } },
+                ) { BasicText("Notes") }
+            }
+        }
+        val chip = compose.onNodeWithTag("chip").fetchSemanticsNode().boundsInRoot
+        val action = compose.onNodeWithContentDescription("More filters").fetchSemanticsNode().boundsInRoot
+        val drawnInset = PanelTokens.railInset - PanelTokens.panelInset
+
+        assertEquals(PanelTokens.railGap.value, action.left + drawnInset.value - chip.right, 0.5f)
+    }
+
     private fun assertScrolledEdge(direction: LayoutDirection) {
         showPanel(direction)
         val panel = compose.onNodeWithTag("panel").fetchSemanticsNode().boundsInRoot
@@ -68,10 +103,12 @@ class PanelRailViewportTest {
         assertEquals(panel.right, if (direction == LayoutDirection.Rtl) viewport.right else action.right + inset, 0.5f)
 
         // Past the rail's inset, which scrolls with the pills.
-        rail.performSemanticsAction(SemanticsActions.ScrollBy) { it(24f + inset, 0f) }
+        val density = compose.activity.resources.displayMetrics.density
+        rail.performSemanticsAction(SemanticsActions.ScrollBy) {
+            it(24f + PanelTokens.railInset.value * density, 0f)
+        }
         val pill = compose.onNodeWithText("Sender filters").fetchSemanticsNode().boundsInRoot
         // Just past the edge fade, where the scrolled pill shows at full strength.
-        val density = compose.activity.resources.displayMetrics.density
         val past = Sizes.edgeFade.value * density + 4f
         val x = if (direction == LayoutDirection.Ltr) panel.left + past else panel.right - past
         val bitmap = snapshot(direction)

@@ -5,12 +5,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.ProvideTextStyle
@@ -19,14 +23,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -36,16 +40,18 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.otusfoss.core.designsystem.shared.overlays.elements.Scrim
+import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
+import com.otusfoss.core.designsystem.theme.LocalMenuDim
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.tokens.overlays.ChoiceSheetTokens
+import com.otusfoss.core.designsystem.theme.shapes.SurfaceSide
+import com.otusfoss.core.designsystem.theme.shapes.surfaceEdge
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -76,15 +82,17 @@ internal fun SheetSurface(
     val currentOnDone by rememberUpdatedState(onDone)
     val close: () -> Unit = { scope.launch { position.hide { currentOnDismiss() } } }
     val done: () -> Unit = { scope.launch { position.hide { currentOnDone() } } }
-    val pull = LocalSheetPull.current
-    val flingVelocity = with(density) { ChoiceSheetTokens.dismissVelocity.toPx() }
-    LaunchedEffect(Unit) {
-        if (pull == null) position.show(MotionCurve.Enter) else position.follow(pull, flingVelocity, close)
-    }
+    LaunchedEffect(Unit) { position.show(MotionCurve.Enter) }
     // Back closes the open page first, then the sheet.
     Dialog({ pages.closeTop?.invoke() ?: close() }, properties = sheetDialogProperties()) {
-        CompositionLocalProvider(LocalDensity provides density) {
+        UndimmedWindow()
+        CompositionLocalProvider(
+            LocalDensity provides density,
+            LocalMenuDim provides null,
+            LocalOnSurface provides true,
+        ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
+                val sides = if (maxWidth > SheetTokens.maxWidth) TopAndSides else setOf(SurfaceSide.Top)
                 Scrim("Dismiss $title", visible = 1f - position.hidden, onClick = close)
                 Surface(
                     Modifier
@@ -96,11 +104,11 @@ internal fun SheetSurface(
                         .onSizeChanged { position.height = it.height }
                         .offset { IntOffset(0, (position.hidden * position.height).roundToInt()) }
                         .semantics { paneTitle = title },
-                    shape = SmoothCornerShape(topStart = SheetTokens.radius, topEnd = SheetTokens.radius),
+                    shape = SheetShape,
                     color = OtusColors.bgDark,
                     contentColor = OtusColors.text1,
                 ) {
-                    SheetBody(position, close) {
+                    SheetBody(position, close, Modifier.surfaceEdge(SheetShape, sides)) {
                         SheetPagesHost(pages, held) { content(close, done, position.closing) }
                     }
                 }
@@ -113,34 +121,33 @@ internal fun SheetSurface(
 private fun SheetBody(
     position: SheetPosition,
     close: () -> Unit,
+    modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ProvideTextStyle(panelTextStyle()) {
         Column(
-            Modifier
+            modifier
+                // A sheet that slides away after one action, such as Save, takes no second one, such as Delete.
                 .ignoreTouches(position.closing)
                 .swipeToDismiss(position, close)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(BottomAndSides)),
+                .sheetInsetsPadding(),
         ) {
-            CompositionLocalProvider(LocalSheetPull provides null) { content() }
+            content()
         }
     }
 }
 
 /**
- * Keeps touches from everything inside while [ignored], so a sheet that slides away after one action,
- * such as Save, cannot take a second one, such as Delete.
+ * Keeps the content clear of the system bars, and of the keyboard once something in the sheet has had
+ * focus. A keyboard before that belongs to the page below and is on its way out, so it must not lift the sheet.
  */
-private fun Modifier.ignoreTouches(ignored: Boolean): Modifier =
-    if (!ignored) {
-        this
-    } else {
-        pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-            }
-        }
-    }
+@Composable
+private fun Modifier.sheetInsetsPadding(): Modifier {
+    var focused by remember { mutableStateOf(false) }
+    val insets =
+        if (focused) WindowInsets.safeDrawing else WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    return onFocusChanged { if (it.hasFocus) focused = true }.windowInsetsPadding(insets.only(BottomAndSides))
+}
 
 /**
  * Never lets the sheet get shorter than [held], the tallest it has been, so its top stays put when
@@ -155,15 +162,20 @@ private fun Modifier.holdHeight(held: HeldHeight): Modifier =
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
 
+private val SheetShape = SmoothCornerShape(topStart = SheetTokens.radius, topEnd = SheetTokens.radius)
+
+private val TopAndSides = setOf(SurfaceSide.Start, SurfaceSide.Top, SurfaceSide.End)
+
 private val BottomAndSides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
 
 /**
  * The tallest a sheet has been, in px, while [holding]. It grows during layout, which must not
  * write snapshot state. A page change lets go of it, so the sheet can fit a shorter page.
+ * [holding] is snapshot state, so letting go measures the sheet again.
  */
 internal class HeldHeight {
     var px: Int = 0
-    var holding: Boolean = true
+    var holding: Boolean by mutableStateOf(true)
         private set
 
     fun release() {
@@ -176,22 +188,12 @@ internal class HeldHeight {
     }
 }
 
-/**
- * Rises with the finger behind [pull], then settles once it lets go: open after an upward fling of
- * [flingVelocity] or more than half shown, else [close].
- */
-private suspend fun SheetPosition.follow(
-    pull: SheetPull,
-    flingVelocity: Float,
-    close: () -> Unit,
-) {
-    val released =
-        snapshotFlow { Triple(pull.pulled, pull.releasedAt, height) }
-            .onEach { (pulled) -> pullTo(pulled) }
-            .mapNotNull { (_, released) -> released }
-            .first()
-    releasePull(released, flingVelocity, close)
-}
-
 /** Android's window-inset option is absent from the iOS dialog API. */
 internal expect fun sheetDialogProperties(): DialogProperties
+
+/**
+ * Leaves the dimming to the dialog's own [Scrim], which Android would otherwise darken a second
+ * time. Call it inside the dialog.
+ */
+@Composable
+internal expect fun UndimmedWindow()

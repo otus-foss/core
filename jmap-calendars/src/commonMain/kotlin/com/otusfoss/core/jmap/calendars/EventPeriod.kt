@@ -11,6 +11,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /** When an event starts and ends, as local times in the zone it was asked for. */
 public data class EventPeriod(
@@ -24,17 +25,51 @@ public data class EventPeriod(
  * read, since a guess would show a wrong time.
  */
 public fun CalendarEvent.period(zone: TimeZone): EventPeriod? {
-    val start = json.text("start")?.let(LocalDateTime.Formats.ISO::parseOrNull)
-    val duration = eventDuration(json.text("duration") ?: NO_TIME)
-    val named = timeZone.takeUnless { allDay }
-    val own = if (named == null) zone else zoneOrNull(named)
-    if (start == null || duration == null || own == null) return null
-    val starts = start.toInstant(own)
-    val ends = starts.plus(duration.days, DateTimeUnit.DAY, own) + duration.time
-    return EventPeriod(starts.toLocalDateTime(zone), ends.toLocalDateTime(zone))
+    val start = localStart
+    val duration = duration
+    val shown = shownIn(zone)
+    val own = clock(shown)
+    return if (start == null || duration == null || own == null) null else duration.from(start, own, shown)
 }
 
-private fun zoneOrNull(id: String): TimeZone? =
+/** The moment it starts for someone in [zone]; null when the start or its time zone does not read. */
+internal fun CalendarEvent.startsAt(zone: TimeZone): Instant? =
+    clock(shownIn(zone))?.let { own -> localStart?.toInstant(own) }
+
+private val CalendarEvent.localStart: LocalDateTime?
+    get() = json.text("start")?.let(LocalDateTime.Formats.ISO::parseOrNull)
+
+/** How long it lasts; no time without a duration, and null when that does not read. */
+internal val CalendarEvent.duration: EventDuration? get() = eventDuration(json.text("duration") ?: NO_TIME)
+
+/**
+ * The zone to read its times in for someone in [zone]. Whole days are plain dates, so they are worked
+ * out in UTC, which never skips a midnight as Santiago or Cairo do when their clocks move.
+ */
+internal fun CalendarEvent.shownIn(zone: TimeZone): TimeZone = if (allDay) TimeZone.UTC else zone
+
+/**
+ * The time zone its local times are in: its own, or [zone] when it has none or lasts whole days.
+ * Null when its own does not read.
+ */
+internal fun CalendarEvent.clock(zone: TimeZone): TimeZone? {
+    val own = timeZone.takeUnless { allDay } ?: return zone
+    return zoneOrNull(own)
+}
+
+/** The period this long that begins at [start] in the time zone [own], for someone in [zone]. */
+internal fun EventDuration.from(
+    start: LocalDateTime,
+    own: TimeZone,
+    zone: TimeZone,
+): EventPeriod {
+    val starts = start.toInstant(own)
+    // Adding no days still looks up the time zone, which counts when a series has thousands of occurrences.
+    val lastDay = if (days == 0) starts else starts.plus(days, DateTimeUnit.DAY, own)
+    return EventPeriod(starts.toLocalDateTime(zone), (lastDay + time).toLocalDateTime(zone))
+}
+
+internal fun zoneOrNull(id: String): TimeZone? =
     try {
         TimeZone.of(id)
     } catch (expected: IllegalTimeZoneException) {

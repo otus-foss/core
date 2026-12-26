@@ -52,7 +52,7 @@ public fun InfoTip(
         }
     }
     if (open) {
-        SheetFrame(info.title, { open = false }, done = null, closeButton = true) {
+        SheetFrame(info.title, { open = false }) {
             Column(
                 Modifier.fillMaxWidth().padding(
                     start = SheetTokens.inset,

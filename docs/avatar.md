@@ -64,7 +64,8 @@ memory, so a write deletes the oldest records without opening the others. Use on
 directory: records another store writes there are not counted until the next process.
 
 Concurrent lookups share a pending result for each contact or domain key. At most eight fetches run
-at once. Cancellation of the owner lets waiting callers retry. Cache invalidation also covers
+at once, and at most two of them look up contacts of the same account, since those requests go to the
+server that also loads its mail. Cancellation of the owner lets waiting callers retry. Cache invalidation also covers
 lookups waiting for a fetch permit and prevents old results from repopulating memory or disk.
 
 `HttpWebsiteIconSource` first reads a bounded portion of the website's HTML and tries advertised raster icon links,
@@ -121,7 +122,8 @@ sender's website, sees those requests.
 `files/public_suffix_list.dat`; tests pass their own loader. The parser is common Kotlin, loads
 once off the UI thread, and never downloads rules at runtime. Without a resolver, the service
 treats the whole hostname as the website domain. IDNs require an ASCII hostname supplied by the
-caller.
+caller. `site` answers for the host of any web address, such as a link in a mail, private names
+included, and says whether its ending is a known one.
 
 The list snapshot is `2026-10-01_23-02-52_UTC`, upstream commit
 `6cd82aff889e3d64e5e03bc5c1f43da1934a960a`, from
@@ -138,8 +140,8 @@ hostname, and absence of URL credentials. Relative paths and public CDN redirect
 Image loads refuse credential-bearing URLs, SVG/HTML responses, oversized bodies, and non-HTTPS
 URLs. Website discovery reads at most 64 KiB of HTML; it never executes scripts or displays HTML.
 The entire load, including redirects, times out after five seconds. Domain icons represent a website or organization;
-they are not proof that a sender is authentic. The image cache supports offline display; it does not
-synchronize contacts offline.
+they are not proof that a sender is authentic. An animated GIF shows its first picture. The image cache
+supports offline display; it does not synchronize contacts offline.
 
 A public hostname is an ASCII DNS name of at least two labels whose last label is alphabetic or an
 `xn--` IDN label. The same check covers the sender's domain and every request of the public
@@ -184,7 +186,7 @@ card's extra vCard properties, where the style lives, only when `vCard` is asked
 server that rejects `vCard` with `invalidArguments` gets the query again without it. They search
 readable address books that are subscribed or writable, because Stalwart leaves the user's own
 books unsubscribed (a book without `isSubscribed` counts as subscribed), and fetch up to 32 candidates per
-page. Each candidate must contain the exact normalized email address; server searches may also
+page. The books are read once a minute at most, so the senders of a list share one read. Each candidate must contain the exact normalized email address; server searches may also
 match email labels. On each page, cards in the user's writable books come first, then cards whose
 avatar Otus wrote, so a shared card never hides the user's own. Lookup continues across pages until it finds a usable photo or reaches an empty
 page, including when the server returns fewer candidates than requested. It retains one page at a
@@ -252,7 +254,9 @@ and small enough to upload.
 - `ResolvedAvatar.toChipAvatar()`, `AvatarStyle.toChipAvatar()`, and `toChipAvatarOr(name, email)`
   turn a result or a style into the design system's `ChipAvatar`. Each `AvatarColor` maps to a
   `FolderColor` by name in code, and mark names map to `AvatarSymbols`.
+- `rememberOfferedAvatar(picture, name, email)` shows an account the other Otus app offers with the picture
+  it shares. The other app encodes it with `ResolvedAvatar.toShared()`, in the disk cache's format.
 - `OwnAvatarsState` holds the shown avatar of each own address, with optimistic saves that roll
   back on failure. It takes each account as an `OwnAccount(id, name, addresses)`.
-- `OwnAvatarEditor` opens `AvatarSheet` for one address, or `AccountAvatarEditor` for all of an
-  account's addresses. Apps pass it as the account page's editor slot.
+- `OwnAvatarEditor` opens `AvatarSheet` for one address, or `EveryAvatarSheet` for one avatar on every
+  address of all accounts. Apps pass it as the account page's editor slot.

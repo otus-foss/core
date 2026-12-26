@@ -30,9 +30,9 @@ class RowGroupScreenshotTest {
     private fun Group(raised: Boolean) =
         RowGroup(
             listOf(
-                { GroupRow(Res.drawable.symbol_schedule, "Snooze until", {}, value = "Mon 8:00") },
-                { GroupRow(Res.drawable.symbol_folder, "Move to", {}, opens = true) },
-                { GroupRow(Res.drawable.symbol_settings, "Rules", {}) },
+                { SheetRow(Res.drawable.symbol_schedule, "Snooze until", {}, value = "Mon 8:00") },
+                { SheetRow(Res.drawable.symbol_folder, "Move to", {}, opens = true) },
+                { SheetRow(Res.drawable.symbol_settings, "Rules", {}) },
             ),
             Modifier.width(320.dp),
             raised = raised,

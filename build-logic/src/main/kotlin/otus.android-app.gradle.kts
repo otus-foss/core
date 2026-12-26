@@ -46,3 +46,5 @@ extensions.configure<KotlinAndroidProjectExtension> {
         jvmTarget.set(JvmTarget.JVM_11)
     }
 }
+
+reportContainedArtifacts("releaseRuntimeClasspath")

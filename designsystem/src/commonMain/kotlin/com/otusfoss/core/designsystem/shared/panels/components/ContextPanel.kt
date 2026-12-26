@@ -4,12 +4,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -23,11 +19,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.ProvideTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
@@ -40,7 +36,6 @@ import com.otusfoss.core.designsystem.shared.pages.components.PageChrome
 import com.otusfoss.core.designsystem.shared.pages.components.pinnedChrome
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.shared.sidebar.components.sidebarOpenZone
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
@@ -67,7 +62,8 @@ public enum class ChipPlacement { Below, Overlapping, None }
  * shortens and pills across its edge rise, shrink, and fade out. Pass the same reading to header
  * content that collapses with it, such as a [PanelSearchPill] or an [AccountStack]. With a
  * [PanelExpansion], dragging the panel down grows it under its header row, which stays where it
- * is, and shows the motion's expanded content in the new room; the pills fade as it grows.
+ * is, and shows the motion's expanded content in the new room; the pills fade as it grows. A
+ * motion with a resting height keeps that room open under the header row, and grows it from there.
  */
 @Composable
 public fun ContextPanel(
@@ -88,13 +84,27 @@ public fun ContextPanel(
     val geometry = remember { PanelLayoutState() }
     val scope = remember(geometry) { ContextPanelScope(geometry) }
     val railShown = placement != ChipPlacement.None
+    val railGone by remember(motion) {
+        derivedStateOf {
+            motion.keepsAction &&
+                CollapseSteps.pills(motion.collapse()) >= 1f
+        }
+    }
     Layout(
         contents =
             listOf(
-                { PanelHeader(navigation, HeaderAction(trailingAction, shown = !railShown), null, content) },
+                {
+                    OnPanel {
+                        PanelHeader(
+                            navigation,
+                            HeaderAction(trailingAction, shown = !railShown || railGone),
+                            null,
+                            content,
+                        )
+                    }
+                },
                 { PanelRail(railShown, geometry, scope, trailingAction, chips) },
-                // Composed only while grown, so its content takes no taps or screen reader focus when shut.
-                { if (motion.expansion?.expanded == true) ExpansionRoom(motion) },
+                { OnPanel { PanelRoom(motion) } },
             ),
         modifier =
             modifier
@@ -122,11 +132,14 @@ private fun PanelRail(
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            PanelChipRail(Modifier.weight(1f), geometry, scroll) { scope.chips() }
+            val onPillLine = Modifier.alignBy { geometry.railMiddle(it.measuredHeight) }
+            val endInset = if (trailingAction == null) PanelTokens.railInset else PanelTokens.railActionInset
+            PanelChipRail(onPillLine.weight(1f), geometry, scroll, endInset) { scope.chips() }
             if (trailingAction != null) {
-                Box(Modifier.padding(end = PanelTokens.panelInset)) { scope.item(ActionKey, trailingAction) }
+                Box(
+                    Modifier.alignBy { it.measuredHeight / 2 }.padding(end = PanelTokens.panelInset),
+                ) { scope.item(ActionKey, trailingAction) }
             }
         }
     }
@@ -154,32 +167,40 @@ private class PanelMeasurePolicy(
         // in it, which would push the header off the top.
         val space = (constraints.maxHeight - header.height).coerceAtLeast(0)
         val grown = (motion.expansion?.height ?: 0f).coerceIn(0f, space.toFloat())
-        val grownRoom =
+        val resting = motion.restingHeight.toPx()
+        val room = (resting + grown).coerceAtMost(space.toFloat())
+        val roomPlaceable =
             measurables[2]
                 .firstOrNull()
-                ?.takeIf {
-                    grown >= 1f
-                }?.measure(Constraints.fixed(constraints.maxWidth, grown.roundToInt()))
+                ?.takeIf { room >= 1f }
+                ?.measure(Constraints.fixed(constraints.maxWidth, room.roundToInt()))
         val progress = motion.collapse().coerceIn(0f, 1f)
         val growFade = (grown / QuickViewTokens.pillsFadeDistance.toPx()).coerceIn(0f, 1f)
         val collapseFade = if (placement == ChipPlacement.Overlapping) CollapseSteps.pills(progress) else 0f
         val fade = maxOf(collapseFade, growFade)
         val drop = lerp(PanelTokens.railDrop.toPx(), PanelTokens.collapsedDrop.toPx(), progress)
         val railHeight = rail?.height ?: 0
+        val railMiddle = geometry.railMiddle(railHeight)
         val closed = PanelTokens.collapsedDrop.toPx()
-        // Below, the edge runs along the rail's top; across, through its middle.
-        val below = if (placement != ChipPlacement.None) maxOf(closed, drop - railHeight / 2f) else closed
+        // Below, the edge runs along the rail's top; across, through its first line. Without a rail, a
+        // resting room brings its own space above the edge.
+        val below =
+            when {
+                placement != ChipPlacement.None -> maxOf(closed, drop - railMiddle)
+                resting > 0f -> 0f
+                else -> closed
+            }
         // The room's grab handle ends the grown panel, so the rail's share of the edge goes with the pills.
-        val edge = header.height + grown + lerp(below, drop, overlap()) * (1f - growFade)
+        val edge = header.height + room + lerp(below, drop, overlap()) * (1f - growFade)
         // Growing, the pills only fade where they are; rising and shrinking belong to the scroll collapse.
-        val railTop = header.height + drop - railHeight / 2f - PanelTokens.pillRise.toPx() * collapseFade
+        val railTop = header.height + resting + drop - railMiddle - PanelTokens.pillRise.toPx() * collapseFade
         geometry.edge = edge
         geometry.railFade = fade
         val railPlaced = rail != null && fade < 1f
         val height = if (railPlaced) maxOf(edge, railTop + railHeight) else edge
         return layout(constraints.maxWidth, height.roundToInt().coerceAtMost(constraints.maxHeight)) {
             header.place(0, 0)
-            grownRoom?.place(0, header.height)
+            roomPlaceable?.place(0, header.height)
             // A faded rail is not placed, so its pills take no taps.
             if (railPlaced) {
                 rail.placeWithLayer(0, railTop.roundToInt()) {
@@ -247,30 +268,4 @@ internal fun PanelHeader(
             }
         }
     }
-}
-
-/**
- * The room a [PanelExpansion] grows below the header row: the expanded content, cut to the room,
- * with the grab handle at its bottom.
- */
-@Composable
-private fun ExpansionRoom(motion: PanelMotion) {
-    Column(Modifier.clipToBounds()) {
-        Box(Modifier.weight(1f).fillMaxWidth()) { motion.expanded() }
-        PanelHandle()
-    }
-}
-
-/**
- * Lets the user drag the panel taller and shorter with [expansion]; scrolling content inside hands
- * it what it does not scroll itself.
- */
-@Composable
-private fun Modifier.expandable(expansion: PanelExpansion?): Modifier {
-    if (expansion == null) return this
-    return nestedScroll(expansion.connection).draggable(
-        rememberDraggableState(expansion::drag),
-        Orientation.Vertical,
-        onDragStopped = { velocity -> expansion.release(velocity) },
-    )
 }

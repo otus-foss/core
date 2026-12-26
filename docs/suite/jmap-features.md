@@ -46,7 +46,7 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
    and other mail apps see the change.
 7. **Do not assume Stalwart.** Otus is developed against Stalwart, but common flows must not depend
    on its quirks. Record a server quirk in the feature's guide, as the folders guide does for the
-   `vacation` script.
+   reserved `managed` and `vacation` scripts.
 
 ## Capabilities
 
@@ -56,15 +56,15 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
 | `urn:ietf:params:jmap:mail` | RFC 8621 | Used | Account setup check, inbox, folders, message actions. |
 | `urn:ietf:params:jmap:submission` | RFC 8621 | Used | Sending addresses on the accounts page and in compose. Sending is in progress on Mail `feat/send`. |
 | `urn:ietf:params:jmap:sieve` | RFC 9661 | Used | Rules in Mail. |
-| `urn:ietf:params:jmap:contacts` | RFC 9610 | Used | Contact photos for inbox senders, and a self card per own address for its avatar. Contact management is planned. The `jmap-contacts` library implements every RFC 9610 method; Mail uses it only for self cards. See [contacts](../contacts.md). |
-| `urn:ietf:params:jmap:calendars` | IETF draft | Partial | Mail reads and answers invitations with it. The Calendar app is planned. |
-| `urn:ietf:params:jmap:calendars:parse` | IETF draft | Used | Mail reads an invitation's iCalendar file with `CalendarEvent/parse`. |
-| `urn:ietf:params:jmap:vacationresponse` | RFC 8621 | No plan | Rules only detect Stalwart's `vacation` Sieve script. |
+| `urn:ietf:params:jmap:contacts` | RFC 9610 | Used | Contact photos for inbox senders, and a self card per own address for its avatar. Contact management is planned. The `jmap-contacts` library implements every RFC 9610 method; Mail uses it only for self cards, and Calendar to find people to invite. See [contacts](../contacts.md). |
+| `urn:ietf:params:jmap:calendars` | IETF draft | Used | Calendar reads and writes calendars and events with it, and sends and answers invitations. Mail reads and answers invitations, and saves dates found in mail. |
+| `urn:ietf:params:jmap:calendars:parse` | IETF draft | Used | Mail reads the iCalendar file of an invitation or a ticket with `CalendarEvent/parse`. Calendar reads invitations that are only in a mail. |
+| `urn:ietf:params:jmap:vacationresponse` | RFC 8621 | Used | The out-of-office reply in Mail. |
 | `urn:ietf:params:jmap:quota` | RFC 9425 | No plan | |
 | `urn:ietf:params:jmap:mdn` | RFC 9007 | No plan | |
 | `urn:ietf:params:jmap:websocket` | RFC 8887 | No plan | Push uses Web Push and EventSource. See [push](#push-and-sync). |
 | `urn:ietf:params:jmap:webpush-vapid` | RFC 9749 | In progress | Mail `feat/google-push` passes the server key to its embedded Google distributor and replaces registration when the key changes. |
-| `urn:ietf:params:jmap:principals` and sharing | RFC 9670 | Planned | Shared calendars ([Calendar #9](https://github.com/otus-foss/calendar/issues/9)). The Principal and ShareNotification types, the `principals` capabilities, and AddressBook `shareWith` patches were removed as unused; see [removed APIs](../removed-apis.md) to restore them. |
+| `urn:ietf:params:jmap:principals` and sharing | RFC 9670 | Partial | Calendar finds other people of the server and asks when they are busy, through `jmap-calendars`. Sharing a calendar is planned ([Calendar #9](https://github.com/otus-foss/calendar/issues/9)). The ShareNotification type and AddressBook `shareWith` patches were removed as unused; see [removed APIs](../removed-apis.md) to restore them. |
 | Tasks | IETF draft | No plan | The roadmap defers a task manager. `TaskList/get` appears only in library tests. |
 
 ## Session and core
@@ -72,8 +72,8 @@ uncommitted `feat/action-bar` Mail worktree. The library notes on contacts, shar
 | Feature | Status | Notes |
 | --- | --- | --- |
 | `/.well-known/jmap` discovery, redirects | Used | https only. A redirect to another host asks the user first. |
-| HTTP Basic auth | Used | The only sign-in method. |
-| OAuth | Planned | [Mail #13](https://github.com/otus-foss/mail/issues/13). Do not design OAuth screens until it is decided. |
+| HTTP Basic auth | Used | Sign-in with a server and an app password. |
+| OAuth | Used | Sign-in with Fastmail, or with a server that lets apps register, on Android. Fastmail needs a client id in the build. See [decision 0024](../decisions/0024-provider-sign-in.md). |
 | Result references in one request | Used | `Email/query` then `Email/get`; `ContactCard/query` then `ContactCard/get`. |
 | `ifInState` on `/set` | Used | Saving rules. A `stateMismatch` makes the app reload and ask the user to save again. |
 | Blob upload | Used | Sieve scripts, signature images, attachments on drafts, and own-address avatar photos. |
@@ -154,10 +154,16 @@ app sees Read later as an ordinary folder.
 
 ### VacationResponse
 
-No plan. Otus does not read or write `VacationResponse`. Stalwart stores the vacation reply as a
-Sieve script named `vacation`, so turning on Otus rules turns that reply off, and the rules page
-warns first. An out-of-office setting needs its own issue and a decision on how it coexists with
-the rules script.
+| Method | Status | Notes |
+| --- | --- | --- |
+| `VacationResponse/get` | Used | `isEnabled`, the dates, and both bodies, for each account that offers the capability. |
+| `VacationResponse/set` | Used | Only the properties that changed. Mail writes a text body and never a subject. |
+
+Stalwart runs one Sieve script at a time and builds the reply into its own, named `managed` since
+1.2 and `vacation` before. So that rules keep running, Mail makes the rules script include `managed`
+before it turns the reply on, and checks afterwards. A server that cannot run both keeps the reply
+off while rules run. See Mail's
+[out-of-office guide](https://github.com/otus-foss/mail/blob/main/docs/out-of-office.md).
 
 ## Contacts
 
@@ -184,19 +190,22 @@ The contact photo lookup and own-address avatars are the only contact features. 
 
 ## Calendars
 
-Mail answers invitations. The `jmap-calendars` library holds the `Calendar`, `CalendarEvent`, and
-`ParticipantIdentity` types and `CalendarEvent/parse`, written against
-draft-ietf-jmap-calendars-32. Mail uses them when the account that holds the mail also has calendars
-and can parse files; see [Mail's JMAP guide](https://github.com/otus-foss/mail/blob/main/docs/jmap.md#invitations).
-It has been tested against a fake server only.
+Mail answers invitations. The [`jmap-calendars` library](../calendars.md) reads and writes calendars
+and events, finds other people, asks when they are busy, and has `CalendarEvent/parse`, written
+against draft-ietf-jmap-calendars-32. Mail uses it when the account that holds the mail also has
+calendars and can parse files; see
+[Mail's JMAP guide](https://github.com/otus-foss/mail/blob/main/docs/jmap.md#invitations). It is
+checked against Stalwart 1.2.2.
 
-Calendar shows its welcome screen and has no JMAP code. The plan, in the
+Calendar keeps every account's calendars and events on the device, reads what changed since, and
+sends changes from a queue, so it works offline. It expands series itself; see
+[decision 0022](../decisions/0022-calendar-client.md) and
+[Calendar's storage guide](https://github.com/otus-foss/calendar/blob/main/docs/storage.md). It
+shows a calendar someone shared, by the rights the server names. Its Invitations list also has the
+invitations that only came as a mail, and an answer from either app counts in both. Planned in the
 [Calendar roadmap](https://github.com/otus-foss/calendar/issues/1):
 
-- Account setup through the shared accounts module ([Calendar #2](https://github.com/otus-foss/calendar/issues/2)).
-- `Calendar` and `CalendarEvent` read and write, recurrence, time zones, reminders ([Calendar #3](https://github.com/otus-foss/calendar/issues/3)).
-- Shared calendars, rights, and free/busy where the server supports them (Calendar #9).
-- Invitations found in mail and answered from either app ([Calendar #5](https://github.com/otus-foss/calendar/issues/5), [Mail #31](https://github.com/otus-foss/mail/issues/31)).
+- Sharing a calendar with other people (Calendar #9).
 
 The calendars spec is still a draft. Mail #12 pins the revision to the one the tested server
 implements. Reminders stay local to the device and are not server alarms.

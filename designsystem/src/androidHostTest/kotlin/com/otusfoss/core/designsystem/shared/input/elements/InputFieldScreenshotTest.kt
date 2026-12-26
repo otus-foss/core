@@ -75,6 +75,19 @@ class InputFieldScreenshotTest {
             )
         }
 
+    @Test
+    fun multilineEmpty() =
+        compose.screenshot("multiline_field_empty") {
+            MultilineField("Message", "", {}, WIDTH, placeholder = "Write your reply")
+        }
+
+    @Test
+    fun multilineFilled() =
+        compose.screenshot("multiline_field_filled") {
+            val text = "Thanks for your mail. I'm away until November 13.\n\nIf it can't wait, call the office.\n\nAda"
+            MultilineField("Message", text, {}, WIDTH)
+        }
+
     private companion object {
         val WIDTH = Modifier.width(320.dp)
     }

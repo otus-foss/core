@@ -101,3 +101,21 @@ Otus blue. A new accent on a built-in theme creates a custom theme, as a new col
 to Otus" only selects Otus. The saved preference adds `1:accent=#RRGGBB` for each custom theme;
 an older value's shared accent goes to the custom themes saved without one, and a built-in
 theme saved with another accent opens with Otus blue.
+
+## Update: version 2 colors
+
+The user approved new colors for the version 2 design. **Otus** has a darker page, **Light** has a
+white page with light gray surfaces, and both have a stronger Otus blue. This replaces the rule that
+Otus gives exactly the original values. **Black** keeps its colors.
+
+The new Otus page is darker than Ink's old one, so the user asked for a darker Ink. Its page is
+`#09090A`, between Otus and Black. The rules for Ink above still hold: its page is darker than
+Otus's, its surfaces sit closer together, and its muted text reads at 4.5:1 on the page.
+
+In Otus and Ink the raised surface is now lighter than the page. The System theme keeps its dark
+raised surface below the page.
+
+`ThemeBase.otusBlue` holds hand-tuned shades of Otus blue. Otus, Ink, and Black share one set, so the
+main button looks the same in every dark theme, and Light has its own. Every other accent gets
+derived shades. In a light theme the derived fill is
+now dark enough for white text at 4.5:1. Text and icons on an accent fill use `OtusColors.onAccent`.

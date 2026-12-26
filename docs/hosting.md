@@ -1,7 +1,7 @@
 # Hosting and CI
 
 This guide covers all three repositories. Each app's own `docs/hosting.md` adds only what is
-particular to it, such as Mail's nightly builds.
+particular to it, such as Mail's in-app updates.
 
 ## Repositories
 
@@ -42,6 +42,12 @@ Leave it unset to save macOS minutes.
 - `actionlint` lints workflows in pull requests that change `.github/`.
 - `issue link` warns when a pull request closes no issue, and `issue report` lists each Monday the
   open issues that merged pull requests name, in an issue called "Open issues with merged work".
+- `nightly`, in the apps, signs and publishes an APK of `main` each night that the app or Core changes. Both
+  take the build's number and notes from Core's `tools/nightly_version.py` and `tools/nightly_notes.py`, and
+  write the changelog the app carries with `tools/app_changelog.py` before Gradle runs; see
+  [the changelog page](shared-features.md#changelog). Both sign with one key, which only the step named
+  "Sign the APK" may read; the architecture check enforces that.
+  The number skips a model an app publishes in the same repository, such as `date-model-1`.
 - `land` merges a pull request once a maintainer adds `ready to land`, together with its partners
   in the other repositories; see [landing](landing.md). It runs on label changes and pushes, and
   on every finished check workflow, and checks out no code, so it needs no ready gate.
@@ -77,9 +83,15 @@ access setting; see [landing](landing.md#setup).
 - `screenshot-comment` comments the screenshots a pull request adds or changes.
 
 Every app job checks core out with its full history and first switches it to the branch with
-the app's branch name when there is one, so every action it then runs comes from that branch. An
-action change is therefore tested by its partner app pull request, and an app pull request runs
-before its Core partner merges.
+the app's branch name. Without one it uses the branch named after the pull request's base, and
+without that Core's `main`. A pull request into `v1-launch` therefore builds against Core's
+`v1-launch`. Every action the job then runs comes from the chosen branch, so an action change is
+tested by its partner app pull request, and an app pull request runs before its Core partner merges.
+A run by hand has no base, so it uses the branch of the same name or `main`; only `coverage` with a
+pull request number looks the base up.
+
+The step that picks the branch is repeated in each job. It cannot be a shared action, because it
+decides which checkout the actions come from.
 
 An app's build jobs check the app out to `otus-<app>` and Core to `core`, side by side as on
 a development machine, so Gradle finds Core at `../core` and Spotless never sees Core's

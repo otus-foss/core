@@ -2,7 +2,9 @@ package com.otusfoss.core.storage
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SealedMapStoreTest {
     private val plain = MemoryMap()
@@ -60,6 +62,18 @@ class SealedMapStoreTest {
     }
 
     @Test
+    fun aCommitWithAKeyForThisProcessOnlySaysThatNothingWasKept() {
+        store.write(mapOf("template" to "old"))
+        val meanwhile = SealedMapStore(plain, BrokenCipher(KeyLife.ProcessOnly), "outbox")
+        meanwhile.write(mapOf("mark" to "read"))
+
+        assertFalse(meanwhile.commit(mapOf("template" to "new")))
+
+        assertEquals(mapOf("mark" to "read"), meanwhile.read())
+        assertEquals(mapOf("template" to "old"), store.read())
+    }
+
+    @Test
     fun aKeyLostForGoodLetsTheStoreStartOver() {
         store.write(mapOf("outbox" to "waits"))
         val replaced = SealedMapStore(plain, BrokenCipher(KeyLife.Kept), "outbox")
@@ -74,6 +88,14 @@ class SealedMapStoreTest {
         SealedMapStore(plain, cipher, "contacts").write(mapOf("a" to "b"))
 
         assertEquals(emptyMap(), store.read())
+    }
+
+    @Test
+    fun aCommitSaysWhetherTheValuesReachedTheStore() {
+        assertTrue(store.commit(mapOf("a" to "b")))
+        assertEquals(mapOf("a" to "b"), store.read())
+
+        assertFalse(SealedMapStore(FullMap(), cipher, "outbox").commit(mapOf("a" to "b")))
     }
 
     @Test
@@ -98,6 +120,12 @@ class SealedMapStoreTest {
             sealed: String,
             context: String,
         ): String? = null
+    }
+
+    private class FullMap : StringMapStore {
+        override fun read(): Map<String, String> = emptyMap()
+
+        override fun write(values: Map<String, String>): Unit = error("No space left on device")
     }
 
     private class MemoryMap : StringMapStore {

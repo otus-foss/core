@@ -1,7 +1,6 @@
 package com.otusfoss.core.designsystem.shared.panels.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
@@ -13,9 +12,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -44,8 +42,10 @@ import androidx.compose.ui.util.lerp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.otusfoss.core.designsystem.shared.controls.elements.GrabHandle
 import com.otusfoss.core.designsystem.shared.swipe.components.DismissRule
 import com.otusfoss.core.designsystem.shared.swipe.components.settleBack
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
@@ -54,7 +54,6 @@ import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.toPath
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
-import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -63,9 +62,12 @@ import kotlin.math.roundToInt
 /**
  * The control panel unfolded into a surface for a task, such as filters or the account switcher.
  * It grows down from the panel's [collapsedHeight] on the same full-bleed surface over a scrim,
- * with a grab handle at its bottom. Place it where the control panel sits; [modifier] sets the
- * room it may fill. While [open] it handles system back; back, a tap on the scrim, and an upward
- * swipe call [onDismiss]. The [header], usually a [PanelSheetHeader] in the panel's own header
+ * with a grab handle at its bottom. Place it where the control panel sits, inside the content of an
+ * [ActionBarHost][com.otusfoss.core.designsystem.shared.actionbar.components.ActionBarHost], so the
+ * page's bar stays bright above the scrim; [modifier] sets the room it may fill.
+ *
+ * While [open] it handles system back; back, a tap on the scrim, and an upward swipe call
+ * [onDismiss]. The [header], usually a [PanelSheetHeader] in the panel's own header
  * row, stays in place and fades in over the panel's; the [content] below it fades in while it
  * slides down.
  */
@@ -94,8 +96,7 @@ public fun PanelSheet(
         Box(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = progress }
-                .background(OtusColors.scrim.copy(alpha = SheetTokens.SCRIM_ALPHA))
+                .panelDim { progress }
                 .pointerInput(onDismiss) { detectTapGestures { onDismiss() } },
         )
         SheetSurface(progress, collapsedHeight, onDismiss, modifier) {
@@ -106,8 +107,9 @@ public fun PanelSheet(
                     alpha = progress
                     translationY = (progress - 1f) * PanelTokens.sheetContentSlide.toPx()
                 },
-                content = content,
-            )
+            ) {
+                CompositionLocalProvider(LocalOnSurface provides true) { content() }
+            }
             PanelHandle()
         }
     }
@@ -158,8 +160,7 @@ private fun SheetSurface(
                 .grownTo(progress, collapsedHeight)
                 // Taps on the panel's own space must not reach the scrim below.
                 .pointerInput(Unit) { detectTapGestures { } },
-            content = content,
-        )
+        ) { OnPanel { content() } }
     }
 }
 
@@ -227,7 +228,7 @@ private class SheetLift(
 
 /**
  * The control panel's full-bleed surface on any shape that grows from it: square at the top and
- * sides, rounded at the bottom corners, and stroked along the bottom edge only.
+ * sides, rounded at the bottom corners, and outlined along the bottom edge only.
  */
 internal fun Modifier.panelEdge(): Modifier =
     clip(PanelTokens.bottomShape).drawBehind {
@@ -238,7 +239,7 @@ internal fun Modifier.panelEdge(): Modifier =
         clipRect {
             drawPath(
                 PanelTokens.bottomShape.toPath(edge, layoutDirection, this),
-                OtusColors.strokeBgDark,
+                OtusColors.surfaceEdge,
                 style = Stroke(border),
             )
         }
@@ -256,15 +257,12 @@ private fun Modifier.grownTo(
         layout(placeable.width, height) { placeable.place(0, 0) }
     }
 
-/** The grab handle at the bottom of a panel's room or sheet, which says the panel can be dragged. */
+/** The grab handle at the bottom of a panel's room or sheet. */
 @Composable
 internal fun ColumnScope.PanelHandle() {
-    Box(
+    GrabHandle(
         Modifier
             .align(Alignment.CenterHorizontally)
-            .padding(vertical = PanelTokens.handlePadding)
-            .size(PanelTokens.handleWidth, PanelTokens.handleHeight)
-            .clip(CircleShape)
-            .background(OtusColors.bgLight),
+            .padding(top = PanelTokens.handleTop, bottom = PanelTokens.handleBottom),
     )
 }

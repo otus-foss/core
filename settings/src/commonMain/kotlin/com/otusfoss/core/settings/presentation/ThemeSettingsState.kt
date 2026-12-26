@@ -4,6 +4,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import com.otusfoss.core.designsystem.theme.colors.SystemTheme
+import com.otusfoss.core.designsystem.theme.colors.ThemeBase
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import com.otusfoss.core.storage.StoredChoice
 
@@ -23,6 +24,12 @@ public class ThemeSettingsState(
     ) {
     public val choice: ThemeChoice get() = value
 
+    /** Stored text of an unknown theme still opens with its custom themes; from elsewhere it is refused. */
+    override fun parse(text: String): ThemeChoice? = if (namesTheme(text)) super.parse(text) else null
+
     /** Every color of [choice], worked out again only when it changes. */
     public val palette: OtusPalette by derivedStateOf { value.palette }
 }
+
+/** Whether [value] starts with a theme this version knows, so [decodeThemeChoice] does not fall back for it. */
+private fun namesTheme(value: String): Boolean = entryNamed<ThemeBase>(value.trim().substringBefore(' ')) != null

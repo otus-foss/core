@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.shared.folders.elements
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
@@ -19,11 +20,13 @@ import com.otusfoss.core.designsystem.shared.controls.elements.LeadingSymbol
 import com.otusfoss.core.designsystem.shared.controls.elements.LocalIconTint
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * A folder icon in a target 48 dp wide and one compact row tall. With a non-null [expanded], it
+ * A folder icon at the start of a row, in line with the icons of other rows, in a target 48 dp wide and as
+ * tall as a compact row. With a non-null [expanded], it
  * folds the subfolders of the folder named [label] and shows an open folder while expanded.
  * Otherwise it shows [closed], such as a shared folder's icon. The icon takes [LocalIconTint], and
  * a tinted folder is filled.
@@ -44,12 +47,12 @@ internal fun FolderToggle(
         } ?: Modifier
     Box(
         Modifier.size(Sizes.touchTarget, Sizes.compactRowHeight).then(toggle),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Box(
-            Modifier.size(SidebarTokens.expandButton).controlPressFeedback(interactions),
-            contentAlignment = Alignment.Center,
-        ) { LeadingSymbol(folderSymbol(expanded == true, closed, filled = LocalIconTint.current != null)) }
+        Box(Modifier.padding(start = PageTokens.textInset).controlPressFeedback(interactions)) {
+            val symbol = folderSymbol(expanded == true, closed, filled = LocalIconTint.current != null)
+            LeadingSymbol(symbol, SidebarTokens.iconSize)
+        }
     }
 }
 

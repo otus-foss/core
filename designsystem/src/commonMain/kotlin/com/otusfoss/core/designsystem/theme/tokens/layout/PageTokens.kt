@@ -11,25 +11,35 @@ public object PageTokens {
     public val pageInset: Dp = 8.dp
     public val contentInset: Dp = Spacing.gutter
 
+    /** From the screen's sides to what floats over a page, such as the action bar or a lifted row. */
+    public val floatInset: Dp = 12.dp
+
     /** Free-standing text lines up with the text inside full-width rows. */
     public val textInset: Dp = 12.dp
     public val rowGap: Dp = 8.dp
+
+    /** Above a page's large heading, which sets it apart from what comes before. */
+    public val headingGap: Dp = 20.dp
     public val captionSize: TextUnit = 14.sp
 
     /** A text link is one touch target tall. */
     public val linkHeight: Dp = 48.dp
-    public val dialogMaxWidth: Dp = 340.dp
+
+    /** Above a line that stands alone on a page with nothing to list, and beside it. */
+    public val emptyNoteTop: Dp = 140.dp
+    public val emptyNoteInset: Dp = 28.dp
+
+    /**
+     * Where a message or a picture alone on a page rests, from -1 at the top to 1 at the bottom. A
+     * little above the middle looks centered.
+     */
+    public const val CENTER_BIAS: Float = -0.2f
+
+    /** Below this height a window is short, as Android's compact height class has it. */
+    public val shortWindow: Dp = 480.dp
 
     /** Each nesting level of a tree row moves its icon this far toward the trailing edge. */
     public val nestIndent: Dp = Spacing.indent
-
-    /** Position dots: a plain dot, the wide current one, and the gap between them. */
-    public val dotSize: Dp = 6.dp
-    public val currentDotWidth: Dp = 18.dp
-    public val dotGap: Dp = 3.dp
-
-    /** The widest the dot of the page a drag heads to swells before the drag is far enough. */
-    public val swollenDotWidth: Dp = 14.dp
 
     /** The line between the two pages while a drag heads from one to the other. */
     public val seamWidth: Dp = 2.dp
@@ -37,10 +47,6 @@ public object PageTokens {
     /** How opaque the dimmer of the two pages is while a drag heads from one to the other. */
     public const val TURN_DIM: Float = 0.35f
 
-    /** The dots at the edge of a cut window: next to the edge, and at it. */
-    public val nearEdgeDot: Dp = 4.dp
-    public val edgeDot: Dp = 3.dp
-
-    /** The most dots shown at once; more slide a window that keeps the current one in view. */
-    public const val DOT_WINDOW: Int = 7
+    /** How far a page's text fades out before a header or bar that floats over it. */
+    public val edgeFade: Dp = 24.dp
 }

@@ -8,18 +8,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_content_copy
 import com.otusfoss.core.designsystem.resources.symbol_inbox
-import com.otusfoss.core.designsystem.resources.symbol_reply
+import com.otusfoss.core.designsystem.resources.symbol_local_shipping
+import com.otusfoss.core.designsystem.resources.symbol_notifications
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.pages.components.pageScreenshot
 import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
 import com.otusfoss.core.designsystem.shared.people.elements.Avatar
 import com.otusfoss.core.designsystem.shared.people.elements.AvatarBadge
 import com.otusfoss.core.designsystem.shared.people.elements.BadgedAvatar
-import com.otusfoss.core.designsystem.shared.people.elements.avatarFill
-import com.otusfoss.core.designsystem.shared.rows.components.EntryNeighbors
 import com.otusfoss.core.designsystem.shared.rows.components.EntrySize
+import com.otusfoss.core.designsystem.shared.rows.components.EntryTaps
 import com.otusfoss.core.designsystem.shared.rows.components.RowSelection
-import com.otusfoss.core.designsystem.shared.rows.components.entryNeighbors
+import com.otusfoss.core.designsystem.shared.rows.components.rowSelection
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
@@ -36,153 +38,141 @@ class CompactContentRowScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val invoice =
+    private val plan =
         CompactRowText(
-            first = line("Grace Hopper"),
-            second = line("Invoice for March"),
-            trailing = "9:41",
-            count = "3",
-            marks = listOf(RowMark.Attachment, RowMark.Flagged),
-            folders = listOf(RowFolderIcon(FolderColor.Green)),
-            preview = "Your invoice is attached as a PDF. Payment is due by the end of the month, as usual.",
+            first = RowLine("Q4 launch plan"),
+            second = RowLine("Grace Hopper"),
+            trailing = "10:42",
+            end = RowEnd.Mark(RowMark.Attachment),
+            preview = "The new dates are in the shared folder, please check the second page before Thursday.",
+        )
+
+    /** One row for each thing that can end it, unread ones first. */
+    private val kinds =
+        listOf(
+            plan.copy(
+                first = RowLine("Your sign-in code"),
+                end = RowEnd.QuickUse(UiAction("482 913", Res.drawable.symbol_content_copy) {}),
+            ),
+            plan.copy(first = RowLine("Print fair planning"), end = RowEnd.Mark(RowMark.Invite)),
+            plan.copy(first = RowLine("Contract for the gallery"), end = RowEnd.Mark(RowMark.Flagged)),
+            plan.copy(
+                first = RowLine("Your parcel is on its way"),
+                count = "2",
+                end = RowEnd.QuickUse(UiAction("Track", Res.drawable.symbol_local_shipping) {}),
+            ),
+            plan.copy(first = RowLine("A long read on bridges"), end = RowEnd.Mark(RowMark.ReadLater)),
+            plan.copy(first = RowLine("Launch checklist")),
+            plan.copy(first = RowLine("Receipt for October"), end = RowEnd.Folder(FolderColor.Green)),
+            plan.copy(
+                first = RowLine("Welcome aboard"),
+                end = RowEnd.Folder(color = null, icon = Res.drawable.symbol_inbox),
+            ),
+            plan.copy(
+                first = RowLine("German terms review"),
+                second = RowLine("Reminder · Ada Lovelace", icon = Res.drawable.symbol_notifications),
+                end = null,
+            ),
         )
 
     @Test
-    fun unread() = compose.pageScreenshot("compact_row_unread") { Row(invoice) }
+    fun kinds() = compose.pageScreenshot("compact_row_kinds") { Kinds() }
 
     @Test
-    fun read() = compose.pageScreenshot("compact_row_read") { Row(invoice, read = true) }
+    fun kindsLight() = compose.pageScreenshot("compact_row_kinds_light", LIGHT) { Kinds() }
 
     @Test
-    fun comfortable() = compose.pageScreenshot("compact_row_comfortable") { Row(invoice, size = EntrySize.Comfortable) }
+    fun kindsBlack() = compose.pageScreenshot("compact_row_kinds_black", BLACK) { Kinds() }
 
     @Test
-    fun youReplied() =
-        compose.pageScreenshot("compact_row_you_replied") {
-            Row(
-                invoice.copy(
-                    first = line("Trip to Lisbon: final itinerary"),
-                    second =
-                        RowLine(
-                            listOf(
-                                RowTextPart("You"),
-                                RowTextPart(" to", quiet = true),
-                                RowTextPart(" Margaret Knuth"),
-                            ),
-                            icon = Res.drawable.symbol_reply,
-                        ),
-                    marks = listOf(RowMark.Answered),
-                ),
-            )
-        }
+    fun selecting() = compose.pageScreenshot("compact_row_selecting") { Selecting() }
 
     @Test
-    fun multiFolder() =
-        compose.pageScreenshot("compact_row_multi_folder") {
-            Row(
-                invoice.copy(
-                    marks = listOf(RowMark.ReadLater),
-                    folders =
-                        listOf(
-                            RowFolderIcon(color = null, icon = Res.drawable.symbol_inbox),
-                            RowFolderIcon(FolderColor.Purple),
-                        ),
-                    moreFolders = 2,
-                ),
-            )
-        }
+    fun selectingLight() = compose.pageScreenshot("compact_row_selecting_light", LIGHT) { Selecting() }
 
     @Test
-    fun withBadge() = compose.pageScreenshot("compact_row_badge") { Row(invoice, badge = true) }
+    fun selectingBlack() = compose.pageScreenshot("compact_row_selecting_black", BLACK) { Selecting() }
 
     @Test
-    fun selecting() =
-        compose.pageScreenshot("compact_row_selecting") {
-            Column {
-                Row(invoice, selection = RowSelection(selected = false))
-                Row(invoice.copy(first = line("Ada Lovelace")), selection = RowSelection(selected = true))
+    fun sizes() =
+        compose.pageScreenshot("compact_row_sizes") {
+            Page {
+                EntrySize.entries.forEach { Row(plan, size = it) }
             }
         }
 
     @Test
-    fun senderFirst() =
-        compose.pageScreenshot("compact_row_sender_first") {
-            Row(
-                invoice.copy(
-                    first = line("Ada Lovelace, Linus T., Grace Hopper, Edsger D."),
-                    second = line("Notes on the analytical engine and a very long subject"),
-                    countPlacement = CountPlacement.BeforeTrailing,
-                ),
-            )
+    fun withBadge() = compose.pageScreenshot("compact_row_badge") { Page { Row(plan, badge = true) } }
+
+    /** A name and a subject too long for the row, with the count at each of its places. */
+    @Test
+    fun longLines() =
+        compose.pageScreenshot("compact_row_long_lines") {
+            Page {
+                CountPlacement.entries.forEach {
+                    Row(
+                        plan.copy(
+                            first = RowLine("Ada Lovelace, Linus Torvalds, and Edsger Dijkstra"),
+                            second = RowLine("Notes on the analytical engine and a very long subject"),
+                            count = "12",
+                            countPlacement = it,
+                        ),
+                    )
+                }
+            }
         }
 
     @Test
-    fun previewOneLine() = compose.pageScreenshot("compact_row_preview_one") { Row(invoice.copy(previewLines = 1)) }
+    fun previewLines() =
+        compose.pageScreenshot("compact_row_preview") {
+            Page {
+                Row(plan.copy(previewLines = 1))
+                Row(plan.copy(previewLines = 2), read = true)
+            }
+        }
 
-    @Test
-    fun previewTwoLines() = compose.pageScreenshot("compact_row_preview_two") { Row(invoice.copy(previewLines = 2)) }
-
-    @Test
-    fun cards() = compose.pageScreenshot("compact_row_cards") { Cards() }
-
-    @Test
-    fun cardsLight() =
-        compose.pageScreenshot("compact_row_cards_light", ThemeChoice(ThemeBase.Light).palette) { Cards() }
-
-    @Test
-    fun cardsBlack() =
-        compose.pageScreenshot("compact_row_cards_black", ThemeChoice(ThemeBase.Black).palette) { Cards() }
-
-    /** Unread, read, and selected rows on the page color, as a list shows them. */
     @Composable
-    private fun Cards() {
+    private fun Kinds() =
+        Page {
+            kinds.forEachIndexed { index, text -> Row(text, read = index >= UNREAD_KINDS, size = EntrySize.Compact) }
+        }
+
+    /** One selected row alone, then two that touch, one of them read, with a count and a shortcut. */
+    @Composable
+    private fun Selecting() =
+        Page {
+            val rows = listOf(plan, plan, kinds.first(), kinds[UNREAD_KINDS], plan)
+            val selected = setOf(0, 2, 3)
+            rows.forEachIndexed { index, text ->
+                Row(text, read = index >= UNREAD_KINDS, rowSelection(rows.indices.toList(), index, selected))
+            }
+        }
+
+    @Composable
+    private fun Page(rows: @Composable () -> Unit) =
         Column(
             Modifier.background(OtusColors.bgRegular).padding(InboxTokens.pageInset),
             verticalArrangement = Arrangement.spacedBy(EntryTokens.gap),
-        ) {
-            Row(invoice, neighbors = entryNeighbors(0, CARDS))
-            Row(
-                invoice.copy(first = line("Ada Lovelace"), count = null, marks = emptyList()),
-                read = true,
-                neighbors = entryNeighbors(1, CARDS),
-            )
-            Row(
-                invoice.copy(first = line("Linus Torvalds")),
-                read = true,
-                selection = RowSelection(selected = true),
-                neighbors = entryNeighbors(2, CARDS),
-            )
-        }
-    }
+        ) { rows() }
 
     @Composable
     private fun Row(
         text: CompactRowText,
         read: Boolean = false,
         selection: RowSelection? = null,
-        neighbors: EntryNeighbors = EntryNeighbors(),
-        size: EntrySize = EntrySize.Compact,
+        size: EntrySize = EntrySize.Comfortable,
         badge: Boolean = false,
-    ) {
-        val sender = DemoPeople.grace
-        CompactContentRow(
-            text.copy(
-                description = "Grace Hopper, Invoice for March, 3 mails",
-                stateLabel = if (read) "Read" else "Unread",
-            ),
-            read = read,
-            onClick = {},
-            selection = selection,
-            neighbors = neighbors,
-            size = size,
-        ) {
-            BadgedAvatar(if (badge) ({ AvatarBadge("AL", colorIndex = 0) }) else null) {
-                Avatar(sender.initials, fill = avatarFill(sender.colorIndex), size = size.avatarSize)
-            }
+    ) = CompactContentRow(text, read, EntryTaps({}), selection = selection, size = size) {
+        BadgedAvatar(if (badge) ({ AvatarBadge("S") }) else null) {
+            Avatar(DemoPeople.grace.initials, size = EntryTokens.avatarSize)
         }
     }
+
+    private companion object {
+        val LIGHT = ThemeChoice(ThemeBase.Light).palette
+        val BLACK = ThemeChoice(ThemeBase.Black).palette
+
+        /** How many of [kinds], from the start, are unread. */
+        const val UNREAD_KINDS = 3
+    }
 }
-
-private fun line(text: String) = RowLine(listOf(RowTextPart(text)))
-
-private const val CARDS = 3

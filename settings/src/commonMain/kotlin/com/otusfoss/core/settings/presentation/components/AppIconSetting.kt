@@ -1,5 +1,6 @@
 package com.otusfoss.core.settings.presentation.components
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
@@ -8,15 +9,17 @@ import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_owl
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
-import com.otusfoss.core.designsystem.shared.overlays.elements.sheetBodyInset
+import com.otusfoss.core.designsystem.shared.overlays.elements.sheetFieldInset
 import com.otusfoss.core.designsystem.shared.selection.components.IconChoice
 import com.otusfoss.core.designsystem.theme.brand.AppIconStyle
+import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
+import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.settings.presentation.AppIconSettingsState
 
 /**
  * The App icon row and its sheet, a grid of the icons as the launcher shows them, for an app that
- * can switch its launcher icon. [icon] draws the app's icon in each style. It goes in the
- * appearance page's Look section, among `appearanceSections`' rows.
+ * can switch its launcher icon. [icon] draws the app's icon in each style. The app passes it to
+ * `appearanceSections`.
  */
 public fun appIconRow(
     appIcon: AppIconSettingsState,
@@ -43,9 +46,9 @@ private fun AppIconSheet(
             AppIconStyle.entries,
             Modifier
                 .verticalScroll(rememberScrollState())
-                .sheetBodyInset()
+                .sheetFieldInset()
+                .padding(top = PageTokens.rowGap / 2, bottom = SheetTokens.inset)
                 .selectableGroup(),
-            columns = ICON_COLUMNS,
         ) { style, modifier ->
             IconChoice(style.label, style == appIcon.style, { appIcon.select(style) }, modifier) {
                 icon(style)
@@ -53,8 +56,6 @@ private fun AppIconSheet(
         }
     }
 }
-
-private const val ICON_COLUMNS = 3
 
 private val AppIconStyle.label: String
     get() =

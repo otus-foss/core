@@ -26,7 +26,7 @@ private fun ThemeChoice.builtInOption(theme: ThemeBase): ThemeOption =
     ThemeOption(theme.title, withBase(theme), customId == null && activeSystem == null && theme == base)
 
 private val ThemeChoice.systemOption: ThemeOption?
-    get() = system?.let { ThemeOption("System", withSystem(), activeSystem != null, system = true) }
+    get() = system?.let { ThemeOption(SYSTEM_TITLE, withSystem(), activeSystem != null, system = true) }
 
 private fun ThemeChoice.customOption(theme: CustomTheme): ThemeOption =
     ThemeOption(theme.title, withCustomTheme(theme.id), theme.id == customId, theme)

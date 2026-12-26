@@ -1,7 +1,9 @@
 package com.otusfoss.core.avatar
 
 import com.otusfoss.core.jmap.login.LoginLifecycle
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 
 /** Contact photos are account-specific; website icons are shared by every sender at that domain. */
@@ -20,6 +22,7 @@ public class AvatarService(
             cacheConfig.nowMillis,
         )
     private val fetches = Semaphore(MAX_CONCURRENT_FETCHES)
+    private val contactFetches = ContactFetches()
 
     public suspend fun resolve(
         request: AvatarRequest,
@@ -30,7 +33,9 @@ public class AvatarService(
         val started = cache.begin()
         val contact =
             cache.load(contactKey(normalized, options), started) {
-                fetches.withPermit { contacts.storedAvatar(normalized, options) }
+                contactFetches.of(normalized.accountKey).withPermit {
+                    fetches.withPermit { contacts.storedAvatar(normalized, options) }
+                }
             }
         return if (contact.style.wantsIcon()) {
             withWebsiteIcon(normalized, fallback, contact, options, started)
@@ -117,18 +122,19 @@ public class AvatarService(
      * Makes [avatar], just saved on a card for [request], what lookups find, so it shows at once.
      * Reading it back would search the server, whose index may not have the card yet. A null
      * [avatar], such as for a removed or linked photo, makes the next lookup ask the server again
-     * instead of keeping the old result for up to a month.
+     * instead of keeping the old result for up to a month. False when lookups already found this
+     * [avatar], so lists that show it need no new look.
      */
     public suspend fun saved(
         request: AvatarRequest,
         avatar: ContactAvatar?,
-    ) {
-        val normalized = request.normalized() ?: return
+    ): Boolean {
+        val normalized = request.normalized() ?: return false
         val entry = avatar?.toStored()
-        listOf(false, true).forEach { external ->
-            val key = contactKey(normalized, AvatarOptions(externalContactImages = external))
-            if (entry == null) cache.expire(key) else cache.put(key, entry)
-        }
+        return listOf(false, true)
+            .map { contactKey(normalized, AvatarOptions(externalContactImages = it)) }
+            .map { key -> if (entry == null) cache.expire(key).let { true } else cache.put(key, entry) }
+            .any { it }
     }
 
     /** Logout/reconnect purges private photos while retaining public website icons. */
@@ -147,6 +153,23 @@ public class AvatarService(
          * shown, so a website without an icon is asked again at most once a day.
          */
         const val WEBSITE_MISS_LIFETIME = 24 * 60 * 60 * 1000L
+    }
+}
+
+/**
+ * The contact lookups each account may run at once. They ask the server that also loads the
+ * account's mail, and Stalwart refuses more than four requests at once by default, so avatars leave
+ * room for the mail.
+ */
+private class ContactFetches {
+    private val lock = Mutex()
+    private val accounts = mutableMapOf<String, Semaphore>()
+
+    suspend fun of(account: String): Semaphore =
+        lock.withLock { accounts.getOrPut(account) { Semaphore(MAX_PER_ACCOUNT) } }
+
+    private companion object {
+        const val MAX_PER_ACCOUNT = 2
     }
 }
 

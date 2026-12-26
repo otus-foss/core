@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -19,8 +18,17 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupPositionProvider
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
@@ -29,8 +37,8 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
  * How far up from the window's bottom the bars on screen reach, so parts that float over every
  * page, such as toasts, can sit above them. Each
  * [ActionBarHost][com.otusfoss.core.designsystem.shared.actionbar.components.ActionBarHost] with a bar
- * reports its height here while it is composed. Provide one with [LocalBottomClearance] around
- * the pages and what floats over them.
+ * and each page with a footer reports its height here while it is composed. Provide one with
+ * [LocalBottomClearance] around the pages and what floats over them.
  */
 @Stable
 public class BottomClearance {
@@ -54,13 +62,24 @@ public class BottomClearance {
 public val LocalBottomClearance: ProvidableCompositionLocal<BottomClearance?> =
     staticCompositionLocalOf { null }
 
-/** Reports [height] to the [LocalBottomClearance] until this leaves the composition. */
+/**
+ * Reports a bar's top edge and the [ActionBarTokens.barInset] above it to the [LocalBottomClearance]
+ * until the bar leaves the composition. Use it on the bar itself, inside the padding around it.
+ */
 @Composable
-internal fun ReportClearance(height: Dp) {
-    val clearance = LocalBottomClearance.current ?: return
+internal fun Modifier.reportClearance(): Modifier {
+    val clearance = LocalBottomClearance.current ?: return this
     val key = remember { Any() }
-    SideEffect { clearance.report(key, height) }
+    val density = LocalDensity.current
     DisposableEffect(clearance) { onDispose { clearance.remove(key) } }
+    // Measured from the window's bottom, since padding around the bar, such as for the system
+    // bars, keeps its own size from saying how high it reaches. Not boundsInRoot: a bar clipped
+    // out of view, such as the list's under an open message, has empty bounds at the top and
+    // would claim the whole height.
+    return onGloballyPositioned {
+        val reach = it.findRootCoordinates().size.height - it.positionInRoot().y
+        clearance.report(key, with(density) { reach.toDp() } + ActionBarTokens.barInset)
+    }
 }
 
 /**
@@ -89,4 +108,40 @@ internal fun Modifier.aboveBottomBars(): Modifier {
             this@drawWithContent.drawContent()
         }
     }.padding(bottom = bottom)
+}
+
+/**
+ * Places a popup in the part of the window above the frontmost bar in [LocalBottomClearance]. A popup's
+ * window ends at the keyboard, but knows nothing of a bar that floats above it. Use it for a popup that
+ * leaves the page usable, such as suggestions while typing, so it covers none of the bar's buttons.
+ */
+@Composable
+internal fun PopupPositionProvider.aboveBottomBars(): PopupPositionProvider {
+    val clearance = LocalBottomClearance.current ?: return this
+    val window = LocalWindowInfo.current.containerSize.height
+    val density = LocalDensity.current
+    return remember(this, clearance, window, density) {
+        AboveBars(this) {
+            val bars = clearance.height
+            if (bars == 0.dp) window else window - with(density) { (bars - ActionBarTokens.barInset).roundToPx() }
+        }
+    }
+}
+
+/** [position] in a window that ends at [barsTop] where that is higher. A bar that moves places the popup again. */
+private class AboveBars(
+    private val position: PopupPositionProvider,
+    private val barsTop: () -> Int,
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ) = position.calculatePosition(
+        anchorBounds,
+        IntSize(windowSize.width, minOf(windowSize.height, barsTop())),
+        layoutDirection,
+        popupContentSize,
+    )
 }

@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import com.otusfoss.core.designsystem.theme.typography.AppFont
@@ -28,15 +30,17 @@ public fun OtusTheme(
     if (OtusColors.palette != palette) OtusColors.palette = palette
     val colors = remember(palette) { palette.materialColors() }
     val family = fontFamily(font)
-    val typography = remember(family) { Typography(defaultFontFamily = family) }
+    val typography = remember(family) { otusTypography(family) }
+    val menuDim = remember { MenuDim() }
     MaterialTheme(colors = colors, typography = typography) {
         CompositionLocalProvider(
             LocalAppFont provides font,
             LocalContentColor provides palette.text1,
             LocalContentAlpha provides 1f,
+            LocalMenuDim provides menuDim,
         ) {
             Surface(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().dimmedBy(menuDim),
                 color = palette.bgRegular,
                 contentColor = palette.text1,
                 content = content,
@@ -45,16 +49,20 @@ public fun OtusTheme(
     }
 }
 
+/** Material's typography, without the space it adds between the letters of every plain text. */
+private fun otusTypography(family: FontFamily): Typography =
+    Typography(defaultFontFamily = family).run { copy(body1 = body1.copy(letterSpacing = TextUnit.Unspecified)) }
+
 private fun OtusPalette.materialColors(): Colors =
     Colors(
-        primary = accentRegular,
+        primary = accentDark,
         primaryVariant = accentDark,
         secondary = accentLight,
         secondaryVariant = accentDark,
         background = bgRegular,
         surface = bgRegular,
         error = accentLight,
-        onPrimary = text1,
+        onPrimary = onAccent,
         onSecondary = text1,
         onBackground = text1,
         onSurface = text1,

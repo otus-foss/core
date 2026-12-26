@@ -29,4 +29,10 @@ public suspend fun JmapConnection.downloadStream(
     mediaType: String,
     name: String = DEFAULT_DOWNLOAD_NAME,
     receive: suspend (ByteArray) -> Unit,
-): String = withSession { client.downloadStream(it, auth, accountId, blobId, mediaType, name, receive) }
+): String =
+    withSession {
+        session,
+        auth,
+        ->
+        client.downloadStream(session, auth, accountId, blobId, mediaType, name, receive)
+    }

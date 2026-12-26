@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.mail.sidebar.elements.PinnedTile
 import com.otusfoss.core.designsystem.mail.sidebar.elements.SidebarMailboxTile
 import com.otusfoss.core.designsystem.mail.sidebar.elements.SidebarTileSize
 import com.otusfoss.core.designsystem.resources.Res
@@ -42,6 +43,21 @@ class SidebarMailboxGridScreenshotTest {
         }
 
     @Test
+    fun longLabelsFadeOut() =
+        compose.screenshot("sidebar_mailbox_grid_long_labels") {
+            SidebarMailboxGrid(LONG_TILES, Modifier.width(320.dp), sizeOf = { it.size }) { tile ->
+                SidebarMailboxTile(
+                    tile.label,
+                    tile.icon,
+                    selected = tile.count == null,
+                    {},
+                    count = tile.count,
+                    size = tile.size,
+                )
+            }
+        }
+
+    @Test
     fun editorShowsHandlesOnEveryTile() =
         compose.screenshot("sidebar_tile_editor") {
             SidebarTileEditor(
@@ -51,7 +67,7 @@ class SidebarMailboxGridScreenshotTest {
                 onResize = { _, _ -> },
                 onRemove = {},
                 modifier = Modifier.width(344.dp),
-            ) { tile -> SidebarMailboxTile(tile.label, tile.icon, selected = false, {}, size = tile.size) }
+            ) { tile -> PinnedTile(tile.label, tile.icon) }
         }
 
     private data class Tile(
@@ -72,6 +88,15 @@ class SidebarMailboxGridScreenshotTest {
                 Tile("Archive", Res.drawable.symbol_archive, "5"),
                 Tile("Junk", Res.drawable.symbol_report, "4", SidebarTileSize.Wide),
                 Tile("Trash", Res.drawable.symbol_delete),
+            )
+
+        // Archive fits, so it stays sharp beside the labels that fade.
+        val LONG_TILES =
+            listOf(
+                Tile("Unread receipts", Res.drawable.symbol_bookmark),
+                Tile("Newsletters to read", Res.drawable.symbol_inbox, "12"),
+                Tile("Archive", Res.drawable.symbol_archive, "5"),
+                Tile("Receipts from the Analytical Society", Res.drawable.symbol_draft, "3", SidebarTileSize.Wide),
             )
     }
 }
