@@ -23,7 +23,6 @@ import com.otusfoss.core.designsystem.resources.symbol_local_shipping
 import com.otusfoss.core.designsystem.shared.controls.elements.StripButton
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
-import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -36,7 +35,7 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * A parcel as a mail's [MailItem]: its [status], such as "Out for delivery", over when it comes, the
  * [estimate]. While [open], the parcel's earlier [updates], newest first, and the tracking [number]
- * show under it. Tapping an update turns to its mail, and tapping the number runs [copy], whose symbol
+ * show above it. Tapping an update turns to its mail, and tapping the number runs [copy], whose symbol
  * takes the accent once it is [copied].
  */
 @Composable
@@ -53,6 +52,10 @@ public fun ShipmentItem(
     copied: Boolean = false,
 ) {
     Column(modifier.fillMaxWidth()) {
+        MailItemPart(open) {
+            if (updates.isNotEmpty()) ShipmentUpdates(updates)
+            TrackingRow(number, copy, copied, track)
+        }
         MailItem(
             Res.drawable.symbol_local_shipping,
             status,
@@ -61,12 +64,6 @@ public fun ShipmentItem(
             onClickLabel = if (open) "Hide the parcel's details" else "Show the parcel's details",
             onClick = onToggle,
         )
-        Collapsible(open) {
-            Column(Modifier.fillMaxWidth()) {
-                if (updates.isNotEmpty()) ShipmentUpdates(updates)
-                TrackingRow(number, copy, copied, track)
-            }
-        }
     }
 }
 
@@ -85,7 +82,7 @@ private fun TrackingRow(
     FlowRow(
         Modifier
             .fillMaxWidth()
-            .padding(start = itemTextStart, end = ReadTokens.lineEnd, bottom = ReadTokens.lineEnd),
+            .padding(start = itemTextStart, end = ReadTokens.lineEnd, top = ReadTokens.lineEnd),
         horizontalArrangement = Arrangement.spacedBy(StripTokens.gap, Alignment.End),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
