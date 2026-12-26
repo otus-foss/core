@@ -220,7 +220,8 @@ parameter only when a caller needs it.
   it with their own extras: `BarAction` adds a menu, `SwipeAction` whether the row leaves, and
   `OptionsItem.Action` whether the entry opens a page.
 - **Popups.** Menus, dropdowns, tooltips, and the quick action bar place themselves through
-  `PopupPlacement.kt`, which keeps them inside the window.
+  `PopupPlacement.kt`, which keeps them inside the window. A `Dropdown` that is not `focusable`, such as
+  suggestions while typing, also ends above the page's action bar.
 - **Holding.** `HoldMenu` opens an element's actions where the finger is when it is held. Pass the key of what the
   element shows as `item`: when a sync puts another one in its place, the menu closes. `HeldRow` takes it too.
 - **Previews.** `PreviewOverlay` shows a held row's item over its list, with its actions in a menu.

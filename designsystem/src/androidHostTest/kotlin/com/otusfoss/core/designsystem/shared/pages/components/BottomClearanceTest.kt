@@ -19,12 +19,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import com.otusfoss.core.designsystem.shared.actionbar.components.ActionBarHost
@@ -34,10 +40,13 @@ import com.otusfoss.core.designsystem.shared.feedback.components.ToastMessage
 import com.otusfoss.core.designsystem.shared.feedback.components.ToastState
 import com.otusfoss.core.designsystem.shared.feedback.components.captureWindow
 import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
+import com.otusfoss.core.designsystem.shared.selection.components.BelowAnchor
+import com.otusfoss.core.designsystem.shared.selection.components.rememberBelowAnchor
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
+import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -46,7 +55,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Toasts sit at the bottom of a page without a bar, and above the bar of a page with one. */
+/** Toasts and lists of suggestions end at the bottom of a page without a bar, and above the bar of a page with one. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h780dp-xxhdpi")
 class BottomClearanceTest {
@@ -166,6 +175,36 @@ class BottomClearanceTest {
         }
         compose.mainClock.advanceTimeBy(SETTLE)
         assertTrue(state.entries.isEmpty())
+    }
+
+    @Test
+    fun suggestionsEndAboveTheBar() {
+        lateinit var suggestions: BelowAnchor
+        lateinit var position: PopupPositionProvider
+        var density = 0f
+        compose.setContent {
+            density = LocalDensity.current.density
+            CompositionLocalProvider(LocalBottomClearance provides remember { BottomClearance() }) {
+                val bar = @Composable { Box(Modifier.fillMaxWidth().height(BAR)) }
+                ActionBarHost(bar.takeIf { withBar }, Modifier.fillMaxSize().padding(bottom = HOST_PADDING)) {}
+                suggestions = rememberBelowAnchor(alignEnd = false)
+                position = suggestions.aboveBottomBars()
+            }
+        }
+
+        // The lowest point a long list under a field at the top may reach.
+        fun listEnd(): Dp {
+            compose.waitForIdle()
+            val screen =
+                compose.activity.window.decorView
+                    .let { IntSize(it.width, it.height) }
+            val field = IntRect(0, 0, screen.width, 100)
+            val top = position.calculatePosition(field, screen, LayoutDirection.Ltr, IntSize(screen.width, 1)).y
+            return ((screen.height - top - suggestions.room) / density).dp
+        }
+        assertEquals(HOST_PADDING + ActionBarTokens.barInset + BAR + MenuTokens.edge, listEnd())
+        withBar = false
+        assertEquals(MenuTokens.edge, listEnd())
     }
 
     private fun textBottom() = compose.onNodeWithText("Sent", useUnmergedTree = true).getBoundsInRoot().bottom
