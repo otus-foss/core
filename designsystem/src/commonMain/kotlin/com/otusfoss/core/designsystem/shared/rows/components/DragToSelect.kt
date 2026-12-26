@@ -46,9 +46,10 @@ public fun Modifier.dragToSelect(
                         awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
                     if (change == null || !change.pressed) break
                     selecting = selecting || (anchor in selectedIds()) != wasSelected
-                    if (!selecting) continue
-                    drag.moveTo(change.position.y, listState.edgeStep(change.position.y, edge, maxStep))
-                    if (drag.step != 0f && scroll?.isActive != true) scroll = launch { drag.scroll() }
+                    if (selecting) {
+                        drag.moveTo(change.position.y, listState.edgeStep(change.position.y, edge, maxStep))
+                        if (drag.step != 0f && scroll?.isActive != true) scroll = launch { drag.scroll() }
+                    }
                 }
                 scroll?.cancel()
             }
