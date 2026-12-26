@@ -4,8 +4,10 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -137,12 +139,14 @@ internal fun Modifier.dropdownHeight(): Modifier =
 @Composable
 internal fun rememberBelowAnchor(alignEnd: Boolean): BelowAnchor {
     val density = LocalDensity.current
-    return remember(alignEnd, density) {
+    val statusBar = WindowInsets.statusBars.getTop(density)
+    return remember(alignEnd, density, statusBar) {
         with(density) {
             BelowAnchor(
                 alignEnd,
                 gap = PanelTokens.cutoutGap.roundToPx(),
                 edge = MenuTokens.edge.roundToPx(),
+                top = statusBar,
                 minRoom = MenuTokens.dropdownMinRoom.roundToPx(),
             )
         }
@@ -155,13 +159,15 @@ internal fun BelowAnchor.roomHeight(): Dp = with(LocalDensity.current) { room.to
 
 /**
  * Puts the popup under the anchor, or above it when only that fits, [edge] pixels inside the window's
- * sides. [room] is the height the popup may take: the space below while it holds at least [minRoom],
- * else the larger side.
+ * sides and below [top], the status bar's height: Android moves a popup that reaches under the status
+ * bar down, over the anchor. [room] is the height the popup may take: the space below while it holds at
+ * least [minRoom], else the larger side.
  */
 internal class BelowAnchor(
     private val alignEnd: Boolean,
     private val gap: Int,
     private val edge: Int,
+    private val top: Int,
     private val minRoom: Int,
 ) : PopupPositionProvider {
     var room by mutableIntStateOf(Int.MAX_VALUE)
@@ -178,7 +184,7 @@ internal class BelowAnchor(
         popupContentSize: IntSize,
     ): IntOffset {
         val roomBelow = windowSize.height - edge - anchorBounds.bottom - gap
-        val roomAbove = anchorBounds.top - gap - edge
+        val roomAbove = anchorBounds.top - gap - edge - top
         room = if (roomBelow >= minRoom) roomBelow else maxOf(roomBelow, roomAbove)
         val align = if (alignEnd) PopupAlign.End else PopupAlign.Start
         val x = anchorBounds.popupStart(align, popupContentSize.width, layoutDirection)
@@ -187,7 +193,7 @@ internal class BelowAnchor(
         val fitsBelow = below + popupContentSize.height <= windowSize.height - edge
         // Never over the anchor: with room on neither side, such as while the keyboard is up, it
         // opens below and moves once the window grows again.
-        val y = if (fitsBelow || above < edge) below else above
+        val y = if (fitsBelow || above < top + edge) below else above
         origin = TransformOrigin(if (alignEnd) 1f else 0f, if (y == below) 0f else 1f)
         return IntOffset(x.keptInside(popupContentSize.width, windowSize.width, edge), y)
     }

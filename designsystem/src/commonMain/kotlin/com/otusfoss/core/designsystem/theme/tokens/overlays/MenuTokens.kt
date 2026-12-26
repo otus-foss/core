@@ -23,6 +23,9 @@ public object MenuTokens {
     /** The tallest a dropdown grows before its rows scroll. */
     public val dropdownMaxHeight: Dp = 480.dp
 
+    /** The tallest suggestions grow over a page: about three and a half rows, so the cut row shows there are more. */
+    public val suggestionsMaxHeight: Dp = 240.dp
+
     /** The least room below its anchor a dropdown opens into, about three rows, before it may open above. */
     public val dropdownMinRoom: Dp = 160.dp
 
