@@ -28,6 +28,10 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   request whose calls are all `/get`, `/changes`, `/query`, or `/queryChanges`. This covers a
   pooled connection the server has already closed. A timeout is not repeated, and neither is any
   request with another method, an upload, or a download.
+- `closeIdleConnections()` has the next request on Android open a new connection instead of reusing
+  one that may be dead without a sign of it, which would cost the whole time limit. An app calls it
+  after the device changed network and after it was away for a while. Running requests keep their
+  connections. It covers every Ktor client on OkHttp in the process, since they share one pool.
 - `JmapConnection`: one signed-in server. Caches the session, refetches it when a response reports
   a different `sessionState` (RFC 8620, section 3.4), and drops it after a transport failure.
   Upload and download failures also invalidate the session for the next attempt, except
@@ -216,7 +220,8 @@ and corrupt-list preservation. Mail's app tests also cover storage-error recover
 `JmapBlobRecoveryTest` covers endpoint rediscovery, cancellation, late failures after session replacement,
 and the failures that keep the session. `JmapTimeoutTest` runs slow servers in virtual time.
 `JmapReplayTest` drops a POST on a kept-alive connection through the real OkHttp engine: a `/set`
-reaches the server once and fails, and a `/get` is sent once more.
+reaches the server once and fails, and a `/get` is sent once more. `JmapIdleConnectionsTest` counts the
+connections before and after `closeIdleConnections()`, also while a request, upload, or download runs.
 
 `./gradlew :jmap:iosSimulatorArm64Test` runs in the macOS CI job. The iOS store tests inject the native
 Keychain boundary to exercise failed updates/additions/deletions while checking preserved metadata
