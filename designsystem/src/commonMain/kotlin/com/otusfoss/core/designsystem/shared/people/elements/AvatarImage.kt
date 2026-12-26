@@ -20,8 +20,8 @@ public expect fun decodeImage(
 ): ImageBitmap?
 
 /**
- * [decodeImage] for the image file at [path], which it never holds in memory whole. The picture
- * stays decodable when the file is deleted meanwhile; null when there is no file to open.
+ * [decodeImage] for the image file at [path]; null when there is no file to read. Android decodes
+ * from the file without holding it in memory whole. iOS reads it into memory first.
  */
 public expect fun decodeImageFile(
     path: String,

@@ -12,12 +12,16 @@ import kotlinx.cinterop.ptr
 import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
+import kotlinx.io.IOException
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readByteArray
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import platform.CoreFoundation.CFDataCreate
-import platform.CoreFoundation.CFDataRef
 import platform.CoreFoundation.CFDictionaryCreateMutable
 import platform.CoreFoundation.CFDictionaryGetValue
 import platform.CoreFoundation.CFDictionaryRef
@@ -42,10 +46,6 @@ import platform.CoreGraphics.CGImageGetWidth
 import platform.CoreGraphics.CGImageRef
 import platform.CoreGraphics.CGImageRelease
 import platform.CoreGraphics.CGRectMake
-import platform.Foundation.CFBridgingRetain
-import platform.Foundation.NSData
-import platform.Foundation.NSDataReadingMappedIfSafe
-import platform.Foundation.dataWithContentsOfFile
 import platform.ImageIO.CGImageSourceCopyPropertiesAtIndex
 import platform.ImageIO.CGImageSourceCreateThumbnailAtIndex
 import platform.ImageIO.CGImageSourceCreateWithData
@@ -64,25 +64,8 @@ import platform.ImageIO.kCGImageSourceThumbnailMaxPixelSize
 public actual fun decodeImage(
     bytes: ByteArray,
     maxSize: Int,
-): ImageBitmap? = copied(bytes)?.let { decodeAndRelease(it, maxSize) }
-
-/** Maps the file, so that only the parts in use take memory. A mapping outlives a delete. */
-@OptIn(ExperimentalForeignApi::class)
-public actual fun decodeImageFile(
-    path: String,
-    maxSize: Int,
-): ImageBitmap? =
-    CFBridgingRetain(NSData.dataWithContentsOfFile(path, NSDataReadingMappedIfSafe, null))
-        ?.let { decodeAndRelease(it.reinterpret(), maxSize) }
-
-@OptIn(ExperimentalForeignApi::class)
-private fun decodeAndRelease(
-    data: CFDataRef,
-    maxSize: Int,
 ): ImageBitmap? {
-    val source = CGImageSourceCreateWithData(data, null)
-    CFRelease(data)
-    if (source == null) return null
+    val source = imageSource(bytes) ?: return null
     try {
         return if (hasAllowedSize(source)) {
             thumbnail(source, maxSize)?.let { rasterizeAndRelease(it, maxSize) }
@@ -94,11 +77,28 @@ private fun decodeAndRelease(
     }
 }
 
+/** Reads the whole file, then decodes it as [decodeImage] does. */
+public actual fun decodeImageFile(
+    path: String,
+    maxSize: Int,
+): ImageBitmap? =
+    try {
+        decodeImage(SystemFileSystem.source(Path(path)).buffered().use { it.readByteArray() }, maxSize)
+    } catch (expected: IOException) {
+        null
+    }
+
 @OptIn(ExperimentalForeignApi::class)
-private fun copied(bytes: ByteArray): CFDataRef? =
-    bytes
-        .takeIf { it.isNotEmpty() }
-        ?.usePinned { CFDataCreate(null, it.addressOf(0).reinterpret(), bytes.size.convert()) }
+private fun imageSource(bytes: ByteArray): CGImageSourceRef? {
+    val data =
+        bytes
+            .takeIf { it.isNotEmpty() }
+            ?.usePinned { CFDataCreate(null, it.addressOf(0).reinterpret(), bytes.size.convert()) }
+            ?: return null
+    val source = CGImageSourceCreateWithData(data, null)
+    CFRelease(data)
+    return source
+}
 
 @OptIn(ExperimentalForeignApi::class)
 private fun hasAllowedSize(source: CGImageSourceRef): Boolean {
