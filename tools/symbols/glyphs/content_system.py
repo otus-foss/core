@@ -4,6 +4,8 @@ import math
 
 from glyph import Icon, Shape, arc, circle, pill, poly, rbox, stroke, union
 
+from glyphs.controls import arrow
+
 
 def below(y0):
     """Everything below the line y = y0."""
@@ -78,22 +80,16 @@ def content_copy():
     return Icon().back(rbox(3, 2, 12.5, 15, 4)).front(rbox(8.5, 7, 12.5, 15, 4))
 
 
-def arrow_down(top, tip):
-    shaft = stroke([(12, top), (12, tip - 4)], 4)
-    head = poly([(6.2, tip - 6.4), (17.8, tip - 6.4), (12, tip)]).round(1.4)
-    return (shaft | head).round(0.8)
-
-
 def tray():
-    return pill(3.5, 18, 17, 3.6)
+    return pill(2.8, 18, 18.4, 3.6)
 
 
 def download():
-    return Icon().back(tray()).front(arrow_down(3, 18))
+    return Icon().back(tray()).front(arrow((12, 14.3), (12, 3.7), head=5.2))
 
 
 def upload():
-    return Icon().back(tray()).front(arrow_down(3, 16).flip(origin=(12, 9.5)))
+    return Icon().back(tray()).front(arrow((12, 4.3), (12, 14.6), head=5.2))
 
 
 def print_():
