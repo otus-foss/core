@@ -19,6 +19,15 @@ public expect fun decodeImage(
     maxSize: Int,
 ): ImageBitmap?
 
+/**
+ * [decodeImage] for the image file at [path], which it never holds in memory whole. The picture
+ * stays decodable when the file is deleted meanwhile; null when there is no file to open.
+ */
+public expect fun decodeImageFile(
+    path: String,
+    maxSize: Int,
+): ImageBitmap?
+
 /** [decodeImage] at avatar size. */
 internal fun decodeAvatarImage(bytes: ByteArray): ImageBitmap? = decodeImage(bytes, AVATAR_DECODE_SIZE)
 
