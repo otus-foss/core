@@ -30,7 +30,7 @@ internal suspend fun <T : Any> findContactAvatar(
     own: Set<String>,
     load: suspend (Card) -> T?,
 ): T? =
-    withTimeoutOrNull(CONTACT_SEARCH_TIMEOUT_MILLIS) {
+    finishedSearch {
         var position = 0L
         var state: String? = null
         while (true) {
@@ -44,11 +44,25 @@ internal suspend fun <T : Any> findContactAvatar(
                     .filter { it.isIn(books) && it.hasAddress(email) }
                     .sortedWith(compareBy({ !it.isIn(own) }, { !it.isAvatarCard }, { it.id }))
                     .firstNotNullOfOrNull { load(it) }
-            if (found != null) return@withTimeoutOrNull found
+            if (found != null) return@finishedSearch found
             position += query.ids.size
         }
         null
     }
+
+/** What [search] found. One that takes too long is no answer, so it throws [JmapException.Unreachable]. */
+private suspend fun <T> finishedSearch(search: suspend () -> T): T {
+    val finished = withTimeoutOrNull(CONTACT_SEARCH_TIMEOUT_MILLIS) { Finished(search()) }
+    return (
+        finished ?: throw JmapException.Unreachable(
+            IllegalStateException("The contact search took too long"),
+        )
+    ).found
+}
+
+private class Finished<T>(
+    val found: T,
+)
 
 private fun Card.hasAddress(email: String): Boolean =
     emails.orEmpty().values.any { avatarEmailKey(it.address) == avatarEmailKey(email) }

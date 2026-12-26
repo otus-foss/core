@@ -2,19 +2,24 @@ package com.otusfoss.core.avatar
 
 import kotlin.time.Clock
 
-/** Cache policy and storage can be replaced together for previews and tests. */
+/**
+ * Cache policy and storage can be replaced together for previews and tests. [maxBytes] and [maxEntries]
+ * bound the results kept in memory.
+ */
 public class AvatarCacheConfig(
-    public val maxEntries: Int = 64,
+    public val maxEntries: Int = 4096,
     public val cacheMillis: Long = DEFAULT_CACHE_MILLIS,
     public val nowMillis: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     public val store: AvatarStore = EmptyAvatarStore,
+    public val maxBytes: Long = DEFAULT_MAX_BYTES,
 ) {
     init {
-        require(maxEntries > 0 && cacheMillis > 0)
+        require(maxEntries > 0 && cacheMillis > 0 && maxBytes > 0)
     }
 
     private companion object {
         const val DEFAULT_CACHE_MILLIS = 30 * 24 * 60 * 60 * 1000L
+        const val DEFAULT_MAX_BYTES = 8L * 1024 * 1024
     }
 }
 

@@ -17,6 +17,7 @@ public class AvatarService(
     private val cache =
         AvatarLookupCache(
             cacheConfig.store,
+            cacheConfig.maxBytes,
             cacheConfig.maxEntries,
             cacheConfig.cacheMillis,
             cacheConfig.nowMillis,
@@ -177,7 +178,7 @@ private suspend fun ContactAvatarSource.storedAvatar(
     request: AvatarRequest,
     options: AvatarOptions,
 ): StoredAvatar? =
-    when (val found = nullOnFailure { avatar(request, options.externalContactImages) }) {
+    when (val found = nullUnlessUnreachable { avatar(request, options.externalContactImages) }) {
         is ContactAvatar.Photo -> avatarOrNull { found.image }?.let { StoredAvatar(it, 0) }
         is ContactAvatar.Styled -> found.toStored()
         null -> null
