@@ -74,7 +74,7 @@ class RecipientLineTest {
     @Test
     fun anUnfinishedAddressNamesItsProblemAndStaysInTheField() {
         compose.setContent {
-            RecipientLine("To", people.take(1), AddressInput("mara@", {}, {}, {}), {}, problem = PROBLEM)
+            RecipientLine("To", people.take(1), AddressInput("ruby@", {}, {}, {}), {}, problem = PROBLEM)
         }
         compose
             .onNodeWithContentDescription(

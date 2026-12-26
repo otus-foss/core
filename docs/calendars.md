@@ -71,8 +71,8 @@ cannot double it.
 - `people` sets who is invited, by address, and adds the organizer when nobody leads. Participants
   without an address, such as rooms, stay. The event's `organizerCalendarAddress`, when it has one,
   says who leads.
-- A new participant gets a key made from their address, such as `p_mara_40_studio_2e_test` for
-  `mara@studio.test`. Every sign but letters, digits, and `-` is its code in hex, so two devices that
+- A new participant gets a key made from their address, such as `p_ruby_40_studio_2e_test` for
+  `ruby@studio.test`. Every sign but letters, digits, and `-` is its code in hex, so two devices that
   each invite someone do not write the same path. Someone who has one key on every date
   keeps it. A new location or alert takes no key that an override uses.
 - `answer` sets the user's status, also in the occurrences that only an override invites them to.

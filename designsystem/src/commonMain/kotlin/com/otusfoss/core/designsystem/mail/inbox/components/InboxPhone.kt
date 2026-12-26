@@ -90,7 +90,7 @@ private val sampleMessages =
     listOf(
         SampleMessage("GH", "Grace Hopper", "10:42", "Q4 launch plan"),
         SampleMessage("EB", "Example Billing", "9:15", "Invoice 1042 for October"),
-        SampleMessage("MK", "Mara König", "Sat", "Notes from Thursday"),
+        SampleMessage("RS", "Ruby Stein", "Sat", "Notes from Thursday"),
         SampleMessage("LT", "Linus Torvalds", "Fri", "Re: patch review"),
         SampleMessage("TR", "Travel desk", "Fri", "Your trip to Lisbon"),
         SampleMessage("AL", "Ada Lovelace", "Thu", "Notes on the engine"),

@@ -36,7 +36,7 @@ class RecipientLineScreenshotTest {
             RecipientLine(
                 "Cc",
                 listOf(person("Ada Lovelace", "AL")),
-                AddressInput("mara@", {}, {}, {}),
+                AddressInput("ruby@", {}, {}, {}),
                 {},
                 problem = "Finish this address to send",
             )

@@ -32,7 +32,7 @@ class AvailabilityScreenshotTest {
     @Test
     fun morePeopleThanFit() =
         compose.screenshot("grid_availability_people") {
-            val more = listOf("Mara", "Alex").map { AvailabilityColumn(it, emptyList()) }
+            val more = listOf("Ruby", "Alex").map { AvailabilityColumn(it, emptyList()) }
             Grid("11:00", "12:00", DemoGrid.people + more)
         }
 
