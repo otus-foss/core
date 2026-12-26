@@ -12,6 +12,11 @@ import kotlinx.cinterop.ptr
 import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
+import kotlinx.io.IOException
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readByteArray
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Image
@@ -71,6 +76,17 @@ public actual fun decodeImage(
         CFRelease(source)
     }
 }
+
+/** Reads the whole file, then decodes it as [decodeImage] does. */
+public actual fun decodeImageFile(
+    path: String,
+    maxSize: Int,
+): ImageBitmap? =
+    try {
+        decodeImage(SystemFileSystem.source(Path(path)).buffered().use { it.readByteArray() }, maxSize)
+    } catch (expected: IOException) {
+        null
+    }
 
 @OptIn(ExperimentalForeignApi::class)
 private fun imageSource(bytes: ByteArray): CGImageSourceRef? {

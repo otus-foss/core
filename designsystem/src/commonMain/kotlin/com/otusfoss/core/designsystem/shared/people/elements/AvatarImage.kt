@@ -19,6 +19,15 @@ public expect fun decodeImage(
     maxSize: Int,
 ): ImageBitmap?
 
+/**
+ * [decodeImage] for the image file at [path]; null when there is no file to read. Android decodes
+ * from the file without holding it in memory whole. iOS reads it into memory first.
+ */
+public expect fun decodeImageFile(
+    path: String,
+    maxSize: Int,
+): ImageBitmap?
+
 /** [decodeImage] at avatar size. */
 internal fun decodeAvatarImage(bytes: ByteArray): ImageBitmap? = decodeImage(bytes, AVATAR_DECODE_SIZE)
 
