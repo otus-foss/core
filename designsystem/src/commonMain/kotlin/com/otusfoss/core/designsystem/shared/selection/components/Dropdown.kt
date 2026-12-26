@@ -34,6 +34,7 @@ import com.otusfoss.core.designsystem.shared.overlays.components.menuSurface
 import com.otusfoss.core.designsystem.shared.overlays.elements.PopupAlign
 import com.otusfoss.core.designsystem.shared.overlays.elements.keptInside
 import com.otusfoss.core.designsystem.shared.overlays.elements.popupStart
+import com.otusfoss.core.designsystem.shared.pages.components.aboveBottomBars
 import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -49,8 +50,9 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.MenuTokens
  * keyboard. [width] fixes its width; without it the list spans the window, inside
  * the menu edge. A tap outside or Back runs [onDismiss]. A dropdown that must leave the keyboard
  * to a field, such as suggestions while typing, is not [focusable]: it stays open while the user
- * types, and the field closes it. It unrolls as it opens, and its height animates as its rows
- * change. A [header], such as a search field, stays at the top while the rows under it scroll.
+ * types, ends above the page's bar, which stays in use too, and the field closes it. It unrolls
+ * as it opens, and its height animates as its rows change. A [header], such as a search field,
+ * stays at the top while the rows under it scroll.
  */
 @Composable
 public fun Dropdown(
@@ -65,7 +67,8 @@ public fun Dropdown(
     val position = rememberBelowAnchor(alignEnd)
     val windowWidth = LocalWindowInfo.current.containerSize.width
     val window = with(LocalDensity.current) { windowWidth.toDp() }
-    MenuPopup(position, onDismiss, focusable, origin = { position.origin }) {
+    val placed = if (focusable) position else position.aboveBottomBars()
+    MenuPopup(placed, onDismiss, focusable, origin = { position.origin }) {
         DropdownPanel(
             modifier
                 .width(width ?: (window - MenuTokens.edge * 2))
