@@ -1,5 +1,6 @@
 package com.otusfoss.core.avatar
 
+import com.otusfoss.core.jmap.JmapException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
@@ -24,7 +25,10 @@ internal class AvatarLookupCache(
 
     suspend fun peek(key: AvatarCacheKey): StoredAvatar? = storageLock.withLock { peekStored(key) }
 
-    /** A miss found for [key] is fresh for [missLifetime], capped at the cache lifetime. */
+    /**
+     * A miss found for [key] is fresh for [missLifetime], capped at the cache lifetime. When [fetch] throws
+     * [JmapException.Unreachable], this returns what is stored, or a miss, and stores nothing.
+     */
     suspend fun load(
         key: AvatarCacheKey,
         started: Long,
@@ -122,17 +126,17 @@ internal class AvatarLookupCache(
                 result = saved
                 return saved
             }
+            var answered = true
+            val fetched =
+                try {
+                    fetch()
+                } catch (_: JmapException.Unreachable) {
+                    answered = false
+                    null
+                }
             // A failed or empty fetch keeps the stale result rather than dropping a known avatar.
-            val entry = (fetch() ?: saved)?.copy(created = now()) ?: StoredAvatar(null, now())
-            storageLock.withLock {
-                val current =
-                    lock.withLock {
-                        val unchanged = generation == lookup.generation
-                        if (unchanged) entries.remember(key, entry)
-                        unchanged
-                    }
-                if (current) store.write(key, entry)
-            }
+            val entry = (fetched ?: saved)?.copy(created = now()) ?: StoredAvatar(null, now())
+            if (answered) storeFetched(key, lookup, entry)
             result = entry
             return entry
         } finally {
@@ -140,6 +144,22 @@ internal class AvatarLookupCache(
                 lock.withLock { if (pending[key] === lookup) pending.remove(key) }
             }
             lookup.result.complete(result)
+        }
+    }
+
+    private suspend fun storeFetched(
+        key: AvatarCacheKey,
+        lookup: Lookup,
+        entry: StoredAvatar,
+    ) {
+        storageLock.withLock {
+            val current =
+                lock.withLock {
+                    val unchanged = generation == lookup.generation
+                    if (unchanged) entries.remember(key, entry)
+                    unchanged
+                }
+            if (current) store.write(key, entry)
         }
     }
 

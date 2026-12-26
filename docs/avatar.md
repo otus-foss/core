@@ -59,7 +59,9 @@ App entry points supply `FileAvatarStore` in the app's private cache directory. 
 process restarts and uses hashed filenames, atomic record replacement, a 32 MiB disk limit and at most
 2,048 records. Every image is capped at 512 KiB. Successful images are reused for 30 days. A contact
 or icon-proxy lookup that found nothing is retried after five minutes, and a website that was asked
-directly is asked again after a day, as the [brand logos](#brand-logos) section explains. Existing
+directly is asked again after a day, as the [brand logos](#brand-logos) section explains. A contact
+lookup that could not reach the server, or whose search took too long, is not stored, so the next one
+asks again. Existing
 images remain visible during an expired/offline lookup. The OS may reclaim cache files. Removing or reconnecting an account deletes its private
 contact records while retaining public website icons. Callers must not mutate image bytes.
 The store reads the size of its records once, on its first write, and keeps it in memory. It reads

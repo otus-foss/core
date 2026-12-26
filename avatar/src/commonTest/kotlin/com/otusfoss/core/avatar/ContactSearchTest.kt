@@ -3,6 +3,7 @@ package com.otusfoss.core.avatar
 import com.otusfoss.core.jmap.JmapAuth
 import com.otusfoss.core.jmap.JmapClient
 import com.otusfoss.core.jmap.JmapConnection
+import com.otusfoss.core.jmap.JmapException
 import com.otusfoss.core.jmap.JmapJson
 import com.otusfoss.core.jscontact.Card
 import io.ktor.client.engine.mock.MockEngine
@@ -115,10 +116,10 @@ class ContactSearchTest {
         }
 
     @Test
-    fun slowSearchesReturnTheFallbackButParentCancellationPropagates() =
+    fun aSlowSearchIsNoAnswerAndParentCancellationPropagates() =
         runTest {
             val slow = SearchFixture(beforePage = { delay(20_000) })
-            assertNull(slow.search())
+            assertFailsWith<JmapException.Unreachable> { slow.search() }
             val cancelled = SearchFixture(beforePage = { throw CancellationException("cancelled") })
             assertFailsWith<CancellationException> { cancelled.search() }
         }
