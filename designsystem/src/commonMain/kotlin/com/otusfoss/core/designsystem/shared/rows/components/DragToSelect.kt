@@ -20,14 +20,12 @@ import kotlinx.coroutines.launch
  * row's own long press toggles it and holds the touch, so the list neither scrolls nor swipes; this
  * only follows the finger, and scrolls the list while the finger is near its top or bottom edge.
  * Only the rows of [ids] take part; other items, such as a notice or the loading footer, do not.
- * [startsAt] says, as the finger goes down, whether holding that row selects it; a drag from any
- * other row, such as one whose hold opens a preview, selects nothing.
+ * A drag selects nothing unless the hold toggled its row, so one that opened a preview does not.
  */
 public fun Modifier.dragToSelect(
     listState: LazyListState,
     ids: () -> List<String>,
     selectedIds: () -> Set<String>,
-    startsAt: (id: String) -> Boolean,
     onSelect: (Set<String>) -> Unit,
 ): Modifier =
     pointerInput(listState) {
@@ -37,15 +35,21 @@ public fun Modifier.dragToSelect(
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val anchor = listState.rowAt(down.position.y, ids(), clamp = false)
-                if (anchor == null || !startsAt(anchor) || !awaitHold(down)) return@awaitEachGesture
+                if (anchor == null) return@awaitEachGesture
+                val wasSelected = anchor in selectedIds()
+                if (!awaitHold(down)) return@awaitEachGesture
                 val drag = RowDrag(listState, anchor, ids, { DragSelection(ids(), anchor, selectedIds()) }, onSelect)
                 var scroll: Job? = null
+                var selecting = false
                 while (true) {
                     val change =
                         awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
                     if (change == null || !change.pressed) break
-                    drag.moveTo(change.position.y, listState.edgeStep(change.position.y, edge, maxStep))
-                    if (drag.step != 0f && scroll?.isActive != true) scroll = launch { drag.scroll() }
+                    selecting = selecting || (anchor in selectedIds()) != wasSelected
+                    if (selecting) {
+                        drag.moveTo(change.position.y, listState.edgeStep(change.position.y, edge, maxStep))
+                        if (drag.step != 0f && scroll?.isActive != true) scroll = launch { drag.scroll() }
+                    }
                 }
                 scroll?.cancel()
             }

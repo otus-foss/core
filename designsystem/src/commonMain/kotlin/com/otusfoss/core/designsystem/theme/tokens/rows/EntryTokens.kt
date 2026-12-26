@@ -22,6 +22,9 @@ public object EntryTokens {
     public val paddingHorizontal: Dp = 12.dp
     public val paddingVertical: Dp = 10.dp
 
+    /** From an entry's start edge to halfway between its avatar and its text: where a tap selects it. */
+    public val avatarSideWidth: Dp = paddingHorizontal + avatarSize + contentGap / 2
+
     /** Above and below an entry in the taller EntrySize.Comfortable. */
     public val comfortablePaddingVertical: Dp = 14.dp
 

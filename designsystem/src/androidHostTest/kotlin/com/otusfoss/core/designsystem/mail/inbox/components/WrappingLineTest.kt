@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.rows.components.EntryTaps
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -114,7 +115,7 @@ class WrappingLineTest {
                 LocalLayoutDirection provides direction,
             ) {
                 Box {
-                    CompactContentRow(row, read = false, onClick = {}, modifier = Modifier.width(width)) {
+                    CompactContentRow(row, read = false, EntryTaps({}), Modifier.width(width)) {
                         Box(Modifier.width(40.dp))
                     }
                 }
