@@ -17,6 +17,7 @@ public class AvatarService(
     private val cache =
         AvatarLookupCache(
             cacheConfig.store,
+            cacheConfig.maxBytes,
             cacheConfig.maxEntries,
             cacheConfig.cacheMillis,
             cacheConfig.nowMillis,

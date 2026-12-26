@@ -9,13 +9,14 @@ import kotlinx.coroutines.withContext
 /** Coalesces fetches while serializing persistent IO and invalidation separately from metadata. */
 internal class AvatarLookupCache(
     private val store: AvatarStore,
-    private val capacity: Int,
+    maxBytes: Long,
+    maxEntries: Int,
     private val lifetime: Long,
     private val now: () -> Long,
 ) {
     private val lock = Mutex()
     private val storageLock = Mutex()
-    private val entries = linkedMapOf<AvatarCacheKey, StoredAvatar>()
+    private val entries = RecentAvatars(maxBytes, maxEntries)
     private val pending = mutableMapOf<AvatarCacheKey, Lookup>()
     private var generation = 0L
 
@@ -34,7 +35,7 @@ internal class AvatarLookupCache(
             var owner = false
             val lookup =
                 lock.withLock {
-                    val cached = recent(key)
+                    val cached = entries.recent(key)
                     if (cached != null && cached.isFresh(now(), lifetime, missLifetime)) return cached
                     if (started != generation) {
                         owner = true
@@ -59,7 +60,7 @@ internal class AvatarLookupCache(
                     entries.clear()
                     pending.clear()
                 } else {
-                    entries.keys.removeAll { it.account == account }
+                    entries.removeAccount(account)
                     pending.keys.removeAll { it.account == account }
                 }
             }
@@ -83,7 +84,7 @@ internal class AvatarLookupCache(
             lock.withLock {
                 generation++
                 pending.remove(key)
-                remember(key, current)
+                entries.remember(key, current)
             }
             store.write(key, current)
             true
@@ -127,7 +128,7 @@ internal class AvatarLookupCache(
                 val current =
                     lock.withLock {
                         val unchanged = generation == lookup.generation
-                        if (unchanged) remember(key, entry)
+                        if (unchanged) entries.remember(key, entry)
                         unchanged
                     }
                 if (current) store.write(key, entry)
@@ -144,27 +145,11 @@ internal class AvatarLookupCache(
 
     /** Storage lock held; metadata lock never covers disk IO or network work. */
     private suspend fun peekStored(key: AvatarCacheKey): StoredAvatar? {
-        val cached = lock.withLock { recent(key) }
+        val cached = lock.withLock { entries.recent(key) }
         if (cached != null) return cached
         val stored = store.read(key)
-        if (stored != null) lock.withLock { remember(key, stored) }
+        if (stored != null) lock.withLock { entries.remember(key, stored) }
         return stored
-    }
-
-    /** The entry for [key], moved to the end so the least recently used one is evicted first. */
-    private fun recent(key: AvatarCacheKey): StoredAvatar? {
-        val entry = entries.remove(key) ?: return null
-        entries[key] = entry
-        return entry
-    }
-
-    private fun remember(
-        key: AvatarCacheKey,
-        entry: StoredAvatar,
-    ) {
-        entries.remove(key)
-        entries[key] = entry
-        while (entries.size > capacity) entries.remove(entries.keys.first())
     }
 
     private class Lookup(

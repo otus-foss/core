@@ -45,8 +45,11 @@ close an explicitly owned `HttpAvatarImageLoader` when its owning scope ends.
 
 ## Caching and domain icons
 
-The service keeps up to 64 recently used contact/domain records in memory. Contact keys include the
-login, normalized email and external-image policy. Website icons use the registrable website domain
+The service keeps recently used contact/domain records in memory, up to 8 MiB of images and cache keys
+and at most 4,096 records. The least recently used go first. The limits are `AvatarCacheConfig.maxBytes`
+and `maxEntries`. A lookup that found nothing takes a record without an image, so a long list of senders
+fits. Every load of a list looks up all its senders, so a limit below their number would fetch them all
+again each time. Contact keys include the login, normalized email and external-image policy. Website icons use the registrable website domain
 and proxy policy, shared across senders and accounts. Two addresses at `proton.me` fetch the website
 icon once, and so do `a@mail.example.com` and `b@news.example.com`;
 their individual contact photos still take priority and remain separate. Display names never enter
@@ -54,13 +57,15 @@ cache keys, so initials always follow the current name.
 
 App entry points supply `FileAvatarStore` in the app's private cache directory. It survives
 process restarts and uses hashed filenames, atomic record replacement, a 32 MiB disk limit and at most
-256 records. Every image is capped at 512 KiB. Successful images are reused for 30 days. A contact
+2,048 records. Every image is capped at 512 KiB. Successful images are reused for 30 days. A contact
 or icon-proxy lookup that found nothing is retried after five minutes, and a website that was asked
 directly is asked again after a day, as the [brand logos](#brand-logos) section explains. Existing
 images remain visible during an expired/offline lookup. The OS may reclaim cache files. Removing or reconnecting an account deletes its private
 contact records while retaining public website icons. Callers must not mutate image bytes.
-The store reads the size and age of its records once, on its first write, and keeps them in
-memory, so a write deletes the oldest records without opening the others. Use one store per
+The store reads the size of its records once, on its first write, and keeps it in memory. It reads
+their ages, which means opening each record, only once a limit is exceeded, and keeps those too, so
+later writes delete the oldest records without opening the others. A prune frees a sixteenth of the
+limits, so the next processes have room and open no records. Use one store per
 directory: records another store writes there are not counted until the next process.
 
 Concurrent lookups share a pending result for each contact or domain key. At most eight fetches run
@@ -203,6 +208,7 @@ still leave a photo unavailable during slow or changing searches; normal avatar 
 Common tests cover resolution priority, account/options isolation, missing capabilities, exact email
 matching, address-book permissions, blobs/data URIs/external URLs, website-domain resolution,
 provider icons, icon-cache options and domain-only requests, cache expiry/eviction/invalidation,
+memory limits by bytes and records,
 cancellation, credential isolation, redirects, refused private and special-use hosts,
 response-size limits, linear-time parsing of hostile HTML, and the miss lifetimes of websites and
 proxies. Persistent-cache tests cover process recreation, bounded disk usage, pruning by age after a
