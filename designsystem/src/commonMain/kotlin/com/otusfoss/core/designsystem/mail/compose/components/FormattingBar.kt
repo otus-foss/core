@@ -144,7 +144,7 @@ private fun RowScope.Shown(
 }
 
 /** Toggles [format], except that adding a link runs [onLink] so the caller can ask for an address. */
-private fun RichText.applyFormat(
+internal fun RichText.applyFormat(
     format: TextFormat,
     onLink: () -> Unit,
 ) {
