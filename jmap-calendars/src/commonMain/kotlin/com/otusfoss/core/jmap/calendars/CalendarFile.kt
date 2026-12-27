@@ -1,6 +1,6 @@
 package com.otusfoss.core.jmap.calendars
 
-import kotlinx.datetime.LocalDateTime
+import com.otusfoss.core.jmap.calendars.recurrence.toLocalDateTimeOrNull
 import kotlinx.datetime.toInstant
 import kotlin.time.Instant
 
@@ -59,9 +59,7 @@ public fun CalendarEvent.isSameOccurrence(other: CalendarEvent): Boolean {
 
 private fun CalendarEvent.momentOf(recurrenceId: String): Instant? {
     val zone = (json.text("recurrenceIdTimeZone") ?: timeZone)?.let(::zoneOrNull) ?: return null
-    return LocalDateTime.Formats.ISO
-        .parseOrNull(recurrenceId)
-        ?.toInstant(zone)
+    return recurrenceId.toLocalDateTimeOrNull()?.toInstant(zone)
 }
 
 private val CALENDAR_TYPES = setOf("text/calendar", "application/ics")
