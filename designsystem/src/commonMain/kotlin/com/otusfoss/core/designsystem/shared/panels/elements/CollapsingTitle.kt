@@ -6,6 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.util.lerp
@@ -16,7 +19,8 @@ import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
 /**
  * A [PanelTitle] of up to [maxLines] lines that closes to one line, fading out where it is cut, as
  * [collapse] goes from 0 to 1, such as a `PanelCollapse.progress`.
- * A change of [maxLines] animates.
+ * A change of [maxLines] animates. Screen readers hear the whole [text] as a heading however far it
+ * is closed, with what [modifier] makes it do.
  */
 @Composable
 public fun CollapsingTitle(
@@ -31,14 +35,18 @@ public fun CollapsingTitle(
             PanelTitle(text, Modifier.animateContentSize(motionTween()), maxLines, onTextLayout)
             FadingText(
                 text,
-                Modifier.clearAndSetSemantics {},
+                Modifier,
                 LocalContentColor.current,
                 PanelTokens.titleSize,
                 FontWeight.SemiBold,
                 PanelTokens.titleLineHeight,
             )
         },
-        modifier,
+        // One node for both drawn copies, which leave the layout in turn.
+        modifier.clearAndSetSemantics {
+            this.text = AnnotatedString(text)
+            heading()
+        },
     ) { (full, line), constraints ->
         val opened = full.measure(constraints)
         val closed = line.measure(constraints)

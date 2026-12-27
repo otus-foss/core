@@ -5,3 +5,4 @@
 - Design system: `InputSheet` saves the text that was checked on the tap, not what is typed while it closes.
 - Design system: a closing `PanelSheet` takes no tap or key, and one swiped closed folds from where it was
   let go.
+- Design system: a `CollapsingTitle` closed to one line keeps its words and its heading for screen readers.
