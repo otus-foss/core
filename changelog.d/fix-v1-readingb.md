@@ -1,0 +1,5 @@
+- Mail: list rows offer no sign-in code from mailing list mail, counted replies, order numbers, or gift card and sort codes.
+- Mail: a reply made before the body loads says the rest of the original is missing, and Print waits for the body.
+- Mail: a time picked in the hour the clock repeats means the one still ahead.
+- Mail: an app file shows as an app whatever type it declares.
+- Mail: a bar whose main button was Zen keeps its other buttons.
