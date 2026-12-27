@@ -1,4 +1,4 @@
-"""Build nightly release notes, dropping Core entries whose branch also landed in the app."""
+"""Build nightly release notes, dropping Core entries the app already lists or does not show."""
 
 import json
 import os
@@ -9,6 +9,11 @@ import urllib.request
 from dataclasses import dataclass
 
 USER_FACING = re.compile(r"(?:feat|fix|perf)(?:\([^)]*\))?!?: .+")
+OTHER_APP = {"mail": "calendar", "calendar": "mail"}
+# Core's scopes for the parts only one app shows.
+APP_SCOPES = {"mail": {"compose", "read"}, "calendar": {"calendar", "month"}}
+SCOPE = re.compile(r"\w+\(([^)]*)\)")
+SOURCE_FILE = re.compile(r"[\w-]+/src/(?!\w*Test/).+")
 API_BASE = "https://api.github.com"
 API_HEADERS = {
     "Accept": "application/vnd.github+json",
@@ -21,10 +26,25 @@ API_HEADERS = {
 class Commit:
     sha: str
     subject: str
+    files: tuple[str, ...] = ()
 
 
 def is_user_facing(subject: str) -> bool:
     return USER_FACING.fullmatch(subject) is not None
+
+
+def scope_of(title: str) -> str:
+    found = SCOPE.match(title)
+    return found[1] if found else ""
+
+
+def only_in(app: str, title: str, files: tuple[str, ...]) -> bool:
+    """Whether the title's scope or all the sources belong to `app` alone."""
+    if scope_of(title) in APP_SCOPES[app]:
+        return True
+    folder = re.compile(rf"designsystem/src/.+/{app}/")
+    sources = [file for file in files if SOURCE_FILE.fullmatch(file)]
+    return bool(sources) and all(folder.match(file) for file in sources)
 
 
 def is_ancestor(checkout: str, commit: str) -> bool:
@@ -47,15 +67,17 @@ def git_commits(checkout: str, previous: str, previous_date: str) -> list[Commit
     else:
         range_args = ["-n", "20"]
     output = subprocess.check_output(
-        ["git", "-C", checkout, "log", *range_args, "--format=%H%x00%s"],
+        ["git", "-C", checkout, "log", "--name-only", *range_args, "--format=%H%x00%s"],
         text=True,
     )
-    commits = []
+    commits: list[tuple[str, str, list[str]]] = []
     for line in output.splitlines():
         if "\x00" in line:
             sha, subject = line.split("\x00", 1)
-            commits.append(Commit(sha, subject))
-    return commits
+            commits.append((sha, subject, []))
+        elif line:
+            commits[-1][2].append(line)
+    return [Commit(sha, subject, tuple(files)) for sha, subject, files in commits]
 
 
 def fetch_json(path: str, token: str | None = None, *, anonymous_fallback: bool = False):
@@ -105,6 +127,15 @@ def partner_branch(pull: dict) -> str | None:
     return merged_branch(pull)
 
 
+def recent_pulls(repo: str, *, token: str | None, anonymous_fallback: bool) -> list[dict]:
+    """The closed pull requests of a repository that changed last."""
+    return fetch_json(
+        f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100",
+        token=token,
+        anonymous_fallback=anonymous_fallback,
+    )
+
+
 def branches_for_commits(
     repo: str,
     commits: list[Commit],
@@ -115,11 +146,7 @@ def branches_for_commits(
     """Map each commit SHA to the same-repo PR branch name(s) that landed it."""
     if not commits:
         return {}
-    recent = fetch_json(
-        f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100",
-        token=token,
-        anonymous_fallback=anonymous_fallback,
-    )
+    recent = recent_pulls(repo, token=token, anonymous_fallback=anonymous_fallback)
     by_merge_sha: dict[str, set[str]] = {}
     seen_merge_shas: set[str] = set()
     for pull in recent:
@@ -159,16 +186,33 @@ def build_notes(
     *,
     token: str | None = None,
 ) -> list[str]:
-    """Return user-facing note lines, omitting Core PRs paired with an app PR on the same branch."""
+    """Return user-facing note lines, without Core changes that are listed or belong elsewhere.
+
+    A Core change stays out when the app's own line already says it, or when only the other app
+    shows it: by its scope or folder, or because it landed with that app's pull request.
+    """
+    organization, _, app = app_repo.rpartition("/")
+    other = OTHER_APP[app]
     app_kept = [commit for commit in app_commits if is_user_facing(commit.subject)]
-    core_kept = [commit for commit in core_commits if is_user_facing(commit.subject)]
-    if app_kept and core_kept:
-        app_branches = {
+    core_kept = [
+        commit
+        for commit in core_commits
+        if is_user_facing(commit.subject) and not only_in(other, commit.subject, commit.files)
+    ]
+    if core_kept:
+        taken = {
             branch
             for branches in branches_for_commits(app_repo, app_kept, token=token).values()
             for branch in branches
         }
-        if app_branches:
+        taken |= {
+            branch
+            for pull in recent_pulls(
+                f"{organization}/{other}", token=token, anonymous_fallback=True
+            )
+            if is_user_facing(pull["title"]) and (branch := partner_branch(pull))
+        }
+        if taken:
             core_branches = branches_for_commits(
                 core_repo,
                 core_kept,
@@ -176,9 +220,7 @@ def build_notes(
                 anonymous_fallback=core_repo != app_repo,
             )
             core_kept = [
-                commit
-                for commit in core_kept
-                if not (core_branches.get(commit.sha, set()) & app_branches)
+                commit for commit in core_kept if not (core_branches.get(commit.sha, set()) & taken)
             ]
     return [f"- {commit.subject}" for commit in (*app_kept, *core_kept)]
 

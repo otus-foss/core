@@ -13,19 +13,21 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from nightly_notes import fetch_json, is_user_facing, merged_branch
+from nightly_notes import (
+    OTHER_APP,
+    fetch_json,
+    is_user_facing,
+    merged_branch,
+    only_in,
+    scope_of,
+)
 
 OUTPUT = Path("shared/src/commonMain/composeResources/files/changelog.txt")
 CORE = Path(__file__).resolve().parents[1]
 ORGANIZATION = "otus-foss"
-OTHER_APP = {"mail": "calendar", "calendar": "mail"}
 # Scopes of work on the repositories themselves, which no user of an app sees.
 INTERNAL_SCOPES = {"build", "ci", "coverage", "hooks", "nightly", "release", "tests", "tools"}
-# Core's scopes for the parts only one app shows.
-APP_SCOPES = {"mail": {"compose", "read"}, "calendar": {"calendar", "month"}}
-SCOPE = re.compile(r"\w+\(([^)]*)\)")
 PULL_NUMBER = re.compile(r" \(#(\d+)\)$")
-SOURCE_FILE = re.compile(r"[\w-]+/src/(?!\w*Test/).+")
 # Control characters that no commit title or path contains.
 COMMIT_START = "\x1e"
 TITLE_START = "\x1f"
@@ -44,19 +46,6 @@ class Change:
     @property
     def line(self) -> str:
         return f"{datetime.fromtimestamp(self.time, UTC).date()} {self.title}"
-
-    @property
-    def scope(self) -> str:
-        found = SCOPE.match(self.title)
-        return found[1] if found else ""
-
-    def only_in(self, app: str) -> bool:
-        """Whether its scope or all its sources belong to `app` alone."""
-        if self.scope in APP_SCOPES[app]:
-            return True
-        folder = re.compile(rf"designsystem/src/.+/{app}/")
-        sources = [file for file in self.files if SOURCE_FILE.fullmatch(file)]
-        return bool(sources) and all(folder.match(file) for file in sources)
 
 
 @dataclass(frozen=True)
@@ -86,7 +75,7 @@ def user_facing_changes(checkout: Path) -> list[Change]:
     return [
         change
         for change in changes
-        if is_user_facing(change.title) and change.scope not in INTERNAL_SCOPES
+        if is_user_facing(change.title) and scope_of(change.title) not in INTERNAL_SCOPES
     ]
 
 
@@ -128,7 +117,7 @@ def changelog(
     def belongs(change: Change) -> bool:
         pull = pulls["core"].get(change.number)
         partnered = pull is not None and pull.branch in own | others
-        return not partnered and not change.only_in(other)
+        return not partnered and not only_in(other, change.title, change.files)
 
     changes = [*app_changes, *filter(belongs, core_changes)]
     newest_first = sorted(changes, key=lambda change: change.time, reverse=True)

@@ -26,8 +26,10 @@ def pull(
     head_repo=None,
     base_ref="main",
     default_branch="main",
+    title="",
 ):
     return {
+        "title": title,
         "merged_at": "2026-11-30T12:00:00Z" if merged else None,
         "merge_commit_sha": merge_sha,
         "head": {
@@ -46,6 +48,9 @@ def http_error(code, headers=None):
     for key, value in (headers or {}).items():
         message[key] = value
     return urllib.error.HTTPError("https://api.github.com/test", code, "err", message, None)
+
+
+OTHER_PULLS = "repos/org/calendar/pulls?state=closed&sort=updated&direction=desc&per_page=100"
 
 
 class FakeResponse(io.BytesIO):
@@ -79,6 +84,7 @@ class NightlyNotesTests(unittest.TestCase):
         self.assertEqual([], nightly_notes.build_notes(commits, [], "org/mail", "org/core"))
 
     def build_with(self, app_commits, core_commits, responses):
+        responses = {OTHER_PULLS: []} | responses
         with patch.object(
             nightly_notes, "fetch_json", side_effect=lambda path, **_: responses[path]
         ):
@@ -116,10 +122,27 @@ class NightlyNotesTests(unittest.TestCase):
     def test_keeps_core_entry_when_app_same_branch_commit_is_not_user_facing(self):
         app_commits = [Commit("m1", "refactor(accounts): pass retry callback (#430)")]
         core_commits = [Commit("c1", "fix(accounts): retry failed fetch (#230)")]
-        with patch.object(nightly_notes, "fetch_json") as fetch:
-            notes = nightly_notes.build_notes(app_commits, core_commits, "org/mail", "org/core")
+        notes = self.build_with(app_commits, core_commits, {})
         self.assertEqual(["- fix(accounts): retry failed fetch (#230)"], notes)
-        fetch.assert_not_called()
+
+    def test_leaves_out_core_changes_only_the_other_app_shows(self):
+        row = "designsystem/src/commonMain/kotlin/shared/Row.kt"
+        month = "designsystem/src/commonMain/kotlin/calendar/month/Month.kt"
+        core_commits = [
+            Commit("c1", "feat(month): turn the name sideways (#349)", (row,)),
+            Commit("c2", "fix(rows): draw less (#350)", (month,)),
+            Commit("c3", "feat(people): add a line of people (#351)", (row,)),
+            Commit("c4", "fix(rows): keep the gap (#352)", (row, month)),
+        ]
+        responses = {
+            OTHER_PULLS: [pull("org/calendar", "feat/guests", "k1", title="feat(event): guests")],
+            "repos/org/core/pulls?state=closed&sort=updated&direction=desc&per_page=100": [
+                pull("org/core", "feat/guests", "c3"),
+                pull("org/core", "fix/gap", "c4"),
+            ],
+        }
+        notes = self.build_with([], core_commits, responses)
+        self.assertEqual(["- fix(rows): keep the gap (#352)"], notes)
 
     def test_does_not_pair_fork_unmerged_or_non_default_branch_prs(self):
         app_commits = [

@@ -76,6 +76,8 @@ changes an app lists. Work on the repositories themselves, such as `fix(ci)`, is
   other app, or when its scope names a part only the other app shows, such as `month` for Calendar (`APP_SCOPES`).
 - Exact doubles appear once, and the pull request's number is dropped.
 
+The nightly release notes leave the same Core changes out of an app's list by the first three rules.
+
 The file is committed, so a local build has it and Gradle never needs the tool. Nightly builds write it again before
 Gradle runs. The tool stops in a shallow clone, whose history would be cut short.
 
