@@ -71,6 +71,15 @@ class InvitationFileTest {
     }
 
     @Test
+    fun anAnswerOfSomeoneNoLongerInvitedMovesNothing() {
+        val stranger = listOf(ParticipantIdentity("s", calendarAddress = "mailto:someone@else.test"))
+
+        val patch = InvitationFile(review(), stored(), stranger).saving("work", ParticipationStatus.Accepted)
+
+        assertEquals(emptySet(), patch.keys)
+    }
+
+    @Test
     fun aNewerFileChangesTheEventAndLeavesWhatIsTheUsers() {
         val before = stored(more = """"alerts": {}, "locations": {"l": {"name": "Studio 3"}}, """)
 

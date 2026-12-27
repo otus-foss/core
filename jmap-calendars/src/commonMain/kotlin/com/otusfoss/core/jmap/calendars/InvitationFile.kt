@@ -70,8 +70,9 @@ public class InvitationFile(
     /**
      * What puts the event into the calendar [calendarId] with the user's [answer], or none for null:
      * the object to create when nothing is stored, else a patch of the stored event with what the file
-     * changed. The patch is empty when there is nothing to change, as when the user is no longer
-     * invited. Send it with [SendSchedulingMessages] so the organizer hears the answer.
+     * changed. The patch is empty when there is nothing to change, and for an [answer] to a stored
+     * event the user is no longer invited to, which then stays where it is. Send it with
+     * [SendSchedulingMessages] so the organizer hears the answer.
      */
     public fun saving(
         calendarId: String,
@@ -81,7 +82,9 @@ public class InvitationFile(
         val answered = if (answer == null) parsed else parsed.edited { answer(identities, answer) }
         if (stored == null) return JsonObject(answered.storableProperties + target)
         val patch = if (brings) answered.changing(stored) else answerPatch(stored, answer)
-        return JsonObject(if (calendarId in stored.calendarIds) patch else patch + target)
+        val placed = if (calendarId in stored.calendarIds) patch else patch + target
+        // Someone no longer invited has nothing to answer, so the event also stays where it is.
+        return JsonObject(if (answer != null && me == null) emptyMap() else placed)
     }
 
     /**
