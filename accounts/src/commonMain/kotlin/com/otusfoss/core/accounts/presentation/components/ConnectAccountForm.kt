@@ -75,7 +75,9 @@ public fun ConnectAccountFields(
             { typed { draft.password = it } },
             kind = InputKind.Password,
         )
-        FoldingPart((status as? ConnectStatus.ConfirmHost)?.host) { PageNote(confirmHostMessage(it)) }
+        // Only a sign-in in the browser names its provider. The words stay while the note folds away.
+        val trust = (status as? ConnectStatus.ConfirmHost)?.let { confirmHostMessage(it.host, state.provider == null) }
+        FoldingPart(trust) { PageNote(it) }
         FoldingPart(problem) { ProblemNote(it) }
     }
 }

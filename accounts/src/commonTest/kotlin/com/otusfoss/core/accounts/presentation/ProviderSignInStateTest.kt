@@ -118,6 +118,39 @@ class ProviderSignInStateTest {
         }
 
     @Test
+    fun theAnswerBehindALateOneFromTheFirstPageIsNotLost() =
+        runBlocking {
+            open()
+            val late = redirect("error=access_denied")
+            setup.browser.returnWith(BrowserReturn.Resumed)
+            awaitStatus(ConnectStatus.Failed(ConnectFailure.SignInUnfinished))
+            open()
+            // Both wait in the queue before the first is read.
+            setup.browser.returnWith(late)
+            setup.browser.returnWith(redirect("code=${setup.server.code}"))
+            awaitStatus(ConnectStatus.Connected("ada@example.org"))
+        }
+
+    @Test
+    fun aStrayRedirectLeavesTheHostToBeTrusted() =
+        runBlocking {
+            setup.server.session = setup.server.session.replace("\"/jmap/\"", "\"https://api.example.net/jmap/\"")
+            open()
+            val answer = redirect("code=${setup.server.code}")
+            setup.browser.returnWith(answer)
+            awaitStatus(ConnectStatus.ConfirmHost("api.example.net"))
+            settle()
+            setup.browser.returnWith(answer)
+            settle()
+            assertEquals(ConnectStatus.ConfirmHost("api.example.net"), state.status)
+            state.trustHost()
+            awaitStatus(ConnectStatus.Connected("ada@example.org"))
+        }
+
+    /** Waits until only the launch that listens to the browser still runs. */
+    private suspend fun settle() = withTimeout(5.seconds) { while (running() > 1) yield() }
+
+    @Test
     fun aPasswordCanBeUsedWhileTheBrowserIsOpen() =
         runBlocking {
             open()

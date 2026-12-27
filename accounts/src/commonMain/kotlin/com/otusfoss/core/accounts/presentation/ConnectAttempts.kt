@@ -38,7 +38,8 @@ internal class ConnectAttempts(
     private var saved = false
 
     init {
-        signIns?.let { scope.launch { it.returns.collect(::onReturn) } }
+        // One at a time: the next return may be the answer that the one before it did not bring.
+        signIns?.let { scope.launch { it.returns.collect { result -> onReturn(result)?.join() } } }
     }
 
     fun connect(draft: JmapAccountDraft): Unit = start { attempt(draft) }
@@ -70,25 +71,24 @@ internal class ConnectAttempts(
 
     /**
      * Until the page of a new sign-in has opened, a return can only come from the one it replaces.
-     * It must not end the new one, since any app can send a redirect.
+     * It must not end the new one, since any app can send a redirect. Gives the run a redirect starts.
      */
-    private fun onReturn(result: BrowserReturn) {
+    private fun onReturn(result: BrowserReturn): Job? {
         val opening = status == ConnectStatus.WaitingForBrowser && connecting?.isActive == true
-        if (opening) return
-        when (result) {
-            is BrowserReturn.Redirected -> finishSignIn { finish(result.uri) }
-            BrowserReturn.Resumed -> if (status == ConnectStatus.WaitingForBrowser) status = UNFINISHED
-        }
+        if (opening) return null
+        if (result == BrowserReturn.Resumed && status == ConnectStatus.WaitingForBrowser) status = UNFINISHED
+        return (result as? BrowserReturn.Redirected)?.let { finishSignIn { finish(it.uri) } }
     }
 
-    /** A return that no sign-in waits for changes nothing on screen. */
-    private fun finishSignIn(finish: suspend ProviderSignIns.() -> FinishedSignIn?) {
-        val signIns = signIns ?: return
-        if (status == ConnectStatus.Connecting) return
+    /** A return that no sign-in waits for changes nothing, also not the host that waits to be trusted. */
+    private fun finishSignIn(finish: suspend ProviderSignIns.() -> FinishedSignIn?): Job? {
+        val signIns = signIns?.takeUnless { status == ConnectStatus.Connecting } ?: return null
         val before = status
-        launchRun {
+        val asked = pending
+        return launchRun {
             val finished = signIns.finish()
             if (finished == null) {
+                pending = asked
                 before
             } else {
                 provider = finished.provider
@@ -97,10 +97,10 @@ internal class ConnectAttempts(
         }
     }
 
-    private fun launchRun(work: suspend () -> ConnectStatus) {
+    private fun launchRun(work: suspend () -> ConnectStatus): Job {
         status = ConnectStatus.Connecting
         pending = null
-        connecting =
+        val run =
             scope.launch {
                 val result =
                     try {
@@ -115,6 +115,8 @@ internal class ConnectAttempts(
                 ensureActive()
                 status = result
             }
+        connecting = run
+        return run
     }
 
     /** What [outcome] means for the status. The page asks one question, so a run keeps its first. */
