@@ -10,3 +10,4 @@
 - Mail: Write says when your addresses couldn't load, with Retry.
 - Mail: Write says why Send is off when the account can't hold mail until the chosen time.
 - Mail: a new message, reply, or forward fills in the Bcc set on the From address.
+- Design system: a toast allows more lines at larger font sizes, so its message is not cut off.
