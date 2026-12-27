@@ -25,3 +25,5 @@
   stays filed when the search closes, and a search result's actions leave a scheduled reply alone.
 - Mail: on a hardware keyboard, Alt and the down arrow open the inbox's quick view, and Alt and the
   up arrow or Escape close it.
+- Mail: a toast says when the server refused a move that waited, such as one made offline, and an
+  Undo of a send that cannot be stored says "Couldn't cancel".
