@@ -5,7 +5,8 @@ package com.otusfoss.core.designsystem.mail.read.html
  * Comments, hidden elements, and markup add nothing, and a line break or block reads as a space.
  * The link ends where a browser ends it: at its end tag, at the next `<a>`, or with the table cell
  * it was opened in. The text is null when a hidden part of the link may show after all; see
- * [HiddenPart]. It is one pass, since a message's markup comes from its sender.
+ * [HiddenPart], and when the link holds neither text nor a picture, since its box can still cover
+ * the page. It is one pass, since a message's markup comes from its sender.
  */
 internal fun linkTexts(
     html: String,
@@ -51,9 +52,10 @@ private class OpenLink(
     /** The hidden element being passed. */
     private var hidden: HiddenPart? = null
     private var unsure = false
+    private var pictured = false
 
-    /** The text, or null when some of what it leaves out may show. */
-    fun text(): String? = text.toString().takeUnless { unsure }
+    /** The text, or null when some of what it leaves out may show, or the link shows nothing to read. */
+    fun text(): String? = text.toString().takeUnless { unsure || (!pictured && it.isBlank()) }
 
     fun add(
         html: String,
@@ -74,6 +76,7 @@ private class OpenLink(
         when {
             part != null -> pass(next, part)
             !next.closing && next.name !in VOID && hides(next) -> open(HiddenPart(next))
+            !next.closing && next.name in PICTURES && !hides(next) -> pictured = true
             next.name in BREAKS -> text.append(' ')
         }
     }
@@ -92,6 +95,8 @@ private class OpenLink(
         if (part.ended) hidden = null
     }
 }
+
+private val PICTURES = setOf("img", "svg", "video")
 
 internal val TABLE_PARTS = setOf("table", "td", "th", "caption")
 

@@ -2,9 +2,10 @@ package com.otusfoss.core.designsystem.mail.read.html
 
 /**
  * A link tapped or held in an `HtmlView`: the [url] it opens, as the browser engine resolved it,
- * and the visible [text] it shows, empty for one without text, such as an image. A null [text]
+ * and the visible [text] it shows, empty for an image or an image map's area. A null [text]
  * means that `HtmlView` cannot tell what the link shows, because its markup hides the link, or hides
- * parts of its text in a way that a browser may not follow, as a crafted message can do.
+ * parts of its text in a way that a browser may not follow, or gives it neither text nor a picture,
+ * as a crafted message can do.
  */
 public data class HtmlLink(
     public val url: String,

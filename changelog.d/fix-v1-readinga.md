@@ -2,3 +2,4 @@
 - Design system: below room above the page, `HtmlView` keeps what a message positions, such as a fixed box, out of that room.
 - Calendars: `CalendarEvent.isSameOccurrence` matches occurrences named in different time zones.
 - Calendars: `InvitationFile.cancelled` no longer counts a cancellation older than the stored event.
+- Design system: a link that holds neither text nor a picture reaches `HtmlView`'s handlers with a null text.

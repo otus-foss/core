@@ -85,6 +85,13 @@ class HtmlLinksTest {
     }
 
     @Test
+    fun aLinkWithNeitherTextNorAPictureHasNoKnownText() {
+        listOf("", " &nbsp; ", "<span style=\"display:block;height:2000px\"></span>", "<img hidden>")
+            .forEach { assertNull(textOf(it), it) }
+        listOf("<img src=\"a.png\">", "<span><svg></svg></span>").forEach { assertEquals("", textOf(it)?.trim(), it) }
+    }
+
+    @Test
     fun blocksAndLineBreaksSeparateWords() {
         assertEquals("Visit companya.example", textOf("Visit<br>companya.example"))
         assertEquals("companya.example  now", textOf("<div>companya.example</div><p>now"))
