@@ -56,8 +56,9 @@ public fun MailCard(
 /**
  * The one thing about a mail that matters most, such as a parcel or a code: an [icon], a [title] over
  * a short [detail], and at its end an [action], or a chevron while [open] says it has more under it.
- * Text that does not fit fades out. Before that, a [whole] item, such as a code or a day, moves its
- * button under the text, and gives the title and the detail a second row. A [quiet] item is over, such
+ * Text that does not fit fades out, except while the item is [open], which shows it whole. Before
+ * that, a [whole] item, such as a code or a day, moves its button under the text, and gives the
+ * title and the detail a second row. A [quiet] item is over, such
  * as an expired code, so its symbol and title step back. Tapping the item runs [onClick], which screen
  * readers announce as [onClickLabel]; they also hear when the title changes.
  *
@@ -81,7 +82,7 @@ public fun MailItem(
     MailItem(
         icon,
         title,
-        { detail?.let { ItemText(it, maxLines = itemRows(whole)) } },
+        { detail?.let { ItemText(it, maxLines = itemRows(whole, open == true)) } },
         modifier,
         action,
         open,
@@ -104,6 +105,7 @@ internal fun MailItem(
     quiet: Boolean = false,
     onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
+    rows: Int = itemRows(whole, open == true),
 ) {
     val calm by animateFloatAsState(if (quiet) 1f else 0f, motionTween())
     val titleColor = lerp(OtusColors.text1, OtusColors.text3, calm)
@@ -115,7 +117,7 @@ internal fun MailItem(
         },
         words = {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                ItemTitle(title, titleColor, itemRows(whole))
+                ItemTitle(title, titleColor, rows)
                 detail()
             }
         },
@@ -134,7 +136,15 @@ internal fun MailItem(
 }
 
 /** How many rows the title and the detail of an item can each take before they fade out. */
-private fun itemRows(whole: Boolean): Int = if (whole) 2 else 1
+internal fun itemRows(
+    whole: Boolean,
+    open: Boolean,
+): Int =
+    when {
+        open -> Int.MAX_VALUE
+        whole -> 2
+        else -> 1
+    }
 
 /** The heading of a card that grew from a word, such as "6 messages", with the chevron that folds it. */
 @Composable
