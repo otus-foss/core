@@ -29,7 +29,7 @@ public enum class ChipRole {
     /** One choice of a group where only one is on. */
     Radio,
 
-    /** Opens something, such as a list of every folder; the chip's `selected` is ignored. */
+    /** Opens or does something, such as a list of every folder; `selected` only fills the chip. */
     Button,
 }
 

@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.shared.controls.elements.Chip
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLabel
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipRole
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipText
 import com.otusfoss.core.designsystem.shared.controls.elements.annotated
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderGlyph
@@ -34,7 +35,13 @@ public fun FolderStackChip(
     modifier: Modifier = Modifier,
     more: String? = null,
 ) {
-    Chip(label = null, onClick, modifier.semantics { contentDescription = description }, selected = true) {
+    Chip(
+        label = null,
+        onClick,
+        modifier.semantics { contentDescription = description },
+        selected = true,
+        role = ChipRole.Button,
+    ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),
             verticalAlignment = Alignment.CenterVertically,
