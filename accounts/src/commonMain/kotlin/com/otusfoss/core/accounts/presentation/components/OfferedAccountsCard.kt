@@ -19,6 +19,7 @@ import com.otusfoss.core.designsystem.theme.tokens.onboarding.OnboardingTokens
 /**
  * Several accounts of [appName] to pick from, with a bar at [side] that connects the picked ones, which
  * are all but the unticked ones. [draft] keeps those, since the card can leave the page and come back.
+ * Rows that read the same say which server each is on.
  */
 @Composable
 internal fun OfferedAccountsCard(
@@ -32,6 +33,7 @@ internal fun OfferedAccountsCard(
 ) {
     val picked = accounts.map { it.first }.filter { it.id !in draft.unticked }
     val canConnect = enabled && picked.isNotEmpty()
+    val names = accounts.groupingBy { (_, person) -> person.name }.eachCount()
     DockedCard(
         bar = { DockedCardButton(connectLabel(picked.size, appName), { onConnect(picked) }, canConnect) },
         side = side,
@@ -42,7 +44,7 @@ internal fun OfferedAccountsCard(
                 val isPicked = account.id !in draft.unticked
                 PickRow(
                     person.name,
-                    subtitle = null,
+                    subtitle = account.serverHost.takeIf { names.getValue(person.name) > 1 },
                     PickMark(isPicked, multiple = true, PickStyle.CheckCircle),
                     modifier = Modifier.heightIn(min = OnboardingTokens.offerHeight),
                     onClick = { draft.toggle(account.id) }.takeIf { enabled },
@@ -51,6 +53,8 @@ internal fun OfferedAccountsCard(
         }
     }
 }
+
+private val OfferedAccount.serverHost: String get() = sessionUrl.substringAfter("://").substringBefore('/')
 
 private fun connectLabel(
     count: Int,

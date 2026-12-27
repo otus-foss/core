@@ -15,3 +15,4 @@
 - Calendar: the event form now says why Save is off when a deleted series has a repeat that can't be saved again, and offers to change it.
 - When one avatar replaces others, accounts that share an address now show their names.
 - Mail: hold an attached image that couldn't upload to retry or show it in the message.
+- When you copy accounts from the other Otus app, ones that read the same now show their server.

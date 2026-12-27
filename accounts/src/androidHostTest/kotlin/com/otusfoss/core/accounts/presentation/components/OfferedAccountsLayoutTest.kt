@@ -65,7 +65,27 @@ class OfferedAccountsLayoutTest {
         compose.onNodeWithText("Connect 1 Mail account").assertIsDisplayed()
     }
 
-    private fun offering(count: Int) = DemoAccounts.state(offered = Offered(count))
+    @Test
+    fun accountsThatReadTheSameSayWhichServerTheyAreOn() {
+        val twins =
+            listOf("mail.example.org", "mail.example.net").map {
+                OfferedAccount(it, "https://$it/.well-known/jmap", "ruby", "Ruby Stein")
+            }
+        val state = DemoAccounts.state(offered = Offered(twins + person(3)))
+        show(state) {
+            val draft = rememberConnectDraft()
+            Column { OfferedAccountsAction(draft, state, "Mail") { AVATAR } }
+        }
+
+        compose.onNodeWithText("mail.example.org").assertExists()
+        compose.onNodeWithText("mail.example.net").assertExists()
+        compose.onNodeWithText("example.org").assertDoesNotExist()
+    }
+
+    private fun offering(count: Int) = DemoAccounts.state(offered = Offered(List(count, ::person)))
+
+    private fun person(number: Int) =
+        OfferedAccount("$number", "https://example.org/jmap", "person$number", "Person $number")
 
     private fun show(
         state: AccountsState,
@@ -81,11 +101,8 @@ class OfferedAccountsLayoutTest {
     }
 
     private class Offered(
-        count: Int,
+        private val all: List<OfferedAccount>,
     ) : OfferedAccounts {
-        private val all =
-            List(count) { OfferedAccount("$it", "https://example.org/jmap", "person$it", "Person $it") }
-
         override suspend fun accounts() = all
 
         override suspend fun draft(id: String): JmapAccountDraft? = null

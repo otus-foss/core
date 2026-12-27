@@ -256,7 +256,9 @@ installed app has its own store; sharing the library does not share credentials.
 
 `AccountsState` takes the other app's `OfferedAccounts`, which `LoginOfferedAccounts` reads from its `LoginOffers`.
 `AccountsState.offers` asks for them, and `OfferedAccountsAction` shows those that are not connected yet: one as a
-"Continue as" button, several as a `DockedCard` to pick from, with all of them picked at first. The app passes the
+"Continue as" button, several as a `DockedCard` to pick from, with all of them picked at first. A row goes by the
+account's name, or by its username while another has that name, and shows its server's host under it while
+another row still reads the same. The app passes the
 avatars, as for the account page, from `AccountOffers.picture`, which arrives after the accounts. Connecting copies each login in turn, and one that fails does not stop the rest.
 The first that fails fills the form, so it is explained and can be corrected in the same place. Each app
 offers its logins, and `ConnectStep`, the sign-in step of both first runs, shows the other's; see [decision 0023](decisions/0023-copy-sign-in.md).
