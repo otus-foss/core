@@ -3,3 +3,4 @@
 - Mail: a time picked in the hour the clock repeats means the one still ahead.
 - Mail: an app file shows as an app whatever type it declares.
 - Mail: a bar whose main button was Zen keeps its other buttons.
+- Mail: a link whose text a style sheet hides or writes, or that names another site among other words, shows its address before it opens.

@@ -143,6 +143,46 @@ class HtmlLinksTest {
     }
 
     @Test
+    fun whatAStyleSheetHidesAddsNothing() {
+        val sheet =
+            "<style>.h{display:none} #i{font-size:0} em{visibility:hidden} @media print{b{display:none}}</style>"
+
+        fun read(content: String) = texts("$sheet<a href=\"https://e.example\">$content</a>").single()
+        val hidden = "<span class=\"H x\">Click </span><span id=\"i\">here </span><em>now </em>"
+        assertEquals("companya.example", read("${hidden}companya.example"))
+        assertEquals("Click companya.example", read("<b>Click</b> companya.example"))
+        // Text in the color of its background is not read either.
+        assertEquals("companya.example", read("<span style=\"color:#FFF\">Click </span>companya.example"))
+    }
+
+    @Test
+    fun aLinkThatAStyleSheetWritesIntoHasNoKnownText() {
+        val sheet = "<style>.b::before{content:'https://companya.example'} a.c:after{content:\"\\41 B\"}</style>"
+
+        fun read(link: String) = texts("$sheet$link").single()
+        assertNull(read("<a class=\"b\" href=\"https://e.example\">x</a>"))
+        assertNull(read("<a href=\"https://e.example\"><span class=\"b\">x</span></a>"))
+        assertNull(read("<a class=\"c\" href=\"https://e.example\">x</a>"))
+    }
+
+    @Test
+    fun aNewslettersLinksAndButtonsKeepTheirText() {
+        // An icon glyph, a clearfix, and a white label on a colored button or a picture.
+        val sheet =
+            "<style>.i::after{content:'\\e600'} .f::after{content:''} .btn{background:#0066cc;color:#fff} " +
+                "body{background-color:#111;color:#eee} .w{color:#fff}</style>"
+        val links =
+            "<a class=\"i f\" href=\"https://e.example/1\">Read more</a>" +
+                "<a class=\"btn\" href=\"https://e.example/2\">Buy now</a>" +
+                "<table><tr><td bgcolor=\"333333\"><a style=\"color:#ffffff\" href=\"https://e.example/3\">Shop</a>" +
+                "</td></tr></table>" +
+                "<div style=\"background-image:url(x.png)\"><a class=\"w\" " +
+                "href=\"https://e.example/4\">Look</a></div>" +
+                "<p class=\"w\">White on the dark page <a href=\"https://e.example/5\">Account</a></p>"
+        assertEquals(listOf("Read more", "Buy now", "Shop", "Look", "Account"), texts("$sheet$links"))
+    }
+
+    @Test
     fun aLinkEndsWhereABrowserEndsIt() {
         assertEquals(
             listOf("one", "two"),
