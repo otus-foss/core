@@ -5,6 +5,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTimedValue
 
 /** The marks on a page's links, and the visible text each mark leads back to. */
 class HtmlLinksTest {
@@ -51,6 +53,14 @@ class HtmlLinksTest {
         listOf("https://e.example/ ", "https://e.example/&#32;", "https://e.example/\n&#x0A; &Tab;").forEach {
             assertTrue("href=\"https://e.example/#otus-n-0\"" in withLinkMarks("<a href=\"$it\">x</a>", key).html, it)
         }
+    }
+
+    @Test
+    fun manySpacesAtTheEndOfAnAddressTakeOnePass() {
+        val html = "<a href=\"https://e.example/${"&#32;".repeat(200_000)}\">x</a>"
+        val (marked, time) = measureTimedValue { withLinkMarks(html, key).html }
+        assertEquals("<a href=\"https://e.example/#otus-n-0\">x</a>", marked)
+        assertTrue(time < 5.seconds, "$time")
     }
 
     @Test

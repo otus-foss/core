@@ -80,10 +80,13 @@ private fun marked(
     address: String,
     mark: String,
 ): String {
-    var trimmed = address.trimEnd { it <= ' ' }
+    // Only the end moves: a copy of the address for every space would grow with its length squared.
+    var end = address.length
     while (true) {
-        val space = TRAILING_SPACE.find(trimmed.takeLast(LONGEST_SPACE)) ?: return trimmed + mark
-        trimmed = trimmed.dropLast(space.value.length).trimEnd { it <= ' ' }
+        while (end > 0 && address[end - 1] <= ' ') end--
+        val tail = address.substring(maxOf(0, end - LONGEST_SPACE), end)
+        val space = TRAILING_SPACE.find(tail) ?: return address.substring(0, end) + mark
+        end -= space.value.length
     }
 }
 
