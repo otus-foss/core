@@ -7,3 +7,7 @@
   meanwhile. It restored the row it was on.
 - Avatars: `shownName(name, address)` gives the name to show for an address, and the address when the
   name reads as another one. It came from Mail.
+- Mail dates: a visit stays when a later mail denies giving up the place, accepts a booking or its
+  fee, or charges for missed visits, and when a confirmation thanks for the request or promises news
+  of something else. A moved delivery, a change to an account and a count of days give no date, a
+  priced invoice that arrived leaves the bill due, and a table is read past its eighth row.
