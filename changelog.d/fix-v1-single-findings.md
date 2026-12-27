@@ -4,3 +4,5 @@
   accounts have the same name no longer replace each other's login.
 - Storage: `SealedMapStore.commit` returns false and changes nothing while its key lasts for this process
   only. It said that values were stored that a restart would lose.
+- Design system: `RichTextImages.replace` swaps every copy of an image that a text shows more than once. A
+  second copy kept a source whose file was gone.

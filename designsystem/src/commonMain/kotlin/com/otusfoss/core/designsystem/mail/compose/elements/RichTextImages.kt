@@ -54,16 +54,18 @@ public class RichTextImages internal constructor(
         text.focusNext = after
     }
 
-    /** Shows the image at [new] where the one at [old] was, at its width and with its description. */
+    /** Shows the image at [new] wherever the one at [old] was, each at its own width and with its own description. */
     public fun replace(
         old: String,
         new: String,
     ) {
-        val at = text.blocks.indexOfFirst { it is RichBlock.Image && it.source == old }
-        val image = text.blocks.getOrNull(at) as? RichBlock.Image ?: return
-        val replacement = RichBlock.Image(new, image.width, image.description)
-        text.blocks[at] = replacement
-        if (text.selected === image) text.selected = replacement
+        for (at in text.blocks.indices) {
+            val image = text.blocks[at] as? RichBlock.Image
+            if (image?.source != old) continue
+            val replacement = RichBlock.Image(new, image.width, image.description)
+            text.blocks[at] = replacement
+            if (text.selected === image) text.selected = replacement
+        }
     }
 
     /** Takes every image at [source] out of the text, joining the text around each one. */

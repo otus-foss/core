@@ -4,6 +4,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class RichTextTest {
@@ -90,6 +91,17 @@ class RichTextTest {
         text.images.describe("cid:a", "Map")
         assertEquals(listOf(120.dp, 180.dp), copies.map { it.width })
         assertEquals(listOf("", "Map"), copies.map { it.description })
+    }
+
+    @Test
+    fun replacingAnImageSwapsEveryCopyOfIt() {
+        val text = RichText("<img src=\"cid:a\" width=\"120\"><img src=\"cid:a\" width=\"200\">")
+        text.selected = text.blocks.filterIsInstance<RichBlock.Image>().last()
+        text.images.replace("cid:a", "cid:b")
+        val copies = text.blocks.filterIsInstance<RichBlock.Image>()
+        assertEquals(listOf("cid:b", "cid:b"), copies.map { it.source })
+        assertEquals(listOf(120.dp, 200.dp), copies.map { it.width })
+        assertSame(copies.last(), text.selected)
     }
 
     @Test
