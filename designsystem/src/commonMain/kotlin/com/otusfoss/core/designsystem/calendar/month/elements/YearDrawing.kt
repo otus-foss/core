@@ -65,7 +65,7 @@ private fun DrawScope.drawMiniMonth(
 private fun miniColor(
     scene: DateScene,
     date: LocalDate,
-) = if (date == scene.dates.today) OtusColors.accentLight else OtusColors.text2
+) = if (date == scene.dates.today) scene.todayColor else OtusColors.text2
 
 private fun DrawScope.drawMiniFill(
     pose: DatePose,

@@ -35,3 +35,4 @@
 - Design system: a theme's name is no longer clipped on `ThemeCard` at large text sizes.
 - Design system: color sliders follow the finger in right-to-left layouts.
 - Design system: `ColorSheet` keeps an unfinished color across rotation and saves only a whole hex code.
+- Design system: today's date stays readable on the selected day in custom themes.

@@ -34,9 +34,15 @@ public data class OtusPalette(
      * one, or black or white where that is dim too.
      */
     public val readableAccent: Color
-        get() =
-            listOf(accentLight, text1).firstOrNull { contrast(it, bgDark) >= READABLE_TEXT }
-                ?: listOf(Color.Black, Color.White).maxBy { contrast(it, bgDark) }
+        get() = accentOn(bgDark)
+
+    /** [readableAccent] for a word or number on [selectedFill], such as today's date while it is selected. */
+    internal val accentOnSelected: Color
+        get() = accentOn(selectedFill)
+
+    private fun accentOn(surface: Color): Color =
+        listOf(accentLight, text1).firstOrNull { contrast(it, surface) >= READABLE_TEXT }
+            ?: listOf(Color.Black, Color.White).maxBy { contrast(it, surface) }
 
     /**
      * Fills a selected or current control that is not the screen's primary action, such as a

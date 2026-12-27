@@ -1,6 +1,8 @@
 package com.otusfoss.core.designsystem.calendar.month.elements
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -40,6 +42,13 @@ internal class DateScene(
     namedHeight: Dp? = null,
 ) {
     val weeks: List<List<LocalDate>> = monthWeeks(page.month, dates.weekStart)
+
+    /** Today's number, in a shade that reads on the selected days' fill while it is one of them. */
+    val todayColor: Color
+        get() {
+            val filled = dates.showsSelection && dates.today in page.selected
+            return if (filled) OtusColors.accentOnSelected else OtusColors.accentLight
+        }
 
     /** From one week to the next in the open month. */
     val namedPitch: Dp = if (namedHeight == null) sizes.pitch else sizes.pitchIn(namedHeight, weeks.size)

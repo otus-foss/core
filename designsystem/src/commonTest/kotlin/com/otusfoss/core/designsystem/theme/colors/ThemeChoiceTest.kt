@@ -8,6 +8,13 @@ import kotlin.test.assertTrue
 
 class ThemeChoiceTest {
     @Test
+    fun theAccentStaysReadableOnTheSelectedFill() {
+        val palette = ThemeChoice(ThemeBase.Black).withAccent(Color(0xFF8263C7)).palette
+        assertTrue(contrast(palette.accentOnSelected, palette.selectedFill) >= 4.5f)
+        assertEquals(OtusPalette.Otus.accentLight, OtusPalette.Otus.accentOnSelected)
+    }
+
+    @Test
     fun changingAColorMakesACustomThemeAndLeavesTheBuiltInOneAlone() {
         val page = Color(0xFF101828)
         val choice = ThemeChoice(ThemeBase.Light).withColor(ThemeColor.Page, page)
