@@ -222,6 +222,8 @@ parameter only when a caller needs it.
 - **Popups.** Menus, dropdowns, tooltips, and the quick action bar place themselves through
   `PopupPlacement.kt`, which keeps them inside the window. A `Dropdown` that is not `focusable`, such as
   suggestions while typing, also ends above the page's action bar.
+- **Suggestions by keyboard.** A list of suggestions under a field takes `rememberSuggestionKeys`, so the
+  arrow keys, Enter, Tab, and Escape work from the field, and marks its rows with `keptInView`.
 - **Holding.** `HoldMenu` opens an element's actions where the finger is when it is held. Pass the key of what the
   element shows as `item`: when a sync puts another one in its place, the menu closes. `HeldRow` takes it too.
 - **Previews.** `PreviewOverlay` shows a held row's item over its list, with its actions in a menu.
