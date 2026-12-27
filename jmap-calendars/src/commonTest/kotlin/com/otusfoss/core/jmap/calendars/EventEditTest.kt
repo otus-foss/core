@@ -109,6 +109,13 @@ class EventEditTest {
     }
 
     @Test
+    fun endingARepetitionAlsoDropsDatesThatNoRuleGives() {
+        val added = event("""{"recurrenceOverrides": {"2026-10-21T09:00:00": {}}}""")
+
+        assertEquals(parse("""{"recurrenceOverrides": null}"""), added.patchFor { repeat(null) })
+    }
+
+    @Test
     fun remindersReplaceTheAlertsTheAppsCanMake() {
         val event =
             event(

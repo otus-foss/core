@@ -31,7 +31,8 @@ none.
 - `skip` decides where 30 February goes. `omit` drops it, `backward` gives the end of February, and
   `forward` gives 1 March.
 - An override can change, move, or exclude an occurrence, or add a date the rule does not give. An
-  override with a path that does not fit the event is ignored as a whole.
+  override with a path that does not fit the event, or with a path inside another of its paths, is
+  ignored as a whole.
 - A date of a series is looked for up to a year before the days it could show on, so one that lasts
   longer shows only in its first year. An invitation can give a date any length, and building every
   date that centuries cover would run the device out of memory.
@@ -58,7 +59,8 @@ The patches write `recurrenceOverrides` one key at a time, so an override that a
 meanwhile stays. A series without overrides gets the whole property. An override that the series has
 gets only the properties that differ, so an answer that someone gave for that date meanwhile stays. It
 goes whole where a server could not follow: when it was empty, when it has to hold a null, when an
-object in it changes, and when the date is deleted. When every override is empty, they go whole.
+object in it changes, and when the date is deleted. When every override is empty, they go whole. A
+series without any override before and after the change gets none in the patch.
 
 A value that is the series' own again leaves the override. An answer to an invitation stays, since the
 organizer would not hear about it otherwise.

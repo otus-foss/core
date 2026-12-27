@@ -30,6 +30,16 @@ class OverrideTest {
     }
 
     @Test
+    fun anOverrideThatSetsAPathAndAPartOfItIsIgnoredWhole() {
+        val both = """"title": "Retro", "locations/1": {"name": "Cafe"}, "locations/1/name": "Roof""""
+        val event = standup("""{"2026-10-21T09:00:00": {$both}}""")
+
+        val second = event.found("2026-10-21", "2026-10-21").single().event
+
+        assertEquals("Standup Studio", "${second.title} ${second.place}")
+    }
+
+    @Test
     fun anOccurrenceMovedOutOfTheRangeIsGoneFromIt() {
         val event = standup("""{"2026-10-21T09:00:00": {"start": "2026-11-05T09:00:00"}}""")
         assertTrue(event.titles("2026-10-19", "2026-10-25").isEmpty())

@@ -10,7 +10,8 @@ import kotlinx.serialization.json.JsonObject
  * The entries of a patch that turn the overrides [old] into [new]. An override that the event has
  * gets only what differs, so an answer that someone gave for that date meanwhile stays. When all of
  * [old] is empty, [new] goes whole: Stalwart drops the property with the last override that says
- * something, and refuses a path into it from then on.
+ * something, and refuses a path into it from then on. Without any override before and after there is
+ * no entry, since a null would delete those that others wrote meanwhile.
  */
 internal fun overrideEntries(
     old: JsonElement?,
@@ -18,7 +19,8 @@ internal fun overrideEntries(
 ): List<Pair<String, JsonElement>> {
     val stored = (old as? JsonObject).orEmpty()
     if (new !is JsonObject || stored.values.all(::isEmpty)) {
-        return patchEntries(OVERRIDES, old, new.takeUnless { it == null || isEmpty(it) }, depth = 0)
+        val kept = old.takeUnless { stored.isEmpty() }
+        return patchEntries(OVERRIDES, kept, new.takeUnless { it == null || isEmpty(it) }, depth = 0)
     }
     return (stored.keys + new.keys).flatMap { key ->
         val depth = if (leadsByPath(stored[key], new[key])) 1 else 0

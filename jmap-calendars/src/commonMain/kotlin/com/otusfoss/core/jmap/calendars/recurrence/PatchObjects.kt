@@ -1,5 +1,6 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
+import com.otusfoss.core.json.types.overlappingPatchPath
 import com.otusfoss.core.json.types.patchTokens
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -10,11 +11,14 @@ internal fun JsonObject.valueAt(path: List<String>): JsonElement? =
     path.fold(this as JsonElement?) { at, name -> (at as? JsonObject)?.get(name) }
 
 /**
- * This object with [patch] applied (RFC 8620, section 5.3), or null when a path does not fit, since
- * a PatchObject then has no effect at all.
+ * This object with [patch] applied (RFC 8620, section 5.3), or null when a path does not fit or lies
+ * within another, since a PatchObject then has no effect at all.
  */
 internal fun JsonObject.patched(patch: Map<String, JsonElement>): JsonObject? =
-    patch.entries.fold(this as JsonObject?) { target, (key, value) -> target?.with(tokensOf(key), value) }
+    patch.entries
+        .fold(this as JsonObject?) { target, (key, value) -> target?.with(tokensOf(key), value) }
+        // A key that does not read has failed above, so the paths can be compared.
+        ?.takeIf { overlappingPatchPath(patch.keys) == null }
 
 private fun JsonObject.with(
     path: List<String>,
