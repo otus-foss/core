@@ -1,1 +1,2 @@
 - Design system: `MailFolders` takes a null `onFolders`, which leaves the folders without a tap.
+- Design system: below room above the page, `HtmlView` keeps what a message positions, such as a fixed box, out of that room.

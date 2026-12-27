@@ -236,9 +236,20 @@ class HtmlViewTest {
 
         fun page(html: String) = sandboxedHtml(html, loadRemote = false, OtusPalette.Otus, key, spacers = spacers)
 
-        assertContains(page(wide), "<div style=\"min-height:140px;aspect-ratio:411/140;max-height:467px\"></div>$wide")
+        assertContains(page(wide), "<div style=\"min-height:140px;aspect-ratio:411/140;max-height:467px\"></div>")
         assertContains(page(wide), "min-width:min-content!important")
         assertContains(page("<p>Hi</p>"), "aspect-ratio:379/140")
+    }
+
+    @Test
+    fun nothingTheMessagePositionsReachesTheRoomAboveIt() {
+        val covering = "<div style=\"position:fixed;top:0\">Show images</div>"
+        val page =
+            sandboxedHtml(covering, loadRemote = false, OtusPalette.Otus, key, spacers = HtmlSpacers(top = 140))
+
+        val box = page.substringAfter("<otus-k1-mail style=\"").substringBefore('"')
+        assertContains(box, "clip-path:inset(0 -99999px -99999px)!important")
+        assertContains(page, ">$covering</otus-k1-mail>")
     }
 
     private fun renderHtml(

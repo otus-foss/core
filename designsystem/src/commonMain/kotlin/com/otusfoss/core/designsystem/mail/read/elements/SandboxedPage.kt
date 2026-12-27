@@ -59,6 +59,10 @@ internal data class SandboxedPage(
  * very long ones such as a link: a table of many columns then grows past the view, which zooms out
  * to fit it, instead of shrinking its columns to a letter.
  *
+ * Below room above the page, the message and its quote stay in a box that paints nothing above its
+ * top edge, so what they position, even a fixed box, cannot cover the room, where the app shows its
+ * words.
+ *
  * Frames, plugins, and forms in the body and the quote always become inert, as
  * [inertFramesAndForms] describes: a frame would open a document this function never prepares, and
  * a form would send what the user typed to the sender.
@@ -133,7 +137,7 @@ internal fun sandboxedPage(
             "img{max-width:100%;height:auto}$WIDE_BODY$styles</style>" +
             // Spacers, not body padding, since a mail's own styles may reset the body's padding.
             spacer(parts.spacers.top, width) +
-            body +
+            (if (parts.spacers.top > 0) boxed(body, key) else body) +
             spacer(parts.spacers.bottom, width)
     return SandboxedPage(
         page,
@@ -186,6 +190,23 @@ internal fun PaddingValues.spacers(width: Dp): HtmlSpacers =
         calculateRightPadding(LayoutDirection.Ltr).value.roundToInt(),
         width.value.roundToInt(),
     )
+
+/**
+ * The [body] in a box that paints nothing above its top edge. It clips there only: a box that
+ * contained the message's positioned content would have no height, or nothing to scroll to, for a
+ * message laid out that way. The box's name holds the render [key], so the message cannot close it,
+ * and its style outranks the message's. The layer outranks the message's styles for the boxes a
+ * style sheet can add to the page itself.
+ */
+private fun boxed(
+    body: String,
+    key: RenderKey,
+): String {
+    val name = key.className("mail")
+    return "<style>@layer{html::before,html::after,body::before,body::after{content:none!important}}</style>" +
+        "<$name style=\"display:block!important;position:static!important;margin:0!important;" +
+        "transform:none!important;clip-path:inset(0 -99999px -99999px)!important\">$body</$name>"
+}
 
 /** Space [height] tall on a page [width] wide, and as much taller as the page is wider than that. */
 private fun spacer(
