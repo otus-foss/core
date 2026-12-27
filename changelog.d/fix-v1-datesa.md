@@ -4,3 +4,9 @@
 - Mail dates: a bill stays due after a question about the payment, a payment that must still arrive,
   a short or partly owed sum, a reply's old subject or a receipt for a form. A booking stays when a
   call is promised for next week. "Thank you in advance" no longer keeps a paid bill due.
+- Mail dates: a bill keeps its day beside a discount it denies or has taken off, beside an insurance
+  with an amount to pay, when it is only partly paid and when a reply only hopes it was paid. A visit
+  stays after "cancelled, if you do not pay" and after a cancelled order, and a thank-you no longer
+  hides a table booked for that evening. A flight takes its time from the departure column. A trial
+  that only may end, an employee's probation, a stay still to be confirmed and a hotel's check-out
+  no longer show as dates.
