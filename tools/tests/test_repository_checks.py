@@ -1,5 +1,6 @@
 """The repository-level checks: workflow secrets, shared files, launch colors, and the config."""
 
+import re
 import sys
 import tempfile
 import unittest
@@ -90,6 +91,20 @@ class SharedFileTests(unittest.TestCase):
             errors = shared_file_violations(root, META)
         self.assertEqual(1, len(errors), errors)
         self.assertTrue(errors[0].startswith("ruff.toml: "))
+
+
+def core_workflow_value(workflow, pattern):
+    """The part of one of Core's own workflows that `pattern` captures. No test can run them."""
+    return re.search(pattern, (META / f".github/workflows/{workflow}.yml").read_text(), re.M)[1]
+
+
+class CoreWorkflowTests(unittest.TestCase):
+    def test_no_label_or_push_shares_a_concurrency_group_with_another(self):
+        for name in ("quality", "coverage", "pull-request"):
+            group = core_workflow_value(name, r"^  group: (.+)$")
+            self.assertIn("github.event.label.name", group, name)
+            if name != "pull-request":
+                self.assertIn("github.sha", group, name)
 
 
 class LaunchColorTests(unittest.TestCase):

@@ -60,8 +60,10 @@ versions update here, in Core's catalog.
 
 Pull request workflows run once, when a pull request opens as ready or a draft is marked ready.
 Drafts run nothing. Later pushes run them again only while the pull request has the
-`ci on every push` label, and adding the label runs them at once. `quality` and `coverage` also run
-on every push to `main`, so each merge is checked again, and those runs never cancel each other.
+`ci on every push` label, and adding the label runs them at once. Another label cancels none of those
+runs. `quality` and `coverage` also run on every push to `main` that changes more than Markdown, so
+each such merge is checked again. Each push has its own concurrency group, so none of these runs
+cancels or replaces another.
 
 The rule lives once, in the `ready-gate` action. Each workflow starts with a small job, or for
 `quality` the `changes` job, that asks it, and the other jobs need that job. `quality` then lists
