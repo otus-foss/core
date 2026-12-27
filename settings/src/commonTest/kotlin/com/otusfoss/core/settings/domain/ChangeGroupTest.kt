@@ -40,13 +40,12 @@ class ChangeGroupTest {
     }
 
     @Test
-    fun aChangeListedForAnAppAndCoreAppearsOnce() {
+    fun aChangeListedTwiceInOneAreaAppearsOnce() {
         val titles =
             listOf(
                 "feat(accounts): add an avatar for each own address (#142)",
                 "feat(inbox): show cards (#141)",
                 "feat(accounts): add an avatar for each own address (#79)",
-                "feat(avatar): add an avatar for each own address (#80)",
             )
         assertEquals(
             listOf(
@@ -80,5 +79,11 @@ class ChangeGroupTest {
             ),
             changeGroups(kept),
         )
+    }
+
+    @Test
+    fun theSameChangeInTwoAreasShowsInBoth() {
+        val titles = listOf("feat(ios): keep the token", "feat(android): keep the token")
+        assertEquals(listOf("Ios", "Android"), changeGroups(titles).map { it.area })
     }
 }
