@@ -18,7 +18,10 @@ public class PublicSuffixDomainResolver(
 
     override suspend fun resolve(host: String): String? = loadedRules().registrableDomain(host)
 
-    /** Only under an ending of the public part of the list, so a name of a local network is never asked. */
+    /**
+     * Only under an ending of the public part of the list, so a name of a local network is never asked,
+     * and not below a suffix of its private part.
+     */
     override suspend fun iconSite(host: String): String? = loadedRules().iconSite(host)
 
     /**
@@ -59,7 +62,8 @@ internal class PublicSuffixRules(
     text: String,
 ) {
     private val publicRules = rulesIn(text.substringBefore(PRIVATE_SECTION))
-    private val rules = publicRules + rulesIn(text.substringAfter(PRIVATE_SECTION, ""))
+    private val privateRules = rulesIn(text.substringAfter(PRIVATE_SECTION, "")).toSet()
+    private val rules = publicRules + privateRules
     private val publicEndings = publicRules.map { it.substringAfterLast('.') }.toSet()
     private val exceptions = rules.filter { it.startsWith("!") }.map { it.drop(1) }.toSet()
     private val wildcards = rules.filter { it.startsWith("*.") }.map { it.drop(2) }.toSet()
@@ -71,8 +75,16 @@ internal class PublicSuffixRules(
         return domainOf(host)
     }
 
-    fun iconSite(host: String): String? =
-        registrableDomain(host)?.takeIf { it.substringAfterLast('.') in publicEndings }
+    /**
+     * None below a suffix of the private part: a name handed out there is one recipient's as easily as
+     * one sender's, and the domain above it is somebody else's.
+     */
+    fun iconSite(host: String): String? {
+        val domain = registrableDomain(host) ?: return null
+        val suffix = domain.substringAfter('.')
+        val isHandedOut = suffix in privateRules || "*." + suffix.substringAfter('.') in privateRules
+        return domain.takeIf { !isHandedOut && it.substringAfterLast('.') in publicEndings }
+    }
 
     fun site(host: String): WebSite? {
         val name = host.lowercase()

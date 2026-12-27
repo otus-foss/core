@@ -20,5 +20,6 @@ class BundledSuffixListTest {
             assertEquals("me.github.io", PublicSuffixDomainResolver().resolve("www.me.github.io"))
             assertEquals("example.co.uk", PublicSuffixDomainResolver().iconSite("news.example.co.uk"))
             assertNull(PublicSuffixDomainResolver().iconSite("api.default.svc"))
+            assertNull(PublicSuffixDomainResolver().iconSite("www.me.github.io"))
         }
 }

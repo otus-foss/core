@@ -53,3 +53,5 @@
   `fritz.box`, `speedport.ip`, or `mshome.net`, and on Android not when its name resolves into the local network.
   `AvatarDomainResolver.iconSite`, `AvatarImageLoader.loadFromProxy`, `externalHttpClient`, and
   `leadsIntoLocalNetwork` are new, and `HtmlView` takes `refusesRemote`.
+- Avatars: a sender below a suffix of the Public Suffix List's private part, such as `name.github.io`, keeps its
+  initials and is asked for no website icon or brand logo.

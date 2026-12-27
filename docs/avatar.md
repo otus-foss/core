@@ -79,8 +79,10 @@ the caller's thread. If discovery fails, it tries HTTPS `apple-touch-icon.png`, 
 The service sends all of these requests to the sender's registrable website domain from the bundled
 Public Suffix List, never to the exact hostname, and only when that domain ends in an ending of the
 public (ICANN) part of the list. All direct website attempts together have an
-8-second budget. For example, `noreply@email.openai.com` fetches only from `openai.com`. Multi-label suffixes such as `co.uk`, private hosting suffixes
-such as `github.io`, wildcards, and exceptions are respected. Bare public suffixes, IP literals,
+8-second budget. For example, `noreply@email.openai.com` fetches only from `openai.com`. Multi-label suffixes such as `co.uk`,
+wildcards, and exceptions are respected. A sender below a suffix of the list's private part, such as
+`name.github.io`, gets no website icon or brand logo from any source and keeps initials: such names
+are handed out freely, and the domain above belongs to somebody else. Bare public suffixes, IP literals,
 internal hosts, and malformed hostnames retain initials. Shared mail providers such as `proton.me`
 are eligible for a website logo; this identifies the provider, not the individual sender.
 

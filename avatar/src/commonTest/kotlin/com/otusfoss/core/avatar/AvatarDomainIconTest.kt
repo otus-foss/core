@@ -122,6 +122,26 @@ class AvatarDomainIconTest {
         }
 
     @Test
+    fun aSenderBelowAPrivateSuffixKeepsItsInitialsWithEverySource() =
+        runTest {
+            val urls = mutableListOf<String>()
+            val service =
+                AvatarService(
+                    images = recordingLoader(urls) { image },
+                    domains =
+                        PublicSuffixDomainResolver {
+                            "com\nio\n// ===BEGIN PRIVATE DOMAINS===\ngithub.io\n*.host.com\n// ===END"
+                        },
+                )
+            for (email in listOf("x@u-12345.github.io", "x@mail.u-12345.github.io", "x@u-12345.eu.host.com")) {
+                assertNull(service.resolve(request.copy(email = email), options).image, email)
+                assertNull(service.resolve(request.copy(email = email), proxied).image, email)
+            }
+            assertEquals(emptyList(), urls)
+            assertSame(image, service.resolve(request.copy(email = "x@host.com"), proxied).image)
+        }
+
+    @Test
     fun onlyTheUsersIconProxyMayBeAtHome() =
         runTest {
             val atHome = mutableListOf<String>()
