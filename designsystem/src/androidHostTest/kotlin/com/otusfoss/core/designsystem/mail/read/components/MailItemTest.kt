@@ -68,7 +68,7 @@ class MailItemTest {
     fun openingAnItemKeepsItsFirstRowInPlace() {
         val title = "Not delivered to Anna Berg and 2 others"
         var open by mutableStateOf(false)
-        compose.setContent { OtusTheme { MailItem(Res.drawable.symbol_error, title, open = open) } }
+        compose.setContent { OtusTheme { MailCard { MailItem(Res.drawable.symbol_error, title, open = open) } } }
         val words = { compose.onNodeWithText(title, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
         val folded = words()
 
