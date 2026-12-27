@@ -12,6 +12,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.LabelPill
@@ -115,9 +116,16 @@ public fun ContactEntry(
             Text(detail, style = panelTextStyle(), color = OtusColors.text2, fontSize = ContactTokens.detailSize)
         }
         val label = end.label
-        if (label != null) LabelPill(label.text, icon = label.icon)
+        if (label != null) LabelPill(label.text, Modifier.atMostHalfTheRoom(), label.icon)
     }
 }
+
+/** Half of the room the row has left, so a long label leaves the name and address readable beside it. */
+private fun Modifier.atMostHalfTheRoom(): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(maxWidth = constraints.maxWidth / 2))
+        layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
+    }
 
 /** What a [ContactEntry] shows at its end: a `text2` [detail], such as "+2", and a [label] pill. */
 public class ContactEntryEnd(

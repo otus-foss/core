@@ -105,7 +105,8 @@ private fun Letters(
         Modifier
             .fillMaxSize()
             .graphicsLayer { alpha = progress }
-            .background(OtusColors.scrim)
+            // The letters have the page's text colors, which a light theme cannot show on the dark scrim.
+            .background(if (OtusColors.palette.isLight) OtusColors.bgDark else OtusColors.scrim)
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = state::close),
     ) {
         val rowHeight = LetterIndexTokens.rowHeight
