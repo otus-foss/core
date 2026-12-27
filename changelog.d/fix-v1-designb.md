@@ -10,3 +10,4 @@
 - Design system: `HtmlView` makes SVG `<use>` inert, and drops a web view whose drawing process ended.
 - Design system: on Android a new page of the same `HtmlScroll` opens where the last one was scrolled to,
   and a page scrolled while it loads says where it is.
+- Design system: `clearHtmlViewCache` drops what web views cached, such as pictures of a mail.

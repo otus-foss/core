@@ -1,11 +1,14 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
+import android.content.Context
 import android.webkit.WebView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -25,6 +28,17 @@ public actual fun HtmlViewWarmUp() {
         }
         // The first view of a process loads and starts the engine; the view itself is not needed.
         WebView(context).destroy()
+    }
+}
+
+/**
+ * Drops what web views of this app cached from the pages they showed, such as loaded pictures and
+ * their addresses.
+ */
+public suspend fun clearHtmlViewCache(context: Context) {
+    withContext(Dispatchers.Main.immediate) {
+        // All the app's web views share one cache, so any of them clears it.
+        WebView(context.applicationContext).apply { clearCache(true) }.destroy()
     }
 }
 
