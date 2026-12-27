@@ -8,3 +8,5 @@
 - Mail: a saved view keeps its all folders choice and only the days that both the page and the search keep.
 - Mail: a slow server or a burst of mail no longer stops new mail alerts, and the address settings show a
   wildcard's choice where it applies.
+- Mail: an invitation sent by somebody other than its organizer, such as a shared calendar, can be answered
+  again, and the opened card says which address gets the answer.
