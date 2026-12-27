@@ -453,7 +453,9 @@ The parts the Calendar screens are built from; see
 - **Views.** `ActionBar(tabs = BarTabs(tabs, selected))` puts labelled tabs where the icon group
   sits. The primary keeps its label while there is room. On a narrow bar, or at large text, it
   shows only its icon and the tabs share the width. Labels grow with the text size as far as they
-  fit, and never go below their default size. A bar with tabs takes no secondary actions.
+  fit, and never go below their default size. Where a tab beside that icon would be narrower than
+  48 dp, the tabs take the whole width and the primary moves to a row below, with its label. A bar
+  with tabs takes no secondary actions.
 - **Words in the bar.** A secondary `BarAction` without a symbol shows its label as a word, such as
   Decline and Maybe beside Accept; `on` marks the chosen one with a pill. When the words leave the
   primary no room for its label, as at large text, the group moves to a row above it.

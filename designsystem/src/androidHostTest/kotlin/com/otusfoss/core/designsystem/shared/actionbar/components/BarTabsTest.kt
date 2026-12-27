@@ -61,6 +61,14 @@ class BarTabsTest {
     }
 
     @Test
+    fun aBarTooNarrowBesideTheIconGivesTheTabsARowOfTheirOwn() {
+        val fit = fitTabs(count = 4, width = 248.dp, widestLabel = 41.dp, primaryLabel = 75.dp)
+        assertEquals(248.dp, fit.groupWidth)
+        assertEquals(57.5.dp, fit.tabWidth)
+        assertFalse(fit.iconOnly)
+    }
+
+    @Test
     fun labelsKeepAsMuchOfALargeTextSizeAsFits() {
         val fit = fitTabs(count = 4, width = 344.dp, widestLabel = 88.dp, primaryLabel = 170.dp)
         assertEquals(60f / 88f, fit.labelScale)

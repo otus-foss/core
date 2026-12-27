@@ -16,3 +16,5 @@
   once at a preset's width, and `ResizableImage` is as tall as its picture and resizes the right way right to left.
 - Design system: `ContactFieldRow` moves its label under the field where both do not fit, and names the field on
   its star.
+- Design system: the tabs of an `ActionBar` take a row of their own where they cannot be 48 dp wide beside the
+  primary.
