@@ -504,7 +504,8 @@ of an event.
 `MonthYearPicker`, `TimeWheelPicker`, and `BirthdayPicker` are sheets with snapping wheels. The
 chosen row lies on a gray pill, and the rows around it are smaller and fade out. The hours and
 minutes go round without an end while every hour or every step can be picked. The action at the end
-of the header confirms, and dismissing the sheet or going back discards the choice.
+of the header confirms, and dismissing the sheet or going back discards the choice. Confirming while a
+wheel still spins stops it on the row it shows.
 
 `MonthYearPicker` takes an initial `YearMonth`, an optional day, and an inclusive `allowedDates`
 range. The day starts at Any, and Go gives the chosen `YearMonth` with a `LocalDate?` that is null

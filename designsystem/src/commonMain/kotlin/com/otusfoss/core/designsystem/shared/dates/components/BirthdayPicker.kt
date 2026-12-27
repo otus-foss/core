@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetHeaderAction
+import com.otusfoss.core.designsystem.shared.selection.elements.WheelHold
 import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.YearMonth
@@ -38,14 +39,20 @@ public fun BirthdayPicker(
     var day by rememberSaveable { mutableIntStateOf(initial?.day ?: 1) }
     var year by rememberSaveable { mutableStateOf(initial?.year) }
     // Without a year, February keeps its 29th, since the date may fall in a leap year.
-    val days = 1..YearMonth(year ?: LEAP_YEAR, month).numberOfDays
+    val daysShown = { 1..YearMonth(year ?: LEAP_YEAR, month).numberOfDays }
+    val days = daysShown()
     val shownDay = day.coerceIn(days)
     var removing by remember { mutableStateOf(false) }
-    val done = { if (removing) onRemove?.invoke() else onConfirm(YearlyDate(month, shownDay, year)) }
+    // Read from the state: a wheel that Done just stopped has not recomposed the sheet yet.
+    val done = {
+        if (removing) onRemove?.invoke() else onConfirm(YearlyDate(month, day.coerceIn(daysShown()), year))
+    }
+    val wheels = remember { WheelHold() }
     SheetFrame(
         "Birthday",
         onDismiss,
         done = UiAction("Done") { done() },
+        beforeDone = wheels::settle,
         leadingAction =
             onRemove?.let {
                 { finish ->
@@ -56,7 +63,7 @@ public fun BirthdayPicker(
                 }
             },
     ) {
-        DateWheels {
+        DateWheels(wheels) {
             DatePickerColumn("Day", days.map(Int::toString), shownDay - 1, { day = it + 1 }, Modifier.weight(1f))
             DatePickerColumn(
                 "Month",

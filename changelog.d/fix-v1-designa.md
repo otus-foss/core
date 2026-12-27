@@ -31,3 +31,4 @@
 - Contributors: no redirect is followed to another host, GitHub's `Retry-After` is waited out, and nobody is
   counted twice.
 - Avatar: `HttpAvatarImageLoader(onlyHost = …)` requests nothing from another host, and initials keep an emoji whole.
+- Design system: a time or date sheet that is confirmed while a wheel still spins saves what the wheel shows.
