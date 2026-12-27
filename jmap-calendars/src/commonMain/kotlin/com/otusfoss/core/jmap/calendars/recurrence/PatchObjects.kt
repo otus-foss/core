@@ -46,7 +46,10 @@ private fun Map<String, JsonElement>.overlaid(
     value: JsonElement,
 ): Map<String, JsonElement> {
     val rest = filterKeys { !tokensOf(it).startsWith(path) }
-    val holder = rest.keys.firstOrNull { path.startsWith(tokensOf(it)) } ?: return rest + (key to value)
+    // A key that does not read has no tokens, and it would hold every path.
+    val holder =
+        rest.keys.firstOrNull { tokensOf(it).isNotEmpty() && path.startsWith(tokensOf(it)) }
+            ?: return rest + (key to value)
     val within = path.drop(tokensOf(holder).size)
     val merged = (rest.getValue(holder) as? JsonObject)?.with(within, value)
     return if (merged == null) rest else rest + (holder to merged)

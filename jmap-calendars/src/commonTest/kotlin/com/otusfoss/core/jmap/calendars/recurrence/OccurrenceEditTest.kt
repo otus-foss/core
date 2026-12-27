@@ -203,4 +203,10 @@ class OccurrenceEditTest {
         val gone = longer.applying(longer.excludedOccurrence(day))
         assertEquals(listOf("2026-10-14", "2026-10-16"), gone.dates("2026-10-01", "2026-10-31"))
     }
+
+    @Test
+    fun aStoredPathThatDoesNotReadRefusesTheChange() {
+        val event = standup("""{"recurrenceOverrides": {"2026-10-21T09:00:00": {"x~y": 1, "title": "Retro"}}}""")
+        assertFailsWith<IllegalArgumentException> { event.patchedOccurrence(second, json("""{"title": "New"}""")) }
+    }
 }
