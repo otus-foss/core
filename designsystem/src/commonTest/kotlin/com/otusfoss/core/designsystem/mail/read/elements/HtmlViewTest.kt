@@ -260,6 +260,15 @@ class HtmlViewTest {
         assertTrue(scanHtml(page).tags.any { it.attributes["style"]?.startsWith("min-height:480px") == true }, page)
     }
 
+    @Test
+    fun theFoldAndItsDateShowKeyboardFocus() {
+        val quote = HtmlQuote(name = "Ada", initials = "AL", date = "9 Oct", html = "<p>Earlier</p>")
+        assertContains(
+            renderHtml("<p>Reply</p>", loadRemote = false, quote = quote),
+            ":focus-visible{outline:2px solid",
+        )
+    }
+
     private fun renderHtml(
         html: String,
         loadRemote: Boolean,
