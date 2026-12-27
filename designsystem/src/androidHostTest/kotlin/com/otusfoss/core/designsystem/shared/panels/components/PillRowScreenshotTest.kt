@@ -1,8 +1,11 @@
 package com.otusfoss.core.designsystem.shared.panels.components
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_tune
@@ -45,6 +48,16 @@ class PillRowScreenshotTest {
                 },
             ) {
                 listOf("Unread", "Files", "Flagged", "Today", "From me").forEach { Chip(it, {}) }
+            }
+        }
+
+    @Test
+    fun overflowsRightToLeft() =
+        compose.screenshot("pill_row_overflow_rtl") {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                PillRow(Modifier.width(340.dp)) {
+                    listOf("Unread", "Files", "Flagged", "Today", "From me").forEach { Chip(it, {}) }
+                }
             }
         }
 }

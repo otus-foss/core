@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.shared.controls.elements.drawEdgeFade
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
@@ -62,6 +63,9 @@ internal fun Modifier.scrollFade(scroll: ScrollState): Modifier =
         .drawWithContent {
             drawContent()
             val fade = Sizes.edgeFade.toPx().coerceAtMost(size.width / 2)
-            drawEdgeFade((scroll.value / fade).coerceIn(0f, 1f), fade, atEnd = false)
-            drawEdgeFade(((scroll.maxValue - scroll.value) / fade).coerceIn(0f, 1f), fade, atEnd = true)
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            val start = (scroll.value / fade).coerceIn(0f, 1f)
+            val end = ((scroll.maxValue - scroll.value) / fade).coerceIn(0f, 1f)
+            drawEdgeFade(if (rtl) end else start, fade, atEnd = false)
+            drawEdgeFade(if (rtl) start else end, fade, atEnd = true)
         }

@@ -7,3 +7,4 @@
   let go.
 - Design system: a `CollapsingTitle` closed to one line keeps its words and its heading for screen readers.
 - Design system: a `PanelExpansion` dragged open again while it closes settles where it was opened.
+- Design system: `PillRow` and the formatting bar fade their cut side in right-to-left layouts.
