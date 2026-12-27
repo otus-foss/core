@@ -45,17 +45,11 @@ internal fun QuoteHeader(
 ) {
     var full by remember(date, fullDate) { mutableStateOf(false) }
     val shown = if (full) fullDate else date
+    val expandable = fullDate.isNotBlank() && fullDate != date
     AuthorAndDate(
         mayStack = full,
         author = { if (person != null) QuoteAuthorName(person, onPerson, Modifier) },
-        date = {
-            if (shown.isNotBlank()) {
-                QuoteDate(shown, expandable = fullDate.isNotBlank() && fullDate != date, full) {
-                    full =
-                        !full
-                }
-            }
-        },
+        date = { if (shown.isNotBlank()) QuoteDate(shown, expandable, full) { full = !full } },
     )
 }
 

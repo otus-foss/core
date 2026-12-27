@@ -171,8 +171,7 @@ private fun RichTextState.keepingTypingStyle(change: RichTextState.() -> Unit) {
 /**
  * Removes the styles and link at the cursor, or every style the whole selection has and every
  * bold, italic and link in it, even where only some of the selected words have them, and the list
- * on the line. Naming the link
- * style to remove needs the library's experimental span API.
+ * on the line. Naming the link style to remove needs the library's experimental span API.
  */
 @OptIn(ExperimentalRichTextApi::class)
 private fun RichTextState.clearFormatting() {

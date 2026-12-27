@@ -102,7 +102,7 @@ private fun InviteTitle(
         open = open.takeIf { step == null },
         onClickLabel = if (open) "Hide the event" else "Show the event",
         onClick = onClick,
-        rows = itemRows(whole = false, open),
+        unfolded = open,
     )
 }
 

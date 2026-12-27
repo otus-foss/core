@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -16,6 +19,7 @@ import com.otusfoss.core.designsystem.resources.symbol_key
 import com.otusfoss.core.designsystem.resources.symbol_notifications
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -26,6 +30,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class MailItemTest {
@@ -56,6 +61,22 @@ class MailItemTest {
         compose.onNodeWithText("Not delivered to Anna Berg", substring = true).performClick()
         compose.onNodeWithText("Copy").assertHeightIsAtLeast(Sizes.touchTarget).performClick()
         assertEquals(listOf("reply", "copy"), taps)
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h800dp-mdpi")
+    fun openingAnItemKeepsItsFirstRowInPlace() {
+        val title = "Not delivered to Anna Berg and 2 others"
+        var open by mutableStateOf(false)
+        compose.setContent { OtusTheme { MailItem(Res.drawable.symbol_error, title, open = open) } }
+        val words = { compose.onNodeWithText(title, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
+        val folded = words()
+
+        open = true
+        compose.waitForIdle()
+
+        assertEquals(folded.top, words().top)
+        assertTrue(words().height > folded.height, "The title should wrap")
     }
 
     @Test

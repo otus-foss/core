@@ -58,9 +58,9 @@ public fun MailCard(
  * a short [detail], and at its end an [action], or a chevron while [open] says it has more under it.
  * Text that does not fit fades out, except while the item is [open], which shows it whole. Before
  * that, a [whole] item, such as a code or a day, moves its button under the text, and gives the
- * title and the detail a second row. A [quiet] item is over, such
- * as an expired code, so its symbol and title step back. Tapping the item runs [onClick], which screen
- * readers announce as [onClickLabel]; they also hear when the title changes.
+ * title and the detail a second row. A [quiet] item is over, such as an expired code, so its symbol
+ * and title step back. Tapping the item runs [onClick], which screen readers announce as
+ * [onClickLabel]; they also hear when the title changes.
  *
  * The button changes in place. A press runs only the action it began on, and an action that took
  * another's place takes none for the time of a double tap, so a finger held across the change or a
@@ -92,7 +92,10 @@ public fun MailItem(
         onClick,
     )
 
-/** A [MailItem] with any content as its [detail]. */
+/**
+ * A [MailItem] with any content as its [detail]. An [unfolded] one shows its text whole, also where an
+ * [action] stands in the chevron's place.
+ */
 @Composable
 internal fun MailItem(
     icon: DrawableResource,
@@ -105,7 +108,7 @@ internal fun MailItem(
     quiet: Boolean = false,
     onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
-    rows: Int = itemRows(whole, open == true),
+    unfolded: Boolean = open == true,
 ) {
     val calm by animateFloatAsState(if (quiet) 1f else 0f, motionTween())
     val titleColor = lerp(OtusColors.text1, OtusColors.text3, calm)
@@ -117,13 +120,14 @@ internal fun MailItem(
         },
         words = {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                ItemTitle(title, titleColor, rows)
+                ItemTitle(title, titleColor, itemRows(whole, unfolded))
                 detail()
             }
         },
         end = { if (open == null) ItemButton(action) else StripChevron(up = open) },
         endGap = if (action == null) ReadTokens.itemGap else ReadTokens.itemButtonGap,
         whole,
+        unfolded,
         modifier
             .fillMaxWidth()
             .itemClick(onClickLabel, onClick)
@@ -136,7 +140,7 @@ internal fun MailItem(
 }
 
 /** How many rows the title and the detail of an item can each take before they fade out. */
-internal fun itemRows(
+private fun itemRows(
     whole: Boolean,
     open: Boolean,
 ): Int =
