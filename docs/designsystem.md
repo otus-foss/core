@@ -224,6 +224,8 @@ parameter only when a caller needs it.
   suggestions while typing, also ends above the page's action bar.
 - **Suggestions by keyboard.** A list of suggestions under a field takes `rememberSuggestionKeys`, so the
   arrow keys, Enter, Tab, and Escape work from the field, and marks its rows with `keptInView`.
+- **Spoken only.** `Announcement` tells a screen reader of a change that nothing on screen shows right
+  then, such as a failure whose line the keyboard hides.
 - **Holding.** `HoldMenu` opens an element's actions where the finger is when it is held. Pass the key of what the
   element shows as `item`: when a sync puts another one in its place, the menu closes. `HeldRow` takes it too.
 - **Previews.** `PreviewOverlay` shows a held row's item over its list, with its actions in a menu.
