@@ -263,5 +263,6 @@ and small enough to upload.
 - `OwnAvatarsState` holds the shown avatar of each own address, with optimistic saves that roll
   back on failure. It takes each account as an `OwnAccount(id, name, addresses)`.
 - `OwnAvatarEditor` opens `AvatarSheet` for one address, or `EveryAvatarSheet` for one avatar on every
-  address of all accounts. Apps pass it as the account page's editor slot. Where it asks which
-  avatars to replace, addresses on one card are ticked and unticked together.
+  address of all accounts. Apps pass it as the account page's editor slot. Before it replaces an avatar
+  it asks, listing each account's address on its own, also one not looked up yet. Addresses on one card
+  are ticked and unticked together.

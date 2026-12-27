@@ -35,3 +35,7 @@
 - JMAP: logins are offered only to an app with the current signing certificate, and never tokens saved during
   the read.
 - iOS: the JMAP client keeps no web cache, and pictures in mail are asked for with a generic User-Agent.
+- Avatars: the question before one avatar for every address lists each account's address on its own, asks
+  about those not looked up yet, and saves only to the addresses it was asked about. A save that fails
+  no longer stays on screen, and a lookup started before a save no longer undoes it.
+  `OwnAvatarsState.replaced` and `saveAll` are no longer public API.

@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.otusfoss.core.avatar.ContactAvatar
 import com.otusfoss.core.avatar.ui.presentation.EveryAvatarEdit
+import com.otusfoss.core.avatar.ui.presentation.OwnAddress
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
@@ -29,24 +30,25 @@ internal fun EveryAvatarSheet(
     edit: EveryAvatarEdit,
     onDismiss: () -> Unit,
 ) {
-    val emails = edit.emails
-    if (emails.isEmpty()) return
+    val addresses = edit.addresses
+    if (addresses.isEmpty()) return
     var asking by remember { mutableStateOf<EveryAvatarChoice?>(null) }
-    // Read while the user edits, so the question has them when it opens.
-    val sharedCards by produceState<List<Set<String>>?>(null) { value = edit.sharedCards() }
     val choice = asking
+    val asked = choice?.addresses ?: addresses
+    // Read while the user edits, so the question has them when it opens.
+    val sharedCards by produceState<List<Set<OwnAddress>>?>(null, asked) { value = edit.sharedCards(asked) }
     if (choice == null) {
         AvatarEditorSheet(
             "Every address",
-            emails.map { it.substringAfterLast('@').lowercase() }.distinct().singleOrNull(),
+            addresses.map { it.email.substringAfterLast('@').lowercase() }.distinct().singleOrNull(),
             edit.shown,
             pickPhoto = edit.pickPhoto,
             onSave = { avatar ->
                 val replaced = edit.replaced(avatar)
                 if (replaced.isEmpty()) {
-                    edit.saveAll(emails, avatar)
+                    edit.saveAll(addresses, avatar)
                 } else {
-                    asking = EveryAvatarChoice(avatar, replaced)
+                    asking = EveryAvatarChoice(avatar, addresses, replaced)
                 }
             },
             // A save that asks first keeps the editor until the user answers.
@@ -68,10 +70,10 @@ internal fun EveryAvatarSheet(
 private fun ReplaceSheet(
     edit: EveryAvatarEdit,
     choice: EveryAvatarChoice,
-    sharedCards: List<Set<String>>?,
+    sharedCards: List<Set<OwnAddress>>?,
     onDismiss: () -> Unit,
 ) {
-    var unticked by remember(choice) { mutableStateOf(emptySet<String>()) }
+    var unticked by remember(choice) { mutableStateOf(emptySet<OwnAddress>()) }
     val kept = unticked.withCardsOf(sharedCards.orEmpty())
     val ticked = choice.replaced.toSet() - kept
     val label =
@@ -85,24 +87,24 @@ private fun ReplaceSheet(
         onDismiss,
         done =
             UiAction(label, enabled = sharedCards != null, onClick = {
-                edit.saveAll(edit.emails - kept, choice.avatar)
+                edit.saveAll(choice.addresses - kept, choice.avatar)
                 onDismiss()
             }),
     ) {
         // Many addresses scroll, so the header above them stays on the sheet.
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            choice.replaced.forEach { email ->
-                val avatar = edit.avatarOf(email)
+            choice.replaced.forEach { address ->
+                val avatar = edit.avatarOf(address)
                 PickRow(
-                    email,
+                    address.email,
                     subtitle = null,
-                    PickMark(email in ticked, multiple = true),
+                    PickMark(address in ticked, multiple = true),
                     {
                         unticked =
-                            if (email in ticked) {
-                                unticked + email
+                            if (address in ticked) {
+                                unticked + address
                             } else {
-                                unticked - setOf(email).withCardsOf(sharedCards.orEmpty())
+                                unticked - setOf(address).withCardsOf(sharedCards.orEmpty())
                             }
                     },
                     leading = { PersonAvatar(avatar, AvatarTokens.size) },
@@ -113,11 +115,15 @@ private fun ReplaceSheet(
 }
 
 /** These addresses and every other on one of [cards] with one of them. */
-private fun Set<String>.withCardsOf(cards: List<Set<String>>): Set<String> =
+private fun Set<OwnAddress>.withCardsOf(cards: List<Set<OwnAddress>>): Set<OwnAddress> =
     this + cards.filter { card -> card.any(::contains) }.flatten()
 
-/** A new avatar waiting for the user to say whether it replaces [replaced]' own. */
+/**
+ * A new avatar waiting for the user to say whether it replaces [replaced]' own. [addresses] are the
+ * ones there were when the user asked, so one added later is not written.
+ */
 private class EveryAvatarChoice(
     val avatar: ContactAvatar?,
-    val replaced: List<String>,
+    val addresses: List<OwnAddress>,
+    val replaced: List<OwnAddress>,
 )
