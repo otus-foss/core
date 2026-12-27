@@ -16,3 +16,6 @@
 - Design system: an emoji in an avatar badge is no longer cut in half.
 - Design system: loading shapes show on the Black theme.
 - Design system: an `InfoTip` sheet scrolls text that does not fit.
+- Design system: a single toast keeps its swipe action for screen readers, an action runs once, and Enter on a
+  stacked toast cannot run a covered one.
+- Design system: `ToastMessage(fixedDuration = true)` ends a toast on time, for an action that only works that long.

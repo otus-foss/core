@@ -92,8 +92,13 @@ private fun ToastButton(
     Box(
         Modifier
             .fillMaxHeight()
-            .clickable(interactions, indication = null, role = Role.Button, onClick = action.onClick)
-            .padding(ToastTokens.actionInset),
+            .clickable(
+                interactions,
+                indication = null,
+                enabled = action.enabled,
+                role = Role.Button,
+                onClick = action.onClick,
+            ).padding(ToastTokens.actionInset),
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -108,7 +113,7 @@ private fun ToastButton(
             remaining?.let { TimerRing(it) }
             Text(
                 action.label,
-                color = OtusColors.accentLight,
+                color = if (action.enabled) OtusColors.accentLight else OtusColors.text3,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 style = panelTextStyle(),
