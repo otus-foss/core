@@ -107,6 +107,10 @@ class OtherSoftwareTest(unittest.TestCase):
         [problem] = self.problems("org.fruit:banana-split:2.0")
         self.assertIn("its POM names ['https://example.org/mine'], not Apache-2.0", problem)
 
+    def test_an_artifact_without_a_pom_fails(self):
+        [problem] = self.problems("org.fruit:banana-bread:1.0")
+        self.assertIn("org.fruit:banana-bread:1.0: Gradle holds no POM", problem)
+
     def test_a_pom_takes_the_license_of_its_parent(self):
         fields = "<groupId>org.fruit</groupId><artifactId>tree</artifactId><version>3</version>"
         self.publish("org.fruit:banana-leaf:2.0", pom(parent=f"<parent>{fields}</parent>"))
