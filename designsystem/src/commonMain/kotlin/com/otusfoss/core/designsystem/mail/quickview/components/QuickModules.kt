@@ -83,8 +83,13 @@ private fun CountColumn(
                     fontSize = QuickViewTokens.countSize,
                     fontWeight = FontWeight.SemiBold,
                 )
-            // The column can't grow with the text size, so a long count shrinks to keep every digit.
-            FittingText(count.count.toString(), panelTextStyle().merge(number), Modifier.weight(1f, fill = false))
+            // The column can't grow with the text size, so a long count shrinks to keep every digit. The row does grow,
+            // and a line taller than it must not shrink a count that has the width.
+            FittingText(
+                count.count.toString(),
+                panelTextStyle().merge(number),
+                Modifier.weight(1f, fill = false).wrapContentHeight(unbounded = true),
+            )
         }
         QuickLabel(count.label)
     }
