@@ -1,6 +1,6 @@
 package com.otusfoss.core.avatar
 
-import com.otusfoss.core.storage.storedName
+import com.otusfoss.core.storage.TextCipher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
@@ -12,12 +12,14 @@ import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readByteArray
 
 /**
- * App-private, bounded encoded-image cache. Records use hashed keys and atomic replacement. The
+ * App-private, bounded encoded-image cache. Records are sealed by [cipher], named with a secret that
+ * [cipher] seals, and replaced atomically; while [cipher] has no lasting key, nothing is kept. The
  * store reads every record's size and age once and keeps them in memory, so use one store per
  * directory.
  */
 public class FileAvatarStore(
     directory: String,
+    private val cipher: TextCipher,
     private val maxBytes: Long = DEFAULT_MAX_BYTES,
     private val maxEntries: Int = 256,
 ) : AvatarStore {
@@ -25,6 +27,11 @@ public class FileAvatarStore(
     private val lock = Mutex()
     private val files = SystemFileSystem
     private var index: AvatarDiskIndex? = null
+    private val names =
+        KeptAvatarFileNames(this.directory, cipher, files) {
+            records().forEach { files.delete(it) }
+            index?.clear()
+        }
 
     init {
         require(maxBytes >= HEADER_BYTES && maxEntries > 0)
@@ -32,16 +39,18 @@ public class FileAvatarStore(
 
     override suspend fun read(key: AvatarCacheKey): StoredAvatar? =
         access {
-            val path = path(key)
+            val name = names.current()?.of(key) ?: return@access null
+            val path = Path(directory, name)
             val size = files.metadataOrNull(path)?.size ?: return@access null
-            if (size !in HEADER_BYTES..MAX_AVATAR_BYTES + HEADER_BYTES) {
+            if (size !in HEADER_BYTES..MAX_AVATAR_BYTES + HEADER_BYTES + SEALING_BYTES) {
                 files.delete(path)
                 index?.remove(path.name)
                 return@access null
             }
             files.source(path).buffered().use { source ->
                 val created = source.readLong()
-                storedAvatar(source.readByteArray(), created).takeIf { created >= 0 }
+                val record = cipher.openBytes(source.readByteArray(), name)
+                record?.let { storedAvatar(it, created) }.takeIf { created >= 0 }
             }
         }
 
@@ -51,17 +60,19 @@ public class FileAvatarStore(
     ) {
         access {
             val record = entry.toRecord() ?: return@access
+            val name = names.current()?.of(key) ?: return@access
+            val sealed = cipher.sealBytes(record, name)
             val disk = index()
             files.createDirectories(directory)
-            val target = path(key)
+            val target = Path(directory, name)
             val temporary = Path(directory, "${target.name}.part")
             try {
                 files.sink(temporary).buffered().use { sink ->
                     sink.writeLong(entry.created)
-                    sink.write(record)
+                    sink.write(sealed)
                 }
                 files.atomicMove(temporary, target)
-                disk.put(target.name, CREATED_BYTES + record.size, entry.created)
+                disk.put(name, CREATED_BYTES + sealed.size, entry.created)
                 disk.prune().forEach { files.delete(Path(directory, it), mustExist = false) }
             } finally {
                 files.delete(temporary, mustExist = false)
@@ -78,17 +89,12 @@ public class FileAvatarStore(
 
     override suspend fun removeAccount(account: String) {
         access {
-            val prefix = "${storedName(account)}-"
+            val prefix = "${names.current()?.partition(account) ?: return@access}-"
             records().filter { it.name.startsWith(prefix) }.forEach { record ->
                 files.delete(record)
                 index?.remove(record.name)
             }
         }
-    }
-
-    private fun path(key: AvatarCacheKey): Path {
-        val partition = key.account?.let(::storedName) ?: "public"
-        return Path(directory, "$partition-${storedName(key.value)}.avatar")
     }
 
     private fun records(): List<Path> =
@@ -124,6 +130,9 @@ public class FileAvatarStore(
 
         /** The creation time and the byte for the record's kind. */
         const val HEADER_BYTES = CREATED_BYTES + 1
+
+        /** More than a cipher adds to what it seals. */
+        const val SEALING_BYTES = 1024
         const val DEFAULT_MAX_BYTES = 32L * 1024 * 1024
     }
 }

@@ -137,13 +137,14 @@ public class AvatarService(
             .any { it }
     }
 
-    /** Logout/reconnect purges private photos while retaining public website icons. */
+    /** Purges the private photos of [account] while retaining public website icons. */
     public suspend fun removeAccount(account: String): Unit = cache.clear(account)
 
     /** New credentials may see other contacts, so the login's avatars are read again. */
     override suspend fun connected(loginId: String): Unit = removeAccount(loginId)
 
-    override suspend fun removed(loginId: String): Unit = removeAccount(loginId)
+    /** Public icons name senders the login had mail from, so they go too and are fetched again. */
+    override suspend fun removed(loginId: String): Unit = clear()
 
     private companion object {
         const val MAX_CONCURRENT_FETCHES = 8

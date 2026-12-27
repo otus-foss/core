@@ -55,3 +55,5 @@
   `leadsIntoLocalNetwork` are new, and `HtmlView` takes `refusesRemote`.
 - Avatars: a sender below a suffix of the Public Suffix List's private part, such as `name.github.io`, keeps its
   initials and is asked for no website icon or brand logo.
+- Avatars: `FileAvatarStore` takes a `TextCipher`, seals its records, keys their names, and keeps nothing
+  while the device has no lasting key. Removing a login empties the avatar cache, public icons included.

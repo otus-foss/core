@@ -54,13 +54,18 @@ icon once, and so do `a@mail.example.com` and `b@news.example.com`;
 their individual contact photos still take priority and remain separate. Display names never enter
 cache keys, so initials always follow the current name.
 
-App entry points supply `FileAvatarStore` in the app's private cache directory. It survives
-process restarts and uses hashed filenames, atomic record replacement, a 32 MiB disk limit and at most
-256 records. Every image is capped at 512 KiB. Successful images are reused for 30 days. A contact
+App entry points supply `FileAvatarStore` in the app's private cache directory, with their
+`TextCipher`. It survives process restarts and replaces records atomically, with a 32 MiB disk limit
+and at most 256 records. Every record is sealed and tied to its file name, and the names are keyed
+with a secret that the cipher seals in `names.key`, so a file does not say whose avatar it holds. A
+file's size and time still show how large its image is and when it was fetched. While the cipher
+has no lasting key, nothing stays on disk, and records under other names, such as an older
+version's, are deleted when the secret is made. Every image is capped at 512 KiB. Successful images are reused for 30 days. A contact
 or icon-proxy lookup that found nothing is retried after five minutes, and a website that was asked
 directly is asked again after a day, as the [brand logos](#brand-logos) section explains. Existing
-images remain visible during an expired/offline lookup. The OS may reclaim cache files. Removing or reconnecting an account deletes its private
-contact records while retaining public website icons. Callers must not mutate image bytes.
+images remain visible during an expired/offline lookup. The OS may reclaim cache files. Reconnecting an account deletes its private
+contact records; removing one empties the cache, public website icons included, since they show whom
+the account had mail from. Icons still needed are fetched again. Callers must not mutate image bytes.
 The store reads the size and age of its records once, on its first write, and keeps them in
 memory, so a write deletes the oldest records without opening the others. Use one store per
 directory: records another store writes there are not counted until the next process.
@@ -187,7 +192,8 @@ The app chooses which remote requests to allow through `AvatarOptions` and names
 contacts account through the app's `JmapConnections`, so contact lookups never cross apps. Contact
 cards and address books are jmap-contacts' `Card` and `AddressBook`. `AvatarService` is a
 `LoginLifecycle`: register it with the account repository, and a login's cached avatars clear when
-it connects again or goes. The disk cache names its files with `storedName` from `storage`.
+it connects again, and every cached avatar clears when it goes. The disk cache seals and names its
+files with `storage`.
 Both apps use the module.
 
 Contact queries ask for `id`, `addressBookIds`, `emails`, `media`, and `vCard`. Stalwart returns a
