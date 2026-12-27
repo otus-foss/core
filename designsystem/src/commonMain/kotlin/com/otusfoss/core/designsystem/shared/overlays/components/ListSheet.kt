@@ -29,8 +29,9 @@ import kotlin.time.TimeSource
  * A [SheetFrame] that picks from a list: [search], such as a `PickerSearch`, stays above the
  * [content], whose rows run from side to side and may end with a [SheetFootnote]. [done] finishes the sheet,
  * such as by applying the caller's draft. With [onClear], Clear sits opposite Done, and a second
- * Clear tap within the double-tap timeout also runs [done]. The sheet scrolls the content and is
- * as tall as it; content that [scrolls] itself, such as a lazy list, gets the sheet's whole height.
+ * Clear tap within the double-tap timeout also runs [done]. The sheet is as tall as its content and
+ * scrolls it. Content that [scrolls] itself, such as a lazy list, gets no scroll from the sheet and at
+ * most the sheet's whole height, which content that fills its room, such as a date picker, takes.
  */
 @Composable
 public fun ListSheet(
@@ -49,12 +50,12 @@ public fun ListSheet(
         leadingAction = onClear?.let { clear -> { finish -> ClearAction(clear, finish) } },
     ) {
         Column(
-            Modifier.weight(1f, fill = scrolls),
+            Modifier.weight(1f, fill = false),
             verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
         ) {
             if (search != null) Box(Modifier.sheetControlInset()) { search() }
             Column(
-                Modifier.weight(1f, fill = scrolls).listScroll(scrolls).selectableGroup(),
+                Modifier.weight(1f, fill = false).listScroll(scrolls).selectableGroup(),
                 content = content,
             )
         }
