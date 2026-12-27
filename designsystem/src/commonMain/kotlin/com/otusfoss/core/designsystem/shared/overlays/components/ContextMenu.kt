@@ -69,13 +69,15 @@ internal fun ContextMenu(
 
 /**
  * [actions] as menu rows that scroll once they reach [MenuTokens.dropdownMaxHeight]. A picked row
- * runs [onDismiss], then its action. [surface] draws behind the rows, inside the menu's size.
+ * runs [onDismiss], then its action, unless [takesPicks] says no, such as while the menu closes.
+ * [surface] draws behind the rows, inside the menu's size.
  */
 @Composable
 internal fun MenuRows(
     actions: List<UiAction>,
     onDismiss: () -> Unit,
     surface: Modifier = Modifier,
+    takesPicks: () -> Boolean = { true },
 ) {
     val scroll = rememberScrollState()
     Column(
@@ -90,8 +92,10 @@ internal fun MenuRows(
     ) {
         actions.forEach { action ->
             MenuRow(action) {
-                onDismiss()
-                action.onClick()
+                if (takesPicks()) {
+                    onDismiss()
+                    action.onClick()
+                }
             }
         }
     }

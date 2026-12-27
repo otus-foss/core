@@ -25,26 +25,17 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.unit.constrainHeight
-import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.MenuRows
-import com.otusfoss.core.designsystem.shared.overlays.elements.PopupAlign
-import com.otusfoss.core.designsystem.shared.overlays.elements.popupStart
 import com.otusfoss.core.designsystem.theme.DimsApp
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
@@ -81,6 +72,9 @@ internal class GroupMenu(
     /** The open panel's size, once its rows are measured. */
     var panel by mutableStateOf(IntSize.Zero)
     var gap = 0f
+
+    /** How tall the rows may be, between the group and the status bar. */
+    var headroom by mutableStateOf(Constraints.Infinity)
     var fling = 0f
     var density = 1f
     var motionScale = 1f
@@ -88,6 +82,13 @@ internal class GroupMenu(
     fun open(menu: List<UiAction>) {
         show(menu)
         scope.launch { progress.animateTo(1f, paced(1f - progress.value, MotionCurve.Enter)) }
+    }
+
+    /** Closes the menu and runs [action]; a closing menu runs nothing, so nothing is picked twice. */
+    fun pick(action: () -> Unit) {
+        if (closing) return
+        close()
+        action()
     }
 
     fun close() {
@@ -234,7 +235,7 @@ internal fun GroupMenu.Shown(icons: @Composable () -> Unit) {
                             alpha = fade.coerceIn(0f, 1f)
                         },
                     ) {
-                        MenuRows(actions, ::close)
+                        MenuRows(actions, ::close, takesPicks = { !closing })
                     }
                     Box(Modifier.align(Alignment.BottomStart).size(group.width.toDp(), group.height.toDp())) {
                         icons()
@@ -249,46 +250,6 @@ internal fun GroupMenu.Shown(icons: @Composable () -> Unit) {
             }
         }
     }
-}
-
-/**
- * Measures the rows as wide as they need, but at least as wide as the group, and wide enough past
- * it to fit the curve and corner between them when they reach past it at all. Records the size as
- * the menu's [GroupMenu.panel] and places the rows at the shape's top.
- */
-private fun Modifier.panelWidth(
-    menu: GroupMenu,
-    room: Int,
-    limit: Int,
-): Modifier =
-    layout { measurable, constraints ->
-        val group = menu.group.width
-        val natural = measurable.maxIntrinsicWidth(Constraints.Infinity)
-        val width =
-            when {
-                natural <= group -> group
-                natural < group + room -> group + room
-                else -> natural
-            }.coerceAtMost(maxOf(limit, group))
-        val placeable = measurable.measure(Constraints.fixedWidth(width))
-        menu.panel = IntSize(placeable.width, placeable.height)
-        layout(constraints.constrainWidth(placeable.width), constraints.constrainHeight(placeable.height)) {
-            placeable.placeRelative(0, 0)
-        }
-    }
-
-/** Puts the popup's bottom start corner on the group's, so the group it draws covers the real one. */
-private object AtGroupBottom : PopupPositionProvider {
-    override fun calculatePosition(
-        anchorBounds: IntRect,
-        windowSize: IntSize,
-        layoutDirection: LayoutDirection,
-        popupContentSize: IntSize,
-    ): IntOffset =
-        IntOffset(
-            anchorBounds.popupStart(PopupAlign.Start, popupContentSize.width, layoutDirection),
-            anchorBounds.bottom - popupContentSize.height,
-        )
 }
 
 private const val HALFWAY = 0.5f
