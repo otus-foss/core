@@ -201,6 +201,18 @@ class NightlyNotesTests(unittest.TestCase):
             )
         rejected.exception.close()
 
+    def test_fetch_json_leaves_a_request_github_asked_to_wait_with(self):
+        error = http_error(403, {"Retry-After": "90", "X-RateLimit-Remaining": "999"})
+        with (
+            patch.object(nightly_notes.urllib.request, "urlopen", side_effect=error) as opened,
+            self.assertRaises(urllib.error.HTTPError) as refused,
+        ):
+            nightly_notes.fetch_json(
+                "repos/org/core/pulls", token="repo-token", anonymous_fallback=True
+            )
+        refused.exception.close()
+        opened.assert_called_once()
+
     def test_git_commits_uses_range_then_date_then_recent_count(self):
         class Done:
             def __init__(self, returncode):

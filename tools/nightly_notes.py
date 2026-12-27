@@ -76,6 +76,7 @@ def fetch_json(path: str, token: str | None = None, *, anonymous_fallback: bool 
             and token
             and error.code in (403, 404)
             and error.headers.get("X-RateLimit-Remaining") != "0"
+            and not error.headers.get("Retry-After")
         ):
             error.close()
             return request(None)
