@@ -15,8 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.feedback.elements.loadingFill
 import com.otusfoss.core.designsystem.shared.feedback.elements.loadingShapes
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.ContactTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.LoadingRowTokens
@@ -43,7 +43,7 @@ private fun LoadingRow(
         horizontalArrangement = Arrangement.spacedBy(ContactTokens.rowGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(ContactTokens.avatarSize).background(OtusColors.bgDark, CircleShape))
+        Box(Modifier.size(ContactTokens.avatarSize).background(loadingFill, CircleShape))
         Column(verticalArrangement = Arrangement.spacedBy(LoadingRowTokens.lineGap)) {
             Bar(titleWidth, LoadingRowTokens.titleHeight)
             Bar(detailWidth, LoadingRowTokens.detailHeight)
@@ -56,5 +56,5 @@ private fun Bar(
     width: Dp,
     height: Dp,
 ) {
-    Box(Modifier.size(width, height).background(OtusColors.bgDark, RoundedCornerShape(LoadingRowTokens.barRadius)))
+    Box(Modifier.size(width, height).background(loadingFill, RoundedCornerShape(LoadingRowTokens.barRadius)))
 }
