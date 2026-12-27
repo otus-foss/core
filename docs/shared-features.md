@@ -131,7 +131,8 @@ The theme, app icon, animation speed, and date format are each a `StoredChoiceSt
 `ThemeSettingsState`, `AppIconSettingsState`, `AnimationSettingsState`, and
 `DateFormatSettingsState`. Each takes a `StoredChoice` from `com.otusfoss.core:storage`, one text value
 under a key in a `KeyValueStore`. The app chooses the file and key; `SharedPreferenceValues` keeps
-them in Android shared preferences and `UserDefaultsValues` in iOS user defaults. Previews and
+them in Android shared preferences and `UserDefaultsValues` in iOS user defaults, which go into
+backups, so only plain choices such as these belong there. Previews and
 tests pass `inMemoryChoice()`. `text` is the choice as the store keeps it and `parse` reads such
 text back, so an app can write a choice to a settings file and restore it with `select`.
 
@@ -141,7 +142,11 @@ unchanged. The platform stores save in the background, with `SharedPreferences.a
 a restart.
 
 `com.otusfoss.core:storage` also holds `StringMapStore`, a map read and replaced whole, with
-`PreferenceMap` and `UserDefaultsMap`, and `storedName`, the SHA-256 name of a value for a file.
+`PreferenceMap` on Android and `FileMapStore`, which iOS uses, and `storedName`, the SHA-256 name
+of a value for a file. `MapKeyValueStore` is a `KeyValueStore` on any of them. On iOS what names
+people, addresses, folders, views, logins, accounts, calendars, or events goes into files in the
+folders `privateFolder` makes in Application Support, which stay out of backups and whose files are
+readable only after the first unlock.
 
 ### Sealed storage
 

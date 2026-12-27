@@ -206,10 +206,11 @@ size their calls with `getBatch`, `setBatch`, and `callBatch`.
 Apps depend on `com.otusfoss.core:jmap` and define their own data types with `JmapType` and the matching
 capability, such as `MailboxType` in Mail or a `CalendarEvent` type in Calendar, and resolve the
 account with `JmapConnections.account`. Each installed app passes its own storage names to `AndroidLoginStore`
-and `IosLoginStore`, so apps never share a stored login. On Android, `LoginProvider` lets the other app copy one
+and `IosLoginStore`, so apps never share a stored login. `IosLoginStore` keeps the list of logins in a
+file the app names, in a folder left out of backups, and the secrets in the Keychain. On Android, `LoginProvider` lets the other app copy one
 through `AppLoginOffers`; see [decision 0023](decisions/0023-copy-sign-in.md). Mail keeps the names of its first release
-(`otus_accounts` and `otus.account.credentials` on Android, `otus.accounts` and
-`otus.mail.account` on iOS) so earlier accounts keep working.
+(`otus_accounts` and `otus.account.credentials` on Android, the Keychain service `otus.mail.account`
+on iOS), so earlier accounts keep working on Android.
 
 ## Checks
 

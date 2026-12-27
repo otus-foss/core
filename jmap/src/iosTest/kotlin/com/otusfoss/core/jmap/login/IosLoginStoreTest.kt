@@ -12,7 +12,9 @@ import platform.CoreFoundation.CFTypeRefVar
 import platform.Foundation.CFBridgingRelease
 import platform.Foundation.CFBridgingRetain
 import platform.Foundation.NSData
-import platform.Foundation.NSUserDefaults
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.NSUUID
 import platform.Security.errSecAuthFailed
 import platform.Security.errSecItemNotFound
 import platform.Security.errSecSuccess
@@ -27,20 +29,14 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 class IosLoginStoreTest {
-    private val suite = "com.otusfoss.core.jmap.login.tests"
-    private val defaults = NSUserDefaults(suiteName = suite)
-
-    init {
-        defaults.removePersistentDomainForName(suite)
-    }
-
+    private val listFile = NSTemporaryDirectory() + NSUUID().UUIDString
     private val native = FakeKeychainAccess()
-    private val store = IosLoginStore(defaults, "accounts", "tests", native)
+    private val store = IosLoginStore(listFile, "tests", native)
     private val login = JmapLogin("a", "https://example.org/session", "ada", "Ada")
 
     @AfterTest
     fun cleanUp() {
-        defaults.removePersistentDomainForName(suite)
+        NSFileManager.defaultManager.removeItemAtPath(listFile, null)
     }
 
     @Test
