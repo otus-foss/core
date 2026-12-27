@@ -15,3 +15,11 @@
   and loading more keeps every folder's mail.
 - Mail: Write suggests nobody from Trash or Spam, and removes hidden characters from suggestions and
   the thread.
+- Mail: emptying Spam or Trash takes only the accounts Show mail from shows.
+- Mail: a folder change that a busy server did not take goes again in the background.
+- Mail: a rule moves existing mail only once that rule's own mail is counted, and rotating keeps an
+  unfinished action and a new folder's color and rules.
+- Mail: a size rule reads as typed, such as 1.5 MB, and a shared mailbox is listed under its owner
+  only on the same server.
+- Mail: filtered lists an older version saved per folder show offline again, mail filed from a search
+  stays filed when the search closes, and a search result's actions leave a scheduled reply alone.
