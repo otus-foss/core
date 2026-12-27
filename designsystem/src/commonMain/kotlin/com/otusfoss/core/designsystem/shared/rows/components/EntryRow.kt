@@ -128,9 +128,8 @@ private fun selectAction(onSelect: (() -> Unit)?): CustomAccessibilityAction? =
  */
 @Composable
 internal fun Modifier.rowActions(own: CustomAccessibilityAction? = null): Modifier {
-    val refresh = LocalRefreshAction.current
-    if (own == null && refresh == null) return this
-    val actions = listOfNotNull(own) + LocalSwipeActions.current + listOfNotNull(refresh)
+    val actions = listOfNotNull(own) + LocalSwipeActions.current + listOfNotNull(LocalRefreshAction.current)
+    if (actions.isEmpty()) return this
     return semantics { customActions = actions }
 }
 

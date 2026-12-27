@@ -138,6 +138,22 @@ class EntryRowTapsTest {
         assertEquals(listOf("Select", "Archive", "Delete"), offered.map { it.label })
     }
 
+    @Test
+    fun screenReadersFindTheSwipesOfARowWithoutSelect() {
+        compose.setContent {
+            OtusTheme {
+                SwipeActions(
+                    startToEnd = SwipeAction(UiAction("Accept", Res.drawable.symbol_archive) {}),
+                    endToStart = SwipeAction(UiAction("Decline", Res.drawable.symbol_delete) {}),
+                ) {
+                    EntryRow(EntryTaps({}), leading = {}, Modifier.width(300.dp).testTag(ROW)) { Text("Lunch") }
+                }
+            }
+        }
+        val offered = row.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf("Accept", "Decline"), offered.map { it.label })
+    }
+
     private companion object {
         const val ROW = "row"
         const val OPEN = "open"
