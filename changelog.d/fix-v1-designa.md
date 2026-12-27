@@ -3,3 +3,5 @@
 - Design system: in a sheet, a keyboard's focus and the announced pane title follow the open page, and a
   closed page fades out instead of vanishing.
 - Design system: `InputSheet` saves the text that was checked on the tap, not what is typed while it closes.
+- Design system: a closing `PanelSheet` takes no tap or key, and one swiped closed folds from where it was
+  let go.

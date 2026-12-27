@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -28,12 +29,14 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
@@ -43,6 +46,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.otusfoss.core.designsystem.shared.controls.elements.GrabHandle
+import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.shared.swipe.components.DismissRule
 import com.otusfoss.core.designsystem.shared.swipe.components.settleBack
 import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
@@ -99,7 +103,7 @@ public fun PanelSheet(
                 .panelDim { progress }
                 .pointerInput(onDismiss) { detectTapGestures { onDismiss() } },
         )
-        SheetSurface(progress, collapsedHeight, onDismiss, modifier) {
+        SheetSurface(open, progress, collapsedHeight, onDismiss, modifier) {
             Box(Modifier.graphicsLayer { alpha = progress }) { header() }
             // Not filling, so the handle keeps its place below content that fills the room.
             Column(
@@ -131,6 +135,7 @@ public fun PanelSheetHeader(
 
 @Composable
 private fun SheetSurface(
+    open: Boolean,
     progress: Float,
     collapsedHeight: Dp,
     onDismiss: () -> Unit,
@@ -144,11 +149,15 @@ private fun SheetSurface(
     sheet.closeFling = with(density) { PanelTokens.sheetCloseFling.toPx() }
     sheet.motionScale = LocalMotionScale.current
     sheet.onDismiss = onDismiss
+    // Opened again while it folds away, it has no lift left to keep.
+    LaunchedEffect(open) { if (open) sheet.rest() }
     Box(modifier) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .graphicsLayer { translationY = sheet.lift }
+                .leaving(!open)
+                // The lift eases out as the sheet folds, so the edge goes on from where it was let go.
+                .graphicsLayer { translationY = sheet.lift * progress }
                 .semantics { traversalIndex = -1f }
                 .nestedScroll(sheet.connection)
                 .draggable(
@@ -163,6 +172,10 @@ private fun SheetSurface(
         ) { OnPanel { content() } }
     }
 }
+
+/** A sheet on its way out takes no tap or key, and screen readers no longer find what is in it. */
+private fun Modifier.leaving(leaving: Boolean): Modifier =
+    if (!leaving) this else ignoreTouches(true).onPreviewKeyEvent { true }.clearAndSetSemantics {}
 
 /**
  * How far the user lifts a panel sheet toward closing it, by dragging it or swiping its content.
@@ -188,12 +201,12 @@ private class SheetLift(
 
     fun settle(velocity: Float) {
         returning?.cancel()
-        if (DismissRule(closeDistance, closeFling).dismisses(-lift, -velocity)) {
-            onDismiss()
-            lift = 0f
-        } else {
-            returning = scope.launch { settleBack(lift, motionScale) { lift = it } }
-        }
+        if (DismissRule(closeDistance, closeFling).dismisses(-lift, -velocity)) onDismiss() else rest()
+    }
+
+    fun rest() {
+        returning?.cancel()
+        returning = scope.launch { settleBack(lift, motionScale) { lift = it } }
     }
 
     val connection: NestedScrollConnection =
