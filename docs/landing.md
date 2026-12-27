@@ -1,8 +1,9 @@
 # Landing pull requests
 
 A pull request merges when a maintainer adds the `ready to land` label. If open pull requests in
-the other Otus repositories come from a branch with the same name, they are its partners, and the
-whole group merges together, Core first, once every one of them is ready. The nightly build pairs
+the other Otus repositories come from a branch with the same name and target a base with the same
+name, such as `main` or `v1-launch`, they are its partners, and the whole group merges together, Core
+first, once every one of them is ready. The nightly build pairs
 Mail `main` with Core `main`, so partners must not land hours apart.
 
 Each repository's `land` workflow calls Core's `lander` workflow, which does the work.

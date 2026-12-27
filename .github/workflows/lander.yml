@@ -2,7 +2,8 @@ name: lander
 
 # Merges a pull request once a maintainer approves it with the "ready to land" label, together
 # with its partners: the open pull requests in the other Otus repositories from a branch with the
-# same name. Every repository's land workflow calls this one; docs/landing.md explains the rules.
+# same name into the same base. Every repository's land workflow calls this one; docs/landing.md
+# explains the rules.
 #
 # Callers run it on pull_request_target and workflow_run, which run the workflow from main with
 # secrets. Neither job checks out or runs pull request code, so that is safe for fork pull requests.
@@ -144,15 +145,15 @@ jobs:
               return false;
             }
 
-            // Partners share the branch name and come from the repository itself, never from a fork,
-            // so nobody outside can attach a pull request to a maintainer's change.
+            // Partners share the branch name and the base's name, and come from the repository itself,
+            // never from a fork, so nobody outside can attach a pull request to a maintainer's change.
             async function groupOf(repo, pr) {
               const fromThisRepo = pr.head.repo?.full_name === pr.base.repo.full_name;
               if (!fromThisRepo) return [{ repo, number: pr.number }];
               const lists = await Promise.all(repos.map((other) => github.paginate(github.rest.pulls.list, {
                 owner, repo: other, state: 'open', head: `${owner}:${pr.head.ref}`,
               }).then((pulls) => pulls
-                .filter((pull) => pull.base.ref === pull.base.repo.default_branch)
+                .filter((pull) => pull.base.ref === pr.base.ref)
                 .map((pull) => ({ repo: other, number: pull.number })))));
               return lists.flat();
             }
