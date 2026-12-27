@@ -39,6 +39,18 @@ lander updates that comment as the state changes. Pull requests without the labe
 
 Agents add `ready to land` only when the user asks them to land a pull request.
 
+## Landing a release branch
+
+A branch that collects a whole release, such as `v1-launch`, is merged by hand with a merge commit,
+Core first, not with the label:
+
+```sh
+gh pr merge <number> --merge
+```
+
+The label squashes it into one commit, and [the changelog page](shared-features.md#changelog) would
+then list that one title instead of every change in the release.
+
 ## Setup
 
 The workflows use a GitHub App, because the default `GITHUB_TOKEN` cannot reach other repositories
