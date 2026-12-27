@@ -12,3 +12,5 @@
   and a page scrolled while it loads says where it is.
 - Design system: `clearHtmlViewCache` drops what web views cached, such as pictures of a mail.
 - Design system: a blocked picture in `HtmlView` shows the app's hidden image symbol.
+- Design system: an image without a preview in `RichTextBody` can be selected, `selectedImageSizing` offers Full
+  once at a preset's width, and `ResizableImage` is as tall as its picture and resizes the right way right to left.

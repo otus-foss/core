@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -30,12 +29,16 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.zIndex
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_error
@@ -187,20 +190,22 @@ private fun ResizeHandle(
         dragged = null
         dragging.value = false
     }
-    val half = Sizes.touchTarget / 2
+    // In a right-to-left layout the handle is on the left corner, where outward is leftward.
+    val outward = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     Box(
         modifier
-            .offset(x = half, y = half)
+            .onCorner()
             .size(Sizes.touchTarget)
             .semantics { contentDescription = "Resize image" }
-            .pointerInput(Unit) {
+            .pointerInput(outward) {
                 detectDragGestures(
                     onDragStart = { dragging.value = true },
                     onDragEnd = endDrag,
                     onDragCancel = endDrag,
                 ) { change, drag ->
                     change.consume()
-                    val raw = ((dragged ?: current.width) + with(density) { drag.x.toDp() }).coerceIn(current.range)
+                    val moved = with(density) { drag.x.toDp() } * outward
+                    val raw = ((dragged ?: current.width) + moved).coerceIn(current.range)
                     dragged = raw
                     val width = snapped(raw, current.presets)
                     if (width != current.width && current.presets.any { it.width == width }) {
@@ -219,13 +224,20 @@ private fun ResizeHandle(
     }
 }
 
+/** Centers the element on the corner it is aligned to and takes no room, so it adds nothing to the image. */
+private fun Modifier.onCorner(): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(Constraints())
+        layout(0, 0) { placeable.place(-placeable.width / 2, -placeable.height / 2) }
+    }
+
 /** [width], or the preset it is within [SignatureTokens.snapDistance] of. */
 internal fun snapped(
     width: Dp,
     presets: List<ImagePreset>,
 ): Dp = presets.firstOrNull { abs((it.width - width).value) <= SignatureTokens.snapDistance.value }?.width ?: width
 
-private fun Modifier.selectionOutline(
+internal fun Modifier.selectionOutline(
     selected: Boolean,
     shape: Shape,
 ): Modifier = if (selected) strokeBorder(SignatureTokens.selectionOutline, OtusColors.accentLight, shape) else this
