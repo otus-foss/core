@@ -1,5 +1,6 @@
 package com.otusfoss.core.accounts.data
 
+import com.otusfoss.core.accounts.domain.ownAddresses
 import com.otusfoss.core.accounts.testing.STALWART_SESSION
 import com.otusfoss.core.accounts.testing.accountRepository
 import com.otusfoss.core.jmap.JmapClient
@@ -58,6 +59,26 @@ class SavedAccountLookupTest {
                 listOf(listOf("ada@mail.example.org"), emptyList(), listOf("ada@mail.example.com")),
                 accounts.map { it.emailAddresses },
             )
+        }
+
+    @Test
+    fun oneSavedAccountIsReadWithoutAskingAnotherServer() =
+        runTest {
+            val asked = mutableListOf<String>()
+            val repository =
+                repository(
+                    MockEngine { request ->
+                        asked += request.url.host
+                        respond("", HttpStatusCode.ServiceUnavailable)
+                    },
+                )
+            store.save(JmapLogin("named", "https://slow.example.net/jmap/session", "grace", "Grace"), "secret")
+
+            assertEquals("ada@example.org", repository.account("mail.example.com")?.ownAddresses?.single())
+            assertEquals(emptyList(), asked)
+            // Without a saved address, only that account's own server is asked for one.
+            assertEquals("named", repository.account("named")?.id)
+            assertEquals(setOf("slow.example.net"), asked.toSet())
         }
 
     @Test

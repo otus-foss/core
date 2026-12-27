@@ -72,6 +72,12 @@ public interface AccountRepository {
      */
     public suspend fun savedAccounts(): List<ConnectedAccount> = emptyList()
 
+    /**
+     * The account [id] alone, so no other account's server holds it up: as the device knows it while
+     * that has an own address, and else with what its server tells. Null when it is not saved.
+     */
+    public suspend fun account(id: String): ConnectedAccount? = accounts().firstOrNull { it.id == id }
+
     /** Verifies the server and credentials before anything is saved. */
     public suspend fun connect(draft: JmapAccountDraft): ConnectOutcome
 

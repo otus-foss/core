@@ -8,6 +8,7 @@ import com.otusfoss.core.accounts.domain.ConnectOutcome
 import com.otusfoss.core.accounts.domain.ConnectedAccount
 import com.otusfoss.core.accounts.domain.JmapAccountDraft
 import com.otusfoss.core.accounts.domain.isValidUsername
+import com.otusfoss.core.accounts.domain.ownAddresses
 import com.otusfoss.core.jmap.JmapAuth
 import com.otusfoss.core.jmap.JmapClient
 import com.otusfoss.core.jmap.JmapConnections
@@ -57,6 +58,12 @@ public class JmapAccountRepository(
 
     override suspend fun savedAccounts(): List<ConnectedAccount> =
         storage { logins.logins() }.map { it.toConnected().copy(addressesMissing = true) }
+
+    override suspend fun account(id: String): ConnectedAccount? {
+        val login = storage { logins.logins() }.firstOrNull { it.id == id } ?: return null
+        val saved = login.toConnected().copy(addressesMissing = true)
+        return if (saved.ownAddresses.isEmpty()) connected(login) else saved
+    }
 
     private suspend fun connected(login: JmapLogin): ConnectedAccount {
         val addresses = identityAddresses(login, service, connections)

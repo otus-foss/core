@@ -1,0 +1,1 @@
+- Accounts: `AccountRepository.account(id)` reads one saved account without asking any other account's server.
