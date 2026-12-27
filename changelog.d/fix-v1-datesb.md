@@ -2,3 +2,7 @@
   zones are read right. A survey or extraction bill, a month's rent, a partial credit and a date
   before a sum keep their deadline. A dropped bill, an old or the sender's own bill and a sum that
   ends in a dot give none.
+- Mail dates: a thank-you "in advance" in French, an offer to cancel and a fee for cancelled
+  appointments leave a visit. A show cancelled because of its support act goes, and an outing no
+  longer starts at the hour of coming back. A part payment, a receipt for another invoice or month
+  and a question about having paid leave the bill due.
