@@ -118,6 +118,10 @@ private fun pageHeight(
 /** How many frames after a load the page's height is read, about half a second. */
 private const val LAYOUT_FRAMES = 30
 
+/** WebKit's own names the iOS version, which the host of a picture has no use for. */
+private const val GENERIC_USER_AGENT =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
+
 @OptIn(ExperimentalForeignApi::class)
 private fun htmlWebView(
     document: String,
@@ -141,6 +145,7 @@ private fun htmlWebView(
     return WKWebView(CGRectZero.readValue(), configuration).apply {
         navigationDelegate = delegate
         UIDelegate = delegate
+        customUserAgent = GENERIC_USER_AGENT
         setOpaque(false)
         if (loadRemote) {
             loadHTMLString(document, baseURL = null)
