@@ -35,11 +35,16 @@ internal fun JmapMethod<*>.isReadOnly(): Boolean = name.substringAfterLast('/') 
 
 private val READ_ONLY_METHODS = setOf("get", "changes", "query", "queryChanges")
 
-/** A data type such as `Mailbox`, `Email`, or `CalendarEvent`, with the serializer for its objects. */
+/**
+ * A data type such as `Mailbox`, `Email`, or `CalendarEvent`, with the serializer for its objects.
+ * With [skipsUnreadable], a `/get` leaves out an object that has no `id` or does not decode,
+ * instead of failing, for a type whose objects other users and other apps write.
+ */
 public class JmapType<T>(
     public val name: String,
     public val capability: String,
     public val serializer: KSerializer<T>,
+    internal val skipsUnreadable: Boolean = false,
 )
 
 /** A call within a request. Use [resultOf] to feed its result into a later call (section 3.7). */

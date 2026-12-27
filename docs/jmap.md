@@ -95,7 +95,9 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   may pass on a later try. `jmapCallOr(fallback) { … }` returns the fallback when the server fails
   or the saved logins cannot be read, for optional work such as a count.
 - `SetMethod` sends creations, patches, and destructions as JSON, with optional `ifInState` and
-  type-specific arguments. `SetResult` keeps each object's outcome; `SetError` carries `type`,
+  type-specific arguments. A type made with `skipsUnreadable`, such as `ContactCardType`, has its
+  `/get` leave out an object that has no `id` or does not decode, so page such a type by the query's
+  ids, not by the objects returned. `SetResult` keeps each object's outcome; `SetError` carries `type`,
   `description`, and `properties`. Refer to an object created earlier in the same
   request as `#creationId`. A `stateMismatch` fails the whole call as `MethodError`.
   A response must contain `newState`, IDs for created objects, and outcomes for submitted literal
