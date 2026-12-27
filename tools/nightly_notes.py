@@ -42,7 +42,8 @@ def git_commits(checkout: str, previous: str, previous_date: str) -> list[Commit
     if previous and is_ancestor(checkout, previous):
         range_args = [f"{previous}..HEAD"]
     elif previous_date:
-        range_args = [f"--since={previous_date}"]
+        # --since would stop at the first older commit and skip the newer ones below it.
+        range_args = [f"--since-as-filter={previous_date}"]
     else:
         range_args = ["-n", "20"]
     output = subprocess.check_output(

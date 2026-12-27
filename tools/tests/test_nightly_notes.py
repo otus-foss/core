@@ -2,7 +2,10 @@
 
 import io
 import json
+import os
+import subprocess
 import sys
+import tempfile
 import unittest
 import urllib.error
 from email.message import Message
@@ -213,6 +216,23 @@ class NightlyNotesTests(unittest.TestCase):
         refused.exception.close()
         opened.assert_called_once()
 
+    def test_date_fallback_finds_a_commit_below_an_older_timestamp(self):
+        author = ["-c", "user.name=Ruby Stein", "-c", "user.email=ruby@example.com"]
+        with tempfile.TemporaryDirectory() as repo:
+            git = ["git", "-C", repo, *author, "-c", "core.hooksPath=/dev/null"]
+            subprocess.run([*git, "init", "-q"], check=True)
+            for subject, date in (
+                ("fix(settings): retain theme", "2026-11-30T00:10:00Z"),
+                ("docs(settings): describe themes", "2026-11-29T23:59:00Z"),
+            ):
+                subprocess.run(
+                    [*git, "commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", subject],
+                    env={**os.environ, "GIT_COMMITTER_DATE": date},
+                    check=True,
+                )
+            commits = nightly_notes.git_commits(repo, "", "2026-11-30T00:00:00Z")
+        self.assertEqual(["fix(settings): retain theme"], [commit.subject for commit in commits])
+
     def test_git_commits_uses_range_then_date_then_recent_count(self):
         class Done:
             def __init__(self, returncode):
@@ -237,7 +257,7 @@ class NightlyNotesTests(unittest.TestCase):
             patch.object(nightly_notes.subprocess, "check_output", side_effect=fake_check_output),
         ):
             nightly_notes.git_commits(".", "oldsha", "2026-11-29T00:00:00Z")
-        self.assertIn("--since=2026-11-29T00:00:00Z", calls[-1])
+        self.assertIn("--since-as-filter=2026-11-29T00:00:00Z", calls[-1])
 
         with patch.object(nightly_notes.subprocess, "check_output", side_effect=fake_check_output):
             nightly_notes.git_commits(".", "", "")
