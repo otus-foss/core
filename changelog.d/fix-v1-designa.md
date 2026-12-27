@@ -32,3 +32,6 @@
   counted twice.
 - Avatar: `HttpAvatarImageLoader(onlyHost = …)` requests nothing from another host, and initials keep an emoji whole.
 - Design system: a time or date sheet that is confirmed while a wheel still spins saves what the wheel shows.
+- Design system: a theme's name is no longer clipped on `ThemeCard` at large text sizes.
+- Design system: color sliders follow the finger in right-to-left layouts.
+- Design system: `ColorSheet` keeps an unfinished color across rotation and saves only a whole hex code.

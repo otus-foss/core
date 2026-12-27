@@ -6,15 +6,15 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
@@ -56,7 +56,8 @@ internal fun ColorSlider(
                     true
                 }
             },
-        contentAlignment = Alignment.CenterStart,
+        // Left in every language, as the track and the finger count from there.
+        contentAlignment = AbsoluteAlignment.CenterLeft,
     ) {
         val thumb = with(LocalDensity.current) { ThemeTokens.sliderThumb.toPx() }
         val width = constraints.maxWidth.toFloat()
@@ -74,7 +75,7 @@ internal fun ColorSlider(
         val fraction = ((value - range.start) / span).coerceIn(0f, 1f)
         Box(
             Modifier
-                .offset(x = (maxWidth - ThemeTokens.sliderThumb) * fraction)
+                .absoluteOffset(x = (maxWidth - ThemeTokens.sliderThumb) * fraction)
                 .size(ThemeTokens.sliderThumb)
                 .background(OtusColors.text1, CircleShape)
                 .border(ThemeTokens.sliderThumbBorder, behind, CircleShape),
