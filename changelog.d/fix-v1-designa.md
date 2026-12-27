@@ -39,3 +39,4 @@
 - Design system: swiped rows follow the finger in right-to-left layouts.
 - Design system: a swipe runs even when its row scrolls away, and a `SwipeGroup` runs one swipe at a time.
 - Design system: screen readers find the swipes on a row that has no Select.
+- Design system: a keyboard stays in the open `Sidebar`, and a slow first swipe opens it.

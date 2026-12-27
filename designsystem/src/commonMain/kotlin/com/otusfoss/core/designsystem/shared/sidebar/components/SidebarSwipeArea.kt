@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.shared.sidebar.components
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
@@ -13,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -51,7 +53,13 @@ public fun SidebarSwipeArea(
                 detectOpenSwipe(state, scope, sign, flingThreshold) { canOpen.value && zone.contains(it) }
             },
     ) {
-        CompositionLocalProvider(LocalSidebarOpenZone provides zone, content = content)
+        // A keyboard cannot reach into the page while the sidebar covers it.
+        Box(
+            Modifier.focusProperties { onEnter = { if (state.isOpen) cancelFocusChange() } }.focusGroup(),
+            propagateMinConstraints = true,
+        ) {
+            CompositionLocalProvider(LocalSidebarOpenZone provides zone, content = content)
+        }
     }
 }
 
@@ -69,6 +77,8 @@ private suspend fun PointerInputScope.detectOpenSwipe(
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         if (!startsSwipe(down.position.y)) return@awaitEachGesture
+        // A closed sidebar is not composed, so it has not measured itself for the drag yet.
+        state.widthPx = sidebarWidth(size.width.toDp()).toPx()
         val velocity = VelocityTracker()
         // Only a swipe toward the open side claims the gesture; anything else passes through.
         val start =
