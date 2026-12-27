@@ -28,6 +28,16 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   request whose calls are all `/get`, `/changes`, `/query`, or `/queryChanges`. This covers a
   pooled connection the server has already closed. A timeout is not repeated, and neither is any
   request with another method, an upload, or a download.
+- On Android 10 and later, such a read also ends early when its connection died without a sign, as
+  after a router forgot it. The kernel ends the connection once nothing was acknowledged for 6 s
+  (`TCP_USER_TIMEOUT`), and asks with a keep-alive probe every 2 s while the answer is awaited. A
+  slow server still acknowledges, so its answer is waited for up to the usual limits and nothing is
+  sent twice. A full queue on the link, as behind another app's upload, can delay acknowledgements
+  that long too and end a live connection. After such an end the client closes the idle connections
+  and sends the read once more, with the whole time limit and without the early end. Reads go
+  through an OkHttp client of their own that shares the connection pool. A connection that also
+  carries a change, an upload, or a download, as HTTP/2 allows, is not watched meanwhile. iOS keeps
+  its usual limits.
 - `JmapConnection`: one signed-in server. Caches the session, refetches it when a response reports
   a different `sessionState` (RFC 8620, section 3.4), and drops it after a transport failure.
   Upload and download failures also invalidate the session for the next attempt, except
@@ -216,7 +226,10 @@ and corrupt-list preservation. Mail's app tests also cover storage-error recover
 `JmapBlobRecoveryTest` covers endpoint rediscovery, cancellation, late failures after session replacement,
 and the failures that keep the session. `JmapTimeoutTest` runs slow servers in virtual time.
 `JmapReplayTest` drops a POST on a kept-alive connection through the real OkHttp engine: a `/set`
-reaches the server once and fails, and a `/get` is sent once more.
+reaches the server once and fails, as does a request that mixes reads with a change or names an unknown
+method, and a `/get` is sent once more. `DeadConnectionsTest` covers which connections are watched and
+when idle ones close. Tests on the host cannot lose packets, so the early end itself is checked by hand
+on an emulator, with a firewall rule that drops the packets of open connections.
 
 `./gradlew :jmap:iosSimulatorArm64Test` runs in the macOS CI job. The iOS store tests inject the native
 Keychain boundary to exercise failed updates/additions/deletions while checking preserved metadata

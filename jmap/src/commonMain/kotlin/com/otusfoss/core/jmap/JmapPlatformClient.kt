@@ -9,3 +9,12 @@ import io.ktor.client.HttpClientConfig
  * can act twice.
  */
 internal expect fun platformHttpClient(configure: HttpClientConfig<*>.() -> Unit): HttpClient
+
+/**
+ * The client for requests that only read, which may take connections from the same pool as [http]. It ends a
+ * request early when its connection turns out dead, where the platform can tell; elsewhere it is [http].
+ */
+internal expect fun platformReadsClient(
+    http: HttpClient,
+    configure: HttpClientConfig<*>.() -> Unit,
+): HttpClient

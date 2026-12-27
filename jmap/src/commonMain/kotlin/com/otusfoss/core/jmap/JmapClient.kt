@@ -4,6 +4,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.timeout
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareRequest
 import io.ktor.client.request.setBody
@@ -31,6 +33,9 @@ public class JmapClient(
 ) : AutoCloseable {
     internal val http =
         if (engine == null) platformHttpClient { configure(policy) } else HttpClient(engine) { configure(policy) }
+
+    /** Sends reads, which may end early and go out once more; [http] sends everything else. */
+    private val reads = if (engine == null) platformReadsClient(http) { configure(policy) } else http
     internal val urls = JmapUrls(policy)
 
     /**
@@ -39,6 +44,7 @@ public class JmapClient(
      */
     public override fun close() {
         http.close()
+        reads.close()
     }
 
     /**
@@ -159,7 +165,9 @@ public class JmapClient(
 
     /**
      * Sends one request. A [readOnly] request is sent once more when its connection fails, such as a
-     * pooled connection the server already closed; a request that may change state never is.
+     * pooled connection the server already closed; a request that may change state never is. The
+     * repeat goes through [http], which never ends early, and may spend the whole time limit on
+     * connecting, so a path that comes back meanwhile still serves it.
      */
     private suspend fun exchange(
         method: HttpMethod,
@@ -169,10 +177,12 @@ public class JmapClient(
         readOnly: Boolean,
     ): RawResponse =
         try {
-            http.exchangeOnce(method, target, auth, body, policy.maxResponseBytes)
+            (if (readOnly) reads else http).exchangeOnce(method, target, auth, body, policy.maxResponseBytes)
         } catch (error: JmapException.Unreachable) {
             if (!readOnly || error.isTimeout()) throw error
-            http.exchangeOnce(method, target, auth, body, policy.maxResponseBytes)
+            http.exchangeOnce(method, target, auth, body, policy.maxResponseBytes) {
+                timeout { connectTimeoutMillis = policy.requestTimeoutMillis }
+            }
         }
 
     private companion object {
@@ -187,9 +197,11 @@ private suspend fun HttpClient.exchangeOnce(
     auth: JmapAuth?,
     body: String?,
     maxBytes: Long,
+    configure: HttpRequestBuilder.() -> Unit = {},
 ): RawResponse =
     jmapSending {
         prepareRequest {
+            configure()
             this.method = method
             url(target)
             if (auth != null) header(HttpHeaders.Authorization, auth.header())
