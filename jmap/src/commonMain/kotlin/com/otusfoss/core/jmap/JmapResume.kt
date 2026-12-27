@@ -89,6 +89,8 @@ private suspend fun HttpResponse.sendPieces(receive: suspend (ByteArray) -> Unit
         if (read < 0) break
         if (read > 0) receive(buffer.copyOf(read))
     }
+    // Ktor can report a connection that broke as the end of the body, and keeps the reason here.
+    body.closedCause?.let { throw it }
 }
 
 private const val IDENTITY = "identity"
