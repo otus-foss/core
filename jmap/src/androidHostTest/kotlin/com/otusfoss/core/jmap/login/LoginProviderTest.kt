@@ -7,6 +7,7 @@ import android.content.ContextWrapper
 import android.content.pm.PackageInfo
 import android.content.pm.ProviderInfo
 import android.content.pm.Signature
+import android.content.pm.SigningInfo
 import android.os.Bundle
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -62,6 +63,25 @@ class LoginProviderTest {
         assertEquals("secret of a", provider.call("password", "a", null)?.getString("password"))
         assertNull(provider.call("password", "t", null))
         assertNull(provider.call("password", "gone", null))
+    }
+
+    @Test
+    fun tokensSavedBetweenTheCheckAndTheReadAreNotHandedOver() {
+        val signingIn =
+            object : LoginStore by saved {
+                override fun secret(id: String): LoginSecret {
+                    saved.save(login.copy(method = AuthMethod.OAuth), "tokens")
+                    return saved.secret(id)
+                }
+            }
+        assertNull(mail(signingIn).call("password", "a", null))
+    }
+
+    /** As after a key rotation, where the retired key still passes Android's signature comparison. */
+    @Test
+    fun calendarWithoutTheCurrentCertificateIsTurnedAway() {
+        install(CALENDAR, OUR_KEY, current = OTHER_KEY)
+        assertTurnsAway(mail(saved))
     }
 
     @Test
@@ -134,14 +154,18 @@ class LoginProviderTest {
         ShadowContentResolver.registerProviderInternal("$MAIL.logins", provider)
     }
 
+    /** Installs [name], which [key] passes for and [current] actually signs. */
     private fun install(
         name: String,
         key: String = OUR_KEY,
+        current: String = key,
     ) = shadowOf(application.packageManager).installPackage(
         PackageInfo().apply {
             packageName = name
             // Robolectric compares this deprecated field, which Kotlin refuses to name.
             PackageInfo::class.java.getField("signatures").set(this, arrayOf(Signature(key)))
+            signingInfo = SigningInfo()
+            shadowOf(signingInfo).setSignatures(arrayOf(Signature(current)))
         },
     )
 
