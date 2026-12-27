@@ -1,0 +1,8 @@
+- Mail: a sent message carries the Reply-To of the identity it is sent as.
+- Mail: a draft that another app split around a file keeps all its text, and two attached files
+  with the same content stay two files.
+- Mail: typing in an old draft no longer deletes the mail another client has sent from it.
+- Mail: a scheduled mail canceled on another device stays canceled.
+- Mail: editing a scheduled mail offline no longer closes the app, and Undo no longer waits for the
+  old draft to be cleaned up.
+- Mail: a copy another client scheduled but still marks as a draft stays in Drafts.
