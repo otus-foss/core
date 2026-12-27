@@ -2,6 +2,9 @@ package com.otusfoss.core.settings.presentation.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_palette
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
@@ -11,6 +14,7 @@ import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import com.otusfoss.core.designsystem.theme.colors.ThemeColor
 import com.otusfoss.core.designsystem.theme.colors.get
 import com.otusfoss.core.settings.presentation.description
+import com.otusfoss.core.settings.presentation.example
 import com.otusfoss.core.settings.presentation.title
 
 /**
@@ -40,8 +44,17 @@ internal fun ThemeColorRows(
     Collapsible(expanded) {
         Column {
             ThemeColor.entries.forEach { color ->
-                SettingPageRow(color.title, { onEdit(color) }, description = color.description, dot = palette[color])
+                SettingPageRow(
+                    color.title,
+                    { onEdit(color) },
+                    Modifier.spoken(color.example),
+                    description = color.description,
+                    dot = palette[color],
+                )
             }
         }
     }
 }
+
+private fun Modifier.spoken(example: String?): Modifier =
+    if (example == null) this else semantics { stateDescription = example }

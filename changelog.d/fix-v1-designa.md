@@ -23,3 +23,6 @@
 - Design system: `ToastMessage(fixedDuration = true)` ends a toast on time, for an action that only works that long.
 - Design system: `Toast`, `Banner`, `NoticeCard`, and `InfoStrip` honor `UiAction.enabled`.
 - Design system: `NoticeCard` and `readableAccent` stay readable in a custom theme with dim text colors.
+- Settings: an imported theme this version cannot read keeps the current one and its custom themes.
+- Settings: theme copies and new custom themes get names that fit and are not taken.
+- Settings: screen readers hear where the colors without a description show.

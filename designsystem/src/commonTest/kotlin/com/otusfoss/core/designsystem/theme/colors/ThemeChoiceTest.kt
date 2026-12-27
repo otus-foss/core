@@ -187,4 +187,16 @@ class ThemeChoiceTest {
                 .palette
         assertTrue(contrast(palette.readableAccent, palette.bgDark) >= 4.5f)
     }
+
+    @Test
+    fun aNewThemeSkipsANumberSomeThemeIsNamedAfter() {
+        val page = Color(0xFF101828)
+        val choice =
+            ThemeChoice()
+                .withColor(ThemeColor.Page, page)
+                .withName(1, "Custom 2")
+                .withBase(ThemeBase.Light)
+                .withColor(ThemeColor.Page, page)
+        assertEquals(3, choice.customId)
+    }
 }

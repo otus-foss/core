@@ -25,11 +25,18 @@ public class ThemeSettingsState(
     public val choice: ThemeChoice get() = value
 
     /** Stored text of an unknown theme still opens with its custom themes; from elsewhere it is refused. */
-    override fun parse(text: String): ThemeChoice? = if (namesTheme(text)) super.parse(text) else null
+    override fun parse(text: String): ThemeChoice? = if (namesKnownThemes(text)) super.parse(text) else null
 
     /** Every color of [choice], worked out again only when it changes. */
     public val palette: OtusPalette by derivedStateOf { value.palette }
 }
 
-/** Whether [value] starts with a theme this version knows, so [decodeThemeChoice] does not fall back for it. */
-private fun namesTheme(value: String): Boolean = entryNamed<ThemeBase>(value.trim().substringBefore(' ')) != null
+/**
+ * Whether this version knows both the built-in theme [value] starts with and the custom theme it selects,
+ * so [decodeThemeChoice] falls back for neither.
+ */
+private fun namesKnownThemes(value: String): Boolean {
+    val parts = value.trim().split(' ')
+    if (entryNamed<ThemeBase>(parts.first()) == null) return false
+    return parts.none { it.startsWith(SELECTED) } || decodeThemeChoice(value).customId != null
+}

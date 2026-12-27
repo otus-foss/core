@@ -121,4 +121,18 @@ class ThemeSettingsStateTest {
             mutedText = Color(0xFF908F9A),
             accent = Color(0xFF6750A4),
         )
+
+    @Test
+    fun importedTextThatSelectsAThemeOfAnUnknownBaseIsRefused() {
+        val state = ThemeSettingsState(inMemoryChoice())
+        assertNull(state.parse("black #5B8CFF custom=1 1:sepia"))
+        assertEquals(1, state.parse("black #5B8CFF custom=1 1:ink")?.customId)
+    }
+
+    @Test
+    fun aCopyOfALongNameIsStillAName() {
+        val choice = ThemeChoice().withCopy("Evening light in late August!!")
+        val copy = choice.copyName(choice.options.single { it.selected })
+        assertNull(choice.nameProblem(copy, renaming = null))
+    }
 }
