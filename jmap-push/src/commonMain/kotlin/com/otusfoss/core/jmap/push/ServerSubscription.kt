@@ -22,6 +22,7 @@ internal class ServerSubscription(
     private val deviceClientId: String,
     private val types: List<String>,
     private val clock: Clock,
+    private val formerDeviceClientId: String? = null,
     private val beforeCreate: suspend () -> Unit = {},
 ) {
     /** The record after syncing, or null once the subscription is gone and nothing is wanted. */
@@ -35,8 +36,9 @@ internal class ServerSubscription(
         // A server keeps a subscription's types, so other types need a new subscription. Only a
         // verified one is renewed: renewing restarts `since`, so with a lifetime under twice the
         // verification window an unverified one would be renewed forever instead of created again.
+        val outdated = record.subscribed != endpoint || record.types != types || record.clientId != deviceClientId
         return when {
-            id == null || record.subscribed != endpoint || record.types != types -> create(endpoint, replacing = id)
+            id == null || outdated -> create(endpoint, replacing = id)
             record.verificationCode != null -> upkeep(record, id, endpoint)
             verificationLapsed(record) -> create(endpoint, replacing = id)
             record.verified && expiresSoon(record) -> upkeep(record, id, endpoint)
@@ -92,6 +94,7 @@ internal class ServerSubscription(
                 subscriptionId = id,
                 subscribed = endpoint,
                 types = types,
+                clientId = deviceClientId,
                 expires = result.created[CREATION]?.stringOf("expires") ?: subscription.expires,
                 since = now(),
             )
@@ -111,7 +114,7 @@ internal class ServerSubscription(
                 connection
                     .call(PushSubscriptionGetMethod())
                     .list
-                    .filter { it.deviceClientId == deviceClientId }
+                    .filter { it.deviceClientId == deviceClientId || it.deviceClientId == formerDeviceClientId }
                     .map { it.id } + listOfNotNull(replacing)
             beforeCreate()
             connection.call(

@@ -64,6 +64,30 @@ class PushSubscriptionsTest {
         }
 
     @Test
+    fun subscriptionsUnderTheSharedIdAreReplacedUnderTheLoginsOwn() =
+        runTest {
+            val store = InMemoryStringMapStore()
+            store.write(mapOf("ada" to SHARED_ID_RECORD))
+            val server =
+                Server {
+                    if ("PushSubscription/get" in it) {
+                        """{"methodResponses": [["PushSubscription/get", {"list": [
+                           {"id": "lost", "deviceClientId": "otus-mail-shared"}], "notFound": []}, "c0"]]}"""
+                    } else {
+                        """{"methodResponses": [["PushSubscription/set",
+                           {"created": {"push": {"id": "ps2"}}, "destroyed": ["lost", "ps1"]}, "c0"]]}"""
+                    }
+                }
+            val own = { login: String -> "otus-mail-$login" }
+            subscriptions(server, store, deviceClientId = own, formerDeviceClientId = "otus-mail-shared").sync()
+            val replace = server.sent.last()
+            assertTrue("\"destroy\":[\"lost\",\"ps1\"]" in replace, replace)
+            assertTrue("\"deviceClientId\":\"otus-mail-ada\"" in replace, replace)
+            val quiet = Server { error("unexpected call: $it") }
+            subscriptions(quiet, store, deviceClientId = own, formerDeviceClientId = "otus-mail-shared").sync()
+        }
+
+    @Test
     fun pushingMoreTypesReplacesTheSubscription() =
         runTest {
             val store = InMemoryStringMapStore()
@@ -113,3 +137,10 @@ class PushSubscriptionsTest {
             }
         }
 }
+
+/** A verified record as saved while every login's subscription had the same device client id. */
+private const val SHARED_ID_RECORD = """{"endpoint": {"url": "https://ntfy.example.net/upA",
+    "keys": {"p256dh": "BKey", "auth": "c2Vj"}}, "subscriptionId": "ps1",
+    "subscribed": {"url": "https://ntfy.example.net/upA", "keys": {"p256dh": "BKey", "auth": "c2Vj"}},
+    "types": ["EmailDelivery"], "expires": "2026-10-21T08:00:00Z", "since": "2026-10-14T08:00:00Z",
+    "verified": true}"""

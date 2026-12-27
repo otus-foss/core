@@ -29,7 +29,7 @@ class PushVerificationDeliveryTest {
                 PushSubscriptions(
                     JmapConnections(JmapClient(server.engine), logins),
                     InMemoryStringMapStore(),
-                    "device",
+                    { "device" },
                     listOf("EmailDelivery"),
                     beforeCreate = { events += "pause:$it" },
                 )
