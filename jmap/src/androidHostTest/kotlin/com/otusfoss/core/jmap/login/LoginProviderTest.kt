@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.content.pm.ProviderInfo
 import android.content.pm.Signature
 import android.content.pm.SigningInfo
@@ -17,6 +18,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowApplicationPackageManager
 import org.robolectric.shadows.ShadowContentResolver
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -77,10 +81,10 @@ class LoginProviderTest {
         assertNull(mail(signingIn).call("password", "a", null))
     }
 
-    /** As after a key rotation, where the retired key still passes Android's signature comparison. */
     @Test
+    @Config(shadows = [RotatedKeyPackageManager::class])
     fun calendarWithoutTheCurrentCertificateIsTurnedAway() {
-        install(CALENDAR, OUR_KEY, current = OTHER_KEY)
+        install(CALENDAR, OTHER_KEY)
         assertTurnsAway(mail(saved))
     }
 
@@ -154,18 +158,14 @@ class LoginProviderTest {
         ShadowContentResolver.registerProviderInternal("$MAIL.logins", provider)
     }
 
-    /** Installs [name], which [key] passes for and [current] actually signs. */
     private fun install(
         name: String,
         key: String = OUR_KEY,
-        current: String = key,
     ) = shadowOf(application.packageManager).installPackage(
         PackageInfo().apply {
             packageName = name
-            // Robolectric compares this deprecated field, which Kotlin refuses to name.
-            PackageInfo::class.java.getField("signatures").set(this, arrayOf(Signature(key)))
             signingInfo = SigningInfo()
-            shadowOf(signingInfo).setSignatures(arrayOf(Signature(current)))
+            shadowOf(signingInfo).setSignatures(arrayOf(Signature(key)))
         },
     )
 
@@ -195,4 +195,17 @@ class LoginProviderTest {
     private object LockedLogins : LoginStore by InMemoryLoginStore() {
         override fun logins(): List<JmapLogin> = throw LoginStoreException("locked")
     }
+}
+
+/**
+ * As Android 9 and later answer after a key rotation, where an app signed with the retired key still
+ * matches. Robolectric compares the current certificates only.
+ */
+@Implements(className = "android.app.ApplicationPackageManager", isInAndroidSdk = false)
+class RotatedKeyPackageManager : ShadowApplicationPackageManager() {
+    @Implementation
+    override fun checkSignatures(
+        packageName1: String,
+        packageName2: String,
+    ) = PackageManager.SIGNATURE_MATCH
 }
