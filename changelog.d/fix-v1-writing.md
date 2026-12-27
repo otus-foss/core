@@ -6,3 +6,4 @@
 - Mail: editing a scheduled mail offline no longer closes the app, and Undo no longer waits for the
   old draft to be cleaned up.
 - Mail: a copy another client scheduled but still marks as a draft stays in Drafts.
+- Mail: a toast says when the server refused a draft after Write closed, and opens it again.
