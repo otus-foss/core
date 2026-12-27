@@ -135,4 +135,28 @@ class SaveOnDoneChoiceSheetScreenshotTest {
         compose.waitForIdle()
         assertEquals(listOf(Theme("Slate")), saved)
     }
+
+    @Test
+    fun aRestoredPickStaysOnItsOptionWhenTheOptionsMoved() {
+        val saved = mutableListOf<String>()
+        // Not a state: the list changes only for the sheet that is restored.
+        var themes = listOf("Ink", "Slate")
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            ChoiceSheet(
+                "Theme",
+                ChoiceOptions(themes, "Ink"),
+                { ChoiceRow(it) },
+                { saved += it },
+                {},
+                saveOnDone = SaveOnDone(),
+            )
+        }
+        compose.onNodeWithText("Slate").performClick()
+        themes = listOf("Ink", "Dune", "Slate")
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("Done").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("Slate"), saved)
+    }
 }
