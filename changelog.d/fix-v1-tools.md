@@ -1,1 +1,2 @@
 - Design system: Mail's Accent app icon and its preview use the Otus Blue of the accent preset.
+- JMAP push: `PushSubscriptions.receive` returns false for a verification of no current subscription.

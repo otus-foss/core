@@ -64,17 +64,21 @@ public class PushSubscriptions(
     /** Stops pushes for [loginId]. Call [sync] to delete the server's subscription. */
     public suspend fun clearEndpoint(loginId: String): Unit = change(loginId) { it.copy(endpoint = null) }
 
-    /** Keeps the code of a verification push for [loginId], if it is for the current subscription. */
+    /**
+     * Keeps the code of a verification push for [loginId], if it is for the current subscription.
+     * False when it is for none, which leaves a [sync] nothing to do.
+     */
     public suspend fun receive(
         loginId: String,
         verification: PushMessage.Verification,
-    ): Unit =
+    ): Boolean {
+        var current = false
         change(loginId) { record ->
-            record
-                .takeIf { it.subscriptionId == verification.pushSubscriptionId }
-                ?.copy(verificationCode = verification.verificationCode)
-                ?: record
+            current = record.subscriptionId == verification.pushSubscriptionId
+            if (current) record.copy(verificationCode = verification.verificationCode) else record
         }
+        return current
+    }
 
     /**
      * Creates, replaces, verifies, renews, or deletes each login's subscription so the server

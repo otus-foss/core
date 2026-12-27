@@ -5,6 +5,7 @@ import com.otusfoss.core.storage.InMemoryStringMapStore
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PushSubscriptionsTest {
@@ -26,8 +27,8 @@ class PushSubscriptionsTest {
                 "\"expires\":\"2026-10-21T08:00:00Z\"",
             ).forEach { assertTrue(it in create, create) }
 
-            push.receive("ada", PushMessage.Verification("other", "x"))
-            push.receive("ada", PushMessage.Verification("ps1", "v1"))
+            assertFalse(push.receive("ada", PushMessage.Verification("other", "x")))
+            assertTrue(push.receive("ada", PushMessage.Verification("ps1", "v1")))
             val verify = Server { UPDATED }
             subscriptions(verify, store).run {
                 sync()
