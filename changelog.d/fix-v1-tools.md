@@ -1,0 +1,1 @@
+- Design system: Mail's Accent app icon and its preview use the Otus Blue of the accent preset.

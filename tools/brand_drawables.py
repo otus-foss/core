@@ -18,7 +18,7 @@ ANDROID = ROOT / "src/androidMain/res"
 # Must match AccentPreset in theme/colors/AccentPreset.kt.
 # A host test checks every preset has an icon.
 ACCENTS = {
-    "otus_blue": "#4D6F92",
+    "otus_blue": "#5A7EA4",
     "sky": "#1D9BF0",
     "blue": "#2383E2",
     "violet": "#7C5CC4",
