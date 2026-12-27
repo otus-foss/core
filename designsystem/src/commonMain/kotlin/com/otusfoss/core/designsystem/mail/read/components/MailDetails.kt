@@ -116,23 +116,26 @@ public fun MailMarks(
 }
 
 /**
- * The [folders] a mail is in, by path, side by side while they fit. A tap on them runs [onFolders]. A
- * round add button after the last one runs [onAdd]; it is absent while that is null, as for a server
- * that allows one folder per mail.
+ * The [folders] a mail is in, by path, side by side while they fit. A tap on them runs [onFolders];
+ * they take none while that is null, as for mail that stays where it is. A round add button after
+ * the last one runs [onAdd]; it is absent while that is null, as for a server that allows one folder
+ * per mail.
  */
 @Composable
 public fun MailFolders(
     folders: List<FolderName>,
-    onFolders: () -> Unit,
+    onFolders: (() -> Unit)?,
     onAdd: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val tap =
+        onFolders?.let { Modifier.clickable(onClickLabel = "Change folders", role = Role.Button, onClick = it) }
     FlowRow(
         modifier
             .fillMaxWidth()
             .padding(top = MailDetailsTokens.padding)
             .heightIn(min = MailDetailsTokens.foldersHeight)
-            .clickable(onClickLabel = "Change folders", role = Role.Button, onClick = onFolders),
+            .then(tap ?: Modifier),
         horizontalArrangement = Arrangement.spacedBy(MailDetailsTokens.markGap),
         verticalArrangement = Arrangement.spacedBy(MailDetailsTokens.gap, Alignment.CenterVertically),
         itemVerticalAlignment = Alignment.CenterVertically,

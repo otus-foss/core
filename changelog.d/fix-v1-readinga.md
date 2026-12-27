@@ -1,0 +1,1 @@
+- Design system: `MailFolders` takes a null `onFolders`, which leaves the folders without a tap.
