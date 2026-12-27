@@ -10,3 +10,5 @@
   wildcard's choice where it applies.
 - Mail: an invitation sent by somebody other than its organizer, such as a shared calendar, can be answered
   again, and the opened card says which address gets the answer.
+- Mail: an email that your server says failed its sender check shows initials instead of that sender's photo
+  or icon.
