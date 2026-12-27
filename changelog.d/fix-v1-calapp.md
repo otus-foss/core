@@ -12,3 +12,4 @@
   of something else. A moved delivery, a change to an account and a count of days give no date, a
   priced invoice that arrived leaves the bill due, and a table is read past its eighth row.
 - Calendar: calendars that share a name now show which account they belong to when you pick one.
+- Calendar: the event form now says why Save is off when a deleted series has a repeat that can't be saved again, and offers to change it.
