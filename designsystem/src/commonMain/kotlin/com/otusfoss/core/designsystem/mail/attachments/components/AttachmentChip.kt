@@ -22,8 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_attach_file
@@ -80,8 +82,11 @@ public fun AttachmentChip(
             .clip(shape)
             .controlSurface(shape)
             .then(tap)
-            .semantics(mergeDescendants = true) { contentDescription = "$name, $detail" }
-            .padding(start = ComposeTokens.attachmentInset),
+            .semantics(mergeDescendants = true) {
+                contentDescription = "$name, $detail"
+                // A tap retries, so a screen reader gets the other actions beside it.
+                if (onRetry != null) customActions = actions.map { it.spoken() }
+            }.padding(start = ComposeTokens.attachmentInset),
         horizontalArrangement = Arrangement.spacedBy(ComposeTokens.attachmentGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -95,6 +100,12 @@ public fun AttachmentChip(
         if (open) ContextMenu(actions, Offset(0f, height.toFloat())) { open = false }
     }
 }
+
+private fun UiAction.spoken() =
+    CustomAccessibilityAction(label) {
+        onClick()
+        true
+    }
 
 /** The paper clip, which turns into the red mark of a problem once the upload [failed]. */
 @Composable

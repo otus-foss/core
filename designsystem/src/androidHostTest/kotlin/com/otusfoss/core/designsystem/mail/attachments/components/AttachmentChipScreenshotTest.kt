@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -38,6 +39,7 @@ class AttachmentChipScreenshotTest {
     @Test
     fun aFailedChipRetriesInsteadOfOpeningItsMenu() {
         var retries = 0
+        var shown = 0
         compose.setContent {
             OtusTheme {
                 Box(Modifier.padding(16.dp)) {
@@ -47,12 +49,18 @@ class AttachmentChipScreenshotTest {
                         {},
                         state = UploadState.Failed,
                         onRetry = { retries++ },
-                        actions = listOf(UiAction("Show in message") {}),
+                        actions = listOf(UiAction("Show in message") { shown++ }),
                     )
                 }
             }
         }
-        compose.onNodeWithContentDescription("whiteboard.jpg, Couldn't upload").performClick()
+        val chip = compose.onNodeWithContentDescription("whiteboard.jpg, Couldn't upload")
+        // A screen reader reaches what the menu would hold.
+        val spoken = chip.fetchSemanticsNode().config[SemanticsActions.CustomActions].single()
+        assertEquals("Show in message", spoken.label)
+        compose.runOnIdle { spoken.action() }
+        assertEquals(1, shown)
+        chip.performClick()
         assertEquals(1, retries)
         compose.onNodeWithText("Show in message").assertDoesNotExist()
     }

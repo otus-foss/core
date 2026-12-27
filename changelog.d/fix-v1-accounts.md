@@ -46,3 +46,4 @@
 - Calendar: the date sheet scrolls in a short window and moves a pick that is no longer allowed, a
   cancelled swipe turns nothing, the keyboard opens the month from its name, and screen readers are
   offered only the month turns that exist.
+- Design system: a screen reader reaches the menu actions of an `AttachmentChip` whose tap retries.
