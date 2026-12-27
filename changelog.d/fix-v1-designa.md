@@ -12,3 +12,5 @@
 - Design system: screen readers find a row's swipes beside Select.
 - Design system: a `ChoiceSheet` row that is leaving cannot be picked, and a full `OrderedChoiceSheet`
   offers nothing to add.
+- Design system: letters on a picked avatar color reach a contrast of 4.5 to 1.
+- Design system: an emoji in an avatar badge is no longer cut in half.

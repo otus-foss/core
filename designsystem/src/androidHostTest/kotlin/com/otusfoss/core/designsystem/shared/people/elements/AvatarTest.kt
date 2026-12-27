@@ -14,6 +14,8 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import com.otusfoss.core.designsystem.screenshot.pngBytes
+import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
+import com.otusfoss.core.designsystem.shared.people.components.PersonBadge
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
@@ -33,6 +35,12 @@ import java.nio.ByteOrder
 @Config(qualifiers = ROBOLECTRIC_DEFAULT_DEVICE)
 class AvatarTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun aBadgeShowsTheWholeOfACharacterThatTakesTwoHalves() {
+        compose.setContent { OtusTheme { PersonBadge(ChipAvatar("\uD83C\uDF3B", colorIndex = 0)) } }
+        compose.onNodeWithText("\uD83C\uDF3B", useUnmergedTree = true).assertExists()
+    }
 
     @Test
     fun decodedPhotoReplacesInitialsAndIsDownsampled() {

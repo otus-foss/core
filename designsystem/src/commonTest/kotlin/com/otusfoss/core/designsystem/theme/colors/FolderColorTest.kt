@@ -19,6 +19,19 @@ class FolderColorTest {
     }
 
     @Test
+    fun lettersOnAPickedColorReadAsText() {
+        val before = OtusColors.palette
+        ThemeBase.entries.forEach { base ->
+            OtusColors.palette = ThemeChoice(base).palette
+            FolderColor.entries.mapNotNull { it.tintIn(OtusColors.palette) }.forEach { fill ->
+                val ratio = contrast(readableOn(fill), fill)
+                assertTrue(ratio >= 4.5f, "${base.name} on $fill: $ratio")
+            }
+        }
+        OtusColors.palette = before
+    }
+
+    @Test
     fun defaultKeepsTheIconColor() {
         ThemeBase.entries.forEach { assertNull(FolderColor.Default.tintIn(ThemeChoice(it).palette)) }
     }
