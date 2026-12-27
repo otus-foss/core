@@ -10,9 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.rows.SwipeTokens
@@ -29,14 +27,14 @@ internal fun SwipeForeground(
     inset: PaddingValues,
     content: @Composable () -> Unit,
 ) {
-    val sign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     val radius = with(LocalDensity.current) { abs(offset).toDp() }.coerceAtMost(SwipeTokens.rowRadius)
     val start = if (offset > 0f) radius else 0.dp
     val end = if (offset < 0f) radius else 0.dp
     Box(
         Modifier
             .fillMaxWidth()
-            .offset { IntOffset((offset * sign).roundToInt(), 0) }
+            // The offset counts toward the end edge, and `offset` mirrors it in right-to-left layouts.
+            .offset { IntOffset(offset.roundToInt(), 0) }
             .background(OtusColors.bgRegular, RoundedCornerShape(start, end, end, start))
             .padding(inset),
     ) { content() }

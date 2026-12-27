@@ -13,13 +13,17 @@ import androidx.compose.runtime.setValue
  * Rows that slide as one, such as the selected rows of a list. The row the user drags leads, and
  * every other row given the same group shows the leader's slide, action, and flash instead of its
  * own. Only the leader runs its action on release, so give each row an action that covers the
- * whole group. [sliding] is true while the leader is away from rest.
+ * whole group. Until that row is back at rest or gone, a release of another row runs nothing.
+ * [sliding] is true while the leader is away from rest.
  */
 @Stable
 public class SwipeGroup {
     internal var lead: SwipeLead? by mutableStateOf(null)
 
     public val sliding: Boolean get() = lead != null
+
+    /** Whether a released row's swipe is still running, which covers the other rows too. */
+    internal var released = false
 }
 
 /** The leading row's [view], which reads its state on each call, so the rows that follow move in the same frame. */
