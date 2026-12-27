@@ -34,7 +34,9 @@ public class JmapConnection internal constructor(
 
     private suspend fun session(auth: JmapAuth): JmapSession =
         cache.get {
-            client.session(sessionUrl, auth, trustedOrigins).also { turns.limitTo(it.maxConcurrentRequests) }
+            val fetched = client.session(sessionUrl, auth, trustedOrigins)
+            turns.limitTo(fetched.maxConcurrentRequests)
+            fetched
         }
 
     /** One request; returns the result of the call [build] returns. */
