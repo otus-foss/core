@@ -27,3 +27,4 @@
   up arrow or Escape close it.
 - Mail: a toast says when the server refused a move that waited, such as one made offline, and an
   Undo of a send that cannot be stored says "Couldn't cancel".
+- Mail: Spam and Trash offer no Empty while Show mail from shows one address.
