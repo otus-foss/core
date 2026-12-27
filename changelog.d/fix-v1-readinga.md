@@ -3,3 +3,8 @@
 - Calendars: `CalendarEvent.isSameOccurrence` matches occurrences named in different time zones.
 - Calendars: `InvitationFile.cancelled` no longer counts a cancellation older than the stored event.
 - Design system: a link that holds neither text nor a picture reaches `HtmlView`'s handlers with a null text.
+- Mail: search matches Turkish İ and ı and a sender in any casing, and the attachments filters keep every
+  row with a paperclip.
+- Mail: a saved view keeps its all folders choice and only the days that both the page and the search keep.
+- Mail: a slow server or a burst of mail no longer stops new mail alerts, and the address settings show a
+  wildcard's choice where it applies.
