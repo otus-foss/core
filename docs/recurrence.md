@@ -32,6 +32,9 @@ none.
   `forward` gives 1 March.
 - An override can change, move, or exclude an occurrence, or add a date the rule does not give. An
   override with a path that does not fit the event is ignored as a whole.
+- A date of a series is looked for up to a year before the days it could show on, so one that lasts
+  longer shows only in its first year. An invitation can give a date any length, and building every
+  date that centuries cover would run the device out of memory.
 
 A rule with `byHour`, `byMinute`, `bySecond`, another calendar system, or anything else the module
 does not know reads as null. Such a series, and one that repeats within a day, shows its first

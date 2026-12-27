@@ -20,6 +20,17 @@ class OccurrenceTimesTest {
         more: String = "",
     ) = event("""{"start": "$start", "duration": "$duration"$more}""")
 
+    // Searching back as far as such a date lasts would build every date the series ever had.
+    @Test
+    fun aDateThatLastsForCenturiesIsSearchedForAYearBack() {
+        val series = series("0001-01-01T10:00:00", daily, """{"duration": "P800000D"}""")
+
+        val found = series.found("2026-03-01", "2026-03-31")
+
+        assertEquals("2026-03-31T10:00", found.last().start.toString())
+        assertTrue(found.size < 400, "${found.size}")
+    }
+
     @Test
     fun aSeriesKeepsItsTimeOfDayOverBothTimeChanges() {
         val series = series("2026-03-22T09:00:00", weekly, """{"timeZone": "Europe/Zurich"}""")

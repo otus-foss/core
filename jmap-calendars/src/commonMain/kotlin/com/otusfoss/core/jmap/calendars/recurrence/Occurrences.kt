@@ -61,7 +61,8 @@ private class Days(
     /** The dates a series' own days can have for an occurrence this long to touch these days. */
     fun candidates(duration: EventDuration?): ClosedRange<LocalDate> {
         val lasts = duration?.let { it.days + it.time.inWholeDays.toInt() } ?: 0
-        return from.plusDays(-lasts - ZONE_MARGIN)..to.plusDays(ZONE_MARGIN)
+        // An invitation can say that one date lasts for centuries, and a search that far back runs out of memory.
+        return from.plusDays(-lasts.coerceIn(0, LONGEST_LOOKBACK) - ZONE_MARGIN)..to.plusDays(ZONE_MARGIN)
     }
 }
 
@@ -120,3 +121,4 @@ private fun occurrenceOf(
 
 // Two zones are at most 26 hours apart, so a day moves by two dates at most.
 private const val ZONE_MARGIN = 2
+private const val LONGEST_LOOKBACK = 366
