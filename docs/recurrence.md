@@ -113,10 +113,13 @@ changes set `recurrenceRule` as a whole, not a path into it.
   - A series without people gains only those who were added, and the organizer.
 - Overrides move with the series. In a monthly or yearly series each goes to the new rule's date in
   its own period, and one whose period has none is dropped. An added date at another time of day stays
-  where it is, unless it is the edited one.
+  where it is, unless it is the edited one. A start that the rule does not give, as another app can
+  write it, moves by as many days as the edited date.
 - Weekly and daily weekdays turn with the start. A monthly or yearly rule takes the new day of the
   month, month, or numbered weekday, and a fifth weekday becomes the last. Where `skip` had moved
   the edited date, the start's day says what the rule's day is.
+- A rule that counts from the end counts from the start once a date moves into the first week of
+  another month, so the last Monday of November moved to 1 December gives every first Tuesday.
 - A rule whose days cannot move, such as the last weekday of a month, keeps its dates and takes
   only the new time.
 - `count` does not change, and `until` moves with the last occurrence, so the series keeps its
@@ -173,4 +176,5 @@ other in `relatedTo`, with `next` on the old one and `first` on the new one.
   on their day at the new time while the rule gives that day, and added dates stay where they are.
 - `{"recurrenceRule": null}` makes the new event the one occurrence.
 - At the first occurrence there is nothing to end, so `following` is null and `patch` changes all
-  events. A new rule starts where that occurrence is seen, as above.
+  events. A new rule starts where that occurrence is seen, as above. Without a rule the stored event
+  becomes that occurrence, as it looks now.

@@ -42,7 +42,7 @@ private fun RecurrenceRule.redatedBy(
     val completed = completedFrom(start)
     return sequenceOf(day, start).firstNotNullOfOrNull { from ->
         val to = from.plusDays(days)
-        completed.movedTo(from, to)?.let { completed.periodShift(it, from, to) }
+        completed.movedTo(from, to)?.let { completed.periodShift(it, from, to, start) }
     }
 }
 
@@ -51,15 +51,20 @@ private fun RecurrenceRule.periodShift(
     moved: RecurrenceRule,
     from: LocalDate,
     to: LocalDate,
+    start: LocalDate,
 ): ShiftedRule {
     val before = RuleDates(this, from)
     val after = RuleDates(moved, to)
     val dateOf = { date: LocalDate ->
         // A date that skip moved belongs to the period beside the one it falls into.
         val near = before.periodOf(date)
-        sequenceOf(near, near - 1, near + 1).firstOrNull { date in before.datesIn(it) }?.let { period ->
+        val shifted = date.plusDays(from.daysUntil(to))
+        val period = sequenceOf(near, near - 1, near + 1).firstOrNull { date in before.datesIn(it) }
+        if (period == null) {
+            // The start of a series is one of its dates also where the rule does not give it.
+            shifted.takeIf { date == start }
+        } else {
             val dates = after.datesIn(period)
-            val shifted = date.plusDays(from.daysUntil(to))
             shifted.takeIf { it in dates } ?: dates.getOrNull(before.datesIn(period).indexOf(date))
         }
     }

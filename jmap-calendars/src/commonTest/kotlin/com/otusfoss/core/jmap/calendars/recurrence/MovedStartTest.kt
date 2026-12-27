@@ -155,4 +155,17 @@ class MovedStartTest {
 
         assertFailsWith<IllegalArgumentException> { event.patchedSeries(at("2026-10-14T09:00:00"), changes) }
     }
+
+    // Only other apps write a series whose start its rule does not give.
+    @Test
+    fun aStartBesideTheRuleMovesWithTheRest() {
+        val rule = RecurrenceRule(Frequency.Monthly, byMonthDay = listOf(15), count = 3)
+        val kickoff = """{"recurrenceOverrides": {"2026-10-10T09:00:00": {"title": "Kickoff"}}}"""
+        val event = series("2026-10-10T09:00:00", rule, kickoff)
+        val moved = event.allOccurrences("2026-10-15T09:00:00", """{"start": "2026-10-16T09:00:00"}""")
+        assertEquals(
+            listOf("2026-10-11T09:00 Kickoff", "2026-10-16T09:00 Standup", "2026-11-16T09:00 Standup"),
+            moved.titled("2026-10-01", "2026-12-31"),
+        )
+    }
 }

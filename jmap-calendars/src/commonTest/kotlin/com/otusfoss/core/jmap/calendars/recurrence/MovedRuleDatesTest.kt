@@ -150,4 +150,23 @@ class MovedRuleDatesTest {
             assertEquals(moved, later.dates("2026-01-01", "2027-12-31"))
         }
     }
+
+    // -5 is in few months, and the meeting of a month without it would be lost.
+    @Test
+    fun theLastMondayMovedIntoTheNextMonthBecomesTheFirstOne() {
+        val review = """{"recurrenceOverrides": {"2026-12-28T09:00:00": {"title": "Year review"}}}"""
+        val rule = RecurrenceRule(Frequency.Monthly, byDay = listOf(NDay(MONDAY, -1)))
+        val event = series("2026-11-30T09:00:00", rule, review)
+        val moved = event.allOccurrences("2026-11-30T09:00:00", """{"start": "2026-12-01T09:00:00"}""")
+        assertEquals(listOf(NDay(TUESDAY, 1)), moved.recurrence?.byDay)
+        assertEquals(listOf("2027-01-05T09:00 Year review"), moved.titled("2027-01-01", "2027-01-31"))
+    }
+
+    @Test
+    fun theLastDayMovedIntoTheNextMonthBecomesTheFirstOne() {
+        val event = series("2026-01-31T09:00:00", RecurrenceRule(Frequency.Monthly, byMonthDay = listOf(-1)))
+        val moved = event.allOccurrences("2026-02-28T09:00:00", """{"start": "2026-03-01T09:00:00"}""")
+        assertEquals(listOf(1), moved.recurrence?.byMonthDay)
+        assertEquals(listOf("2026-02-01", "2026-03-01", "2026-04-01"), moved.dates("2026-01-01", "2026-04-30"))
+    }
 }

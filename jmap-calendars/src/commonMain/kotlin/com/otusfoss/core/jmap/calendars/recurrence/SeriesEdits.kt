@@ -1,6 +1,8 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
+import com.otusfoss.core.jmap.calendars.PARTICIPANT_DEPTH
+import com.otusfoss.core.jmap.calendars.patchEntries
 import com.otusfoss.core.json.types.patchPath
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonElement
@@ -78,9 +80,23 @@ private fun Series.fromFirst(
     recurrenceId: LocalDateTime,
     changes: JsonObject,
 ): JsonObject {
+    if (changes[RULE] is JsonNull) return reducedTo(recurrenceId, changes)
     val shown = startOf(recurrenceId)
     val wholeSeries = changes[RULE] !is JsonObject
     return rewritten(recurrenceId, changes, shown, movedFrom = shown, wholeSeries)
+}
+
+private fun Series.reducedTo(
+    recurrenceId: LocalDateTime,
+    changes: JsonObject,
+): JsonObject {
+    val only = alone(recurrenceId, changes) - RECURRENCE_ID
+    val differing =
+        (event.json.keys + only.keys - PARTICIPANTS - OVERRIDES)
+            .filter { event.json[it] != only[it] }
+            .associateWith { only[it] ?: JsonNull }
+    val people = patchEntries(PARTICIPANTS, event.json[PARTICIPANTS], only[PARTICIPANTS], PARTICIPANT_DEPTH)
+    return JsonObject(differing + people + overrideEntries(event.json[OVERRIDES], null))
 }
 
 // Without a rule, only the occurrence itself goes on, as it looks now.

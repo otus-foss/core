@@ -1,1 +1,8 @@
 - JMAP calendars: `Calendar.includeInAvailability` says which of a calendar's events count as busy time.
+- JMAP calendars: `splitAt` without a rule at the first occurrence left turns the stored event into that
+  occurrence. It used to keep the start and title of the series.
+- JMAP calendars: moving a series whose rule counts from the end into the next month counts from the start, and
+  moving one keeps a start that the rule does not give.
+- JMAP calendars: a rule with an empty list does not read, a yearly rule with week numbers and year days takes
+  the dates that fit both, and a change to a date with an unreadable override path throws
+  `IllegalArgumentException`.
