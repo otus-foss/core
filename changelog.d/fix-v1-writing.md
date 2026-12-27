@@ -7,3 +7,4 @@
   old draft to be cleaned up.
 - Mail: a copy another client scheduled but still marks as a draft stays in Drafts.
 - Mail: a toast says when the server refused a draft after Write closed, and opens it again.
+- Mail: Write says when your addresses couldn't load, with Retry.
