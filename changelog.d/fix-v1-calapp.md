@@ -11,3 +11,4 @@
   fee, or charges for missed visits, and when a confirmation thanks for the request or promises news
   of something else. A moved delivery, a change to an account and a count of days give no date, a
   priced invoice that arrived leaves the bill due, and a table is read past its eighth row.
+- Calendar: calendars that share a name now show which account they belong to when you pick one.
