@@ -68,9 +68,9 @@ public class JmapClient(
 
     /**
      * Fetches the session at [url], following redirects such as `/.well-known/jmap` (section 2.2).
-     * Credentials only go to the origin of [url] and to [trustedOrigins]; a redirect elsewhere throws
-     * [JmapException.RedirectedElsewhere] before any credentials are sent there, and so does an
-     * `apiUrl` on another origin.
+     * Requests only go to the origin of [url] and to [trustedOrigins]; a redirect elsewhere throws
+     * [JmapException.RedirectedElsewhere] before anything is sent there, and so does an `apiUrl` on
+     * another origin.
      *
      * RFC 8620 allows `downloadUrl` and `uploadUrl` on yet another origin. Each blob request checks
      * its own URL, so such a session still serves API calls. Pass [requireTrustedBlobOrigins] when
@@ -85,29 +85,37 @@ public class JmapClient(
     ): JmapSession {
         val start = urls.parse(url)
         val trusted = trustedOrigins + start.origin()
-        val (target, response) = getFollowingRedirects(start) { hop -> auth.takeIf { hop.origin() in trusted } }
-        val session = urls.parseSession(target.requireTrusted(trusted), response, trusted)
+        val (target, response) = getFollowingRedirects(start, auth, trusted)
+        val session = urls.parseSession(target, response, trusted)
         if (requireTrustedBlobOrigins) urls.requireTrustedBlobOrigins(session)
         return session
     }
 
     /**
      * Whether [url] answers like a JMAP session resource when asked without credentials, following
-     * redirects such as `/.well-known/jmap`. Throws [JmapException.Unreachable] when nothing answers.
+     * redirects such as `/.well-known/jmap` on the same origin. A redirect to another origin is not
+     * followed and counts as yes, since only a sign-in that trusts it can tell. Throws
+     * [JmapException.Unreachable] when nothing answers.
      */
     public suspend fun isJmapServer(url: String): Boolean =
-        getFollowingRedirects(urls.parse(url)) { null }
-            .second
-            .looksLikeSession()
+        try {
+            getFollowingRedirects(urls.parse(url)).second.looksLikeSession()
+        } catch (expected: JmapException.RedirectedElsewhere) {
+            true
+        }
 
-    /** The URL that finally answered a GET of [start], and its answer; [auth] picks each hop's credentials. */
+    /**
+     * The URL that finally answered a GET of [start], and its answer. Every request goes to an origin in
+     * [trusted] and carries [auth]; a redirect elsewhere throws [JmapException.RedirectedElsewhere].
+     */
     internal suspend fun getFollowingRedirects(
         start: Url,
-        auth: (Url) -> JmapAuth?,
+        auth: JmapAuth? = null,
+        trusted: Set<String> = setOf(start.origin()),
     ): Pair<Url, RawResponse> {
         var target = start
         repeat(policy.maxRedirects + 1) {
-            val response = exchange(HttpMethod.Get, target, auth(target), body = null, readOnly = true)
+            val response = exchange(HttpMethod.Get, target.requireTrusted(trusted), auth, body = null, readOnly = true)
             val location = response.location
             if (response.status !in REDIRECT_STATUSES || location == null) return target to response
             target = urls.resolve(target, location)

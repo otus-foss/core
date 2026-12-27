@@ -81,9 +81,10 @@ class JmapUrlResolutionTest {
                         }
                     },
                 )
-            assertFailsWith<JmapException.RedirectedElsewhere> {
-                client.session("https://example.org/session?ticket=private", ADA)
-            }
+            val start = "https://example.org/session?ticket=private"
+            val error = assertFailsWith<JmapException.RedirectedElsewhere> { client.session(start, ADA) }
+            assertEquals("", redirectedUrl)
+            client.session(start, ADA, setOf(error.origin))
             assertEquals("https://other.example/session", redirectedUrl)
         }
 
