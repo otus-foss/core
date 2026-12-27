@@ -56,6 +56,14 @@ public sealed class LoginSecret {
     ) : LoginSecret()
 }
 
+/** Whether this secret is [expected]. One that cannot be read says nothing about that, so it throws. */
+internal fun LoginSecret.isStill(expected: String): Boolean =
+    when (this) {
+        is LoginSecret.Found -> value == expected
+        LoginSecret.Missing -> false
+        is LoginSecret.Unreadable -> throw LoginStoreException("The saved secret could not be read.", cause)
+    }
+
 /** Storage could not complete an operation. Callers should report the failure and allow retry. */
 public class LoginStoreException(
     message: String,
@@ -79,7 +87,8 @@ public interface LoginStore {
 
     /**
      * Replaces the secret of the login [id] in one step, but only while it is still [expected]. False
-     * when the login was removed or its secret changed meanwhile. Throws [LoginStoreException].
+     * when the login was removed or its secret changed meanwhile. Throws [LoginStoreException], also
+     * when the saved secret cannot be read to compare it.
      */
     public fun replaceSecret(
         id: String,

@@ -83,7 +83,7 @@ public class IosLoginStore internal constructor(
         secret: String,
     ): Boolean =
         locked {
-            val isExpected = (secret(id) as? LoginSecret.Found)?.value == expected
+            val isExpected = secret(id).isStill(expected)
             if (isExpected) secret.asKeychainData { writeSecret(id, it) }
             isExpected
         }
