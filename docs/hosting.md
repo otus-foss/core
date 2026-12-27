@@ -99,7 +99,8 @@ An app's build jobs check the app out to `otus-<app>` and Core to `core`, side b
 a development machine, so Gradle finds Core at `../core` and Spotless never sees Core's
 files. The repositories are public, so the checkouts need no key, and Dependabot's pull requests
 run the same checks. Core's architecture check fails a workflow that gives a repository
-secret to a Gradle step or shares one through a workflow or job `env`.
+secret to a Gradle step or shares one through a workflow or job `env`, and one that runs Gradle
+and shares the job's token that way.
 
 ## Packages
 

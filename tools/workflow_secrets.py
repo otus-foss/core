@@ -52,17 +52,20 @@ def step_name(step: str) -> str:
 
 
 def workflow_secret_violations(text: str) -> list[str]:
+    gradle = [step for step in steps(text) if "gradlew" in step]
     errors = [
         f"step '{step_name(step) or step.splitlines()[0].strip()}' runs Gradle with a secret"
-        for step in steps(text)
-        if "gradlew" in step and GRADLE_SECRET.search(step)
+        for step in gradle
+        if GRADLE_SECRET.search(step)
     ]
     errors += [
         f"step '{step_name(step)}' gets the nightly key; only '{SIGNING_STEP}' may"
         for step in steps(text)
         if NIGHTLY_KEY in step and step_name(step) != SIGNING_STEP
     ]
-    if any(REPOSITORY_SECRET.search(block) for block in shared_env(text)):
+    # A shared env reaches the Gradle steps too, where the job's token is as unwelcome as a secret.
+    shared = GRADLE_SECRET if gradle else REPOSITORY_SECRET
+    if any(shared.search(block) for block in shared_env(text)):
         errors.append("a workflow or job env shares a secret with every step; give it to one step")
     return errors
 

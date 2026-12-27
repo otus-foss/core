@@ -76,6 +76,13 @@ class WorkflowSecretTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertTrue(workflow_secret_violations(text))
 
+    def test_a_shared_env_gives_the_job_token_only_to_workflows_without_gradle(self):
+        shared = WORKFLOW.replace(
+            "    steps:", "    env:\n      GH_TOKEN: ${{ github.token }}\n    steps:"
+        )
+        self.assertEqual([], workflow_secret_violations(shared.replace("./gradlew", "make")))
+        self.assertEqual(1, len(workflow_secret_violations(shared)))
+
     def test_metas_own_workflows_pass(self):
         for path in sorted((META / ".github/workflows").glob("*.yml")):
             with self.subTest(workflow=path.name):

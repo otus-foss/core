@@ -136,7 +136,8 @@ visual element, component, token, and drawable comes from Core. Both kinds share
   such as `animateFloatAsState` or a one-argument `tween`, left on its default spring. Core's components may build a `tween` with a named easing and a duration
   from `Motion`; apps use `motionTween` or `Motion.tween` only;
 - the file-length limits below;
-- no repository secret reaches a Gradle step or a shared workflow `env`.
+- no repository secret reaches a Gradle step or a shared workflow `env`, and in a workflow that runs
+  Gradle, a shared `env` does not hold the job's token either.
 
 An app also fails when `androidApp/src/main/res/values/colors.xml` differs from what
 `launch_colors.py` writes from the Otus theme, so the launch window always matches the first
