@@ -169,8 +169,7 @@ public class PanelExpansion internal constructor(
     /**
      * Takes the panel to [held], the height its stop has now. A moving panel already heads there. A
      * resting one moves on the motion curve for new content, and else follows at once, as with the
-     * keyboard, rather than stand off its stop and read as dragged. New content during such a move
-     * starts it again from here.
+     * keyboard, rather than stand off its stop and read as dragged. Newer content restarts the move.
      */
     private fun follow(
         held: Float,
