@@ -8,10 +8,11 @@ import kotlinx.datetime.daysUntil
 /**
  * Places [events], given in the order of a day, under the seven [days] of a week.
  *
- * Joined events come first, the longest on top, each in one row over all its days. The others take
- * the rows that are free on their day. At rest at most [DateRoomTokens.MAX_LINES] lines stand above
- * each other. A joined event past those has a dot on each of its days instead, and all of them grow
- * into its bar. The open month has room for [rows] bars a day, and leaves out what does not fit.
+ * Joined events come first, the longest on top, each in one row over all its days, or in parts
+ * where the open month has no such row left. The others take the rows that are free on their day.
+ * At rest at most [DateRoomTokens.MAX_LINES] lines stand above each other. A joined event past those
+ * has a dot on each of its days instead, and all of them grow into its bar. The open month has room
+ * for [rows] bars a day, and leaves out what does not fit.
  */
 internal fun weekPlaces(
     days: List<LocalDate>,
@@ -21,14 +22,19 @@ internal fun weekPlaces(
     val here = events.filter { it.days.start <= days.last() && it.days.endInclusive >= days.first() }
     val restRows = FreeRows()
     val barRows = FreeRows()
+    // A month that does not open on its events has no rows to run out of.
+    val open = if (rows > 0) rows else Int.MAX_VALUE
     val joined =
-        here.filter { it.joined }.sortedWith(longestFirst).map { event ->
+        here.filter { it.joined }.sortedWith(longestFirst).flatMap { event ->
             val columns = event.columnsIn(days)
-            val row = barRows.take(columns)
             // A declined event does not show at rest, so it takes no line there. It only comes from one.
             val most = DateRoomTokens.MAX_LINES
-            val line = if (event.declined) minOf(row, most) else restRows.take(columns, most)
-            Bar(event, columns, row, line?.let(RestPlace::Line))
+            val line = if (event.declined) null else restRows.take(columns, most)
+            val parts = barRows.take(columns, open)?.let { listOf(columns to it) } ?: barRows.takeByDay(columns)
+            parts.map { (over, row) ->
+                val rest = if (event.declined) minOf(row, most) else line
+                Bar(event, over, row, rest?.let(RestPlace::Line))
+            }
         }
     val single =
         days.indices.map { column ->
@@ -90,8 +96,8 @@ private class Bar(
                 rest,
                 row,
                 stays = fits && index == 0,
-                startsBefore = event.joined && event.days.start < week.first(),
-                endsAfter = event.joined && event.days.endInclusive > week.last(),
+                startsBefore = event.joined && event.days.start < week[columns.first],
+                endsAfter = event.joined && event.days.endInclusive > week[columns.last],
             )
         }
     }
@@ -129,6 +135,18 @@ private class DayDots(
 private class FreeRows {
     private val taken = mutableListOf<BooleanArray>()
 
+    /** By column, a row above which all are taken, so a day of many events is not searched from the top. */
+    private val searched = IntArray(CalendarTokens.DAYS_PER_WEEK)
+
+    /** Takes each column's own first free row, keeping neighbors that get the same one together. */
+    fun takeByDay(columns: IntRange): List<Pair<IntRange, Int>> =
+        columns.fold(emptyList()) { parts, column ->
+            val row = take(column..column)
+            val last = parts.lastOrNull()
+            if (last?.second != row) return@fold parts + (column..column to row)
+            parts.dropLast(1) + (last.first.first..column to row)
+        }
+
     /** Takes the first row that is free over all of [columns]. */
     fun take(columns: IntRange): Int = checkNotNull(take(columns, Int.MAX_VALUE))
 
@@ -137,10 +155,12 @@ private class FreeRows {
         columns: IntRange,
         most: Int,
     ): Int? {
-        val row = taken.indexOfFirst { row -> columns.none { row[it] } }.takeIf { it >= 0 } ?: taken.size
+        val free = (columns.maxOf { searched[it] }..<taken.size).firstOrNull { row -> columns.none { taken[row][it] } }
+        val row = free ?: taken.size
         if (row >= most) return null
         if (row == taken.size) taken += BooleanArray(CalendarTokens.DAYS_PER_WEEK)
         columns.forEach { taken[row][it] = true }
+        if (columns.first == columns.last) searched[columns.first] = row + 1
         return row
     }
 }

@@ -111,6 +111,22 @@ class WeekLayoutTest {
     }
 
     @Test
+    fun anEventTooDeepOnOneDayStillStandsOnItsOtherDays() {
+        val first = event("First", FolderColor.Red, 18..22, joined = true)
+        val spill = event("Spill", FolderColor.Green, 22..24, joined = true)
+
+        val shapes = places(first, spill, rows = 1).of(spill).sortedBy { it.columns.first }
+
+        // The two free days that follow the full one stay together.
+        assertEquals(listOf(1..1, 2..3), shapes.map { it.columns })
+        assertEquals(listOf(false, true), shapes.map { it.stays })
+        assertEquals(listOf(true, false), shapes.map { it.endsAfter })
+        assertEquals(listOf(false, true), shapes.map { it.startsBefore })
+        // At rest both parts stand in the one line the event had.
+        assertEquals(1, shapes.map { it.rest }.toSet().size)
+    }
+
+    @Test
     fun aDayLeavesOutWhatDoesNotFit() {
         val calls = List(5) { event("Call $it", FolderColor.Blue, 25..25) }
 

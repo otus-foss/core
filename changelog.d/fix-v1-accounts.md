@@ -39,3 +39,5 @@
   about those not looked up yet, and saves only to the addresses it was asked about. A save that fails
   no longer stays on screen, and a lookup started before a save no longer undoes it.
   `OwnAvatarsState.replaced` and `saveAll` are no longer public API.
+- Calendar: an event over several days that one full day of the open month has no room for still shows
+  on its other days.
