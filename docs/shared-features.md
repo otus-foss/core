@@ -223,6 +223,13 @@ and the login is still saved, and `removed` once it is gone. A `removing` that t
 `LoginLifecycleException` stops the removal, and `AccountsState` shows it as a storage failure. Mail registers its cache, waiting changes, attachments, device data and push, and the
 avatar service, so no wrapper repository has to undo a failed removal.
 
+`JmapAccountRepository` notes a removal in its `removals` store before the first step and drops the
+note after the last. An app calls `AccountRepository.finishRemovals` as it starts, on the thread it
+removes from, so that a removal the process did not live to finish, or whose clean-up failed, runs
+again: whole while the login is still saved, and only `removed` once it is gone. Signing in to the
+login again drops the note. Every step must be safe to run twice. The second run cannot revoke the
+tokens of a login that was already deleted.
+
 `AccountSetupScreen` takes the avatars it shows as an `AccountAvatars` and the avatar editor as a
 slot, so `accounts` does not depend on `avatar`. Mail and Calendar fill both from `avatar-ui`. The
 accounts come first, then "Address avatars", a row for each address that opens the editor. With

@@ -85,6 +85,12 @@ public interface AccountRepository {
     public suspend fun checkServer(sessionUrl: String): ConnectFailure?
 
     public suspend fun remove(id: String)
+
+    /**
+     * Finishes the removals an earlier process did not live to finish. The app calls it as it starts,
+     * where it would call [remove].
+     */
+    public suspend fun finishRemovals() {}
 }
 
 /** A local account operation failed; callers may retry without treating it as a server rejection. */

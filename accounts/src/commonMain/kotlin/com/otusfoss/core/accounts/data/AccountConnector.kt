@@ -30,7 +30,7 @@ internal class AccountConnector(
     private val logins: LoginStore,
     private val service: AccountService,
     private val lifecycles: List<LoginLifecycle>,
-    private val revocations: GrantRevocations,
+    private val remover: AccountRemover,
     private val io: CoroutineContext,
 ) {
     /**
@@ -83,19 +83,26 @@ internal class AccountConnector(
         currentCoroutineContext().ensureActive()
         return withContext(NonCancellable) {
             val saved = withContext(io) { login.replacingSaved() }
-            val replaced =
-                connections.withoutRenewal(saved.id) {
-                    withContext(io) {
-                        val replaced = logins.grant(saved.id)
-                        store(saved)
-                        replaced
-                    }
-                }
-            connections.forget(saved.id)
-            replaced?.let(revocations::revoke)
-            lifecycles.forEach { it.connected(saved.id) }
-            ConnectOutcome.Connected(saved.toConnected())
+            remover.savingAnew(saved.id) { replace(saved, store) }
         }
+    }
+
+    private suspend fun replace(
+        saved: JmapLogin,
+        store: (JmapLogin) -> Unit,
+    ): ConnectOutcome {
+        val replaced =
+            connections.withoutRenewal(saved.id) {
+                withContext(io) {
+                    val replaced = logins.grant(saved.id)
+                    store(saved)
+                    replaced
+                }
+            }
+        connections.forget(saved.id)
+        replaced?.let(remover.revocations::revoke)
+        lifecycles.forEach { it.connected(saved.id) }
+        return ConnectOutcome.Connected(saved.toConnected())
     }
 
     /** Signing in again as the same user on the same server replaces that login. */

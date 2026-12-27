@@ -57,3 +57,5 @@
   initials and is asked for no website icon or brand logo.
 - Avatars: `FileAvatarStore` takes a `TextCipher`, seals its records, keys their names, and keeps nothing
   while the device has no lasting key. Removing a login empties the avatar cache, public icons included.
+- Accounts: a removal the app did not live to finish, or whose clean-up failed, runs again at the next start.
+  `AccountRepository.finishRemovals` is new, and `JmapAccountRepository` takes the `removals` store.
