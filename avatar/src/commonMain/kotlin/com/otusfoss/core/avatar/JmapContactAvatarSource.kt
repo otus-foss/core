@@ -38,12 +38,13 @@ public class JmapContactAvatarSource(
             val contacts = connections.account(request.accountKey, JmapCapability.CONTACTS) ?: return@nullOnFailure null
             val connection = contacts.connection
             val account = contacts.id
-            val books = books.of(connection, account)
-            if (books.isEmpty()) return@nullOnFailure null
-            val own = books.filter { it.myRights.mayWrite }.map { it.id }.toSet()
-            findContactAvatar(connection, account, request.email, books.map { it.id }.toSet(), own) { card ->
+            val readable = books.of(connection, account)
+            if (readable.isEmpty()) return@nullOnFailure null
+            val own = readable.filter { it.myRights.mayWrite }.map { it.id }.toSet()
+            findContactAvatar(connection, account, request.email, readable.map { it.id }.toSet(), own) { card ->
                 card.avatarStyle
-                    ?.takeIf { card.isIn(own) || it.mark != AvatarMark.Website }
+                    // The kept books may be a minute old, too old to let a card turn website icons on.
+                    ?.takeIf { it.mark != AvatarMark.Website || card.isIn(books.writableNow(connection, account)) }
                     ?.let(ContactAvatar::Styled)
                     ?: loadCard(connection, account, card, allowExternalImages)
             }
@@ -142,6 +143,12 @@ private class ReadableBooks(
         // Lookups that start together wait for one read; a failed one is not kept.
         return kept.lock.withLock { kept.books ?: read(connection, account).also { kept.books = it } }
     }
+
+    /** The books the user may write as the server says now, past what [of] keeps. */
+    suspend fun writableNow(
+        connection: JmapConnection,
+        account: String,
+    ): Set<String> = read(connection, account).filter { it.myRights.mayWrite }.map { it.id }.toSet()
 
     // Servers such as Stalwart may leave the user's own books unsubscribed (RFC 9610, section 2).
     private suspend fun read(

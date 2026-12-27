@@ -11,3 +11,4 @@
 - JMAP: `upload` sends a media type that does not parse as `application/octet-stream`.
 - JMAP OAuth: a new connection uses the login as it is saved then, and a refused refresh token is not sent again
   after a restart.
+- Avatars: a Website style counts only while the book of its card is writable at the time of the lookup.

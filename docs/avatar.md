@@ -233,7 +233,8 @@ parent on the server (RFC 8620, section 5.3).
   `Website`. `Website` shows the website icon of the address's domain even when
   `AvatarOptions.domainIcons` is off, because the user picked it for their own address;
   `ResolvedAvatar` then has both the icon and the style. Lookups honor `Website` only on cards in
-  books the user may write, so a shared card cannot turn website icons on. A style is stored as the vCard extension
+  books the user may write, so a shared card cannot turn website icons on; before such a style
+  counts, the lookup reads the books again instead of using the minute-old list. A style is stored as the vCard extension
   property `AVATAR_STYLE_PROPERTY` (`x-otus-avatar`) in the card's `vCard.properties` (RFC 9555),
   with a JSON text value such as `{"color": "blue", "icon": "work"}`. Stalwart refuses unknown
   top-level card properties ("Invalid property."), so a JSContact vendor property does not work there.
