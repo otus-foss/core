@@ -126,7 +126,9 @@ def changelog(
         partnered = pull is not None and any(
             abs(merged - pull.merged) < PARTNER_WINDOW for merged in partners.get(pull.branch, ())
         )
-        others_alone = change.number in APP_PULLS[other] or only_in(other, change.title, change.files)
+        others_alone = change.number in APP_PULLS[other] or only_in(
+            other, change.title, change.files
+        )
         return not partnered and not others_alone
 
     changes = [*app_changes, *filter(belongs, core_changes)]
