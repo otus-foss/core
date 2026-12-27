@@ -91,7 +91,7 @@ private fun betweenSteps(
     return (0 until HOURS).map { LocalTime(it, initial.minute) }.filter { it in allowed }
 }
 
-/** The index of the time nearest [time], or the first. */
+/** The time nearest [time], the earlier of two that are as near. */
 private fun List<LocalTime>.closestTo(time: LocalTime): LocalTime =
     minBy { abs(it.toSecondOfDay() - time.toSecondOfDay()) }
 
