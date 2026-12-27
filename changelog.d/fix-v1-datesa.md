@@ -10,3 +10,10 @@
   hides a table booked for that evening. A flight takes its time from the departure column. A trial
   that only may end, an employee's probation, a stay still to be confirmed and a hotel's check-out
   no longer show as dates.
+- Mail dates: a form's deadline stays when "so that" says what it is good for, and paying for an order
+  has a due date. A request after a semicolon no longer makes a date due.
+- Mail dates: a visit stays after "do not come by car" and after a suspended phone service, and a mail
+  that says "you've got a message" books none. A course that started shows its next session, also
+  tonight's. "um 10 Uhr 12 km" is 10:00.
+- Mail dates: a later "verlängert sich nicht mehr" takes back the renewal, and "if you have rebooked"
+  no longer keeps a cancelled departure.
