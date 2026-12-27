@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -29,13 +30,15 @@ internal fun EveryAvatarSheet(
     onDismiss: () -> Unit,
 ) {
     val emails = edit.emails
-    val first = emails.firstOrNull() ?: return
+    if (emails.isEmpty()) return
     var asking by remember { mutableStateOf<EveryAvatarChoice?>(null) }
+    // Read while the user edits, so the question has them when it opens.
+    val sharedCards by produceState<List<Set<String>>?>(null) { value = edit.sharedCards() }
     val choice = asking
     if (choice == null) {
-        AvatarSheet(
+        AvatarEditorSheet(
             "Every address",
-            first.substringAfterLast('@'),
+            emails.map { it.substringAfterLast('@').lowercase() }.distinct().singleOrNull(),
             edit.shown,
             pickPhoto = edit.pickPhoto,
             onSave = { avatar ->
@@ -48,25 +51,29 @@ internal fun EveryAvatarSheet(
             },
             // A save that asks first keeps the editor until the user answers.
             onDismiss = { if (asking == null) onDismiss() },
+            savesShownPhoto = true,
         )
     } else {
-        ReplaceSheet(edit, choice, onDismiss)
+        ReplaceSheet(edit, choice, sharedCards, onDismiss)
     }
 }
 
 /**
  * Lists the addresses the new avatar would replace, each beside the avatar it has now, all ticked.
  * The user unticks the ones that keep theirs; the button saves the avatar to the ticked ones and
- * to every address that had none.
+ * to every address that had none. Addresses on one of the [sharedCards] tick together, since one card
+ * holds one avatar. The button waits until they are known.
  */
 @Composable
 private fun ReplaceSheet(
     edit: EveryAvatarEdit,
     choice: EveryAvatarChoice,
+    sharedCards: List<Set<String>>?,
     onDismiss: () -> Unit,
 ) {
-    var ticked by remember(choice) { mutableStateOf(choice.replaced.toSet()) }
-    val kept = choice.replaced.toSet() - ticked
+    var unticked by remember(choice) { mutableStateOf(emptySet<String>()) }
+    val kept = unticked.withCardsOf(sharedCards.orEmpty())
+    val ticked = choice.replaced.toSet() - kept
     val label =
         when {
             kept.isEmpty() -> "Replace all"
@@ -77,7 +84,7 @@ private fun ReplaceSheet(
         if (choice.replaced.size == 1) "Replace 1 avatar?" else "Replace ${choice.replaced.size} avatars?",
         onDismiss,
         done =
-            UiAction(label, onClick = {
+            UiAction(label, enabled = sharedCards != null, onClick = {
                 edit.saveAll(edit.emails - kept, choice.avatar)
                 onDismiss()
             }),
@@ -90,13 +97,24 @@ private fun ReplaceSheet(
                     email,
                     subtitle = null,
                     PickMark(email in ticked, multiple = true),
-                    { ticked = if (email in ticked) ticked - email else ticked + email },
+                    {
+                        unticked =
+                            if (email in ticked) {
+                                unticked + email
+                            } else {
+                                unticked - setOf(email).withCardsOf(sharedCards.orEmpty())
+                            }
+                    },
                     leading = { PersonAvatar(avatar, AvatarTokens.size) },
                 )
             }
         }
     }
 }
+
+/** These addresses and every other on one of [cards] with one of them. */
+private fun Set<String>.withCardsOf(cards: List<Set<String>>): Set<String> =
+    this + cards.filter { card -> card.any(::contains) }.flatten()
 
 /** A new avatar waiting for the user to say whether it replaces [replaced]' own. */
 private class EveryAvatarChoice(

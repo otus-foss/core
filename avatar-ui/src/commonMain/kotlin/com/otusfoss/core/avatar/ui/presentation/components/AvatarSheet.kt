@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,15 +51,35 @@ public fun AvatarSheet(
     onSave: (SavedAvatar?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // Start again once the avatar loads, so a sheet opened early does not start from defaults.
-    var draft by remember(shown != null) { mutableStateOf(AvatarDraft.of(shown, canUpload = pickPhoto != null)) }
+    AvatarEditorSheet(label, domain, shown, pickPhoto, onSave, onDismiss)
+}
+
+/**
+ * [AvatarSheet], which [domain] null tells that Website icon takes each address's own site. With
+ * [savesShownPhoto], Save also saves a shown photo that did not change.
+ */
+@Composable
+internal fun AvatarEditorSheet(
+    label: String,
+    domain: String?,
+    shown: ResolvedAvatar?,
+    pickPhoto: (suspend () -> SavedAvatar.Photo?)?,
+    onSave: (SavedAvatar?) -> Unit,
+    onDismiss: () -> Unit,
+    savesShownPhoto: Boolean = false,
+) {
+    val canUpload = pickPhoto != null
+    // The sheet follows the avatar as it loads until the user changes something, then keeps their choices.
+    val loaded by rememberUpdatedState(remember(shown) { AvatarDraft.of(shown, canUpload, savesShownPhoto) })
+    var edited by remember { mutableStateOf<AvatarDraft?>(null) }
+    val draft = edited?.over(loaded) ?: loaded
     var resetting by remember { mutableStateOf(false) }
     val isSet = shown?.isSet == true
     val scope = rememberCoroutineScope()
     val pick = {
         scope.launch {
             val photo = pickPhoto?.invoke() ?: return@launch
-            draft = draft.copy(kind = AvatarKind.Photo, source = PhotoSource.Upload, photo = photo)
+            edited = (edited ?: loaded).copy(kind = AvatarKind.Photo, source = PhotoSource.Upload, photo = photo)
         }
     }
     SheetFrame(
@@ -92,11 +113,11 @@ public fun AvatarSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(top = PageTokens.rowGap, bottom = SheetTokens.inset),
         ) {
-            AvatarPreview(label, draft, shown) { draft = draft.copy(kind = it) }
+            AvatarPreview(label, draft, shown) { edited = draft.copy(kind = it) }
             AvatarChoices(
                 draft,
                 domain,
-                onChange = { draft = it },
+                onChange = { edited = it },
                 onPickPhoto = if (pickPhoto != null) ({ pick() }) else null,
                 Modifier.fillMaxWidth(),
             )

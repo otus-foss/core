@@ -83,6 +83,22 @@ class OwnAvatarsStateTest {
             coroutineContext.cancelChildren()
         }
 
+    @Test
+    fun onlyTheAddressesOnOneCardAreNamedAsSharingIt() =
+        runTest {
+            val cards = mapOf("ada@example.org" to "c", "countess@example.org" to "c", "work@example.org" to "d")
+            val server =
+                object : OwnAvatars by GatedAvatars() {
+                    override suspend fun cardOf(
+                        accountKey: String,
+                        email: String,
+                    ) = cards[email]
+                }
+            val state = OwnAvatarsState(server, photos = null, this)
+            val all = OwnAccount("ada", "Ada", cards.keys.toList() + "new@example.org")
+            assertEquals(listOf(setOf("ada@example.org", "countess@example.org")), state.sharedCards(listOf(all)))
+        }
+
     private fun styled(letters: String) = ContactAvatar.Styled(AvatarStyle("Blue", AvatarMark.Letters(letters)))
 }
 

@@ -66,4 +66,10 @@ class AvatarStyleTest {
     fun lettersLoseSpacesAndStopAtThree() {
         assertEquals("ABC", avatarLetters(" A B CD"))
     }
+
+    @Test
+    fun aLetterKeepsBothItsHalvesAndItsAccent() {
+        assertEquals("AB\uD801\uDC00", avatarLetters("AB\uD801\uDC00C"))
+        assertEquals("ABC\u0308", avatarLetters("ABC\u0308D"))
+    }
 }

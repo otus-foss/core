@@ -73,6 +73,12 @@ internal data class AvatarDraft(
             }
 
     /**
+     * These choices of the user, made while the avatar was still loading, with the photo [loaded] found
+     * on the card since.
+     */
+    fun over(loaded: AvatarDraft): AvatarDraft = copy(savedPhoto = loaded.savedPhoto, photo = photo ?: loaded.photo)
+
+    /**
      * The preview. Website icon shows the icon when [shown] already came from it, and the initials
      * on the color otherwise, since the lookup runs only after saving.
      */
@@ -100,11 +106,13 @@ internal data class AvatarDraft(
     companion object {
         /**
          * Starts from what [shown] draws now. An avatar the user never set starts on Your photo, or
-         * on Website icon when [canUpload] is false.
+         * on Website icon when [canUpload] is false. With [savesShownPhoto], a photo already shown is
+         * saved too, for a save that writes it to cards that lack it.
          */
         fun of(
             shown: ResolvedAvatar?,
             canUpload: Boolean,
+            savesShownPhoto: Boolean = false,
         ): AvatarDraft {
             val fallback = shown?.fallback
             val color = AvatarColor.entries[(fallback?.colorIndex ?: 0) % AvatarColor.entries.size].id
@@ -113,9 +121,21 @@ internal data class AvatarDraft(
             val style = shown?.style
             val savedPhoto = shown?.takeIf { it.origin == AvatarOrigin.Contact }?.image
             return when {
-                style != null -> initial.with(style)
-                savedPhoto != null -> initial.copy(source = PhotoSource.Upload, savedPhoto = savedPhoto)
-                else -> initial
+                style != null -> {
+                    initial.with(style)
+                }
+
+                savedPhoto != null -> {
+                    initial.copy(
+                        source = PhotoSource.Upload,
+                        photo = savedPhoto.takeIf { savesShownPhoto }?.asPhoto(),
+                        savedPhoto = savedPhoto,
+                    )
+                }
+
+                else -> {
+                    initial
+                }
             }
         }
 
@@ -128,4 +148,20 @@ internal data class AvatarDraft(
             }
         }
     }
+}
+
+/** This image to save again, or null when a card could not give it back. */
+private fun AvatarImage.asPhoto(): ContactAvatar.Photo? {
+    fun has(
+        at: Int,
+        signature: String,
+    ) = signature.indices.all { bytes.getOrNull(at + it) == signature[it].code.toByte() }
+    val type =
+        when {
+            has(0, "\u0089PNG") -> "image/png"
+            has(0, "\u00FF\u00D8\u00FF") -> "image/jpeg"
+            has(0, "RIFF") && has(at = 8, "WEBP") -> "image/webp"
+            else -> null
+        }
+    return type?.let { ContactAvatar.Photo(this, it) }
 }

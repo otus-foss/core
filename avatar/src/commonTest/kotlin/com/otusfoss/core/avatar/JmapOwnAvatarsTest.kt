@@ -144,6 +144,16 @@ class JmapOwnAvatarsTest {
         }
 
     @Test
+    fun addressesOfOneCardNameTheSameCard() =
+        runTest {
+            val emails = """"emails":{"e":{"address":"ada@example.org"},"f":{"address":"countess@example.org"}}"""
+            val server = SelfCardServer(card = """{"id":"c","addressBookIds":{"own":true},$emails}""")
+            assertEquals("c", server.avatars.cardOf("ada", "Ada@example.org"))
+            assertEquals("c", server.avatars.cardOf("ada", "countess@example.org"))
+            assertNull(server.avatars.cardOf("ada", "other@example.org"))
+        }
+
+    @Test
     fun aForbiddenUpdateIsReadOnly() =
         runTest {
             val server =

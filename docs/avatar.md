@@ -243,6 +243,9 @@ parent on the server (RFC 8620, section 5.3).
 - Saving null removes the photos and the style but keeps the card.
 - `OwnAvatarException` names why a save failed: `NoContacts`, `ReadOnly`, or `Failed`.
 
+`cardOf` names the card a save for an address writes. One card can hold several of the user's
+addresses, which then share one avatar.
+
 A save clears the login's cached avatars, so the next `resolve` reads the new one. The disk cache
 stores a style as its JSON. An `AvatarPhotoPicker` from the app supplies photos, already cropped
 and small enough to upload.
@@ -260,4 +263,5 @@ and small enough to upload.
 - `OwnAvatarsState` holds the shown avatar of each own address, with optimistic saves that roll
   back on failure. It takes each account as an `OwnAccount(id, name, addresses)`.
 - `OwnAvatarEditor` opens `AvatarSheet` for one address, or `EveryAvatarSheet` for one avatar on every
-  address of all accounts. Apps pass it as the account page's editor slot.
+  address of all accounts. Apps pass it as the account page's editor slot. Where it asks which
+  avatars to replace, addresses on one card are ticked and unticked together.

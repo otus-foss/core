@@ -39,13 +39,13 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 
 /**
  * The choices of the draft's kind: where the photo comes from, or the colors and the icons or
- * letters. [domain] names the website whose icon Website icon shows. Without [onPickPhoto], Your
- * photo is missing.
+ * letters. [domain] names the website whose icon Website icon shows, or is null when each address has
+ * its own. Without [onPickPhoto], Your photo is missing.
  */
 @Composable
 internal fun AvatarChoices(
     draft: AvatarDraft,
-    domain: String,
+    domain: String?,
     onChange: (AvatarDraft) -> Unit,
     onPickPhoto: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -77,7 +77,7 @@ internal fun AvatarChoices(
 @Composable
 private fun PhotoSources(
     draft: AvatarDraft,
-    domain: String,
+    domain: String?,
     onChange: (AvatarDraft) -> Unit,
     onPickPhoto: (() -> Unit)?,
 ) {
@@ -99,7 +99,7 @@ private fun PhotoSources(
         }
         PickRow(
             "Website icon",
-            "The icon of $domain.",
+            if (domain != null) "The icon of $domain." else "Each address gets the icon of its own site.",
             PickMark(draft.source == PhotoSource.Website, style = PickStyle.Check),
             { onChange(draft.copy(source = PhotoSource.Website)) },
         )

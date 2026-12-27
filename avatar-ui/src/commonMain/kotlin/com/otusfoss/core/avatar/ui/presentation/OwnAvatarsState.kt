@@ -25,7 +25,7 @@ import kotlinx.coroutines.sync.withLock
  * choice.
  */
 public class OwnAvatarsState(
-    private val avatars: OwnAvatars,
+    internal val avatars: OwnAvatars,
     private val photos: AvatarPhotoPicker?,
     private val scope: CoroutineScope,
     private val onChange: () -> Unit = {},

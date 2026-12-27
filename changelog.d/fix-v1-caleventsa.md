@@ -12,3 +12,8 @@
 - JMAP OAuth: a new connection uses the login as it is saved then, and a refused refresh token is not sent again
   after a restart.
 - Avatars: a Website style counts only while the book of its card is writable at the time of the lookup.
+- Avatars: `OwnAvatars.cardOf` names the card a save writes, so addresses that share a card keep or change
+  their avatar together.
+- Avatars: `avatarLetters` takes whole characters, with their accents.
+- Avatar UI: `AvatarSheet` keeps choices made while the avatar loads, and saving a shown photo for every
+  address gives it to all of them.

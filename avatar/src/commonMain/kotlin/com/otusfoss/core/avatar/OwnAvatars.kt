@@ -19,6 +19,15 @@ public interface OwnAvatars {
         name: String,
         avatar: ContactAvatar?,
     )
+
+    /**
+     * The id of the card a [save] for [email] writes, or null when there is none yet or it can't be read.
+     * Addresses with the same id share one avatar.
+     */
+    public suspend fun cardOf(
+        accountKey: String,
+        email: String,
+    ): String? = null
 }
 
 public class OwnAvatarException(
