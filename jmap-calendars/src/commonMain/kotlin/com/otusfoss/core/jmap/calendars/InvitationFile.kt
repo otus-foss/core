@@ -30,7 +30,7 @@ public class InvitationFile(
     /** A cancellation counts unless the event changed after it was sent. */
     public val cancelled: Boolean =
         current.isCancelled ||
-            (parsed.isCancellation && (stored == null || parsed.sequence >= stored.sequence))
+            (parsed.isCancellation && (stored == null || !stored.isNewerThan(parsed)))
 
     private val me = invitedDate(current).participation(identities)
 

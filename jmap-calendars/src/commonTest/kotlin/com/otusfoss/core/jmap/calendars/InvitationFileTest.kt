@@ -104,6 +104,15 @@ class InvitationFileTest {
     }
 
     @Test
+    fun aCancellationOfTheSameSequenceLeavesAnEventThatChangedLater() {
+        val cancellation = review(method = "cancel")
+        val later = JsonPrimitive("2026-10-11T08:00:00Z")
+        val putBack = CalendarEvent(JsonObject(stored().json + ("updated" to later)))
+
+        assertFalse(file(cancellation, putBack).cancelled)
+    }
+
+    @Test
     fun onlyAGuestIsAskedForAnAnswer() {
         val stranger = ParticipantIdentity("s", calendarAddress = "mailto:someone@else.test")
         val martin = ParticipantIdentity("m", calendarAddress = "MAILTO:Martin@example.org")

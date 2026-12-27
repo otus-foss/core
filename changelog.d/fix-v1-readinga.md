@@ -1,2 +1,4 @@
 - Design system: `MailFolders` takes a null `onFolders`, which leaves the folders without a tap.
 - Design system: below room above the page, `HtmlView` keeps what a message positions, such as a fixed box, out of that room.
+- Calendars: `CalendarEvent.isSameOccurrence` matches occurrences named in different time zones.
+- Calendars: `InvitationFile.cancelled` no longer counts a cancellation older than the stored event.

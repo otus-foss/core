@@ -34,7 +34,8 @@ client looks like this.
   newer version of a series keeps what the user set on the dates it still has, such as free time.
 - `isCalendarFile`, `singleEvent()`, `isPublished`, `isRequest`, `isCancellation`, and
   `isNewerThan(other)` read the files that mail brings. A newer event has a higher `sequence`, or the
-  same one and a later `updated`.
+  same one and a later `updated`. `isSameOccurrence(other)` compares two recurrence ids as moments
+  where both name a time zone.
 
 Reading and writing use the methods of `jmap`: `GetMethod`, `SetMethod`, `QueryMethod`, and
 `ChangesMethod`, with `CalendarType`, `CalendarEventType`, `ParticipantIdentityType`, or
