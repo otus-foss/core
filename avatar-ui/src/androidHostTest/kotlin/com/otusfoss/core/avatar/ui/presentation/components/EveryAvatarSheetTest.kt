@@ -90,10 +90,23 @@ class EveryAvatarSheetTest {
         show(server) { listOf(work, club) }
 
         tap("Save")
+        compose.onNodeWithText("Noor Haddad").assertDoesNotExist()
         tap("team@example.org")
         tap("Keep all")
 
         assertEquals(listOf("work" to "team@example.org"), server.writes)
+    }
+
+    @Test
+    fun twoRowsOfOneAddressSayWhichAccountTheyAre() {
+        val both = listOf(work, club).ownAddresses()
+        val icon = DemoAvatars.styled(DemoAvatars.iconStyle)
+        compose.setContent { EveryAvatarSheet(edit(both, icon, shared = both)) {} }
+
+        tap("Save")
+
+        compose.onNodeWithText("Ruby Stein").assertExists()
+        compose.onNodeWithText("Noor Haddad").assertExists()
     }
 
     @Test

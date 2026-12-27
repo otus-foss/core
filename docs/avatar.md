@@ -264,5 +264,6 @@ and small enough to upload.
   back on failure. It takes each account as an `OwnAccount(id, name, addresses)`.
 - `OwnAvatarEditor` opens `AvatarSheet` for one address, or `EveryAvatarSheet` for one avatar on every
   address of all accounts. Apps pass it as the account page's editor slot. Before it replaces an avatar
-  it asks, listing each account's address on its own, also one not looked up yet. Addresses on one card
-  are ticked and unticked together.
+  it asks, listing each account's address on its own, also one not looked up yet. An address that
+  several accounts have shows the account's name under each of its rows. Addresses on one card are ticked
+  and unticked together.

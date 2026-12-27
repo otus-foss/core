@@ -64,7 +64,8 @@ internal fun EveryAvatarSheet(
  * Lists the addresses the new avatar would replace, each beside the avatar it has now, all ticked.
  * The user unticks the ones that keep theirs; the button saves the avatar to the ticked ones and
  * to every address that had none. Addresses on one of the [sharedCards] tick together, since one card
- * holds one avatar. The button waits until they are known.
+ * holds one avatar. The button waits until they are known. An address listed for several accounts says
+ * under it whose each row is.
  */
 @Composable
 private fun ReplaceSheet(
@@ -76,6 +77,12 @@ private fun ReplaceSheet(
     var unticked by remember(choice) { mutableStateOf(emptySet<OwnAddress>()) }
     val kept = unticked.withCardsOf(sharedCards.orEmpty())
     val ticked = choice.replaced.toSet() - kept
+    val repeated =
+        choice.replaced
+            .groupingBy { it.email.lowercase() }
+            .eachCount()
+            .filterValues { it > 1 }
+            .keys
     val label =
         when {
             kept.isEmpty() -> "Replace all"
@@ -97,7 +104,7 @@ private fun ReplaceSheet(
                 val avatar = edit.avatarOf(address)
                 PickRow(
                     address.email,
-                    subtitle = null,
+                    subtitle = address.account.name.takeIf { address.email.lowercase() in repeated },
                     PickMark(address in ticked, multiple = true),
                     {
                         unticked =
