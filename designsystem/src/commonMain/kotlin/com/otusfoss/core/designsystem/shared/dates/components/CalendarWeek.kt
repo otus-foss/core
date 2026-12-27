@@ -62,7 +62,7 @@ private fun CalendarDateCell(
     val label = remember(date) { date.day.toString() }
     val monthLabel = remember(date) { monthLabel(date) }
     val last = end ?: start
-    val weekday = date.dayOfWeek.ordinal
+    val column = (date.dayOfWeek.ordinal - weeks.weekStart.ordinal).mod(CalendarTokens.DAYS_PER_WEEK)
     val enabled = date in weeks.selectable
     val active = start != null && value >= start && value <= last.orEmpty()
     CalendarDay(
@@ -72,8 +72,8 @@ private fun CalendarDateCell(
             CalendarDaySelection(
                 inRange = active,
                 endpoint = value == start || value == end,
-                connectsPrevious = active && value != start && weekday > 0,
-                connectsNext = active && value != last && weekday < CalendarTokens.DAYS_PER_WEEK - 1,
+                connectsPrevious = active && value != start && column > 0,
+                connectsNext = active && value != last && column < CalendarTokens.DAYS_PER_WEEK - 1,
             ),
         enabled = enabled,
         quiet = date.yearMonth != month,

@@ -1,0 +1,1 @@
+- Design system: `DateRangePicker` takes a `weekStart`, the first day of its weeks. It stays Monday.

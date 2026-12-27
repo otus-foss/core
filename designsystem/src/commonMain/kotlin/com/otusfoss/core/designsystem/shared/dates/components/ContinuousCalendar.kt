@@ -29,13 +29,14 @@ import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.wholeLineStyle
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
-/** Fixed navigation and weekdays above continuous, Monday-based week rows. */
+/** Fixed navigation and weekdays above continuous week rows. */
 @Composable
 internal fun ContinuousCalendar(
     state: LazyListState,
@@ -50,7 +51,7 @@ internal fun ContinuousCalendar(
     val month by remember(state, weeks) { derivedStateOf { weeks.visibleMonth(state.firstVisibleItemIndex) } }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(SheetTokens.gap)) {
         CalendarHeading(month, weeks.selectable, onMonth, onDate)
-        CalendarWeekdays()
+        CalendarWeekdays(weeks.weekStart)
         LazyColumn(
             Modifier
                 .weight(1f)
@@ -72,10 +73,14 @@ internal fun ContinuousCalendar(
     }
 }
 
+/** From Monday on. */
+private val WEEKDAY_LETTERS = listOf("M", "T", "W", "T", "F", "S", "S")
+
 @Composable
-private fun CalendarWeekdays() {
+private fun CalendarWeekdays(weekStart: DayOfWeek) {
     Row(Modifier.fillMaxWidth().semantics { contentDescription = "Calendar weekdays" }) {
-        listOf("M", "T", "W", "T", "F", "S", "S").forEach { day ->
+        val days = WEEKDAY_LETTERS.drop(weekStart.ordinal) + WEEKDAY_LETTERS.take(weekStart.ordinal)
+        days.forEach { day ->
             Box(Modifier.weight(1f).padding(vertical = Spacing.xs), contentAlignment = Alignment.Center) {
                 Text(
                     day,

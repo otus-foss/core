@@ -57,6 +57,14 @@ class CalendarWeeksTest {
     }
 
     @Test
+    fun weeksStartOnTheDayTheCallerNames() {
+        val sundays = CalendarWeeks(LocalDate(2026, 12, 31), weekStart = DayOfWeek.SUNDAY)
+        val sunday = LocalDate(2026, 10, 11)
+        assertEquals(sunday, sundays.startOfWeek(sundays.indexOf(LocalDate(2026, 10, 17))))
+        assertEquals(sundays.indexOf(sunday) - 1, sundays.indexOf(LocalDate(2026, 10, 10)))
+    }
+
+    @Test
     fun outerWeeksKeepHeadersInsideAllowedYears() {
         assertEquals(LocalDate(1970, 1, 1), weeks.visibleMonth(0))
         assertEquals(LocalDate(2026, 12, 1), weeks.visibleMonth(weeks.count - 1))
