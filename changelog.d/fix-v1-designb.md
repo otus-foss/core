@@ -1,1 +1,2 @@
 - Design system: a list inserted into an empty `RichText` keeps its first bullet.
+- Design system: `TextFormat.Clear` also removes a cross-out or underline from a selection.

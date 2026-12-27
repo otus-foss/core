@@ -179,6 +179,8 @@ private fun RichTextState.clearFormatting() {
         clearSpanStyles()
         clearRichSpans()
     } else {
+        // Also what only another program writes, such as crossed-out text in its draft.
+        removeSpanStyle(currentSpanStyle, selection)
         removeSpanStyle(SpanStyle(fontWeight = FontWeight.Bold), selection)
         removeSpanStyle(SpanStyle(fontStyle = FontStyle.Italic), selection)
         removeRichSpan(RichSpanStyle.Link(""), selection)
