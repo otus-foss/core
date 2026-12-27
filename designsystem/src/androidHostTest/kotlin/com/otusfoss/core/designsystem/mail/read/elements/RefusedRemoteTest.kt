@@ -14,8 +14,15 @@ class RefusedRemoteTest {
 
     @Test
     fun onlyAWebRequestTheAppRefusesIsAnswered() {
-        assertEquals(403, refusedRemote("https://192.168.1.1/x.png", refuses)?.statusCode)
-        assertNull(refusedRemote("https://shop.com/logo.png", refuses))
-        assertNull(refusedRemote("data:image/png;base64,192.168.", refuses))
+        assertEquals(403, refusedRemote("https://192.168.1.1/x.png", true, refuses)?.statusCode)
+        assertNull(refusedRemote("https://shop.com/logo.png", true, refuses))
+        assertNull(refusedRemote("data:image/png;base64,192.168.", true, refuses))
+    }
+
+    @Test
+    fun aPageThatLoadsNothingRemoteLooksUpNoName() {
+        val looksUp = { url: String -> error("looked up $url") }
+
+        assertNull(refusedRemote("https://tracker.shop.com/open.gif", false, looksUp))
     }
 }

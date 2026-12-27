@@ -73,7 +73,7 @@ internal actual fun SandboxedWebView(
             AndroidView(
                 factory = { context ->
                     val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
-                    val links = LinkClient(renderKey, page.linkTexts, callbacks, images, session, scroll)
+                    val links = LinkClient(renderKey, page, callbacks, images, session, scroll)
                     sandboxedWebView(context, page, darken = !palette.isLight, links).apply {
                         scroll.follow(this, page.topSpacer * resources.displayMetrics.density)
                         if (session.restoreY == 0) scroll.scrolledTo(0f)
@@ -185,13 +185,13 @@ private class PageSession(
 
 /**
  * Keeps every navigation out of the view; a tapped openable link goes to the [callbacks]' link
- * opener with its text from [linkTexts], a held web link to their hold, and a tapped image
+ * opener with its text from the [page]'s, a held web link to their hold, and a tapped image
  * placeholder to their show remote. With [images], the page's requests go to them. Once the page
  * lays out, it scrolls as its [session] says. [scroll] hears of each zoom.
  */
 private class LinkClient(
     private val key: RenderKey,
-    private val linkTexts: List<String?>,
+    private val page: SandboxedPage,
     private val callbacks: HtmlViewCallbacks,
     private val images: LocalImageResponses?,
     private val session: PageSession,
@@ -223,7 +223,8 @@ private class LinkClient(
         view: WebView,
         request: WebResourceRequest,
     ): WebResourceResponse? =
-        images?.respond(request.url.toString()) ?: refusedRemote(request.url.toString(), callbacks::refusesRemote)
+        images?.respond(request.url.toString())
+            ?: refusedRemote(request.url.toString(), page.loadRemote, callbacks::refusesRemote)
 
     override fun shouldOverrideUrlLoading(
         view: WebView,
@@ -233,7 +234,7 @@ private class LinkClient(
         val tapped = request.isForMainFrame && request.hasGesture()
         when {
             tapped && isShowImagesLink(url, key) -> callbacks.showRemote()
-            tapped && isOpenableLink(url) -> callbacks.openLink(linkOf(url, linkTexts, key))
+            tapped && isOpenableLink(url) -> callbacks.openLink(linkOf(url, page.linkTexts, key))
         }
         return true
     }
@@ -252,7 +253,7 @@ private class LinkClient(
     }
 
     private fun hold(url: String): Boolean {
-        val link = linkOf(url, linkTexts, key)
+        val link = linkOf(url, page.linkTexts, key)
         if (link.isWeb) callbacks.holdLink(link)
         return link.isWeb
     }
