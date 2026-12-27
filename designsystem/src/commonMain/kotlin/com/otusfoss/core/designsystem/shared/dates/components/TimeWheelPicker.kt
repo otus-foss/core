@@ -32,10 +32,11 @@ public fun TimeWheelPicker(
     onConfirm: (LocalTime) -> Unit,
 ) {
     val times = remember(allowed) { pickableTimes(allowed, initial) }
-    var chosen by rememberSaveable { mutableIntStateOf(times.closestTo(initial)) }
+    // Kept as a time of day, not a place in the list, which loses its first times as they pass.
+    var chosen by rememberSaveable { mutableIntStateOf(initial.toSecondOfDay()) }
     val hours = times.map { it.hour }.distinct()
     // Read from the state each time: a wheel that Done just stopped has not recomposed the sheet yet.
-    val shown = { times[chosen.coerceIn(times.indices)] }
+    val shown = { times.closestTo(LocalTime.fromSecondOfDay(chosen)) }
     val time = shown()
     val minutes = times.filter { it.hour == time.hour }
     val wheels = remember { WheelHold() }
@@ -46,7 +47,7 @@ public fun TimeWheelPicker(
                 hours.map(::twoDigits),
                 hours.indexOf(time.hour),
                 // A new hour keeps the minute where that hour allows it, else its nearest one.
-                { chosen = times.closestTo(LocalTime(hours[it], shown().minute)) },
+                { chosen = LocalTime(hours[it], shown().minute).toSecondOfDay() },
                 Modifier.weight(1f),
                 loops = hours.size == HOURS,
             )
@@ -54,7 +55,7 @@ public fun TimeWheelPicker(
                 "Minute",
                 minutes.map { twoDigits(it.minute) },
                 minutes.indexOf(time),
-                { chosen = times.closestTo(LocalTime(shown().hour, minutes[it].minute)) },
+                { chosen = LocalTime(shown().hour, minutes[it].minute).toSecondOfDay() },
                 Modifier.weight(1f),
                 loops = minutes.count { it.minute % MINUTE_STEP == 0 } == MINUTES / MINUTE_STEP,
             )
@@ -91,8 +92,8 @@ private fun betweenSteps(
 }
 
 /** The index of the time nearest [time], or the first. */
-private fun List<LocalTime>.closestTo(time: LocalTime): Int =
-    indices.minByOrNull { abs(this[it].toSecondOfDay() - time.toSecondOfDay()) } ?: 0
+private fun List<LocalTime>.closestTo(time: LocalTime): LocalTime =
+    minBy { abs(it.toSecondOfDay() - time.toSecondOfDay()) }
 
 private fun twoDigits(value: Int): String = value.toString().padStart(2, '0')
 

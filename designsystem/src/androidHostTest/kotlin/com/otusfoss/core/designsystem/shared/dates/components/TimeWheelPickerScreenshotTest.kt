@@ -1,5 +1,8 @@
 package com.otusfoss.core.designsystem.shared.dates.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -80,6 +83,22 @@ class TimeWheelPickerScreenshotTest {
         compose.screenScreenshot("time_wheel_picker_between_steps") {
             TimeWheelPicker("Send at", LocalTime(18, 23), LocalTime(0, 0)..LocalTime(23, 59), "Schedule", {}, {})
         }
+
+    @Test
+    fun theChosenTimeStaysWhenAnEarlierOnePasses() {
+        var earliest by mutableStateOf(LocalTime(7, 55))
+        var confirmed: LocalTime? = null
+        compose.setContent {
+            OtusTheme {
+                WithBackDispatcher {
+                    TimeWheelPicker("Time", LocalTime(8, 0), earliest..LocalTime(23, 59), "Set", {}) { confirmed = it }
+                }
+            }
+        }
+        compose.runOnIdle { earliest = LocalTime(8, 0) }
+        compose.onNodeWithText("Set").performClick()
+        compose.runOnIdle { assertEquals(LocalTime(8, 0), confirmed) }
+    }
 
     private companion object {
         val WHOLE_DAY = LocalTime(0, 0)..LocalTime(23, 59)
