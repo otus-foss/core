@@ -8,3 +8,4 @@
 - Mail: a copy another client scheduled but still marks as a draft stays in Drafts.
 - Mail: a toast says when the server refused a draft after Write closed, and opens it again.
 - Mail: Write says when your addresses couldn't load, with Retry.
+- Mail: Write says why Send is off when the account can't hold mail until the chosen time.
