@@ -14,3 +14,12 @@
   address that is gone, the Send later times follow the clock, and Copy signature reaches the last address.
 - Mail sending: a draft's files are found again after a restart, thread ids with line breaks stay out of the
   headers, and a cut-off list of submissions no longer counts as not sent.
+- Design system: `ChipRole.Button` chips keep their selected look, `IconPill` takes a `role`, and command chips
+  no longer read as checkboxes.
+- Design system: the open time wheel keeps the chosen time, range pickers name days with weekday and month and
+  offer only selectable shortcuts, and an empty search field lets the sidebar swipe through.
+- Design system: long contact labels, index previews, addresses, late events, right-to-left folder paths and hour
+  lines, the refresh indicator, onboarding examples, and the light letter index stay readable and still.
+- Design system: amounts typed in other scripts' digits count, and a recipient taken back gets the cursor after it.
+- Design system: `PlainAction`, `RowGroup`, `Modifier.darkSurface` and `ButtonPill(fill)` are removed; see
+  `docs/removed-apis.md`.
