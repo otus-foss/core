@@ -13,13 +13,14 @@ import kotlinx.datetime.yearMonth
 /**
  * One timeline of weeks that start on [weekStart] around [today]; only the outer limits can contain
  * empty cells. Of the days it shows, only the [selectable] ones can be picked. [latest] ends it on
- * another day than [days] would.
+ * another day than [days] would. [dayName] is what a screen reader calls a day.
  */
 internal class CalendarWeeks(
     val today: LocalDate,
     days: RangeDays = RangeDays.UntilToday,
     latest: LocalDate? = null,
     val weekStart: DayOfWeek = DayOfWeek.MONDAY,
+    val dayName: (LocalDate) -> String = LocalDate::toString,
 ) {
     val first =
         when (days) {

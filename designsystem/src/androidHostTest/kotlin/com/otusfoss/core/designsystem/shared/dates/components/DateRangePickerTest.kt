@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import com.otusfoss.core.dateformat.DateFormatPreference
 import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.dateformat.currentLocalDate
+import com.otusfoss.core.dateformat.formatLongDay
 import com.otusfoss.core.designsystem.shared.pages.components.PageText
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import kotlinx.datetime.DateTimeUnit
@@ -25,6 +28,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 internal class DateRangePickerTest {
@@ -34,8 +38,8 @@ internal class DateRangePickerTest {
     @Test
     fun daysAfterTheLatestOneAreNotOffered() {
         compose.setContent { Picker("2024-03-04", latest = LocalDate(2024, 3, 6)) }
-        compose.onNodeWithContentDescription("2024-03-08").assertDoesNotExist()
-        tap("2024-03-05")
+        compose.onNodeWithContentDescription(name(LocalDate(2024, 3, 8))).assertDoesNotExist()
+        tap(LocalDate(2024, 3, 5))
         assertEquals(listOf<Pair<String?, String?>>("2024-03-04" to "2024-03-05"), picked)
     }
 
@@ -47,13 +51,13 @@ internal class DateRangePickerTest {
             Picker(start = null, latest = tomorrow.plus(1, DateTimeUnit.YEAR))
         }
         compose.waitForIdle()
-        tap(tomorrow.toString())
+        tap(tomorrow)
         assertEquals(listOf<Pair<String?, String?>>(tomorrow.toString() to null), picked)
     }
 
     /** A day's click waits out a second tap, so the action is called instead of a touch. */
-    private fun tap(date: String) {
-        compose.onNodeWithContentDescription(date).performSemanticsAction(SemanticsActions.OnClick)
+    private fun tap(date: LocalDate) {
+        compose.onNodeWithContentDescription(name(date)).performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
     }
 
@@ -71,6 +75,26 @@ internal class DateRangePickerTest {
         compose.setContent { Picker("2024-03-04", latest = null) }
         compose.onNodeWithText("2024-03-04 → Choose an end date").assertIsDisplayed()
     }
+
+    @Test
+    fun aDayIsNamedWithItsWeekdayAndMonth() {
+        compose.setContent { Picker("2024-03-04", latest = LocalDate(2024, 3, 6)) }
+        compose.onNodeWithContentDescription("Monday, 2024").assertDoesNotExist()
+        compose.onNodeWithContentDescription(name(LocalDate(2024, 3, 4))).assertIsDisplayed()
+        assertTrue(name(LocalDate(2024, 3, 4)).startsWith("Monday, ") && "March" in name(LocalDate(2024, 3, 4)))
+    }
+
+    @Test
+    fun noShortcutOrActionReachesPastTheLatestDay() {
+        compose.setContent { Picker("2024-03-04", latest = LocalDate(2024, 3, 6)) }
+        listOf("Today", "Last 7 days", "Last 30 days").forEach { compose.onNodeWithText(it).assertDoesNotExist() }
+        compose
+            .onNodeWithContentDescription(name(LocalDate(2024, 3, 5)))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.CustomActions))
+    }
+
+    private fun name(date: LocalDate) =
+        DateFormatter(DateFormatPreference.YearMonthDayDashes).formatLongDay(date, withYear = true)
 
     @Composable
     private fun Picker(

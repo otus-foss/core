@@ -60,14 +60,17 @@ private fun CalendarDateCell(
 ) {
     val value = remember(date) { date.toString() }
     val label = remember(date) { date.day.toString() }
+    val name = remember(date, weeks) { weeks.dayName(date) }
     val monthLabel = remember(date) { monthLabel(date) }
     val last = end ?: start
     val column = (date.dayOfWeek.ordinal - weeks.weekStart.ordinal).mod(CalendarTokens.DAYS_PER_WEEK)
     val enabled = date in weeks.selectable
+    // Picking up to today needs today itself, which a past cutoff leaves out.
+    val reachesToday = enabled && weeks.today in weeks.selectable
     val active = start != null && value >= start && value <= last.orEmpty()
     CalendarDay(
         label,
-        value,
+        name,
         selection =
             CalendarDaySelection(
                 inRange = active,
@@ -79,10 +82,10 @@ private fun CalendarDateCell(
         quiet = date.yearMonth != month,
         monthLabel = monthLabel,
         onClick = { onDate(date, false) },
-        onDoubleClick = { onDate(date, true) },
+        onDoubleClick = if (reachesToday) ({ onDate(date, true) }) else null,
         modifier =
             modifier.semantics {
-                if (!enabled) return@semantics
+                if (!reachesToday) return@semantics
                 val label = if (date > weeks.today) "Select from today" else "Select through today"
                 customActions =
                     listOf(
