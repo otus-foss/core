@@ -32,10 +32,12 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   after a router forgot it. The kernel ends the connection once nothing was acknowledged for 6 s
   (`TCP_USER_TIMEOUT`), and asks with a keep-alive probe every 2 s while the answer is awaited. A
   slow server still acknowledges, so its answer is waited for up to the usual limits and nothing is
-  sent twice. The client then closes the idle connections and sends the read once more, with the
-  whole time limit and without the early end. Reads go through an OkHttp client of their own that
-  shares the connection pool. A connection that also carries a change, an upload, or a download, as
-  HTTP/2 allows, is not watched meanwhile. iOS keeps its usual limits.
+  sent twice. A full queue on the link, as behind another app's upload, can delay acknowledgements
+  that long too and end a live connection. After such an end the client closes the idle connections
+  and sends the read once more, with the whole time limit and without the early end. Reads go
+  through an OkHttp client of their own that shares the connection pool. A connection that also
+  carries a change, an upload, or a download, as HTTP/2 allows, is not watched meanwhile. iOS keeps
+  its usual limits.
 - `JmapConnection`: one signed-in server. Caches the session, refetches it when a response reports
   a different `sessionState` (RFC 8620, section 3.4), and drops it after a transport failure.
   Upload and download failures also invalidate the session for the next attempt, except
