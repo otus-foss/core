@@ -73,7 +73,8 @@ device. Another device without a choice uses the first account's default.
 - **CalDAV** waits for version 2 (Calendar #11), although it is on the whiteboard.
 - **Email to attendees, auto-accept rules, and sharing** (Calendar #6, #9, #10) have no design yet.
 - **A line for the current time** is not drawn in Figma, so it is not built.
-- **OAuth**: Core signs in with an app password today. Calendar uses the same sign-in as Mail.
+- **OAuth**: Calendar signs in with an app password. Sign-in with a provider
+  ([decision 0024](0024-provider-sign-in.md)) is in Mail on Android only.
 
 ## Consequences
 
