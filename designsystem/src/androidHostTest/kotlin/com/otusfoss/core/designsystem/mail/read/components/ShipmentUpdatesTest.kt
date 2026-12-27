@@ -1,14 +1,17 @@
 package com.otusfoss.core.designsystem.mail.read.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_content_copy
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import org.junit.Rule
@@ -56,6 +59,12 @@ class ShipmentUpdatesTest {
                 updates = updates,
             )
         }
+    }
+
+    @Test
+    fun eachUpdateIsTallEnoughToTap() {
+        compose.setContent { OtusTheme { Card(updates(3)) } }
+        listOf("Update 1", "Update 2").forEach { compose.onNodeWithText(it).assertHeightIsAtLeast(48.dp) }
     }
 
     @Test

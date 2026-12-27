@@ -30,7 +30,6 @@ public object ReadTokens {
 
     /** The earlier updates of a parcel the card lists before it folds the rest into one row. */
     internal const val SHIPMENT_UPDATE_ROWS: Int = 3
-    internal val shipmentUpdateHeight: Dp = 32.dp
 
     /**
      * A row of the message history, which fits two lines of text, its inset, its avatar, and the space

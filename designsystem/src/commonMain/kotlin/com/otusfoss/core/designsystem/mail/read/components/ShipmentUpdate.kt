@@ -22,6 +22,7 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
@@ -67,7 +68,7 @@ private fun UpdateRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = ReadTokens.shipmentUpdateHeight)
+            .heightIn(min = Sizes.touchTarget)
             .semantics { selected = shown }
             .clickable(role = Role.Button, onClickLabel = "Show this update", onClick = onShow)
             .padding(start = itemTextStart, end = ReadTokens.itemStart),

@@ -5,3 +5,4 @@
 - Design system: `RichTextImages` resizes and describes the selected copy of an image that shows twice.
 - Design system: a mail with its own colors keeps its white page on Android 12 and older and on iOS.
 - Design system: an open `MailItem`, `ShipmentItem`, and `InviteCard` show their title and detail whole.
+- Design system: each earlier update of a `ShipmentItem` is 48 dp tall.
