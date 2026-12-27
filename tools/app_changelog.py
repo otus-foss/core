@@ -32,6 +32,8 @@ PULL_NUMBER = re.compile(r" \(#(\d+)\)$")
 COMMIT_START = "\x1e"
 TITLE_START = "\x1f"
 PAGE_SIZE = 100
+# Partners land together, so the same branch name further apart is a name used again.
+PARTNER_WINDOW = 7 * 86_400
 
 
 @dataclass(frozen=True)
@@ -52,6 +54,7 @@ class Change:
 class Pull:
     title: str
     branch: str
+    merged: int = 0
 
 
 def git(checkout: Path, *args: str) -> str:
@@ -91,7 +94,8 @@ def merged_pulls(app: str, token: str | None) -> dict[int, Pull]:
         )
         for pull in found:
             if branch := merged_branch(pull):
-                pulls[pull["number"]] = Pull(pull["title"], branch)
+                merged = int(datetime.fromisoformat(pull["merged_at"]).timestamp())
+                pulls[pull["number"]] = Pull(pull["title"], branch, merged)
         if len(found) < PAGE_SIZE:
             return pulls
         page += 1
@@ -109,14 +113,17 @@ def changelog(
     other app only.
     """
     other = OTHER_APP[app]
-    own = {
-        pulls[app][change.number].branch for change in app_changes if change.number in pulls[app]
-    }
-    others = {pull.branch for pull in pulls[other].values() if is_user_facing(pull.title)}
+    own = [pulls[app][change.number] for change in app_changes if change.number in pulls[app]]
+    others = [pull for pull in pulls[other].values() if is_user_facing(pull.title)]
+    partners: dict[str, list[int]] = {}
+    for pull in (*own, *others):
+        partners.setdefault(pull.branch, []).append(pull.merged)
 
     def belongs(change: Change) -> bool:
         pull = pulls["core"].get(change.number)
-        partnered = pull is not None and pull.branch in own | others
+        partnered = pull is not None and any(
+            abs(merged - pull.merged) < PARTNER_WINDOW for merged in partners.get(pull.branch, ())
+        )
         return not partnered and not only_in(other, change.title, change.files)
 
     changes = [*app_changes, *filter(belongs, core_changes)]

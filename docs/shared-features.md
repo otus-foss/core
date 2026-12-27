@@ -69,8 +69,9 @@ It asks GitHub for the merged pull requests of the three repositories, about ten
 change came from. `GH_TOKEN` is optional, because the repositories are public. These rules decide which of Core's
 changes an app lists. Work on the repositories themselves, such as `fix(ci)`, is in no list (`INTERNAL_SCOPES`):
 
-- A change that landed in Core and the app from branches with the same name keeps only the app's line. An app pull
-  request that is no `feat`, `fix`, or `perf`, such as `docs`, does not count as a partner.
+- A change that landed in Core and the app from branches with the same name, within a week of each
+  other, keeps only the app's line. An app pull request that is no `feat`, `fix`, or `perf`, such as
+  `docs`, does not count as a partner.
 - A change that landed in Core and only the other app stays out.
 - A change without a partner stays out when every source file it touches sits in the design system's folder for the
   other app, or when its scope names a part only the other app shows, such as `month` for Calendar (`APP_SCOPES`).
