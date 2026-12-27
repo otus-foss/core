@@ -5,10 +5,13 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.LocalContentColor
@@ -80,6 +83,7 @@ public class PrimaryStar(
  * such as "Email 2". [look]'s error shows below the field once focus leaves it, so it never
  * interrupts typing.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun ContactFieldRow(
     value: String,
@@ -97,8 +101,13 @@ public fun ContactFieldRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (look.icon != null) InputIcon(look.icon)
-            FieldText(value, onValueChange, description, look, Modifier.weight(1f)) { focused = it }
-            LabelButton(look.label, description, look.labelChoices)
+            // The label moves under the field where both do not fit beside the buttons.
+            FlowRow(Modifier.weight(1f)) {
+                val middle = Modifier.align(Alignment.CenterVertically)
+                val field = middle.weight(1f).widthIn(min = ContactTokens.fieldMinWidth)
+                FieldText(value, onValueChange, description, look, field) { focused = it }
+                LabelButton(look.label, description, look.labelChoices, middle)
+            }
             TrailingButtons(description, primary, onRemove)
         }
         FieldError(look.error.takeUnless { focused })
@@ -161,15 +170,19 @@ private fun TrailingButtons(
     onRemove: (() -> Unit)?,
 ) {
     TrailingIcons(
-        first = primary?.let { star -> { StarButton(star) } },
+        first = primary?.let { star -> { StarButton(star, description) } },
         last = onRemove?.let { remove -> { RemoveFieldButton("Remove $description", remove) } },
     )
 }
 
 /** The star that marks the field primary, filled and in the accent while it is. */
 @Composable
-private fun StarButton(star: PrimaryStar) {
-    IconButton(if (star.on) "Primary" else "Make primary", star.onClick, look = IconButtonLook.Bare) {
+private fun StarButton(
+    star: PrimaryStar,
+    field: String,
+) {
+    val name = if (star.on) "$field is primary" else "Make $field primary"
+    IconButton(name, star.onClick, look = IconButtonLook.Bare) {
         CompositionLocalProvider(LocalContentColor provides if (star.on) OtusColors.accentLight else OtusColors.text2) {
             Symbol(if (star.on) Res.drawable.symbol_star_fill else Res.drawable.symbol_star)
         }
@@ -185,11 +198,12 @@ private fun LabelButton(
     label: String,
     field: String,
     choices: List<OptionsItem>,
+    modifier: Modifier,
 ) {
     var open by remember { mutableStateOf(false) }
     val interactions = remember { MutableInteractionSource() }
     Box(
-        Modifier
+        modifier
             .sizeIn(minWidth = Sizes.touchTarget, minHeight = Sizes.touchTarget)
             .clickable(interactionSource = interactions, indication = null, role = Role.Button) { open = true }
             .semantics { contentDescription = "$field label: $label. Change" },
@@ -200,7 +214,13 @@ private fun LabelButton(
             horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(label, style = panelTextStyle(), color = OtusColors.text2, fontSize = ContactTokens.detailSize)
+            Text(
+                label,
+                Modifier.weight(1f, fill = false),
+                color = OtusColors.text2,
+                fontSize = ContactTokens.detailSize,
+                style = panelTextStyle(),
+            )
             CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
                 Symbol(Res.drawable.symbol_unfold_more, size = ContactTokens.labelArrowsSize)
             }

@@ -1,16 +1,20 @@
 package com.otusfoss.core.designsystem.shared.contacts.components
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
+import com.otusfoss.core.designsystem.theme.tokens.people.ContactTokens
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -40,7 +44,7 @@ class ContactFieldRowTest {
             )
         }
         val targets =
-            listOf("Email 1 label: Work. Change", "Primary", "Remove Email 1").map {
+            listOf("Email 1 label: Work. Change", "Email 1 is primary", "Remove Email 1").map {
                 compose.onNodeWithContentDescription(it).getBoundsInRoot()
             }
 
@@ -50,6 +54,30 @@ class ContactFieldRowTest {
         }
         targets.zipWithNext().forEach { (first, second) ->
             assertTrue(!first.overlaps(second), "$first overlaps $second")
+        }
+    }
+
+    @Test
+    fun aLongLabelLeavesTheFieldAndItsButtonsInReach() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                ContactFieldRow(
+                    value = "ada@example.com",
+                    onValueChange = {},
+                    description = "Email 2",
+                    look = ContactFieldLook(label = "Accounting department", labelChoices = emptyList()),
+                    modifier = Modifier.width(296.dp),
+                    primary = PrimaryStar(on = false, onClick = {}),
+                    onRemove = {},
+                )
+            }
+        }
+
+        val field = compose.onNodeWithContentDescription("Email 2").getBoundsInRoot()
+        assertTrue(field.width >= ContactTokens.fieldMinWidth, "$field is too narrow to type in")
+        listOf("Make Email 2 primary", "Remove Email 2").forEach {
+            val bounds = compose.onNodeWithContentDescription(it).getBoundsInRoot()
+            assertTrue(bounds.width >= Sizes.touchTarget, "$it at $bounds is narrower than a touch target")
         }
     }
 }
