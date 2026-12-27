@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -23,10 +22,12 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
+import com.otusfoss.core.designsystem.shared.controls.elements.FittingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -71,19 +72,19 @@ private fun CountColumn(
         verticalArrangement = Arrangement.spacedBy(QuickViewTokens.labelGap),
     ) {
         Row(
-            Modifier.height(QuickViewTokens.countLineHeight.toDp()),
+            Modifier.height(QuickViewTokens.countLineHeight.toDp()).padding(horizontal = QuickViewTokens.labelInset),
             horizontalArrangement = Arrangement.spacedBy(QuickViewTokens.countGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Symbol(count.icon, size = Sizes.iconSize)
-            Text(
-                count.count.toString(),
-                style = panelTextStyle(),
-                color = OtusColors.text1,
-                fontSize = QuickViewTokens.countSize,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
+            val number =
+                TextStyle(
+                    color = OtusColors.text1,
+                    fontSize = QuickViewTokens.countSize,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            // The column can't grow with the text size, so a long count shrinks to keep every digit.
+            FittingText(count.count.toString(), panelTextStyle().merge(number), Modifier.weight(1f, fill = false))
         }
         QuickLabel(count.label)
     }
