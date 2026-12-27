@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.feedback.RefreshTokens
@@ -53,26 +55,35 @@ public fun RefreshIndicator(
     ) {
         Crossfade(refreshing, animationSpec = motionTween(MotionSpeed.Quick)) { spinning ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                if (spinning) RefreshSpinner() else PullArc(progress)
+                when {
+                    !spinning -> PullArc(progress)
+
+                    // With instant animations nothing turns, so a full arc stands for the wait.
+                    LocalMotionScale.current.isInfinite() -> PullArc({ 1f }, Modifier.progressSemantics())
+
+                    else -> RefreshSpinner()
+                }
             }
         }
     }
 }
 
 @Composable
-private fun PullArc(progress: () -> Float) =
-    Canvas(Modifier.size(RefreshTokens.arcSize)) {
-        val stroke = RefreshTokens.strokeWidth.toPx()
-        drawArc(
-            OtusColors.accentLight,
-            startAngle = TOP,
-            sweepAngle = progress().coerceIn(0f, 1f) * RefreshTokens.MAX_ARC * FULL_CIRCLE,
-            useCenter = false,
-            topLeft = Offset(stroke / 2, stroke / 2),
-            size = Size(size.width - stroke, size.height - stroke),
-            style = Stroke(stroke, cap = StrokeCap.Round),
-        )
-    }
+private fun PullArc(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+) = Canvas(modifier.size(RefreshTokens.arcSize)) {
+    val stroke = RefreshTokens.strokeWidth.toPx()
+    drawArc(
+        OtusColors.accentLight,
+        startAngle = TOP,
+        sweepAngle = progress().coerceIn(0f, 1f) * RefreshTokens.MAX_ARC * FULL_CIRCLE,
+        useCenter = false,
+        topLeft = Offset(stroke / 2, stroke / 2),
+        size = Size(size.width - stroke, size.height - stroke),
+        style = Stroke(stroke, cap = StrokeCap.Round),
+    )
+}
 
 @Composable
 private fun RefreshSpinner() =
