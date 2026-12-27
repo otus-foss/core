@@ -86,7 +86,8 @@ internal fun sandboxedHtml(
 /**
  * What a page holds besides its [sandboxedHtml] document: whether remote images become
  * [placeholders], the [quote], the [spacers], the states of the [localImages] it shows from the
- * device, and whether it lies [onCard], a raised card, instead of on the app's page.
+ * device, whether it lies [onCard], a raised card, instead of on the app's page, and whether the
+ * view [darkens] a light page under a dark theme.
  */
 internal class PageParts(
     val placeholders: Boolean = false,
@@ -94,6 +95,7 @@ internal class PageParts(
     val spacers: HtmlSpacers = HtmlSpacers(),
     val localImages: Map<String, LocalImageState>? = null,
     val onCard: Boolean = false,
+    val darkens: Boolean = darkensPages,
 )
 
 /**
@@ -123,8 +125,9 @@ internal fun sandboxedPage(
     val blocked = !remote && parts.placeholders
     val images = withDeclaredRatios(shown?.html ?: if (blocked) withImagePlaceholders(inert, key) else inert)
     val body = withBreaksInLongWords(images)
+    val behind = if (parts.onCard) palette.bgDark else palette.bgRegular
     val styles =
-        pageColors(html, quote, palette, if (parts.onCard) palette.bgDark else palette.bgRegular) +
+        pageColors(html, quote, palette, behind.takeIf { parts.darkens && !palette.isLight }) +
             (if (blocked) placeholderStyle(palette, key) else "") +
             (if (shown != null) localPlaceholderStyle(palette, key) else "")
     val sides = if (hasOwnLayout(html)) 0 to 0 else parts.spacers.right to parts.spacers.left
@@ -151,18 +154,19 @@ internal fun sandboxedPage(
 
 /**
  * The page colors of a document of [html] and its [quote], as [sandboxedHtml] describes: the
- * [palette]'s text and link colors, or the white page of a document with colors of its own. Under a
- * dark theme such a page takes the color [behind] the view.
+ * [palette]'s text and link colors, or the white page of a document with colors of its own. Such a
+ * page takes the color [behind] the view, which is given only where the view darkens it: elsewhere
+ * its black text stays black, so it keeps its white page.
  */
 private fun pageColors(
     html: String,
     quote: HtmlQuote?,
     palette: OtusPalette,
-    behind: Color,
+    behind: Color?,
 ): String =
     if (hasOwnColors(html) || quote?.html?.let(::hasOwnColors) == true) {
         "body{color:#000;background:#fff}" +
-            if (palette.isLight) "" else cssRule("html,body", "background:${behind.css()}")
+            behind?.let { cssRule("html,body", "background:${it.css()}") }.orEmpty()
     } else {
         val scheme = if (palette.isLight) "light" else "dark"
         ":root{color-scheme:$scheme}body{color:${palette.text1.css()}}a{color:${palette.accentLight.css()}}"

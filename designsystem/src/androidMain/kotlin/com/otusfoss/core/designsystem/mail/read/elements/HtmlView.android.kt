@@ -41,6 +41,8 @@ private const val DOCUMENT_ROOM_BELOW = 480
 
 internal actual val documentRoomBelow: Int = DOCUMENT_ROOM_BELOW
 
+internal actual val darkensPages: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
 /**
  * How tall [documentRoomBelow] is on screen, in pixels, at [scale] pixels per CSS pixel. On a page
  * [pageWidths] times as wide as the view, the document makes that room as much taller, up to where

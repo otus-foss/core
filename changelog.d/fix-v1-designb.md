@@ -3,3 +3,4 @@
 - Design system: `RichText` keeps lists and formatting on both sides of an image, and a numbered list goes on
   counting after it.
 - Design system: `RichTextImages` resizes and describes the selected copy of an image that shows twice.
+- Design system: a mail with its own colors keeps its white page on Android 12 and older and on iOS.

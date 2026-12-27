@@ -48,6 +48,9 @@ import platform.darwin.NSObject
 /** None: the scroll view's own inset keeps the room under a page. */
 internal actual val documentRoomBelow: Int = 0
 
+/** WebKit never recolors a page. */
+internal actual val darkensPages: Boolean = false
+
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 internal actual fun SandboxedWebView(
