@@ -45,7 +45,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * A labelled number with its unit: the [amount] on the number keyboard at the start, and the
  * [unit] at the end as a button that lists the other [units], such as KB, MB, and GB for a size
- * or minutes, hours, and days for a time. Only digits and one decimal point are taken.
+ * or minutes, hours, and days for a time. Only digits and one decimal point are taken, and digits of
+ * other scripts turn into 0 to 9.
  */
 @Composable
 public fun <U> AmountField(
@@ -64,7 +65,7 @@ public fun <U> AmountField(
         FieldLabel(label)
         BasicTextField(
             value = amount,
-            onValueChange = { typed -> if (typed.isAmount()) onAmountChange(typed) },
+            onValueChange = { typed -> if (typed.isAmount()) onAmountChange(typed.withAsciiDigits()) },
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = "$label in ${unitLabel(unit)}" },
             singleLine = true,
             textStyle = style,
@@ -125,5 +126,11 @@ private fun <U> UnitButton(
 }
 
 /** Digits with at most one decimal point, in either notation, or nothing. */
-private fun String.isAmount(): Boolean =
-    all { it.isDigit() || it == '.' || it == ',' } && count { it == '.' || it == ',' } <= 1
+private fun String.isAmount(): Boolean = all { it.isDigit() || it in DECIMALS } && count { it in DECIMALS } <= 1
+
+/** Digits of any script as 0 to 9, and the Arabic decimal separator as a point, which number parsing reads. */
+private fun String.withAsciiDigits(): String =
+    map { if (it.isDigit()) it.digitToInt().digitToChar() else it }.joinToString("").replace(ARABIC_DECIMAL, '.')
+
+private const val ARABIC_DECIMAL = '\u066B'
+private const val DECIMALS = ".,$ARABIC_DECIMAL"
