@@ -1,2 +1,5 @@
 - Design system: a `ConfirmDialog` with a long title or large text scrolls its title and message, so the
   warning can be read above the buttons.
+- Design system: in a sheet, a keyboard's focus and the announced pane title follow the open page, and a
+  closed page fades out instead of vanishing.
+- Design system: `InputSheet` saves the text that was checked on the tap, not what is typed while it closes.

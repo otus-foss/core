@@ -68,7 +68,7 @@ internal fun SheetSurface(
     content: SheetContent,
 ) {
     LocalSheetPages.current?.let { pages ->
-        SheetPageOf(pages, onDismiss, onDone, content)
+        SheetPageOf(pages, title, onDismiss, onDone, content)
         return
     }
     val density = LocalDensity.current
@@ -94,6 +94,8 @@ internal fun SheetSurface(
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val sides = if (maxWidth > SheetTokens.maxWidth) TopAndSides else setOf(SurfaceSide.Top)
                 Scrim("Dismiss $title", visible = 1f - position.hidden, onClick = close)
+                // The open page names the pane, so screen readers hear where they are.
+                val shownTitle = pages.top?.title ?: title
                 Surface(
                     Modifier
                         .align(Alignment.BottomCenter)
@@ -103,7 +105,7 @@ internal fun SheetSurface(
                         .holdHeight(held)
                         .onSizeChanged { position.height = it.height }
                         .offset { IntOffset(0, (position.hidden * position.height).roundToInt()) }
-                        .semantics { paneTitle = title },
+                        .semantics { paneTitle = shownTitle },
                     shape = SheetShape,
                     color = OtusColors.bgDark,
                     contentColor = OtusColors.text1,

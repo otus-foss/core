@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
@@ -15,18 +16,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalGraphicsContext
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.unit.Density
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -63,6 +71,7 @@ internal class SheetPages {
  * so read them when they run: a new one alone does not recompose the page.
  */
 internal class SheetPage {
+    var title by mutableStateOf("")
     var content: SheetContent by mutableStateOf({ _, _, _ -> })
     var close: () -> Unit = {}
     var done: () -> Unit = {}
@@ -83,11 +92,13 @@ internal val LocalSheetPages = staticCompositionLocalOf<SheetPages?> { null }
 @Composable
 internal fun SheetPageOf(
     pages: SheetPages,
+    title: String,
     onDismiss: () -> Unit,
     onDone: () -> Unit,
     content: SheetContent,
 ) {
     val page = remember { SheetPage() }
+    page.title = title
     page.content = content
     page.close = onDismiss
     page.done = onDone
@@ -138,13 +149,12 @@ internal fun SheetPagesHost(
     LeavingPages(pages)
     Layout(
         content = {
-            Page(
-                shown = top == null,
-                page = null,
-            ) { CompositionLocalProvider(LocalSheetPages provides pages) { root() } }
+            Page(pages, shown = top == null, page = null) {
+                CompositionLocalProvider(LocalSheetPages provides pages) { root() }
+            }
             pages.open.forEach { page ->
                 key(page) {
-                    Page(shown = page == top, page = page) {
+                    Page(pages, shown = page == top, page = page) {
                         CompositionLocalProvider(
                             LocalSheetPages provides pages,
                         ) { page.content(this, { page.close() }, { page.done() }, false) }
@@ -175,6 +185,13 @@ internal fun SheetPagesHost(
 private fun LeavingPages(pages: SheetPages) {
     val graphics = LocalGraphicsContext.current
     val spec = motionTween<Float>(MotionSpeed.Normal)
+    // A sheet that closes in the middle of a fade still lets go of its frames.
+    DisposableEffect(pages) {
+        onDispose {
+            pages.leaving.forEach { graphics.releaseGraphicsLayer(it.layer) }
+            pages.leaving.clear()
+        }
+    }
     pages.leaving.forEach { leaving ->
         key(leaving) {
             LaunchedEffect(leaving) {
@@ -192,11 +209,11 @@ private fun LeavingPages(pages: SheetPages) {
  */
 @Composable
 private fun Page(
+    pages: SheetPages,
     shown: Boolean,
     page: SheetPage?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val pages = LocalSheetPages.current
     val graphics = LocalGraphicsContext.current
     val visible = remember { Animatable(if (page == null) 1f else 0f) }
     val spec = motionTween<Float>(MotionSpeed.Normal)
@@ -204,7 +221,7 @@ private fun Page(
     val layer = remember(page) { page?.let { graphics.createGraphicsLayer().also { layer -> it.layer = layer } } }
     DisposableEffect(page) {
         onDispose {
-            if (layer != null && pages != null) pages.leaving += LeavingPage(layer, Animatable(visible.value))
+            if (layer != null) pages.leaving += LeavingPage(layer, Animatable(visible.value))
         }
     }
     val drawn =
@@ -221,6 +238,7 @@ private fun Page(
         }
     Column(
         Modifier
+            .keyboardFocusFollows(shown, startsCovered = page != null)
             .layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints)
                 layout(placeable.width, placeable.height) {
@@ -229,6 +247,30 @@ private fun Page(
             }.then(drawn),
         content = content,
     )
+}
+
+/**
+ * Takes a keyboard's focus into a page as it comes on show, so it never stays on a covered one: into
+ * a page just opened, and back to what opened it once that one closes. Touch leaves focus alone.
+ */
+@Composable
+private fun Modifier.keyboardFocusFollows(
+    shown: Boolean,
+    startsCovered: Boolean,
+): Modifier {
+    val input = LocalInputModeManager.current
+    val requester = remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
+    var covered by remember { mutableStateOf(startsCovered) }
+    LaunchedEffect(shown) {
+        if (shown && covered && input.inputMode == InputMode.Keyboard) {
+            // The page is placed again by the next frame, and a field that starts focused has it.
+            withFrameNanos {}
+            if (!focused) requester.requestFocus()
+        }
+        covered = !shown
+    }
+    return focusRequester(requester).onFocusChanged { focused = it.hasFocus }.focusRestorer().focusGroup()
 }
 
 /** Draws this page's frame at [shown]: 1 whole, 0 gone, blurred in between. */
