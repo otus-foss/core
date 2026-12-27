@@ -52,13 +52,10 @@ internal class DateGlyphs(
 
     private val nameStyle =
         base.copy(fontSize = TypeScale.badge, lineHeight = DateRoomTokens.barLineHeight, textDirection = ContentOrLtr)
-    private val names = mutableMapOf<String, TextLayoutResult>()
 
-    /** The [title] of an event on one line, however long. It is measured the first time it is asked for. */
-    fun name(title: String): TextLayoutResult =
-        names.getOrPut(title) {
-            measurer.measure(title.lineSequence().joinToString(" "), nameStyle, softWrap = false, maxLines = 1)
-        }
+    /** The [title] of an event on one line, however long. */
+    fun measureName(title: String): TextLayoutResult =
+        measurer.measure(title.lineSequence().joinToString(" "), nameStyle, softWrap = false, maxLines = 1)
 
     fun number(day: Int): TextLayoutResult = numbers[day - 1]
 
@@ -73,6 +70,18 @@ internal class DateGlyphs(
     private companion object {
         const val MONTH_DAYS = 31
     }
+}
+
+/**
+ * The event names of one page, each measured the first time it is asked for. They go with the page,
+ * so browsing months keeps only the names of those on screen.
+ */
+internal class DateNames(
+    val glyphs: DateGlyphs,
+) {
+    private val measured = mutableMapOf<String, TextLayoutResult>()
+
+    operator fun get(title: String): TextLayoutResult = measured.getOrPut(title) { glyphs.measureName(title) }
 }
 
 @Composable

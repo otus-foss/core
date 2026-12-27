@@ -59,7 +59,9 @@ private fun DrawScope.drawSelection(
         if (last < 0f || first > end || reveal == 0f) return@forEachIndexed
         val inMonth = days.any { it in selected && it.yearMonth == scene.page.month }
         val alpha = if (inMonth) reveal else reveal * (1f - pose.shrunk)
-        val rect = pose.fillRect(row, first.coerceAtLeast(0f), last.coerceAtMost(end))
+        val shown = first.coerceAtLeast(0f)..last.coerceAtMost(end)
+        val columns = if (inMonth) numberedColumns(shown, days, scene.page.month, pose.shrunk) else shown
+        val rect = pose.fillRect(row, columns.start, columns.endInclusive)
         val radius = fillRadius(pose.shrunk)
         drawFill(rect, radius, squaredStart = first < 0f, squaredEnd = last > end, alpha = alpha)
     }

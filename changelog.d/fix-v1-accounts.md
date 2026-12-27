@@ -41,3 +41,5 @@
   `OwnAvatarsState.replaced` and `saveAll` are no longer public API.
 - Calendar: an event over several days that one full day of the open month has no room for still shows
   on its other days.
+- Calendar: an open month is laid out again when the window is resized, and the year view no longer fills
+  a blank day beside a selection that ends a month.

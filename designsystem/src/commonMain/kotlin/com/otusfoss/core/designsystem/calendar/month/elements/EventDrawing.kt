@@ -118,7 +118,7 @@ private fun DrawScope.drawName(
     rect: Rect,
     color: Color,
 ) {
-    val name = scene.glyphs.name(text)
+    val name = scene.names[text]
     val scale = scaleOf(scene, rect)
     val start = DateRoomTokens.barTextStart.toPx()
     val end = DateRoomTokens.barTextEnd.toPx()

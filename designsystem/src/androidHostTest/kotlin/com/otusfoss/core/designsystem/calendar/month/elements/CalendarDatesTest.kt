@@ -4,9 +4,11 @@ import com.otusfoss.core.designsystem.calendar.month.TODAY
 import com.otusfoss.core.designsystem.calendar.month.event
 import com.otusfoss.core.designsystem.calendar.month.sampleDates
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
+import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -80,5 +82,16 @@ class CalendarDatesTest {
     fun aMovedSelectionStaysAsLongAcrossAWeeksEnd() {
         val three = sampleDates(TODAY..LocalDate(2026, 10, 16))
         assertEquals(LocalDate(2026, 10, 31)..LocalDate(2026, 11, 2), three.selectionFrom(LocalDate(2026, 10, 31)))
+    }
+
+    @Test
+    fun theSelectionKeepsToNumberedDaysAsTheYearOpens() {
+        // Friday 30 October to Sunday 1 November 2026, in October's last week.
+        val week = List(7) { LocalDate(2026, 10, 26).plus(it, DateTimeUnit.DAY) }
+        val october = YearMonth(2026, 10)
+
+        assertEquals(4f..6f, numberedColumns(4f..6f, week, october, shrunk = 0f))
+        assertEquals(4f..5.5f, numberedColumns(4f..6f, week, october, shrunk = 0.5f))
+        assertEquals(4f..5f, numberedColumns(4f..6f, week, october, shrunk = 1f))
     }
 }
