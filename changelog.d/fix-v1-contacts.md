@@ -11,3 +11,4 @@
 - Mail: a photo without a file type is cleaned too, and cleaned photos lose content credentials and JFXX thumbnails.
 - Mail: a reply reminder counts from when a held message goes out, and Undo keeps the draft's reminder.
 - Mail: Retry, Undo and removing an account no longer leave a message unsent, saved twice or kept.
+- Mail contacts: an edit the server refused can be discarded from the contact's page. `SettingRow` takes `below`, content under its text.

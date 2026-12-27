@@ -63,7 +63,8 @@ import kotlin.math.min
  * the row's text reaches into the row's padding instead of making the row taller. Inside
  * [DependentSettings] that is not enabled, the row is dimmed and ignores taps. With
  * [fadesDescription], the description is the start of something longer, such as a saved text: it
- * stays on one line that fades out where it does not fit.
+ * stays on one line that fades out where it does not fit. [below] sits under the text, such as
+ * buttons that have no room beside it; the icon then stays on the title's line.
  */
 @Composable
 public fun SettingRow(
@@ -74,11 +75,22 @@ public fun SettingRow(
     icon: DrawableResource? = null,
     density: RowDensity = RowDensity.Regular,
     fadesDescription: Boolean = false,
+    below: (@Composable () -> Unit)? = null,
     trailing: @Composable () -> Unit = {},
 ) {
     val enabled = LocalSettingsEnabled.current
     val leading: (@Composable () -> Unit)? = icon?.let { { LeadingSymbol(it, SettingTokens.iconSize, enabled) } }
-    SettingRow(title, onClick, leading, modifier, description, density, fadesDescription, trailing = trailing)
+    SettingRow(
+        title,
+        onClick,
+        leading,
+        modifier,
+        description,
+        density,
+        fadesDescription,
+        below = below,
+        trailing = trailing,
+    )
 }
 
 /**
@@ -95,6 +107,7 @@ public fun SettingRow(
     density: RowDensity = RowDensity.Regular,
     fadesDescription: Boolean = false,
     names: Boolean = false,
+    below: (@Composable () -> Unit)? = null,
     trailing: @Composable () -> Unit = {},
 ) {
     SettingRowLayout(
@@ -105,6 +118,7 @@ public fun SettingRow(
         density,
         onClick?.let { modifier.rowButton(it) } ?: modifier,
         fadesDescription,
+        below,
     )
 }
 
@@ -162,6 +176,7 @@ private fun SettingRowLayout(
     density: RowDensity,
     modifier: Modifier,
     fadesDescription: Boolean = false,
+    below: (@Composable () -> Unit)? = null,
 ) {
     val compact = density == RowDensity.Compact
     val height =
@@ -178,7 +193,8 @@ private fun SettingRowLayout(
             .heightIn(min = height)
             .padding(horizontal = PageTokens.textInset, vertical = verticalPadding),
         horizontalArrangement = Arrangement.spacedBy(SettingTokens.rowGap),
-        verticalAlignment = Alignment.CenterVertically,
+        // With content under the text, centering would pull the icon away from the title.
+        verticalAlignment = if (below == null) Alignment.CenterVertically else Alignment.Top,
     ) {
         // A disabled row dims everything but its description, which says what it waits on.
         val enabled = LocalSettingsEnabled.current
@@ -190,6 +206,7 @@ private fun SettingRowLayout(
             Column(Modifier.weight(1f)) {
                 SettingTitle(title)
                 SettingDescription(description, fadesDescription)
+                below?.invoke()
             }
             // The row pads its content, so the control may only claim the height inside that padding.
             Box(Modifier.overlapHeight(height - verticalPadding * 2)) { trailing() }
