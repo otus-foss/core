@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.mail.compose.elements
 
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -41,6 +42,62 @@ class RichTextTest {
         assertEquals(3, blocks.size)
         assertTrue(blocks[1] is RichBlock.Image)
         assertEquals<RichBlock?>(blocks.last(), text.active)
+    }
+
+    @Test
+    fun anImageInAListKeepsTheItemsAroundItInTheList() {
+        val text = RichText("<ul><li>One</li><li>Two</li><li>Three</li></ul>")
+        val block = text.blocks.single() as RichBlock.Text
+        block.state.selection = TextRange("• One".length)
+        text.images.insert("cid:a")
+        assertEquals("<ul><li>One</li></ul>", text.blocks.first().html)
+        assertEquals("<ul><li>Two</li><li>Three</li></ul>", text.blocks.last().html)
+    }
+
+    @Test
+    fun aNumberedListCutByAnImageGoesOnCounting() {
+        val text = RichText("<ol><li>One</li><li><img src=\"cid:a\">Two</li><li>Three</li></ol>")
+        assertEquals("<ol><li>One</li></ol>", text.blocks.first().html)
+        assertEquals("<ol start=\"2\"><li>Two</li><li>Three</li></ol>", text.blocks.last().html)
+    }
+
+    @Test
+    fun formattingAroundAnImageStaysOnBothSides() {
+        val text = RichText("<p><b>Big <img src=\"cid:a\"> news</b></p>")
+        assertTrue(
+            text.blocks
+                .first()
+                .html
+                .contains("<b>Big"),
+            text.html,
+        )
+        assertTrue(
+            text.blocks
+                .last()
+                .html
+                .contains("news</b>"),
+            text.html,
+        )
+    }
+
+    @Test
+    fun theSecondCopyOfAnImageIsSizedAndDescribedOnItsOwn() {
+        val text = RichText("<img src=\"cid:a\" width=\"120\"><img src=\"cid:a\" width=\"200\">")
+        val copies = text.blocks.filterIsInstance<RichBlock.Image>()
+        text.selected = copies.last()
+        assertEquals(200.dp, text.images.width("cid:a"))
+        text.images.resize("cid:a", 180.dp)
+        text.images.describe("cid:a", "Map")
+        assertEquals(listOf(120.dp, 180.dp), copies.map { it.width })
+        assertEquals(listOf("", "Map"), copies.map { it.description })
+    }
+
+    @Test
+    fun aQuoteInAnImageSourceStaysInTheSource() {
+        assertEquals(
+            "<img src=\"cid:a&quot; onerror=&quot;x\" style=\"max-width:100%\">",
+            imageHtml("cid:a\" onerror=\"x"),
+        )
     }
 
     @Test

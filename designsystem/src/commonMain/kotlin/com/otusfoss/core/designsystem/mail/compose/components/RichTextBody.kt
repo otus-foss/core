@@ -173,7 +173,7 @@ private fun ImageBlock(
         } else {
             ResizableImage(
                 drawn,
-                text.imageSizing(block.source),
+                text.imageSizing(block),
                 selected = text.selected === block,
                 onSelect = {
                     focus.clearFocus()
@@ -185,13 +185,13 @@ private fun ImageBlock(
 }
 
 /** The selected image's sizing for an [ImageBar], or null while no image is selected. */
-public fun RichText.selectedImageSizing(): ImageSizing? = images.selected?.let(::imageSizing)
+public fun RichText.selectedImageSizing(): ImageSizing? = selected?.let(::imageSizing)
 
 /** Small, Medium, Large, and Full width, which is the text's width and leaves the width unset. */
-private fun RichText.imageSizing(source: String): ImageSizing {
+private fun RichText.imageSizing(image: RichBlock.Image): ImageSizing {
     val full = textWidth.coerceAtLeast(ComposeTokens.inlineImageMinWidth)
     return ImageSizing(
-        images.width(source)?.coerceAtMost(full) ?: full,
+        image.width?.coerceAtMost(full) ?: full,
         listOf(
             ImagePreset("Small", ComposeTokens.inlineImageSmall),
             ImagePreset("Medium", ComposeTokens.inlineImageMedium),
@@ -199,5 +199,5 @@ private fun RichText.imageSizing(source: String): ImageSizing {
             ImagePreset("Full", full, short = "Full"),
         ).filter { it.width <= full },
         range = ComposeTokens.inlineImageMinWidth..full,
-    ) { images.resize(source, it.takeIf { width -> width < full }) }
+    ) { image.width = it.takeIf { width -> width < full } }
 }

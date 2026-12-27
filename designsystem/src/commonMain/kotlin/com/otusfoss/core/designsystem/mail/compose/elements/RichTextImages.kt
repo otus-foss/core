@@ -80,6 +80,8 @@ public class RichTextImages internal constructor(
         if (text.blocks.getOrNull(index - 1) is RichBlock.Image) text.join(index - 1)
     }
 
+    /** The selected image if it is at [source], since a text can show one image twice, or else the first one. */
     private fun image(source: String): RichBlock.Image? =
-        text.blocks.firstOrNull { it is RichBlock.Image && it.source == source } as? RichBlock.Image
+        text.selected?.takeIf { it.source == source }
+            ?: text.blocks.firstOrNull { it is RichBlock.Image && it.source == source } as? RichBlock.Image
 }
