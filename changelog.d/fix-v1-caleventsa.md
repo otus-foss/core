@@ -6,3 +6,8 @@
 - JMAP calendars: a rule with an empty list does not read, a yearly rule with week numbers and year days takes
   the dates that fit both, and a change to a date with an unreadable override path throws
   `IllegalArgumentException`.
+- JMAP: a session or API answer of more than a million values throws `ResponseTooLarge`, and a request under
+  way counts against a lowered `maxConcurrentRequests`.
+- JMAP: `upload` sends a media type that does not parse as `application/octet-stream`.
+- JMAP OAuth: a new connection uses the login as it is saved then, and a refused refresh token is not sent again
+  after a restart.

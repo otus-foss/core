@@ -199,7 +199,8 @@ private suspend fun HttpClient.exchangeOnce(
                 setBody(body)
             }
         }.execute { response ->
-            RawResponse(response.status.value, response.headers[HttpHeaders.Location], response.limitedText(maxBytes))
+            val text = response.limitedText(maxBytes).requireFewValues(maxBytes)
+            RawResponse(response.status.value, response.headers[HttpHeaders.Location], text)
         }
     }
 

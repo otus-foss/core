@@ -51,6 +51,20 @@ class JmapUploadTest {
         }
 
     @Test
+    fun aTypeThatDoesNotParseGoesAsPlainBytes() =
+        runTest {
+            val client =
+                JmapClient(
+                    MockEngine { request ->
+                        val body = request.body as OutgoingContent.ByteArrayContent
+                        assertEquals("application/octet-stream", body.contentType.toString())
+                        json("""{"accountId": "d 1", "blobId": "G1"}""")
+                    },
+                )
+            assertEquals("G1", client.upload(session(), ADA, "d 1", ByteArray(1), "pdf").blobId)
+        }
+
+    @Test
     fun blobsOverTheServerLimitAreNotSent() =
         runTest {
             val client = JmapClient(MockEngine { error("An oversized blob must not be sent") })

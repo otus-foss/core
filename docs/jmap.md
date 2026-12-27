@@ -37,6 +37,7 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   `send { … }` for several results.
 - `JmapConnections(client, logins)`: one connection per saved login; `forget(id)` after it changes.
   Credential loading and cache insertion share the invalidation lock, including concurrent first access.
+  A new connection is built from the login as it is saved then, also when the caller read it earlier.
   `account(login, capability)` returns a `JmapLoginAccount` (login, connection, session, and the
   account id for that capability) and throws `Unsupported` when no account offers it;
   `account(loginId, capability)` does the same for a saved login, or returns null once it was
@@ -78,7 +79,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   `getBatch`, `setBatch`, and `callBatch` are the sizes to send: the limit, at most 256 objects or
   16 calls, which is also the default without one.
 - `JmapConnection` keeps to `maxConcurrentRequests`: API requests past it wait their turn, since the
-  server refuses them (section 3.6.1). Uploads and downloads do not count. The limit holds for each
+  server refuses them (section 3.6.1). A request under way still counts after the limit changed. Uploads
+  and downloads do not count. The limit holds for each
   connection, so another device or app on the same login can still use up the server's turns.
 - `UtcDateSerializer` (in `json-types`) reads and writes a UTCDate (section 1.4) as a
   `kotlin.time.Instant`. It writes the `Z` form with a fraction of a second only when it is not
@@ -119,7 +121,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   large attachment to disk without holding it. The caller bounds what it accepts, such as by the
   part's size; an exception from `receive` or a cancel ends the transfer.
 - `upload(accountId, bytes, mediaType)` stores a blob through the session's `uploadUrl` (section 6.1)
-  with the same https and trusted-origin checks as downloads. Redirects are not followed. A blob over
+  with the same https and trusted-origin checks as downloads. A media type that does not parse is sent as
+  `application/octet-stream`. Redirects are not followed. A blob over
   the advertised `maxSizeUpload` throws `UploadTooLarge` before anything is sent.
 - `JmapPolicy` time limits: `connectTimeoutMillis` (15 s) for each connection, `requestTimeoutMillis`
   (30 s) for a whole session or API request, and `socketTimeoutMillis` (30 s) for any request that
@@ -153,7 +156,7 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
 | --- | --- |
 | Credentials sent in clear | Every URL must be https: the session URL, each redirect, `apiUrl`, and each expanded blob URL. `JmapPolicy.allowInsecureHttp` exists only for local test servers. |
 | Credentials leaked by a redirect | Authorization headers go only to the origin the user entered and origins the user approved. Discovery can probe another origin without authorization, then raises `RedirectedElsewhere`; Mail asks the user and stores the approval. RFC 3986 resolution prevents the old query and URL credentials from being copied to the new host. RFC 8620 allows `downloadUrl` and `uploadUrl` on another host. With `requireTrustedBlobOrigins`, which the `accounts` sign-in passes, discovery checks their origins, with every template variable filled by a placeholder, and raises `RedirectedElsewhere` for one the user has not approved, so the user approves blob hosts before the login is saved. Without it, as when a saved connection rediscovers its session, an unapproved blob host fails only blob calls. The API and blob endpoints require a trusted origin before each request, checked on the expanded URL. |
-| Hostile or broken responses | Responses are capped at 16 MiB, except a streamed blob, which the caller bounds as it receives it. Envelope invocations are checked, and decoding failures become `NotJmap`. Custom decoders must use serializers, checked JSON accessors, or `require`; serialization, argument, cast, and missing-key errors are normalized. Cancellation and other programming errors propagate. |
+| Hostile or broken responses | Responses are capped at 16 MiB, except a streamed blob, which the caller bounds as it receives it. A session or API answer of more than a million JSON values is `ResponseTooLarge` before it is parsed. Envelope invocations are checked, and decoding failures become `NotJmap`. Custom decoders must use serializers, checked JSON accessors, or `require`; serialization, argument, cast, and missing-key errors are normalized. Cancellation and other programming errors propagate. |
 | Secrets in logs or crash reports | `JmapAuth`, `LoginSecret`, `OAuthGrant`, and drafts print `***`. OAuth failures never quote an answer or what was sent. Secrets are not readable through public API; only headers are built from them. |
 | OAuth code or tokens stolen | PKCE `S256` binds a code to the app that asked for it. A redirect counts only for the sign-in in progress. Endpoints must be https, no redirect is followed with a token, and no token request is repeated. Refresh tokens go only to the token endpoint of their grant, and access tokens only to the session's trusted origins. |
 | OAuth tokens lost or left behind | A renewed grant is saved before it is used, by one renewal at a time. Tokens of a removed or replaced login are revoked where the server allows it. |
