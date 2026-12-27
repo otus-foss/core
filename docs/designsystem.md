@@ -534,13 +534,15 @@ shared state's `value`, not its `maxValue`.
 `GridBlock` carries local date-times. A column always has 24 hours, also on the days the clocks
 change. A block is cut at midnight and drawn at least 30 minutes tall. On one day and in an
 `AvailabilityGrid`, blocks that touch share the column's width. With several days a later block
-lies indented on an earlier one, and blocks that start within 15 minutes of each other stand side
-by side so both titles show. Larger text takes a taller title, so more minutes.
+lies indented on an earlier one. Blocks that each start within 15 minutes of the one before stand
+side by side so every title shows. Larger text takes a taller title, so more minutes. A block
+narrower than 48 dp sets its text closer to its edges. In a window too low for one whole-day block
+and a 48 dp stretch of hours above the `contentPadding`, the whole-day row scrolls with the hours.
 
 A screen reader hears a block's `description` and nothing else of it, so put the title, the times,
 and the calendar's name there, such as "Client call, 11:15 to 11:55, Work". Blocks are read in the
-order of their start. Between them it hears each free stretch, such as "Free, 12:00 to 13:00",
-with a "New event" action that runs `onHold`.
+order of their start. Between those with `busy` set it hears each free stretch, such as "Free,
+12:00 to 13:00", with a "New event" action that runs `onHold`.
 
 `Modifier.pinchSteps` turns a two-finger spread or pinch into one step per gesture. Put it around
 the pager. It leaves one-finger taps, holds, and scrolls alone.

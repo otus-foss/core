@@ -12,7 +12,7 @@ internal class Slot(
 
 /**
  * Where each of a day's [segments] stands, earlier ones first, so later ones are drawn on top. Inset,
- * those that start less than [sharedStart] minutes apart stand side by side.
+ * those that start less than [sharedStart] minutes after the one before stand side by side.
  */
 internal fun placeSegments(
     segments: List<Segment>,
@@ -45,20 +45,27 @@ private fun insetSlots(
                 ?.coerceAtMost(TimeGridTokens.MOST_INSETS)
                 ?: 0
         val indent = level * TimeGridTokens.INSET
-        val width = (1f - indent) / together.size
-        together.forEachIndexed { index, segment -> placed += Slot(segment, indent + width * index, width) }
+        // A long run of near starts takes a column again once its event has ended.
+        placed +=
+            placeBlocks(together, TimeGridTokens.LEAST_MINUTES) { it.drawn }.map {
+                val width = (1f - indent) / it.columns
+                Slot(it.block, indent + width * it.column, width)
+            }
         together.forEach { levels += it.drawn.end to level }
     }
     return placed
 }
 
-/** The segments in order of their start, longer first, split into runs that start within [sharedStart] minutes. */
+/**
+ * The segments in order of their start, longer first, split into runs in which each starts within
+ * [sharedStart] minutes of the one before, whose title it would cover.
+ */
 private fun List<Segment>.sharingStarts(sharedStart: Int): List<List<Segment>> {
     val runs = mutableListOf<MutableList<Segment>>()
     sortedWith(compareBy({ it.drawn.start }, { -it.drawn.end })).forEach { segment ->
         val run = runs.lastOrNull()
-        val first = run?.first()?.drawn?.start
-        if (first == null || segment.drawn.start - first >= sharedStart) {
+        val latest = run?.last()?.drawn?.start
+        if (latest == null || segment.drawn.start - latest >= sharedStart) {
             runs += mutableListOf(segment)
         } else {
             run += segment

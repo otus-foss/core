@@ -73,11 +73,7 @@ private fun WholeDays(
     gutter: Dp,
     card: @Composable (GridBlock, height: Dp, readAt: Int) -> Unit,
 ) {
-    val density = LocalDensity.current
-    // At least tall enough for a title at the user's text size.
-    val row =
-        with(density) { DayTokens.blockTextTop + DayTokens.blockTitleLine.toDp() }
-            .coerceAtLeast(TimeGridTokens.wholeDayHeight)
+    val row = wholeDayRowHeight()
     val most = row * TimeGridTokens.WHOLE_DAY_ROWS + TimeGridTokens.wholeDayGap * TimeGridTokens.WHOLE_DAY_ROWS
     Row(
         Modifier
@@ -117,6 +113,16 @@ private fun WholeDays(
         }
     }
 }
+
+/** At least tall enough for a title at the user's text size. */
+@Composable
+private fun wholeDayRowHeight(): Dp =
+    with(LocalDensity.current) { DayTokens.blockTextTop + DayTokens.blockTitleLine.toDp() }
+        .coerceAtLeast(TimeGridTokens.wholeDayHeight)
+
+/** The least a [WholeDayRow] with blocks takes: one of them and the room around it. */
+@Composable
+internal fun wholeDayLeast(): Dp = TimeGridTokens.wholeDayTop + wholeDayRowHeight() + TimeGridTokens.wholeDayBottom
 
 /** A card in each of [spans], drawn by [card], across its columns and in its row. */
 @Composable

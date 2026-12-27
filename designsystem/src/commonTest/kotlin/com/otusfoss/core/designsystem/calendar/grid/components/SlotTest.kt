@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.calendar.grid.components
 
+import com.otusfoss.core.designsystem.theme.tokens.content.TimeGridTokens
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -40,6 +41,17 @@ class SlotTest {
         assertEquals(listOf("0+50", "50+50", "12+88"), inset(600 to 720, 610 to 700, 660 to 700))
 
     @Test
+    fun insetKeepsEveryTitleInSightWhereStartsFollowClosely() =
+        assertEquals(listOf("0+33", "33+33", "67+33"), inset(540 to 600, 555 to 615, 560 to 620, sharedStart = 17))
+
+    @Test
+    fun insetTakesAColumnAgainInALongRunOfNearStarts() {
+        val quarters = arrayOf(540 to 555, 555 to 570, 570 to 585, 585 to 600)
+
+        assertEquals(listOf("0+50", "50+50", "0+50", "50+50"), inset(*quarters, sharedStart = 17))
+    }
+
+    @Test
     fun insetDrawsOneInsideAnotherOnTop() {
         val slots = placeSegments(segments(690 to 700, 600 to 800), Overlap.Inset)
 
@@ -60,12 +72,16 @@ class SlotTest {
 
     private fun beside(vararg times: Pair<Int, Int>) = placed(Overlap.Beside, times)
 
-    private fun inset(vararg times: Pair<Int, Int>) = placed(Overlap.Inset, times)
+    private fun inset(
+        vararg times: Pair<Int, Int>,
+        sharedStart: Int = TimeGridTokens.SHARED_START_MINUTES,
+    ) = placed(Overlap.Inset, times, sharedStart)
 
     private fun placed(
         overlap: Overlap,
         times: Array<out Pair<Int, Int>>,
-    ) = placeSegments(segments(*times), overlap).map { "${percent(it.left)}+${percent(it.width)}" }
+        sharedStart: Int = TimeGridTokens.SHARED_START_MINUTES,
+    ) = placeSegments(segments(*times), overlap, sharedStart).map { "${percent(it.left)}+${percent(it.width)}" }
 
     private fun segments(vararg times: Pair<Int, Int>) =
         times.map { (start, end) -> timed(start, end) }.segmentsOn(WEDNESDAY)

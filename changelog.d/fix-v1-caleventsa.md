@@ -17,3 +17,7 @@
 - Avatars: `avatarLetters` takes whole characters, with their accents.
 - Avatar UI: `AvatarSheet` keeps choices made while the avatar loads, and saving a shown photo for every
   address gives it to all of them.
+- Design system: `GridBlock.busy` says whether a block's time still counts as free for a screen reader.
+- Design system: in a `TimeGrid` of several days, blocks that start close after one another stand side by side,
+  and a narrow block sets its title closer to its edges.
+- Design system: a low `TimeGrid` keeps its hours in sight below many whole-day blocks.

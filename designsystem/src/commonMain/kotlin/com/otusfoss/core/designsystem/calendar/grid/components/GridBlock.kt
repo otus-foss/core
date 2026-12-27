@@ -9,7 +9,8 @@ import kotlinx.datetime.LocalDateTime
  * [wholeDay] one runs to the midnight after its last day. [description] is all a screen reader says
  * of it, such as "Client call, 11:15 to 11:55, Work". A [proposed] one is not accepted yet, so only
  * its outline shows, and a screen reader hears "proposed" after the description. A [declined] one is
- * dim, on slanted lines, and a screen reader hears "declined".
+ * dim, on slanted lines, and a screen reader hears "declined". The time of one that is not [busy], such
+ * as an unanswered invitation, still counts as free for a screen reader.
  */
 @Immutable
 public data class GridBlock(
@@ -23,6 +24,7 @@ public data class GridBlock(
     public val wholeDay: Boolean = false,
     public val proposed: Boolean = false,
     public val declined: Boolean = false,
+    public val busy: Boolean = true,
 )
 
 /** How events that overlap share a day's column. */
