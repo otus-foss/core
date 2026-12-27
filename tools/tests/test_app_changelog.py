@@ -103,6 +103,11 @@ class ChangelogTests(unittest.TestCase):
         self.assertEqual(["2026-12-24 " + reading.title], lines([], [month, reading]))
         self.assertEqual(["2026-12-24 " + month.title], lines([], [month, reading], app="calendar"))
 
+    def test_leaves_out_a_listed_change_of_the_other_app_that_touches_shared_code(self):
+        tiles = change("fix(sidebar): fade out long mailbox tile names", 268, SHARED)
+        self.assertEqual([], lines([], [tiles], app="calendar"))
+        self.assertEqual(["2026-12-24 " + tiles.title], lines([], [tiles]))
+
     def test_drops_exact_doubles(self):
         title = "feat: add motion tokens"
         self.assertEqual(

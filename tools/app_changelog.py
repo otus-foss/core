@@ -27,6 +27,8 @@ CORE = Path(__file__).resolve().parents[1]
 ORGANIZATION = "otus-foss"
 # Scopes of work on the repositories themselves, which no user of an app sees.
 INTERNAL_SCOPES = {"build", "ci", "coverage", "hooks", "nightly", "release", "tests", "tools"}
+# Core pull requests that touch shared code and still change only what one app shows.
+APP_PULLS = {"mail": {268}, "calendar": set()}
 PULL_NUMBER = re.compile(r" \(#(\d+)\)$")
 # Control characters that no commit title or path contains.
 COMMIT_START = "\x1e"
@@ -124,7 +126,8 @@ def changelog(
         partnered = pull is not None and any(
             abs(merged - pull.merged) < PARTNER_WINDOW for merged in partners.get(pull.branch, ())
         )
-        return not partnered and not only_in(other, change.title, change.files)
+        others_alone = change.number in APP_PULLS[other] or only_in(other, change.title, change.files)
+        return not partnered and not others_alone
 
     changes = [*app_changes, *filter(belongs, core_changes)]
     newest_first = sorted(changes, key=lambda change: change.time, reverse=True)
