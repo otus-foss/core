@@ -59,3 +59,5 @@
   while the device has no lasting key. Removing a login empties the avatar cache, public icons included.
 - Accounts: a removal the app did not live to finish, or whose clean-up failed, runs again at the next start.
   `AccountRepository.finishRemovals` is new, and `JmapAccountRepository` takes the `removals` store.
+- Newsletters: on Android the one-click unsubscribe request is not sent to a name that resolves into the local
+  network, and counts as one that did not go through.
