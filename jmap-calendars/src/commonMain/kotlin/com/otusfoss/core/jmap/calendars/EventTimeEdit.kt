@@ -21,6 +21,7 @@ internal fun MutableMap<String, JsonElement>.lastDays(
     put("start", JsonPrimitive("${first}T00:00:00"))
     put("duration", JsonPrimitive("P${first.daysUntil(end).coerceAtLeast(1)}D"))
     remove("timeZone")
+    remove("endTimeZone")
 }
 
 /** Makes the event last from [start] to [end] in [zone], written in the event's own time zone. */
@@ -35,7 +36,9 @@ internal fun MutableMap<String, JsonElement>.lastTime(
     val own = kept?.let(::zoneOrNull)
     val from = start.toInstant(zone)
     put("start", JsonPrimitive(LOCAL_DATE_TIME.format(from.toLocalDateTime(own ?: zone))))
-    lastFor(end.toInstant(zone) - from)
+    // A start the clock skips moves forward, and the event keeps the length that was picked.
+    val skipped = from.toLocalDateTime(zone) != start
+    lastFor(if (skipped) end.toInstant(TimeZone.UTC) - start.toInstant(TimeZone.UTC) else end.toInstant(zone) - from)
     if (!floats) put("timeZone", JsonPrimitive(if (own != null) kept else zone.ianaId()))
     if (before.allDay) put("showWithoutTime", JsonPrimitive(false))
 }

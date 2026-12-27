@@ -2,6 +2,7 @@ package com.otusfoss.core.jmap.calendars
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.json.JsonNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -93,5 +94,27 @@ class EventTimeEditTest {
             parse("""{"duration": "PT2H"}"""),
             timed("PT1H", "Etc/UTC", "2026-10-25T01:30:00").patchFor { time(at(25, 2, 30), at(25, 4, 30), zurich) },
         )
+    }
+
+    @Test
+    fun wholeDaysHaveNoZoneToEndInEither() {
+        val flight =
+            event(
+                """{"start": "2026-10-14T16:00:00", "duration": "PT9H", "timeZone": "Europe/Zurich",
+            "endTimeZone": "America/New_York"}""",
+            )
+
+        val patch = flight.patchFor { time(at(14, 0), at(15, 0), zurich, allDay = true) }
+
+        assertEquals(JsonNull, patch["endTimeZone"])
+    }
+
+    // Picked as 02:30 to 03:00 on the night the clocks skip from 02:00 to 03:00.
+    @Test
+    fun aStartTheClockSkipsKeepsTheLengthPicked() {
+        val new = newEvent("b") { time(LocalDateTime(2027, 3, 28, 2, 30), LocalDateTime(2027, 3, 28, 3, 0), zurich) }
+
+        assertEquals(LocalDateTime(2027, 3, 28, 4, 0), new.period(zurich)?.end)
+        assertEquals(LocalDateTime(2027, 3, 28, 3, 30), new.period(zurich)?.start)
     }
 }

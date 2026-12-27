@@ -15,3 +15,5 @@
 - JMAP calendars: an event that starts outside the years 1 to 9999 is left out in place of ending the app, a
   length such as `PT` no longer reads as none, and fractions of a second and the days after a skipped
   start are counted as JSCalendar says.
+- JMAP calendars: `EventBuilder.time` removes `endTimeZone` from whole days, and a start the clock skips keeps
+  the length of the times given.
