@@ -32,41 +32,59 @@ internal fun Modifier.pullsParentAtTop(scroll: HtmlScroll): Modifier {
     return nestedScroll(NoConnection, dispatcher).pointerInput(scroll) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            if (!scroll.atTop || !awaitPullDown(down)) return@awaitEachGesture
-            val velocity = pullParent(down, dispatcher)
+            if (!scroll.atTop) return@awaitEachGesture
+            val first = awaitPullDown(down) ?: return@awaitEachGesture
+            val velocity = pullParent(down, first, dispatcher)
             scope.launch { dispatcher.dispatchPreFling(velocity) }
         }
     }
 }
 
-/** Whether the finger of [down] first moves down, before it lifts; the web view gets any other drag. */
-private suspend fun AwaitPointerEventScope.awaitPullDown(down: PointerInputChange): Boolean {
+/**
+ * The first move of the finger of [down] past the touch slop if it goes down, or null if it goes
+ * elsewhere or lifts before; the web view gets any other drag.
+ */
+private suspend fun AwaitPointerEventScope.awaitPullDown(down: PointerInputChange): PointerInputChange? {
     while (true) {
-        val change = nextChange(down) ?: return false
+        val change = nextChange(down) ?: return null
         val moved = change.position - down.position
         if (moved.getDistance() <= viewConfiguration.touchSlop) continue
         val pulls = moved.y > abs(moved.x)
         if (pulls) change.consume()
-        return pulls
+        return change.takeIf { pulls }
     }
 }
 
-/** Scrolls the parent with the finger of [down] until it lifts, and returns the velocity it lifts at. */
+/**
+ * Scrolls the parent with the finger of [down], from its [first] move until it lifts, and returns
+ * the velocity it lifts at.
+ */
 private suspend fun AwaitPointerEventScope.pullParent(
     down: PointerInputChange,
+    first: PointerInputChange,
     dispatcher: NestedScrollDispatcher,
 ): Velocity {
     val tracker = VelocityTracker()
     // Summed up, since the card moves with the finger and the finger's place inside it stays the same.
     var pulled = Offset.Zero
-    while (true) {
-        val change = nextChange(down) ?: return tracker.calculateVelocity()
-        val delta = Offset(0f, change.positionChange().y)
+    tracker.addPosition(down.uptimeMillis, pulled)
+
+    fun pull(
+        by: Float,
+        uptimeMillis: Long,
+    ) {
+        val delta = Offset(0f, by)
         pulled += delta
-        tracker.addPosition(change.uptimeMillis, pulled)
-        change.consume()
+        tracker.addPosition(uptimeMillis, pulled)
         val used = dispatcher.dispatchPreScroll(delta, NestedScrollSource.UserInput)
         dispatcher.dispatchPostScroll(used, delta - used, NestedScrollSource.UserInput)
+    }
+    // The first move pulls too, or a finger that moves far at once and lifts would pull nothing.
+    pull((first.position.y - down.position.y - viewConfiguration.touchSlop).coerceAtLeast(0f), first.uptimeMillis)
+    while (true) {
+        val change = nextChange(down) ?: return tracker.calculateVelocity()
+        change.consume()
+        pull(change.positionChange().y, change.uptimeMillis)
     }
 }
 
