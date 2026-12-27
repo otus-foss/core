@@ -1,6 +1,8 @@
 package com.otusfoss.core.designsystem.shared.actionbar.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -82,5 +84,6 @@ private fun SwappingText(
     }
 }
 
-private fun crossfade(motionScale: Float) =
-    fadeIn(textEnterSpec(motionScale)) togetherWith fadeOut(textExitSpec(motionScale))
+private fun AnimatedContentTransitionScope<*>.crossfade(motionScale: Float) =
+    fadeIn(textEnterSpec(motionScale)) togetherWith fadeOut(textExitSpec(motionScale)) using
+        SizeTransform { _, _ -> textEnterSpec(motionScale) }

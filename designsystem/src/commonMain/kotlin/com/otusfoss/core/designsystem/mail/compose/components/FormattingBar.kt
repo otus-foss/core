@@ -95,7 +95,8 @@ private fun FormattingRow(
         val selecting by remember(text) { derivedStateOf { text.hasSelection } }
         if (leading != null) Shown(!selecting) { leading() }
         val scroll = rememberScrollState()
-        LaunchedEffect(selecting) { if (selecting) scroll.animateScrollTo(0) }
+        val toStart = motionTween<Float>(MotionSpeed.Fast)
+        LaunchedEffect(selecting) { if (selecting) scroll.animateScrollTo(0, toStart) }
         Row(
             Modifier
                 .weight(1f)

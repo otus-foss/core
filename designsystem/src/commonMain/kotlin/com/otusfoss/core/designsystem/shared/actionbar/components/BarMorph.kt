@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
@@ -56,7 +57,8 @@ public fun <T> BarMorph(
         AnimatedContent(
             shown,
             transitionSpec = {
-                fadeIn(morph.crossfade) togetherWith fadeOut(morph.crossfade) using SizeTransform(clip = false)
+                fadeIn(morph.crossfade) togetherWith fadeOut(morph.crossfade) using
+                    SizeTransform(clip = false) { _, _ -> morph.resize }
             },
             label = "Bar morph",
         ) { bar ->
@@ -107,6 +109,8 @@ private class Morph(
 
     /** Bars without parts cross-fade over the whole morph, as the parts change in place. */
     val crossfade: FiniteAnimationSpec<Float> = Motion.tween(MotionSpeed.Normal, MotionCurve.Standard, scale)
+
+    val resize: FiniteAnimationSpec<IntSize> = Motion.tween(MotionSpeed.Normal, MotionCurve.Standard, scale)
 
     /** The arriving part fades in while the width changes, on the curve its bounds follow. */
     val fade: FiniteAnimationSpec<Float> =
