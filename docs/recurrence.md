@@ -125,6 +125,9 @@ changes set `recurrenceRule` as a whole, not a path into it.
 - Where the moved rule also gives dates in months the old one skipped, the count would run out before
   the last moved date. The rule then takes `until` as that date in place of `count`, and keeps the
   extra dates: a series on the 31st moved a day later also falls on 1 March.
+- With `skip` set to `forward` and an `interval` above 1, a moved date pushed into the next month
+  cannot start the rule. The series starts at the next date that can, and lists the ones before it
+  as added dates.
 - A whole-day series moves by days. Making a series whole-day puts its overrides at midnight.
 - With a new rule, the series starts on the rule's first date from the moved start on, and takes from
   the chosen day what the rule leaves out. Overrides on dates it no longer gives are dropped. Added
@@ -162,7 +165,8 @@ other in `relatedTo`, with `next` on the old one and `first` on the new one.
   start the rule. The new series then starts at the next date that can, and lists the ones before
   it as added dates.
 - A rule whose days cannot move keeps them. The edited occurrence goes where the user put it, in
-  place of the rule's date.
+  place of the rule's date. In a month or year that the rule's `interval` passes over, the start
+  stays on its date and an override moves it there.
 - With a new rule, the series starts where the edited occurrence is seen, also when it was moved or
   added, and takes its zone, kind of day, and length. A daily series whose Wednesday was moved to
   Thursday at noon goes on every Thursday at noon. The old rule's dates end there. Later overrides stay

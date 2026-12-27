@@ -17,3 +17,6 @@
   start are counted as JSCalendar says.
 - JMAP calendars: `EventBuilder.time` removes `endTimeZone` from whole days, and a start the clock skips keeps
   the length of the times given.
+- JMAP calendars: a moved series keeps every meeting. A fixed date moved into a month its interval passes over
+  no longer shifts the later ones, dates that `skip` pushes before the new start stay as added dates, added
+  dates of a series made whole days start at midnight, and a move onto an added date is refused with a new rule too.

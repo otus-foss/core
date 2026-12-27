@@ -6,6 +6,7 @@ import com.otusfoss.core.jmap.calendars.text
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /** A new start for all events, set on an occurrence that does not read like the series. */
@@ -131,5 +132,27 @@ class MovedStartTest {
             ),
             changed.found("2027-03-01", "2027-03-28").map { "${it.start} ${it.end}" },
         )
+    }
+
+    @Test
+    fun aSeriesMadeWholeDayPutsAnAddedDateAtMidnightToo() {
+        val changes = """{"start": "2026-10-14T00:00:00", "showWithoutTime": true, "duration": "P1D"}"""
+        val event = standup("""{"recurrenceOverrides": {"2026-10-15T15:00:00": {}}}""")
+
+        val whole = event.allOccurrences("2026-10-14T09:00:00", changes)
+
+        assertEquals(
+            listOf("2026-10-14T00:00 2026-10-15T00:00", "2026-10-15T00:00 2026-10-16T00:00"),
+            whole.found("2026-10-14", "2026-10-20").map { "${it.start} ${it.end}" },
+        )
+    }
+
+    @Test
+    fun aMoveOntoAnAddedDateIsRefusedWithANewRuleToo() {
+        val event = standup("""{"recurrenceOverrides": {"2026-10-21T10:00:00": {"title": "Hiring"}}}""")
+        val rule = RecurrenceRule(Frequency.Daily).toJson()
+        val changes = json("""{"start": "2026-10-14T10:00:00", "recurrenceRule": $rule}""")
+
+        assertFailsWith<IllegalArgumentException> { event.patchedSeries(at("2026-10-14T09:00:00"), changes) }
     }
 }

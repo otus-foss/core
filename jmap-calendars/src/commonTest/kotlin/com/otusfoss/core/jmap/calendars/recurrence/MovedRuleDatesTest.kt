@@ -1,8 +1,11 @@
 package com.otusfoss.core.jmap.calendars.recurrence
 
 import com.otusfoss.core.jmap.calendars.CalendarEvent
+import kotlinx.datetime.DayOfWeek.FRIDAY
+import kotlinx.datetime.DayOfWeek.MONDAY
 import kotlinx.datetime.DayOfWeek.THURSDAY
 import kotlinx.datetime.DayOfWeek.TUESDAY
+import kotlinx.datetime.DayOfWeek.WEDNESDAY
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -117,5 +120,34 @@ class MovedRuleDatesTest {
         val expected = listOf("2026-02-28", "2026-03-30", "2026-04-30", "2026-05-30")
         assertEquals(expected, following.dates("2026-02-01", "2026-05-31"))
         assertEquals(expected, unsplit.dates("2026-02-01", "2026-05-31"))
+    }
+
+    // The last weekday of every second month, which cannot move as a rule.
+    @Test
+    fun aFixedDateMovedIntoTheNextMonthLeavesTheLaterMonths() {
+        val weekdays = days(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY)
+        val rule = RecurrenceRule(Frequency.Monthly, interval = 2, byDay = weekdays, bySetPosition = listOf(-1))
+        val event = series("2026-07-31T09:00:00", rule.copy(until = at("2027-01-29T09:00:00")))
+
+        val split = event.splitAt(at("2026-09-30T09:00:00"), json("""{"start": "2026-10-01T09:00:00"}"""), "u2")
+
+        assertEquals(
+            listOf("2026-10-01", "2026-11-30", "2027-01-29"),
+            checkNotNull(split.following).dates("2026-08-01", "2027-03-31"),
+        )
+    }
+
+    // February, April, and June have no 31st, and their dates skip into months the interval passes over.
+    @Test
+    fun theDatesBeforeTheFirstThatKeepsTheIntervalStayAsAddedDates() {
+        val rule = RecurrenceRule(Frequency.Monthly, interval = 2, skip = Skip.Forward)
+        val moved = listOf("2026-03-01", "2026-05-01", "2026-07-01", "2026-08-31")
+
+        listOf(rule.copy(until = at("2026-08-28T09:00:00")), rule.copy(count = 4)).forEach {
+            val event = series("2026-02-28T09:00:00", it)
+            val later = event.allOccurrences("2026-08-28T09:00:00", """{"start": "2026-08-31T09:00:00"}""")
+
+            assertEquals(moved, later.dates("2026-01-01", "2027-12-31"))
+        }
     }
 }
