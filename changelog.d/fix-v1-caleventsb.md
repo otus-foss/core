@@ -25,3 +25,9 @@
   `docs/removed-apis.md`.
 - Design system: `BarContext.keepsEnd` fades a subtitle that does not fit at its start, so an email address
   keeps its domain.
+- Mail sender checks: mail that a signed-in user handed to the server is not verified by a result it carries,
+  where the server's trace lines show the sign-in.
+- Mail subscriptions: a shared mail provider's address gets an unsubscribe mail only when it is the sender's
+  own, a list you left does not count as someone you wrote to, and lists that copy an id stay apart by where
+  their unsubscribe goes.
+- Mail reading: when a reply goes to another address than the sender's, the reply button shows that address.
