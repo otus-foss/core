@@ -480,6 +480,7 @@ The parts the Calendar screens are built from; see
 - **On a page.** `NoticeCard` says something about what the page shows, such as that a theme's colors are hard
   to read, and may offer one action that settles it.
 - **Above the bar.** `BarNotice` says what keeps the main action from running, with one way past it.
+  With `wraps`, a sentence too long for its line wraps, and the button moves below it.
   `BarSummary` sums up what the action takes along and opens all of it. Show one of them at a time.
 - **Sidebar.** `SidebarEntry` is a destination, with a `CountBadge` at its end when something in it
   waits for the user. `SidebarCalendarEntry` shows or hides a calendar, and `SidebarCaption` names the
