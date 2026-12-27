@@ -2,3 +2,4 @@
 - Mail: Reply on a notification answers the mail it names, also when its conversation has a newer one.
 - Mail: signature saves, template Undo, and a confirmed account removal now finish through a rotation.
 - Calendar: saved accounts that cannot be read now say so, instead of asking to sign in or add one.
+- Mail: a new mail alert posted while the device is locked writes a one-time code as dots; Copy code stays.
