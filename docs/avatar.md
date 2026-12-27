@@ -27,7 +27,9 @@ changes initials without changing the address's color.
 images and authenticated JMAP blobs still work. Public image requests use a separate HTTP client
 that has no account credentials. Mail turns on `externalContactImages` and `domainIcons` together
 with its website-icons setting, which is off by default, and sets `iconProxy` from the icon source the
-user picks: none for the websites themselves, DuckDuckGo, or a Bulwark server. Callers of the
+user picks: none for the websites themselves, DuckDuckGo, or a Bulwark server. `LocalWebsiteIcons`
+in `avatar-ui` tells the avatar editor of the switch, which then offers **Website icon** only for an
+avatar that uses it. Callers of the
 reusable service can keep remote requests disabled.
 
 ```kotlin
@@ -230,8 +232,11 @@ parent on the server (RFC 8620, section 5.3).
   `Blue`, or a custom `#RRGGBB`. Ids never change, so a renamed design-system color does not
   change saved avatars. The ids are the capitalized names older builds wrote and still read;
   reading accepts any case. The mark is up to `MAX_AVATAR_LETTERS` letters, an icon name from `AvatarSymbols`, or
-  `Website`. `Website` shows the website icon of the address's domain even when
-  `AvatarOptions.domainIcons` is off, because the user picked it for their own address;
+  `Website`. `Website` shows the website icon of the address's domain. While
+  `AvatarOptions.domainIcons` is off it still does with `styleIcons`, the default, because the user
+  picked it for their own address. An app with a website icons switch, as Mail, gets `styleIcons`
+  from `avatarOptions` only while the switch is on, and passes `websiteSwitch` to
+  `JmapContactAvatarSource`, so the card's photo shows while it is off.
   `ResolvedAvatar` then has both the icon and the style. Lookups honor `Website` only on cards in
   books the user may write, so a shared card cannot turn website icons on; before such a style
   counts, the lookup reads the books again instead of using the minute-old list. A style is stored as the vCard extension

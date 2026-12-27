@@ -12,11 +12,16 @@ public data class AvatarRequest(
     val brandDomain: String? = null,
 )
 
-/** [iconProxy] is asked instead of the sender's website, so the website never sees the device. */
+/**
+ * [iconProxy] is asked instead of the sender's website, so the website never sees the device. With
+ * [styleIcons], a card styled [AvatarMark.Website] asks for its icon also while [domainIcons] is off,
+ * for an app without a website icons switch.
+ */
 public data class AvatarOptions(
     val externalContactImages: Boolean = false,
     val domainIcons: Boolean = false,
     val iconProxy: IconProxy? = null,
+    val styleIcons: Boolean = true,
 )
 
 /**

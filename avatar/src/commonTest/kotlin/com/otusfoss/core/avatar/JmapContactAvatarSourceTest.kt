@@ -163,6 +163,18 @@ class JmapContactAvatarSourceTest {
         }
 
     @Test
+    fun aWebsiteStyleGivesWayToTheCardsPhotoWhileTheAppsSwitchIsOff() =
+        runTest {
+            val website = AvatarStyle("Blue", AvatarMark.Website)
+            val vCard = ""","vCard":{"properties":${avatarPropertiesWith(null, website)}}"""
+            val photo = ContactFixture(cardBook = "own", cardExtra = vCard, websiteSwitch = true)
+            assertContentEquals(byteArrayOf(1, 2, 3), photo.source.photoOf(request, false)?.bytes)
+            assertEquals(ContactAvatar.Styled(website), photo.source.avatar(request, true))
+            val none = ContactFixture(mediaMap = "{}", cardBook = "own", cardExtra = vCard, websiteSwitch = true)
+            assertEquals(ContactAvatar.Styled(website), none.source.avatar(request, false))
+        }
+
+    @Test
     fun aBookThatTurnedReadOnlyNoLongerTurnsWebsiteIconsOn() =
         runTest {
             val website = AvatarStyle("Blue", AvatarMark.Website)
@@ -195,6 +207,7 @@ private class ContactFixture(
     cardExtra: String = "",
     otherCard: String? = null,
     failedBookReads: Int = 0,
+    websiteSwitch: Boolean = false,
 ) {
     // The other card's id sorts after "c", so only the own-book preference puts it first.
     private val other = otherCard?.let { """,{"id":"d","emails":{"e":{"address":"$cardEmail"}}$it}""" }.orEmpty()
@@ -248,7 +261,7 @@ private class ContactFixture(
             }
         }
     private val store = adaLogins()
-    val source = JmapContactAvatarSource(JmapConnections(JmapClient(engine), store), images, time)
+    val source = JmapContactAvatarSource(JmapConnections(JmapClient(engine), store), images, time, websiteSwitch)
 }
 
 private const val CONTACT_SESSION = """

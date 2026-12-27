@@ -40,7 +40,7 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 /**
  * The choices of the draft's kind: where the photo comes from, or the colors and the icons or
  * letters. [domain] names the website whose icon Website icon shows, or is null when each address has
- * its own. Without [onPickPhoto], Your photo is missing.
+ * its own. Without [onPickPhoto], Your photo is missing, and without [offersWebsite], Website icon.
  */
 @Composable
 internal fun AvatarChoices(
@@ -49,10 +49,11 @@ internal fun AvatarChoices(
     onChange: (AvatarDraft) -> Unit,
     onPickPhoto: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    offersWebsite: Boolean = true,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap)) {
         if (draft.kind == AvatarKind.Photo) {
-            PhotoSources(draft, domain, onChange, onPickPhoto)
+            PhotoSources(draft, domain, onChange, onPickPhoto, offersWebsite)
             return@Column
         }
         ColorChoices(draft.color) { onChange(draft.copy(color = it)) }
@@ -80,6 +81,7 @@ private fun PhotoSources(
     domain: String?,
     onChange: (AvatarDraft) -> Unit,
     onPickPhoto: (() -> Unit)?,
+    offersWebsite: Boolean,
 ) {
     Column(Modifier.selectableGroup()) {
         if (onPickPhoto != null) {
@@ -97,12 +99,14 @@ private fun PhotoSources(
                 },
             )
         }
-        PickRow(
-            "Website icon",
-            if (domain != null) "The icon of $domain." else "Each address gets the icon of its own site.",
-            PickMark(draft.source == PhotoSource.Website, style = PickStyle.Check),
-            { onChange(draft.copy(source = PhotoSource.Website)) },
-        )
+        if (offersWebsite) {
+            PickRow(
+                "Website icon",
+                if (domain != null) "The icon of $domain." else "Each address gets the icon of its own site.",
+                PickMark(draft.source == PhotoSource.Website, style = PickStyle.Check),
+                { onChange(draft.copy(source = PhotoSource.Website)) },
+            )
+        }
     }
 }
 

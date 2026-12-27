@@ -1,5 +1,6 @@
 package com.otusfoss.core.avatar.ui.presentation.components
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -34,5 +35,17 @@ class AvatarSheetTest {
         compose.onNodeWithText("Save").performClick()
 
         compose.runOnIdle { assertIs<AvatarMark.Icon>((saved as ContactAvatar.Styled).style.mark) }
+    }
+
+    @Test
+    fun withWebsiteIconsOffAndNoPickerThereIsNoPhotoKind() {
+        compose.setContent {
+            CompositionLocalProvider(LocalWebsiteIcons provides false) {
+                AvatarSheet("ada@example.org", "example.org", DemoAvatars.generated(), null, onSave = {}) {}
+            }
+        }
+        compose.onNodeWithText("Icon").assertExists()
+        compose.onNodeWithText("Photo").assertDoesNotExist()
+        compose.onNodeWithText("Website icon").assertDoesNotExist()
     }
 }

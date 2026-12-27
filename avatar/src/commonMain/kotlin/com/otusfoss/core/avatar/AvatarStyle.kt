@@ -55,9 +55,9 @@ public sealed interface AvatarMark {
     ) : AvatarMark
 
     /**
-     * The website icon of the address's domain instead of a mark. It shows even when the app has
-     * website icons off, because the user chose it for their own address; the color is the
-     * fallback while there is none.
+     * The website icon of the address's domain instead of a mark; the color is the fallback while
+     * there is none. With [AvatarOptions.styleIcons] it shows even with website icons off, because
+     * the user chose it for their own address.
      */
     public data object Website : AvatarMark
 }

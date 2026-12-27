@@ -20,12 +20,15 @@ import kotlin.time.TimeSource
 /**
  * Uses standard contacts capabilities, plus the [AVATAR_STYLE_PROPERTY] Otus writes. Never searches
  * another saved login's address books. A Website style counts only in the user's own books: it
- * fetches the website icon even with website icons off, which a shared card must not turn on.
+ * asks a website, in an app without a website icons switch also unasked, which a shared card must
+ * not turn on. With [websiteSwitch], for an app that has the switch, a card's photo shows in place
+ * of its Website style while external images are not allowed.
  */
 public class JmapContactAvatarSource(
     private val connections: JmapConnections,
     private val images: AvatarImageLoader,
     timeSource: TimeSource = TimeSource.Monotonic,
+    private val websiteSwitch: Boolean = false,
 ) : ContactAvatarSource {
     private val books = ReadableBooks(timeSource)
 
@@ -42,11 +45,17 @@ public class JmapContactAvatarSource(
             if (readable.isEmpty()) return@nullOnFailure null
             val own = readable.filter { it.myRights.mayWrite }.map { it.id }.toSet()
             findContactAvatar(connection, account, request.email, readable.map { it.id }.toSet(), own) { card ->
-                card.avatarStyle
-                    // The kept books may be a minute old, too old to let a card turn website icons on.
-                    ?.takeIf { it.mark != AvatarMark.Website || card.isIn(books.writableNow(connection, account)) }
-                    ?.let(ContactAvatar::Styled)
-                    ?: loadCard(connection, account, card, allowExternalImages)
+                val style =
+                    card.avatarStyle
+                        // The kept books may be a minute old, too old to let a card turn website icons on.
+                        ?.takeIf { it.mark != AvatarMark.Website || card.isIn(books.writableNow(connection, account)) }
+                val styled = style?.let(ContactAvatar::Styled)
+                val photoFirst = websiteSwitch && !allowExternalImages && style?.mark == AvatarMark.Website
+                if (styled == null || photoFirst) {
+                    loadCard(connection, account, card, allowExternalImages) ?: styled
+                } else {
+                    styled
+                }
             }
         }
 

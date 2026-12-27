@@ -183,11 +183,11 @@ private suspend fun ContactAvatarSource.storedAvatar(
         null -> null
     }
 
-/** A [AvatarMark.Website] style asks for the website icon even with website icons off. */
+/** With [AvatarOptions.styleIcons], a [AvatarMark.Website] style asks for its icon with website icons off. */
 private fun iconOptions(
     style: AvatarStyle?,
     options: AvatarOptions,
-) = if (style?.mark == AvatarMark.Website) options.copy(domainIcons = true) else options
+) = if (options.styleIcons && style?.mark == AvatarMark.Website) options.copy(domainIcons = true) else options
 
 /** The request with its address as a cache key, or null when it is no address to look up. */
 private fun AvatarRequest.normalized(): AvatarRequest? =

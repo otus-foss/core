@@ -12,3 +12,5 @@
   again, and the opened card says which address gets the answer.
 - Mail: an email that your server says failed its sender check shows initials instead of that sender's photo
   or icon.
+- Mail: with Website icons off, a contact set to show its website's icon no longer loads it; it shows its
+  photo or initials, and the avatar editor offers Website icon only where it is in use.

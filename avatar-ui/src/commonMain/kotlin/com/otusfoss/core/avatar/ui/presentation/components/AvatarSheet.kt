@@ -8,6 +8,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import com.otusfoss.core.avatar.AvatarMark
 import com.otusfoss.core.avatar.ResolvedAvatar
 import com.otusfoss.core.avatar.ui.presentation.AvatarDraft
 import com.otusfoss.core.avatar.ui.presentation.AvatarKind
@@ -34,6 +37,12 @@ import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.AvatarTokens
 import kotlinx.coroutines.launch
 import com.otusfoss.core.avatar.ContactAvatar as SavedAvatar
+
+/**
+ * Whether the app's website icons are on. While off, the editor offers Website icon only for an
+ * avatar that uses it. An app without the switch leaves it true.
+ */
+public val LocalWebsiteIcons: ProvidableCompositionLocal<Boolean> = compositionLocalOf { true }
 
 /**
  * Edits the avatar of [label], such as one of the user's addresses, all of an account's, or a
@@ -69,12 +78,14 @@ internal fun AvatarEditorSheet(
     savesShownPhoto: Boolean = false,
 ) {
     val canUpload = pickPhoto != null
+    val offersWebsite = LocalWebsiteIcons.current || shown?.style?.mark == AvatarMark.Website
     // The sheet follows the avatar as it loads until the user changes something, then keeps their choices.
-    val loaded by rememberUpdatedState(remember(shown) { AvatarDraft.of(shown, canUpload, savesShownPhoto) })
+    val loaded by rememberUpdatedState(
+        remember(shown, offersWebsite) { AvatarDraft.of(shown, canUpload, savesShownPhoto, offersWebsite) },
+    )
     var edited by remember { mutableStateOf<AvatarDraft?>(null) }
     val draft = edited?.over(loaded) ?: loaded
     var resetting by remember { mutableStateOf(false) }
-    val isSet = shown?.isSet == true
     val scope = rememberCoroutineScope()
     val pick = {
         scope.launch {
@@ -96,7 +107,7 @@ internal fun AvatarEditorSheet(
                 onDismiss()
             }),
         leadingAction =
-            if (isSet) {
+            if (shown?.isSet == true) {
                 { done ->
                     SheetHeaderAction("Reset", {
                         resetting = true
@@ -113,13 +124,14 @@ internal fun AvatarEditorSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(top = PageTokens.rowGap, bottom = SheetTokens.inset),
         ) {
-            AvatarPreview(label, draft, shown) { edited = draft.copy(kind = it) }
+            AvatarPreview(label, draft, shown, canUpload || offersWebsite) { edited = draft.copy(kind = it) }
             AvatarChoices(
                 draft,
                 domain,
                 onChange = { edited = it },
                 onPickPhoto = if (pickPhoto != null) ({ pick() }) else null,
                 Modifier.fillMaxWidth(),
+                offersWebsite,
             )
         }
     }
@@ -131,9 +143,11 @@ private fun AvatarPreview(
     label: String,
     draft: AvatarDraft,
     shown: ResolvedAvatar?,
+    hasPhotoSource: Boolean,
     onPickKind: (AvatarKind) -> Unit,
 ) {
-    val kinds = AvatarKind.entries
+    // Without a picker or Website icon, Photo has only a photo already saved to show.
+    val kinds = AvatarKind.entries.filter { it != AvatarKind.Photo || hasPhotoSource || draft.savedPhoto != null }
     Column(
         Modifier.sheetInset().padding(bottom = AvatarTokens.editorGap),
         verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
