@@ -20,3 +20,6 @@
 - JMAP calendars: a moved series keeps every meeting. A fixed date moved into a month its interval passes over
   no longer shifts the later ones, dates that `skip` pushes before the new start stay as added dates, added
   dates of a series made whole days start at midnight, and a move onto an added date is refused with a new rule too.
+- JMAP calendars: `InvitationFile.invitedDate` gives a guest of single dates the first of them, and
+  `saving` answers there. An answer also replaces those of single dates, and a newer file keeps what the user
+  set on single dates and takes away a time zone or length it no longer has.

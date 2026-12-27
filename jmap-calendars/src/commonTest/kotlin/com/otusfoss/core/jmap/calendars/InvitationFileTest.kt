@@ -12,6 +12,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class InvitationFileTest {
+    private val ruby = ParticipantIdentity("r", calendarAddress = "mailto:ruby@example.org")
+
     @Test
     fun aFileWithNothingStoredBecomesTheEventWithTheAnswer() {
         val event = CalendarEvent(file(review()).saving("work", ParticipationStatus.Accepted))
@@ -111,6 +113,79 @@ class InvitationFileTest {
         assertFalse(InvitationFile(review(), stored = null, listOf(stranger)).asksForAnswer)
         assertTrue(InvitationFile(review(), stored = null, listOf(martin)).ownEvent)
         assertFalse(file(review()).ownEvent)
+    }
+
+    @Test
+    fun aGuestOfOneDateIsAskedAboutThatDate() {
+        val series =
+            withDates(
+                "2026-10-21T14:00:00" to """{"participants/guest": {
+            "calendarAddress": "mailto:ruby@example.org", "participationStatus": "needs-action"}}""",
+            )
+        val file = InvitationFile(series, stored = null, listOf(ruby))
+
+        assertTrue(file.asksForAnswer)
+        assertEquals("2026-10-21T14:00:00", file.invitedDate(file.current).json.text("start"))
+        val saved = file.saving("work", ParticipationStatus.Accepted)
+        val date = saved.getValue("recurrenceOverrides").jsonObject.getValue("2026-10-21T14:00:00")
+        val guest = date.jsonObject.getValue("participants/guest").jsonObject
+        assertEquals(JsonPrimitive("accepted"), guest["participationStatus"])
+
+        // The server has it now, and the answer is given again.
+        val stored = CalendarEvent(JsonObject(saved + ("id" to JsonPrimitive("e1"))))
+        val again = InvitationFile(series, stored, listOf(ruby))
+        assertEquals("accepted", again.participation)
+        assertEquals(
+            setOf("recurrenceOverrides/2026-10-21T14:00:00"),
+            again.saving("work", ParticipationStatus.Declined).keys,
+        )
+    }
+
+    @Test
+    fun anAnswerForAStoredSeriesReplacesThoseOfItsDates() {
+        val accepted = """{"participants/me/participationStatus": "accepted"}"""
+        val stored = stored(more = """"recurrenceOverrides": {"2026-10-21T14:00:00": $accepted}, """)
+
+        val patch = file(review(), stored).saving("home", ParticipationStatus.Declined)
+
+        assertEquals(
+            JsonPrimitive("declined"),
+            patch["recurrenceOverrides/2026-10-21T14:00:00/participants~1me~1participationStatus"],
+        )
+        assertEquals(JsonPrimitive("declined"), patch["participants/me/participationStatus"])
+    }
+
+    @Test
+    fun aNewerSeriesKeepsTheDateTheUserSetToFree() {
+        val weekly = """"recurrenceRule": {"frequency": "weekly"}, """
+        val free = """"recurrenceOverrides": {"2026-10-21T14:00:00": {"freeBusyStatus": "free"},
+            "2026-10-22T14:00:00": {"freeBusyStatus": "free"}}, """
+        val newer = CalendarEvent(JsonObject(review(sequence = 1).json + parsedObject("""{${weekly.dropLast(2)}}""")))
+
+        val patch = file(newer, stored(more = weekly + free)).saving("home", ParticipationStatus.Accepted)
+
+        // The 22nd is no date of the series any more.
+        assertEquals(
+            parsedObject("""{"2026-10-21T14:00:00": {"freeBusyStatus": "free"}}"""),
+            patch["recurrenceOverrides"],
+        )
+    }
+
+    @Test
+    fun aNewerFileWithoutAZoneOrLengthTakesThemAway() {
+        val floating = CalendarEvent(JsonObject(review(sequence = 1).json - "timeZone" - "duration"))
+
+        val patch = file(floating, stored()).saving("home", ParticipationStatus.Accepted)
+
+        assertEquals(JsonNull, patch["timeZone"])
+        assertEquals(JsonNull, patch["duration"])
+    }
+
+    private fun parsedObject(json: String) = JmapJson.parseToJsonElement(json).jsonObject
+
+    private fun withDates(vararg dates: Pair<String, String>): CalendarEvent {
+        val overrides = JsonObject(dates.associate { (date, patch) -> date to parsedObject(patch) })
+        return CalendarEvent(JsonObject(review().json + ("recurrenceOverrides" to overrides)))
     }
 
     private fun file(
