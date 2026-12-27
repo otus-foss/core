@@ -65,6 +65,18 @@ class WorkflowSecretTests(unittest.TestCase):
             [], workflow_secret_violations(text.replace("name: Sign", "name: Sign the APK"))
         )
 
+    def test_the_signing_workflow_downloads_artifacts_outside_its_checkout(self):
+        download = (
+            "      - uses: actions/download-artifact@abc\n        with:\n          name: apk\n"
+        )
+        signing = WORKFLOW.replace("secrets.KEY", "secrets.OTUS_NIGHTLY_KEYSTORE").replace(
+            "name: Sign", "name: Sign the APK"
+        )
+        self.assertEqual(1, len(workflow_secret_violations(signing + download)))
+        outside = download + "          path: ${{ runner.temp }}/apk\n"
+        self.assertEqual([], workflow_secret_violations(signing + outside))
+        self.assertEqual([], workflow_secret_violations(WORKFLOW + download))
+
     def test_workflow_and_job_env_share_no_secrets(self):
         for text in (
             "env:\n  TOKEN: ${{ secrets.TOKEN }}\n" + WORKFLOW,

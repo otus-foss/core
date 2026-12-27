@@ -10,6 +10,9 @@ GRADLE_SECRET = re.compile(REPOSITORY_SECRET.pattern + r"|\bgithub\.token\b")
 # The key that signs the nightly apps, and the one step that may read it.
 NIGHTLY_KEY = "OTUS_NIGHTLY_KEYSTORE"
 SIGNING_STEP = "Sign the APK"
+# The signing job's artifact comes from a job that ran Gradle, so it stays out of the checkout.
+DOWNLOAD = "actions/download-artifact@"
+OUTSIDE_CHECKOUT = "path: ${{ runner.temp }}/"
 STEP = re.compile(r" {6}- ")
 SHARED_ENV = re.compile(r"(?: {4})?env:\s*$")
 
@@ -63,6 +66,12 @@ def workflow_secret_violations(text: str) -> list[str]:
         for step in steps(text)
         if NIGHTLY_KEY in step and step_name(step) != SIGNING_STEP
     ]
+    if NIGHTLY_KEY in text:
+        errors += [
+            f"an artifact downloaded beside the nightly key needs '{OUTSIDE_CHECKOUT}...'"
+            for step in steps(text)
+            if DOWNLOAD in step and OUTSIDE_CHECKOUT not in step
+        ]
     # A shared env reaches the Gradle steps too, where the job's token is as unwelcome as a secret.
     shared = GRADLE_SECRET if gradle else REPOSITORY_SECRET
     if any(shared.search(block) for block in shared_env(text)):

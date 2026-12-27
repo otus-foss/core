@@ -137,7 +137,9 @@ visual element, component, token, and drawable comes from Core. Both kinds share
   from `Motion`; apps use `motionTween` or `Motion.tween` only;
 - the file-length limits below;
 - no repository secret reaches a Gradle step or a shared workflow `env`, and in a workflow that runs
-  Gradle, a shared `env` does not hold the job's token either.
+  Gradle, a shared `env` does not hold the job's token either;
+- a workflow that holds the nightly key downloads artifacts under `runner.temp`, so a build job
+  cannot put files into the checkout that signs and publishes.
 
 An app also fails when `androidApp/src/main/res/values/colors.xml` differs from what
 `launch_colors.py` writes from the Otus theme, so the launch window always matches the first
