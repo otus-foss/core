@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextRange
@@ -128,6 +130,29 @@ class RecipientLineTest {
             assertEquals("ada@example.com", text)
             assertEquals(0, commits, "The field appearing must not turn the text into a chip")
         }
+    }
+
+    @Test
+    fun anAddressPutBehindAnUnfinishedOneTakesTheCursor() {
+        var typed by mutableStateOf("eli")
+        compose.setContent { RecipientLine("To", people, AddressInput(typed, { typed = it }, {}, {}), {}) }
+        val field = compose.onNodeWithContentDescription("To")
+        field.performSemanticsAction(SemanticsActions.SetSelection) { it(1, 1, false) }
+
+        compose.runOnIdle { typed = "eli ada@example.org" }
+
+        val end = TextRange("eli ada@example.org".length)
+        field.assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, end))
+    }
+
+    @Test
+    fun aLongAddressScrollsBehindAFade() {
+        compose.setContent { RecipientLine("To", people, AddressInput("ruby@example.org", {}, {}, {}), {}) }
+        compose
+            .onNode(
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange),
+                useUnmergedTree = true,
+            ).assertExists()
     }
 
     private companion object {
