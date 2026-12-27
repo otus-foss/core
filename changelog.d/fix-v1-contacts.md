@@ -2,3 +2,7 @@
 - Mail contacts: Merge on import keeps the preferred address and adds further addresses, companies and notes.
 - Mail contacts: phone numbers that differ only in their letters both stay.
 - Mail contacts: a removed account, a slow refresh or a refused change no longer loses or brings back cards.
+- `ContactCard/get` leaves out a card without an `id` or in the wrong shape instead of failing, in Mail and Calendar. `JmapType` takes `skipsUnreadable` for this.
+- Mail contacts: merging keeps the person in their groups and gives a new card its own uid.
+- Mail contacts: writing to a group uses the cards of its own account, and your own photo shows ahead of a shared one.
+- Mail subscriptions: a list name with angle brackets keeps its own row, and a removed account stores no unsubscribe.
