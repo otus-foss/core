@@ -42,11 +42,6 @@ public object StripTokens {
     /** The widest a strip button's label gets before it fades out. */
     public val buttonLabelMaxWidth: Dp = 140.dp
 
-    /** A plain text action such as "Save all": its symbol and label. */
-    public val plainIconSize: Dp = 18.dp
-    public val plainTextSize: TextUnit = 14.sp
-    public val plainPadding: Dp = 8.dp
-
     /** Between a small glyph and its label, such as a folder glyph and its name. */
     public val glyphGap: Dp = 6.dp
 }

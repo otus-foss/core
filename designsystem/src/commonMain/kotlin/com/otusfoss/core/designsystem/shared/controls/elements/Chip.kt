@@ -99,7 +99,7 @@ private fun Modifier.spokenAs(label: ChipLabel): Modifier =
 
 /**
  * The pill and its 48 dp touch target, shared by [Chip], [IconPill], and the other pills. It is filled
- * one step up from what it lies on, or with [fill], and eases to its [look]'s color while [selected]. [layout]
+ * one step up from what it lies on, and eases to its [look]'s color while [selected]. [layout]
  * sets how wide the pill is and where its content starts. A chip with a [selected] state toggles as
  * [role] says; one without, a null, or with [ChipRole.Button] is a button.
  */
@@ -110,7 +110,6 @@ internal fun ChipFrame(
     selected: Boolean?,
     enabled: Boolean,
     role: ChipRole = ChipRole.Checkbox,
-    fill: Color? = null,
     look: ChipLook = ChipLook.Accent,
     layout: ChipLayout = ChipLayout(),
     content: @Composable RowScope.() -> Unit,
@@ -120,7 +119,7 @@ internal fun ChipFrame(
     val turned by animateFloatAsState(if (on) 1f else 0f, motionTween(MotionSpeed.Fast), label = "Chip")
     val light = controlIsLight
     val quiet = look == ChipLook.Quiet
-    val fills = chipFills(look, fill)
+    val fills = chipFills(look)
     val resting = if (enabled) OtusColors.text1 else OtusColors.text3
     Box(
         modifier
@@ -144,7 +143,7 @@ internal fun ChipFrame(
             CompositionLocalProvider(
                 LocalContentColor provides if (quiet) resting else lerp(resting, OtusColors.onAccent, turned),
                 LocalContentAlpha provides 1f,
-                LocalOnSelectedFill provides (on || (fill == null && light)),
+                LocalOnSelectedFill provides (on || light),
                 LocalOnAccent provides (on && !quiet),
                 LocalSymbolSize provides ControlTokens.chipIconSize,
             ) { content() }
@@ -160,15 +159,12 @@ private class ChipFills(
 )
 
 @Composable
-private fun chipFills(
-    look: ChipLook,
-    fill: Color?,
-): ChipFills {
+private fun chipFills(look: ChipLook): ChipFills {
     val control = controlColors()
-    val rest = fill ?: control.fill
+    val rest = control.fill
     val gray = OtusColors.selectedFill
     return when {
-        look == ChipLook.Accent -> ChipFills(rest, fill ?: control.edge ?: rest, OtusColors.accentDark)
+        look == ChipLook.Accent -> ChipFills(rest, control.edge ?: rest, OtusColors.accentDark)
 
         // On a surface every other chip has this gray, so a quiet one at rest has no fill to stand apart from it.
         controlIsLight -> gray.copy(alpha = 0f).let { ChipFills(it, it, gray) }

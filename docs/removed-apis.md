@@ -7,6 +7,7 @@ Public APIs that no code in Mail or Calendar called, outside their own tests, we
 
 | API | Module | Removed | Last commit with it | What it did |
 | --- | --- | --- | --- | --- |
+| `PlainAction`, `RowGroup`, `Modifier.darkSurface`, `ButtonPill(fill)`, `ReadTokens.attachmentHeight`, `detailSize`, `lineRadius`, `StripTokens.plainIconSize`, `plainTextSize`, `plainPadding` | `designsystem` | 2026-12-27 | `1429facc9` on `v1-launch` | An action without an outline, a card of rows with lines between them, an outlined surface, a pill with a fill of its own, and their sizes; no screen showed any of them. |
 | `SettingSpecRow(density)`, `LocalToggleRowDensity` | `settings`, `designsystem` | 2026-12-24 | `452abf37` on `v1-launch` | Packed rows for the settings under a first-run card; those rows now have the height of every other settings row. |
 | `ReadTokens.quoteLineHeight`, `quoteGap` | `designsystem` | 2026-12-24 | `15588bd3` on `v1-launch` | The lines of a quote and the space above it in an HTML mail; `textLineHeight` and `partGap` now hold for a mail's text and its quote alike. |
 | `SettingsGroupHeader` | `designsystem` | 2026-12-24 | `cb5e6856` on `feat/v2-contacts-person-sheet` | The heading over the settings search results of one page; each result now names where it is, `SettingsItem.place`. |
