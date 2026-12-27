@@ -10,6 +10,7 @@ import com.otusfoss.core.accounts.domain.AccountService
 import com.otusfoss.core.accounts.domain.ConnectFailure
 import com.otusfoss.core.accounts.domain.JmapServerAddress
 import com.otusfoss.core.accounts.domain.parseJmapServer
+import com.otusfoss.core.designsystem.shared.input.elements.HideOverlayWindows
 import com.otusfoss.core.designsystem.shared.input.elements.InputField
 import com.otusfoss.core.designsystem.shared.input.elements.InputKind
 import com.otusfoss.core.designsystem.shared.input.elements.InputNote
@@ -28,6 +29,7 @@ internal fun ServerInput(
     check: suspend (sessionUrl: String) -> ConnectFailure?,
     onFound: suspend (sessionUrl: String) -> Unit = {},
 ) {
+    HideOverlayWindows()
     val address = parseJmapServer(value)
     // Starts empty, so a restored address is not marked before it has been checked.
     var checked by remember { mutableStateOf(ServerCheck(JmapServerAddress.Empty)) }

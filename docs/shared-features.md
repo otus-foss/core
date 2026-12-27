@@ -259,6 +259,15 @@ password in memory. Dismissal cancels pending connection work and drops credenti
 consent. Each
 installed app has its own store; sharing the library does not share credentials.
 
+While a page asks for a password or a server address, Android 12 and later hide the windows other
+apps draw over Mail and Calendar, through the design system's `HideOverlayWindows`. A password
+`InputField` asks for it on its own, and the fields for a server address ask for it themselves. It
+needs the `HIDE_OVERLAY_WINDOWS` permission, which the design system's manifest adds to both apps and
+Android grants on install. Android 7 to 11 cannot hide them, so there another app that may draw over
+others can still cover these fields. No touch filter stands in for it, since one would leave the app
+dead to touch under a screen filter. Both apps also keep other apps' screens out of their task on
+every version.
+
 `AccountsState` takes the other app's `OfferedAccounts`, which `LoginOfferedAccounts` reads from its `LoginOffers`.
 `AccountsState.offers` asks for them, and `OfferedAccountsAction` shows those that are not connected yet: one as a
 "Continue as" button, several as a `DockedCard` to pick from, with all of them picked at first. A row goes by the

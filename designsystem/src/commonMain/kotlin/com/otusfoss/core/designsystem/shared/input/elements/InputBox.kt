@@ -138,6 +138,7 @@ internal fun InputBox(
 ) {
     val style = panelTextStyle()
     val password = look.kind == InputKind.Password
+    if (password) HideOverlayWindows()
     // Not saved: a recreated screen hides the password again.
     var revealed by remember { mutableStateOf(false) }
     val text = rememberFieldText(value, onValueChange)

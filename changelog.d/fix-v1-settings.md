@@ -6,3 +6,4 @@
 - Storage: `FileMapStore`, `MapKeyValueStore`, and on iOS `privateFolder` and `preparePrivateFolder`; `UserDefaultsMap` is removed.
 - JMAP: on iOS `IosLoginStore` takes the file its list of logins is kept in, instead of user defaults.
 - Mail and Calendar: on iOS, accounts, settings, and stores are kept in files that stay out of backups.
+- Design system: `HideOverlayWindows` hides other apps' windows on Android 12 and later; password and server fields ask for it, and the module's manifest adds `HIDE_OVERLAY_WINDOWS`.
