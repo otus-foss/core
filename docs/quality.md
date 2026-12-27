@@ -62,7 +62,7 @@ version they read comes from `gradle/libs.versions.toml`.
 | `otus.kmp-library` | Core's modules without UI | iOS and Android targets, SDKs, JVM 11, warnings as errors, explicit API, the package `com.otusfoss.core.<module>` |
 | `otus.kmp-compose-library` | Core's Compose modules | the same, with Compose and Android resources |
 | `otus.kmp-app` | an app's `shared` module | the same targets and SDKs, Compose, and the static `Shared` iOS framework |
-| `otus.android-app` | an app's `androidApp` module | namespace and application id `com.otusfoss.core.<app>`, SDKs, JVM 11, lint, warnings as errors |
+| `otus.android-app` | an app's `androidApp` module | namespace and application id `com.otusfoss.<app>`, SDKs, JVM 11, lint, warnings as errors |
 | `otus.screenshots` | modules with Roborazzi tests | the baseline folder as a test input, and `-Proborazzi.record` |
 
 Each repository's root build file adds only its own `checkAll` parts, which CI runs as parallel
