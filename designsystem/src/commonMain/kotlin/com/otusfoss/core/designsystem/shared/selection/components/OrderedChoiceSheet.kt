@@ -67,7 +67,10 @@ public fun <T> OrderedChoiceSheet(
             ) { choice ->
                 ShownChoice(choice) { draft = draft - choice.key }
             }
-            AvailableChoices(choices.filter { it.key !in draft }) { key -> if (!full) draft = draft + key }
+            AvailableChoices(
+                choices.filter { it.key !in draft },
+                onAdd = { key: String -> draft = draft + key }.takeUnless { full },
+            )
             if (full && choices.size > shown.size) {
                 SheetFootnote("Take one out to add another.")
             }
@@ -92,7 +95,7 @@ private fun <T> ReorderableScope.ShownChoice(
 @Composable
 private fun <T> AvailableChoices(
     choices: List<OrderedChoice<T>>,
-    onAdd: (String) -> Unit,
+    onAdd: ((String) -> Unit)?,
 ) {
     choices.groupBy { it.group }.forEach { (group, options) ->
         RowCaption(group, Modifier.sheetRowInset())
@@ -100,7 +103,7 @@ private fun <T> AvailableChoices(
             SheetRow(
                 choice.icon,
                 name,
-                { onAdd(choice.key) },
+                onAdd?.let { add -> { add(choice.key) } },
                 Modifier.nestIndent(PageTokens.nestIndent, depth),
                 toggles = true,
             )

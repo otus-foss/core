@@ -3,13 +3,17 @@ package com.otusfoss.core.designsystem.shared.selection.components
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -35,5 +39,19 @@ class ChoiceListTest {
         compose.waitForIdle()
         compose.onNodeWithText("Orange").assertExists()
         compose.onNodeWithText("Orange 3").assertDoesNotExist()
+    }
+
+    @Test
+    fun aRowOnItsWayOutCannotBePicked() {
+        var options by mutableStateOf(listOf("Work", "Personal"))
+        val picked = mutableListOf<String>()
+        compose.mainClock.autoAdvance = false
+        compose.setContent { ChoiceList(options, "Work", { ChoiceRow(it) }) { picked += it } }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { options = listOf("Work") }
+        compose.mainClock.advanceTimeBy(48)
+        compose.onNodeWithText("Personal").performTouchInput { click() }
+        compose.onNodeWithText("Personal").performClick()
+        assertEquals(emptyList<String>(), picked)
     }
 }

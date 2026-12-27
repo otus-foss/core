@@ -10,3 +10,5 @@
 - Design system: `PillRow` and the formatting bar fade their cut side in right-to-left layouts.
 - Design system: `dragToSelect` keeps the selection when rows load during the drag.
 - Design system: screen readers find a row's swipes beside Select.
+- Design system: a `ChoiceSheet` row that is leaving cannot be picked, and a full `OrderedChoiceSheet`
+  offers nothing to add.

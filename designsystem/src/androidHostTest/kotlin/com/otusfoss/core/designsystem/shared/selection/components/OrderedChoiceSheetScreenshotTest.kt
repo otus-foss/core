@@ -1,6 +1,9 @@
 package com.otusfoss.core.designsystem.shared.selection.components
 
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_attach_file
 import com.otusfoss.core.designsystem.resources.symbol_flag
@@ -50,4 +53,13 @@ class OrderedChoiceSheetScreenshotTest {
         compose.screenScreenshot("ordered_choice_sheet_empty") {
             OrderedChoiceSheet("Pills", emptyList(), pills.take(3), { it }, {}, {})
         }
+
+    @Test
+    fun aFullListOffersNothingToAdd() {
+        compose.setContent {
+            OrderedChoiceSheet("Quick view", listOf("unread", "flagged"), pills.take(3), { it }, {}, {}, limit = 2)
+        }
+        compose.onNodeWithText("Attachments").assertHasNoClickAction()
+        compose.onNodeWithText("Unread").assertHasClickAction()
+    }
 }

@@ -12,7 +12,9 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntSize
+import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.theme.motion.MotionCurve
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -44,9 +46,15 @@ internal fun <T> ChoiceList(
             key(choice.option) {
                 AnimatedVisibility(
                     choice.visible,
+                    // A row on its way out takes no tap, on itself or on its button.
+                    modifier = Modifier.ignoreTouches(choice.leaving),
                     enter = expandVertically(grow) + fadeIn(enter),
                     exit = shrinkVertically(grow) + fadeOut(exit),
-                ) { ChoiceOption(look, selected = choice.option == selected) { onSelect(choice.option) } }
+                ) {
+                    ChoiceOption(look, selected = choice.option == selected) {
+                        if (!choice.leaving) onSelect(choice.option)
+                    }
+                }
             }
         }
     }
@@ -70,8 +78,9 @@ private fun <T> rememberShownChoices(options: List<T>): List<ShownChoice<T>> {
     val previous = remember { arrayListOf<T>() }
     val initial = states.isEmpty()
     options.forEach { option -> states.getOrPut(option) { MutableTransitionState(initial) }.targetState = true }
+    val current = options.toSet()
     val leaving =
-        (previous - options.toSet()).filter { gone ->
+        (previous - current).filter { gone ->
             val state = states[gone]
             state != null && !(state.isIdle && !state.currentState)
         }
@@ -87,5 +96,5 @@ private fun <T> rememberShownChoices(options: List<T>): List<ShownChoice<T>> {
         previous.addAll(merged)
         states.keys.retainAll(merged.toSet())
     }
-    return merged.map { ShownChoice(it, states.getValue(it), leaving = it !in options) }
+    return merged.map { ShownChoice(it, states.getValue(it), leaving = it !in current) }
 }
