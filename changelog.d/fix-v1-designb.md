@@ -11,3 +11,4 @@
 - Design system: on Android a new page of the same `HtmlScroll` opens where the last one was scrolled to,
   and a page scrolled while it loads says where it is.
 - Design system: `clearHtmlViewCache` drops what web views cached, such as pictures of a mail.
+- Design system: a blocked picture in `HtmlView` shows the app's hidden image symbol.
