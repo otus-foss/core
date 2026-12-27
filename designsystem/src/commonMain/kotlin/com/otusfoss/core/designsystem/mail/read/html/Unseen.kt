@@ -12,6 +12,16 @@ internal class Unseen(
 }
 
 /**
+ * [html] without what its reader does not see, for a reader of its text such as a quote or a search
+ * for a code; see [unseenParts]. The rest of the markup stays as it was written.
+ */
+public fun shownHtml(html: String): String {
+    val scan = scanHtml(html)
+    val unseen = unseenParts(html, scan, HtmlStyles(scan.styleSheets))
+    return html.withEdits(unseen.ranges.map { HtmlEdit(it.first, it.last + 1, "") })
+}
+
+/**
  * What the reader of [html], scanned as [scan] and styled by [styles], does not see. An element goes
  * whole when nothing in it can show: it is not displayed, fully clear, clipped to no height, or far
  * off the page. Text alone goes while it is invisible, sized or indented away, or in the color of its

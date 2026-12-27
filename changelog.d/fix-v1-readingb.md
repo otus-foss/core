@@ -4,3 +4,5 @@
 - Mail: an app file shows as an app whatever type it declares.
 - Mail: a bar whose main button was Zen keeps its other buttons.
 - Mail: a link whose text a style sheet hides or writes, or that names another site among other words, shows its address before it opens.
+- Design system: `shownHtml`, a mail's markup without what its reader does not see.
+- Mail: a sign-in code is read only from what the open mail shows, and hidden preview text is left out of text, dates, and parcels.
