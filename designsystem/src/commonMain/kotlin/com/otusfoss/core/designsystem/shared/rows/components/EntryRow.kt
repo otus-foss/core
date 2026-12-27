@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.swipe.components.LocalSwipeActions
 import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -68,7 +69,7 @@ internal fun EntryRow(
                 .fillMaxWidth()
                 .entryFill(selection)
                 .semantics { if (selection != null) this.selected = selected }
-                .selectAction(taps?.onSelect.takeIf { selection == null })
+                .selectAction(taps?.onSelect.takeIf { selection == null }, LocalSwipeActions.current)
                 .entryTaps(taps),
             propagateMinConstraints = true,
         ) {
@@ -108,21 +109,22 @@ private fun BoxScope.AvatarSide(
         .combinedClickable(presses, indication = null, onLongClick = onSelect, onClick = onSelect),
 )
 
-/** Offers [onSelect] to screen readers, which cannot tell the avatar's side from the rest of the row. */
-private fun Modifier.selectAction(onSelect: (() -> Unit)?): Modifier =
-    if (onSelect == null) {
-        this
-    } else {
-        semantics {
-            customActions =
-                listOf(
-                    CustomAccessibilityAction("Select") {
-                        onSelect()
-                        true
-                    },
-                )
+/**
+ * Offers [onSelect] to screen readers, which cannot tell the avatar's side from the rest of the row,
+ * along with the [swipes] around the row.
+ */
+private fun Modifier.selectAction(
+    onSelect: (() -> Unit)?,
+    swipes: List<CustomAccessibilityAction>,
+): Modifier {
+    if (onSelect == null) return this
+    val select =
+        CustomAccessibilityAction("Select") {
+            onSelect()
+            true
         }
-    }
+    return semantics { customActions = listOf(select) + swipes }
+}
 
 /**
  * What tapping an [EntryRow] does, and holding it, such as opening a preview. Screen readers name the

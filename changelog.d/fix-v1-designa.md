@@ -9,3 +9,4 @@
 - Design system: a `PanelExpansion` dragged open again while it closes settles where it was opened.
 - Design system: `PillRow` and the formatting bar fade their cut side in right-to-left layouts.
 - Design system: `dragToSelect` keeps the selection when rows load during the drag.
+- Design system: screen readers find a row's swipes beside Select.

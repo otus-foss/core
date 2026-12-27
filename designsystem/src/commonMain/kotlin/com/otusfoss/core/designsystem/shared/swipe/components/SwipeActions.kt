@@ -12,8 +12,10 @@ import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -99,12 +101,13 @@ public fun SwipeActions(
     val offset = state.requireOffset()
     ThresholdHaptic(armed = abs(offset) >= threshold && directionOf(offset).pick(startToEnd, endToStart) != null)
     val view = group.view(own)
+    val offered = customActions(startToEnd, endToStart)
     Box(
         modifier
             .onSizeChanged { width = it.width }
             // Always claims horizontal drags, so a swipe toward a side without an action is not a tap.
             .anchoredDraggable(state, Orientation.Horizontal, flingBehavior = fling)
-            .swipeAccessibility(startToEnd, endToStart),
+            .semantics { customActions = offered },
     ) {
         val action = view.action
         if (action != null) {
@@ -117,7 +120,9 @@ public fun SwipeActions(
                 Modifier.matchParentSize(),
             )
         }
-        SwipeForeground(view.offset, edgeInset, content)
+        CompositionLocalProvider(LocalSwipeActions provides offered) {
+            SwipeForeground(view.offset, edgeInset, content)
+        }
     }
 }
 
@@ -257,14 +262,17 @@ internal fun ThresholdHaptic(armed: Boolean) {
     LaunchedEffect(armed) { if (armed) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) }
 }
 
-/** Offers the row's swipes as custom actions, so they work without the gesture. */
-private fun Modifier.swipeAccessibility(vararg actions: SwipeAction?): Modifier =
-    semantics {
-        customActions =
-            actions.filterNotNull().map { action ->
-                CustomAccessibilityAction(action.action.label) {
-                    action.action.onClick()
-                    true
-                }
-            }
+/** The row's swipes as custom actions, so they work without the gesture. */
+private fun customActions(vararg actions: SwipeAction?): List<CustomAccessibilityAction> =
+    actions.filterNotNull().map { action ->
+        CustomAccessibilityAction(action.action.label) {
+            action.action.onClick()
+            true
+        }
     }
+
+/**
+ * The swipes around a row, for a row with actions of its own to list beside them: a screen reader
+ * takes the nearest list only.
+ */
+internal val LocalSwipeActions = compositionLocalOf<List<CustomAccessibilityAction>> { emptyList() }
