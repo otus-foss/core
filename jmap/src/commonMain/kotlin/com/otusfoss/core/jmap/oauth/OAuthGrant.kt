@@ -22,7 +22,21 @@ public class OAuthGrant internal constructor(
     internal val tokenEndpoint: String,
     internal val revocationEndpoint: String?,
     internal val resource: String?,
+    /** The server refused the refresh token for good, so it is not sent again. */
+    internal val isRefused: Boolean = false,
 ) {
+    internal fun refused(): OAuthGrant =
+        OAuthGrant(
+            accessToken,
+            refreshToken,
+            expiresAtMillis,
+            clientId,
+            tokenEndpoint,
+            revocationEndpoint,
+            resource,
+            isRefused = true,
+        )
+
     public fun auth(): JmapAuth = JmapAuth.Bearer(accessToken)
 
     /** Whether the access token has ended at [now], or will before a request can finish. */

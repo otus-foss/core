@@ -7,6 +7,8 @@ import com.otusfoss.core.jmap.category
 import com.otusfoss.core.jmap.login.AuthMethod
 import com.otusfoss.core.jmap.login.InMemoryLoginStore
 import com.otusfoss.core.jmap.login.JmapLogin
+import com.otusfoss.core.jmap.login.LoginStore
+import com.otusfoss.core.jmap.login.LoginStoreException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.TestScope
@@ -32,7 +34,8 @@ class OAuthRenewalTest {
         }
 
     /** A new process each time: nothing but the store carries over. */
-    private fun TestScope.connections() = JmapConnections(fake.client, store, backgroundScope.coroutineContext, clock)
+    private fun TestScope.connections(logins: LoginStore = store) =
+        JmapConnections(fake.client, logins, backgroundScope.coroutineContext, clock)
 
     private fun save(lifetime: kotlin.time.Duration = 60.minutes) =
         store.save(login, fake.grant((now + lifetime).toEpochMilliseconds()))
@@ -134,6 +137,62 @@ class OAuthRenewalTest {
         }
 
     @Test
+    fun aRefusedRefreshTokenIsNotSentAgainAfterARestart() =
+        runTest {
+            save(lifetime = 10.seconds)
+            fake.refusal = "invalid_grant"
+            repeat(2) { assertFailsWith<JmapException.Unauthorized> { connections().connection(login).session() } }
+            assertEquals(1, fake.refreshes)
+        }
+
+    // A check can list the logins and open its connection only after a new sign-in.
+    @Test
+    fun aLoginListedBeforeANewSignInDoesNotSendTheTokensAsAPassword() =
+        runTest {
+            save()
+            connections().connection(login.copy(method = AuthMethod.Basic)).session()
+            assertEquals(0, fake.refreshes)
+        }
+
+    @Test
+    fun anErrorPageTooLargeToReadKeepsTheSignIn() =
+        runTest {
+            save(lifetime = 10.seconds)
+            fake.isDown = true
+            fake.downPage = "x".repeat(300 * 1024)
+            val error = assertFailsWith<JmapException> { connections().connection(login).session() }
+            assertEquals(JmapErrorCategory.Offline, error.category)
+        }
+
+    @Test
+    fun aSaveThatFailsOnceIsTriedAgain() =
+        runTest {
+            save(lifetime = 10.seconds)
+            connections(FailingStore(store, failures = 1)).connection(login).session()
+            assertEquals("refresh-1", store.grant("a")?.refreshToken)
+        }
+
+    @Test
+    fun newTokensThatCannotBeSavedAreNotUsed() =
+        runTest {
+            save(lifetime = 10.seconds)
+            val connection = connections(FailingStore(store, failures = 2)).connection(login)
+            fake.paths.clear()
+            val error = assertFailsWith<JmapException> { connection.session() }
+            assertEquals(JmapErrorCategory.Offline, error.category)
+            assertEquals(listOf("/auth/token"), fake.paths)
+        }
+
+    @Test
+    fun aSaveThatFailsAfterItsChangeDoesNotRevokeTheNewTokens() =
+        runTest {
+            save(lifetime = 10.seconds)
+            val failing = FailingStore(store, failures = 1, changesFirst = true)
+            assertFailsWith<JmapException.Unreachable> { connections(failing).connection(login).session() }
+            assertEquals(emptyList(), fake.revoked)
+        }
+
+    @Test
     fun aTemporaryRefusalKeepsTheSignIn() =
         runTest {
             save(lifetime = 10.seconds)
@@ -187,3 +246,21 @@ class OAuthRenewalTest {
 }
 
 private class ProcessKilled : Error()
+
+/** A store whose first [failures] swaps fail, before or after the swap itself. */
+private class FailingStore(
+    private val saved: LoginStore,
+    private var failures: Int,
+    private val changesFirst: Boolean = false,
+) : LoginStore by saved {
+    override fun replaceSecret(
+        id: String,
+        expected: String,
+        secret: String,
+    ): Boolean {
+        val fails = failures-- > 0
+        val swapped = (!fails || changesFirst) && saved.replaceSecret(id, expected, secret)
+        if (fails) throw LoginStoreException("The secret could not be saved.")
+        return swapped
+    }
+}
