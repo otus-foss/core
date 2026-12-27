@@ -1,0 +1,4 @@
+- Mail contacts: saving keeps the birthday, companies, labels and preferred address the editor did not change.
+- Mail contacts: Merge on import keeps the preferred address and adds further addresses, companies and notes.
+- Mail contacts: phone numbers that differ only in their letters both stay.
+- Mail contacts: a removed account, a slow refresh or a refused change no longer loses or brings back cards.
