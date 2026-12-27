@@ -178,16 +178,13 @@ text the cipher did not seal or that changed. Sealed text starts with `SEALED_PR
 
 Create one cipher per process and share it. Mail seals its mail cache and device stores with it;
 see Mail's [storage](https://github.com/otus-foss/mail/blob/main/docs/storage.md#encryption).
-The appearance screen offers date formatting as a flat `SettingRow` with the pattern in a
-`ValueButton`; tapping it opens a `ChoiceSheet`. Its trailing `content` slot places app-owned
-sections below it, such as Mail's swipe actions. Its Look section starts with a Theme row that
-shows the theme's name and accent and opens `ThemeSettingsScreen`, and an app adds its own rows
-to the section through the `look` slot. `ThemeSettingsScreen` shows a phone with the app on it,
-from its `phoneScreen` and `phonePanel` slots (see the
-[theme preview](designsystem.md#theme-preview)), the four
-themes as cards, the accent presets with a custom color sheet, and the three accent shades. A
-choice applies at once and is written to the theme's `StoredChoice` first. Pass
-`ThemeSettingsState.palette` to `OtusTheme`.
+`AppearanceSettingsScreen` shows the sections that `appearanceSections` builds. Their Look section
+starts with a Theme row that shows the theme's name and opens `ThemeSettingsScreen`, holds the font,
+date format, and animation speed, and takes an app's own rows through `look`. Behavior, such as
+swipe actions, belongs on a page of the app's own. `ThemeSettingsScreen` shows a phone with the app
+on it, from its `phoneScreen` slot (see the [theme preview](designsystem.md#theme-preview)), the
+themes as cards, the colors and accent, and a reset to Otus. A choice applies at once and is written
+to the theme's `StoredChoice` first. Pass `ThemeSettingsState.palette` to `OtusTheme`.
 
 ### Contributors
 
