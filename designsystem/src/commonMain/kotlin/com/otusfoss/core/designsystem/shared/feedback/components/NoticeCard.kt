@@ -15,6 +15,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.TextAction
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.colors.readableOn
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.feedback.NoticeTokens
@@ -47,11 +48,18 @@ public fun NoticeCard(
                 .weight(1f)
                 .padding(start = NoticeTokens.textStart)
                 .padding(vertical = if (action == null) NoticeTokens.linePadding * 2 else NoticeTokens.linePadding),
+            color = readableOn(OtusColors.bgDark),
             style = noticeText(),
         )
         if (action != null) {
             ProvideTextStyle(noticeText()) {
-                TextAction(action.label, action.onClick, NoticeTokens.actionInset, color = OtusColors.readableAccent)
+                TextAction(
+                    action.label,
+                    action.onClick,
+                    NoticeTokens.actionInset,
+                    color = OtusColors.readableAccent,
+                    enabled = action.enabled,
+                )
             }
         }
     }

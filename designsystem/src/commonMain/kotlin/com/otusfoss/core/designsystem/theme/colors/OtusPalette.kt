@@ -29,9 +29,14 @@ public data class OtusPalette(
     public val onAccent: Color
         get() = if (contrast(Color.White, accentDark) >= READABLE_TEXT) Color.White else Color.Black
 
-    /** The accent for a word on `bgDark` that must stay readable, or `text1` where the user picked a dimmer one. */
+    /**
+     * The accent for a word on `bgDark` that must stay readable, or `text1` where the user picked a dimmer
+     * one, or black or white where that is dim too.
+     */
     public val readableAccent: Color
-        get() = if (contrast(accentLight, bgDark) >= READABLE_TEXT) accentLight else text1
+        get() =
+            listOf(accentLight, text1).firstOrNull { contrast(it, bgDark) >= READABLE_TEXT }
+                ?: listOf(Color.Black, Color.White).maxBy { contrast(it, bgDark) }
 
     /**
      * Fills a selected or current control that is not the screen's primary action, such as a

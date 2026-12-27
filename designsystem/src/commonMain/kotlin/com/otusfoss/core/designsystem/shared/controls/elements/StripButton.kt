@@ -43,19 +43,20 @@ internal fun StripButton(
     minWidth: Dp = 0.dp,
     maxLabelWidth: Dp = StripTokens.buttonLabelMaxWidth,
     outlined: Boolean = true,
+    enabled: Boolean = true,
 ) {
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier
             .sizeIn(minWidth = Sizes.touchTarget, minHeight = Sizes.touchTarget)
-            .clickable(interactions, indication = null, role = Role.Button, onClick = onClick),
+            .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
             Modifier.controlPressFeedback(interactions),
             shape = CircleShape,
             color = if (outlined) OtusColors.bgRegular else OtusColors.bgLight,
-            contentColor = OtusColors.text1,
+            contentColor = if (enabled) OtusColors.text1 else OtusColors.text3,
             border = if (outlined) BorderStroke(Sizes.borderWidth, OtusColors.bgLight) else null,
         ) {
             Row(

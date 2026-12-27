@@ -31,12 +31,13 @@ internal fun NeutralButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     height: Dp = Sizes.touchTarget,
+    enabled: Boolean = true,
 ) {
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier
             .sizeIn(minWidth = Sizes.touchTarget, minHeight = Sizes.touchTarget)
-            .clickable(interactions, indication = null, role = Role.Button, onClick = onClick),
+            .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -49,7 +50,7 @@ internal fun NeutralButton(
         ) {
             Text(
                 label,
-                color = OtusColors.text1,
+                color = if (enabled) OtusColors.text1 else OtusColors.text3,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 style = panelTextStyle(),

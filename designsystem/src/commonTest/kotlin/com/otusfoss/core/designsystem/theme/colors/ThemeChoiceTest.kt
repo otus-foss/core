@@ -176,4 +176,15 @@ class ThemeChoiceTest {
     private companion object {
         const val READABLE = 4.5f
     }
+
+    @Test
+    fun theAccentWordStaysReadableWhereTheThemesTextIsDim() {
+        val dim = Color(0xFF1A1A1D)
+        val palette =
+            ThemeChoice()
+                .withColor(ThemeColor.Text, dim)
+                .withColor(ThemeColor.AccentText, dim)
+                .palette
+        assertTrue(contrast(palette.readableAccent, palette.bgDark) >= 4.5f)
+    }
 }

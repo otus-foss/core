@@ -61,6 +61,7 @@ public fun InfoStrip(
                     StripTokens.buttonHeight,
                     action.onClick,
                     minWidth = StripTokens.buttonMinWidth,
+                    enabled = action.enabled,
                 )
             }
         }

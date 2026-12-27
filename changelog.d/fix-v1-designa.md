@@ -21,3 +21,5 @@
 - Design system: a single toast keeps its swipe action for screen readers, an action runs once, and Enter on a
   stacked toast cannot run a covered one.
 - Design system: `ToastMessage(fixedDuration = true)` ends a toast on time, for an action that only works that long.
+- Design system: `Toast`, `Banner`, `NoticeCard`, and `InfoStrip` honor `UiAction.enabled`.
+- Design system: `NoticeCard` and `readableAccent` stay readable in a custom theme with dim text colors.
