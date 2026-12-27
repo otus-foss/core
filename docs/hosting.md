@@ -18,10 +18,13 @@ source; see [consuming](consuming.md):
 git clone git@github.com:otus-foss/core.git
 git clone git@github.com:otus-foss/mail.git
 git clone git@github.com:otus-foss/calendar.git
-(cd core && git config --local core.hooksPath .githooks)
-(cd mail && git config --local core.hooksPath .githooks)
-(cd calendar && git config --local core.hooksPath .githooks)
+(cd core && cp .githooks/commit-msg .githooks/pre-commit .git/hooks/)
+(cd mail && cp .githooks/commit-msg .githooks/pre-commit .git/hooks/)
+(cd calendar && cp .githooks/commit-msg .githooks/pre-commit .git/hooks/)
 ```
+
+The hooks are copied, so that checking out a pull request never runs the hooks it brings; see
+[the agent guide](../AGENTS.md#commit-messages).
 
 ## Workflows
 

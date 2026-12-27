@@ -15,7 +15,7 @@ One-time setup in each repository:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-quality.txt
-git config --local core.hooksPath .githooks
+cp .githooks/commit-msg .githooks/pre-commit .git/hooks/
 ```
 
 Gradle uses the repository's Python virtual environment when present. A linked worktree without
