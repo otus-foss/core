@@ -195,7 +195,8 @@ contributions, and a tap opens a sheet with the way to their GitHub profile. Its
 `CONTRIBUTORS_TITLE`. The app builds one `ContributorsState` per process over a `ContributorSource`:
 `GitHubContributors` asks GitHub, without a token, for the contributors of `mail`, `calendar`, `core`, and
 `relay-server`, and adds up what each person did. It leaves out bots, names GitHub would not allow, and
-pictures from any host but `avatars.githubusercontent.com`. Nothing is asked before the page opens, and what
+pictures from any host but `avatars.githubusercontent.com`, follows no redirect to another host, and sends
+nothing for as long as GitHub asks it to wait. Nothing is asked before the page opens, and what
 arrived stays in memory, so opening the page again asks nothing. An app that lists the hosts it contacts lists
 these two.
 

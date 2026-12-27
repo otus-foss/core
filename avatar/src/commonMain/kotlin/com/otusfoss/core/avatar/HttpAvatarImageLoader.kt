@@ -16,9 +16,13 @@ import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.readByteArray
 
-/** Credential-free client. Checks every redirect, and bounds time, hops, and raster response size. */
+/**
+ * Credential-free client. Checks every redirect, and bounds time, hops, and raster response size.
+ * With [onlyHost], it requests nothing from any other host, not even after a redirect.
+ */
 public class HttpAvatarImageLoader(
     engine: HttpClientEngine? = null,
+    private val onlyHost: String? = null,
 ) : AvatarImageLoader,
     AutoCloseable {
     private val http = if (engine == null) HttpClient { configure() } else HttpClient(engine) { configure() }
@@ -44,7 +48,7 @@ public class HttpAvatarImageLoader(
         val visited = mutableSetOf<String>()
         var requests = 0
         while (requests <= MAX_REDIRECTS) {
-            if (!target.isPublicImageUrl() || !visited.add(target.toString())) break
+            if (!target.isAllowed() || !visited.add(target.toString())) break
             requests++
             val result = http.prepareGet(target).execute { response -> readResponse(response, target, page) }
             val location = result.location ?: return result
@@ -52,6 +56,9 @@ public class HttpAvatarImageLoader(
         }
         return null
     }
+
+    private fun Url.isAllowed(): Boolean =
+        isPublicImageUrl() && (onlyHost == null || host.equals(onlyHost, ignoreCase = true))
 
     private suspend fun readResponse(
         response: HttpResponse,

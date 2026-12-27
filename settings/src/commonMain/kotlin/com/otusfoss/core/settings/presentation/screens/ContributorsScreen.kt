@@ -65,7 +65,7 @@ private fun Cluster(bubbles: @Composable () -> Unit) {
 private fun LoadFailed(onRetry: () -> Unit) {
     EmptyState(
         "Couldn't load the contributors",
-        "Check your connection and try again.",
+        "Check your connection, or try again later.",
         Res.drawable.symbol_cloud_off,
         "Try again",
         onRetry,

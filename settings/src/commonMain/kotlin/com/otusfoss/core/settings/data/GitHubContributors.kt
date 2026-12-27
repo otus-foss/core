@@ -8,6 +8,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
@@ -20,25 +21,34 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * Reads who contributed to the public [repositories] of Otus from GitHub, without a token, and adds up
  * each person's contributions. Bots are left out. One repository that can't be read fails the whole
- * answer, since the sums would be wrong without it.
+ * answer, since the sums would be wrong without it. It asks GitHub and its avatar host only, following no
+ * redirect elsewhere, and sends nothing for as long as GitHub asked it to wait.
  */
 public class GitHubContributors(
     private val http: HttpClient = HttpClient(),
-    private val pictures: AvatarImageLoader = HttpAvatarImageLoader(),
+    private val pictures: AvatarImageLoader = HttpAvatarImageLoader(onlyHost = PICTURE_HOST),
     private val repositories: List<String> = OTUS_REPOSITORIES,
 ) : ContributorSource {
-    override suspend fun contributors(): List<Contributor>? =
-        runCatching { coroutineScope { repositories.map { async { answers(it) } }.awaitAll() } }
+    private val api = http.config { followRedirects = false }
+    private var waitUntil: TimeMark? = null
+
+    override suspend fun contributors(): List<Contributor>? {
+        if (waitUntil?.hasNotPassedNow() == true) return null
+        return runCatching { coroutineScope { repositories.map { async { answers(it) } }.awaitAll() } }
             .getOrElse { if (it is CancellationException) throw it else null }
             ?.flatten()
             ?.filter { it.type != BOT && it.contributions > 0 && LOGIN.matches(it.login) }
             ?.groupBy { it.login }
             ?.map { (login, answers) -> contributor(login, answers) }
             ?.sortedWith(compareByDescending(Contributor::contributions).thenBy { it.login.lowercase() })
+    }
 
     override suspend fun picture(
         contributor: Contributor,
@@ -56,7 +66,8 @@ public class GitHubContributors(
             all += answers
             if (answers.size < PAGE_SIZE) break
         }
-        return all
+        // A ranking that changes between two requests lists someone on both pages.
+        return all.distinctBy { it.login }
     }
 
     private suspend fun page(
@@ -64,11 +75,13 @@ public class GitHubContributors(
         page: Int,
     ): List<Answer> {
         val response =
-            http.get("https://api.github.com/repos/$repository/contributors?per_page=$PAGE_SIZE&page=$page") {
+            api.get("https://api.github.com/repos/$repository/contributors?per_page=$PAGE_SIZE&page=$page") {
                 header("Accept", "application/vnd.github+json")
             }
         // GitHub answers so, without a body, for a repository that has no commits yet.
         if (response.status == HttpStatusCode.NoContent) return emptyList()
+        val wait = response.headers[HttpHeaders.RetryAfter]?.toLongOrNull()
+        if (!response.status.isSuccess() && wait != null) waitUntil = TimeSource.Monotonic.markNow() + wait.seconds
         check(response.status.isSuccess()) { "GitHub contributors answered ${response.status}" }
         return json.decodeFromString(response.bodyAsText())
     }

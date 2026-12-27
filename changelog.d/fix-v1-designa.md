@@ -26,3 +26,5 @@
 - Settings: an imported theme this version cannot read keeps the current one and its custom themes.
 - Settings: theme copies and new custom themes get names that fit and are not taken.
 - Settings: screen readers hear where the colors without a description show.
+- Contributors: no redirect is followed to another host, GitHub's `Retry-After` is waited out, and nobody is
+  counted twice.
