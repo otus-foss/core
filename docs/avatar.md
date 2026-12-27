@@ -77,7 +77,8 @@ It reads the `<link>` tags before `</head>` in one pass that skips comments and 
 2 KiB, so its time grows linearly with the page, and it parses on `Dispatchers.Default`, never on
 the caller's thread. If discovery fails, it tries HTTPS `apple-touch-icon.png`, `favicon.png`, and `favicon.ico`.
 The service sends all of these requests to the sender's registrable website domain from the bundled
-Public Suffix List, never to the exact hostname. All direct website attempts together have an
+Public Suffix List, never to the exact hostname, and only when that domain ends in an ending of the
+public (ICANN) part of the list. All direct website attempts together have an
 8-second budget. For example, `noreply@email.openai.com` fetches only from `openai.com`. Multi-label suffixes such as `co.uk`, private hosting suffixes
 such as `github.io`, wildcards, and exceptions are respected. Bare public suffixes, IP literals,
 internal hosts, and malformed hostnames retain initials. Shared mail providers such as `proton.me`
@@ -149,7 +150,7 @@ A public hostname is an ASCII DNS name of at least two labels whose last label i
 `xn--` IDN label. The same check covers the sender's domain and every request of the public
 loader: the first URL, each redirect, advertised icon links, and external contact photos. The loader
 also requires HTTPS on the default port 443. A website therefore cannot send the device to a private
-or special-use name on the user's network, but see the DNS limit below. The check refuses:
+or special-use name on the user's network; see the address check below. The check refuses:
 
 - single-label names, such as `printer`;
 - IP literals in every form the URL parser accepts, such as `192.168.1.1`, `127.1`, `0x7f.0x1`, and
@@ -159,17 +160,21 @@ or special-use name on the user's network, but see the DNS limit below. The chec
   (RFC 6762), `onion` (RFC 7686), `alt` (RFC 9476), `internal` (reserved by ICANN for private use),
   and all of `arpa`, which includes `home.arpa` (RFC 8375);
 - the widespread private top-level names `lan`, `home`, `corp`, `intranet`, `private`, and
-  `localdomain`.
+  `localdomain`;
+- `fritz.box`, `speedport.ip`, `mshome.net`, and names under them, which home routers and Windows
+  give the devices of their network.
 
 Suffixes match whole labels and ignore case, so `lan` and `printer.lan` are refused while `plan.com`
 is allowed. Names with a trailing dot, percent-encoding, or non-ASCII characters are refused rather
 than normalized, so they cannot bypass the list.
 
-The check sees only the name, never the address it resolves to. A public name whose DNS answer is a
-private, loopback, or link-local address, such as a wildcard DNS service or a record the sender
-controls, still receives the request, so a website can direct icon requests into the user's network
-that way. Common code has no resolver to check the address; refusing such answers needs a DNS check
-in each platform's HTTP engine, which the module does not have yet.
+On Android the addresses behind a name are checked too, as the request connects and after every
+redirect. The loader's client, `externalHttpClient` in `jmap`, refuses a name when any of its
+addresses is private, loopback, link-local, unique local, carrier-grade NAT, multicast, or
+unspecified, in IPv4, IPv6, and IPv4 inside IPv6. The icon proxy's own host is exempt, since the
+user typed it and may run it at home. Behind an HTTP proxy the proxy resolves names, so only the
+name check applies. iOS resolves inside its HTTP stack and cannot check addresses: there a public
+name that points into the local network still receives the request.
 
 ## Use in the apps
 

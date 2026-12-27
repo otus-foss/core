@@ -26,15 +26,21 @@ internal fun Url.isPublicImageUrl(): Boolean =
         password.isNullOrEmpty() && isPublicAvatarHost(host)
 
 /**
- * The only host check before every public avatar request, including redirects and advertised icon links,
+ * The name check before every public avatar request, including redirects and advertised icon links,
  * so it fails closed: absolute, percent-encoded, and non-ASCII names are refused rather than normalized.
- * It sees names only; a public name whose DNS answer is a private address still passes.
+ * It sees names only; the addresses behind a name are checked as the request connects, on Android.
  */
 internal fun isPublicAvatarHost(host: String): Boolean {
     val labels = host.split('.')
     val topLevel = labels.last().lowercase()
-    return labels.size > 1 && labels.all(::isAsciiLabel) && isTopLevelLabel(topLevel) && topLevel !in PRIVATE_SUFFIXES
+    return labels.size > 1 && labels.all(::isAsciiLabel) && isTopLevelLabel(topLevel) &&
+        topLevel !in PRIVATE_SUFFIXES && !isHomeNetworkName(host.lowercase())
 }
+
+private fun isHomeNetworkName(name: String): Boolean = HOME_NETWORK_DOMAINS.any { name == it || name.endsWith(".$it") }
+
+/** What home routers and Windows call the devices of their network, under endings that are public. */
+private val HOME_NETWORK_DOMAINS = listOf("fritz.box", "speedport.ip", "mshome.net")
 
 /** Checked before lowercasing, which turns some non-ASCII letters, such as the Kelvin sign, into ASCII. */
 private fun isAsciiLabel(label: String): Boolean =

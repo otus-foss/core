@@ -52,10 +52,17 @@ internal class LocalImageResponses(
             ?.let { image ->
                 WebResourceResponse(image.mediaType, null, OK, "OK", HEADERS, ByteArrayInputStream(image.bytes))
             }
-
-    private fun refusal(): WebResourceResponse =
-        WebResourceResponse("text/plain", null, REFUSED, "Forbidden", HEADERS, ByteArrayInputStream(ByteArray(0)))
 }
+
+/** An empty refusal for a web request that [refuses] turns down, or null to let WebView load [url]. */
+internal fun refusedRemote(
+    url: String,
+    refuses: (String) -> Boolean,
+): WebResourceResponse? =
+    url.takeIf { it.substringBefore(':').lowercase() in WEB_SCHEMES && refuses(it) }?.let { refusal() }
+
+private fun refusal(): WebResourceResponse =
+    WebResourceResponse("text/plain", null, REFUSED, "Forbidden", HEADERS, ByteArrayInputStream(ByteArray(0)))
 
 private const val OK = 200
 private const val REFUSED = 403
@@ -68,3 +75,5 @@ private val HEADERS = mapOf("X-Content-Type-Options" to "nosniff", "Cache-Contro
 
 /** The schemes of the document's own content, which WebView handles without the network. */
 private val OWN_SCHEMES = setOf("data", "about", "blob")
+
+private val WEB_SCHEMES = setOf("http", "https")

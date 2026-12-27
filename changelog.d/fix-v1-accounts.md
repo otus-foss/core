@@ -49,3 +49,7 @@
 - Design system: a screen reader reaches the menu actions of an `AttachmentChip` whose tap retries.
 - JMAP: a redirect to another origin is not followed until the user trusts it, also by `isJmapServer`, which counts it
   as a JMAP server, and by `OAuthClient.discover`, which throws.
+- Avatars: a sender's website is asked only under an ending of the public part of the Public Suffix List, never at
+  `fritz.box`, `speedport.ip`, or `mshome.net`, and on Android not when its name resolves into the local network.
+  `AvatarDomainResolver.iconSite`, `AvatarImageLoader.loadFromProxy`, `externalHttpClient`, and
+  `leadsIntoLocalNetwork` are new, and `HtmlView` takes `refusesRemote`.

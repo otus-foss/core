@@ -37,7 +37,9 @@ import kotlin.math.roundToInt
  * [onHoldLink], and holding anything else selects text as usual. Both get the text the link shows
  * with its address. Remote images, styles,
  * and fonts load only while [loadRemote] is true, and no DNS prefetch or preconnect hint is
- * followed without it, so a message cannot report that it was read.
+ * followed without it, so a message cannot report that it was read. On Android, [refusesRemote] is
+ * asked off the main thread before each web request of the page, and a request it refuses stays
+ * unloaded. A redirect of a request it let through is not asked about.
  * Colors follow the theme the user picked, not the platform's dark mode.
  *
  * With [localImages], the view shows the document's remote images from the device instead, with
@@ -75,6 +77,7 @@ public fun HtmlView(
     maxTop: Dp = 0.dp,
     scroll: HtmlScroll = remember(html) { HtmlScroll() },
     preview: Boolean = false,
+    refusesRemote: (String) -> Boolean = { false },
 ) {
     val renderKey = remember { newRenderKey() }
     val top = insets.calculateTopPadding()
@@ -85,6 +88,7 @@ public fun HtmlView(
             rememberUpdatedState(onHoldLink),
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
+            rememberUpdatedState(refusesRemote),
             preview,
         )
     val pulls = if (preview) modifier.pullsParentAtTop(scroll) else modifier
@@ -176,6 +180,7 @@ internal class HtmlViewCallbacks(
     private val holdLink: State<(HtmlLink) -> Unit>,
     private val showRemote: State<(() -> Unit)?>,
     private val readImage: State<(suspend (String) -> LocalImage?)?>,
+    private val refusesRemote: State<(String) -> Boolean>,
     val preview: Boolean,
 ) {
     fun openLink(link: HtmlLink) = openLink.value(link)
@@ -187,6 +192,8 @@ internal class HtmlViewCallbacks(
     }
 
     suspend fun readImage(address: String): LocalImage? = readImage.value?.invoke(address)
+
+    fun refusesRemote(url: String): Boolean = refusesRemote.value(url)
 }
 
 /** How many frames [HtmlView]'s arguments hold still before its page is built. */

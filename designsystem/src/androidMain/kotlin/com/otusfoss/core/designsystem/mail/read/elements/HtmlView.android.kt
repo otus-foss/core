@@ -222,7 +222,8 @@ private class LinkClient(
     override fun shouldInterceptRequest(
         view: WebView,
         request: WebResourceRequest,
-    ): WebResourceResponse? = images?.respond(request.url.toString())
+    ): WebResourceResponse? =
+        images?.respond(request.url.toString()) ?: refusedRemote(request.url.toString(), callbacks::refusesRemote)
 
     override fun shouldOverrideUrlLoading(
         view: WebView,

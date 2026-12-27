@@ -151,6 +151,9 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   authorization server. A renewal that may work later is `Unreachable` instead.
 - `LoginStore.replaceSecret(id, expected, secret)` swaps a secret in one step, only while the saved
   one is still `expected`.
+- `externalHttpClient` is the platform's plain client for hosts a stranger may have named, and
+  `leadsIntoLocalNetwork` says whether a web address does. Both check addresses on Android only; see
+  [avatars](avatar.md).
 
 ## Security model
 
