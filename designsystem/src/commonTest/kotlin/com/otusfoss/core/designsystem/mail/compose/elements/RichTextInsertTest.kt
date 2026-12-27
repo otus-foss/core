@@ -76,6 +76,19 @@ class RichTextInsertTest {
     }
 
     @Test
+    fun emptyTextKeepsTheFirstItemOfAListInTheList() {
+        val list = "<ul><li>Keys</li><li>Card</li></ul>"
+        val text = RichText()
+        text.insert(list)
+        assertEquals(list, text.html)
+        val history = (text.blocks.single() as RichBlock.Text).state.history
+        history.undo()
+        assertEquals("", text.html)
+        history.redo()
+        assertEquals(list, text.html)
+    }
+
+    @Test
     fun oneUndoTakesTheTemplateOutAndRedoPutsItBack() {
         val text = RichText("<p>Hi Ruby,</p>")
         text.insert(TEMPLATE)

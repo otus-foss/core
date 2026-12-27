@@ -1,0 +1,1 @@
+- Design system: a list inserted into an empty `RichText` keeps its first bullet.

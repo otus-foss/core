@@ -26,8 +26,11 @@ public fun RichText.insert(html: String) {
     // Typing and deleting a character around the insert gives undo a step that spans all three.
     state.history.group {
         state.addTextAtIndex(at, TYPED)
-        state.insertHtml(if (endsLine) BLANK_LINE + html else html, at + TYPED.length)
-        state.removeTextRange(TextRange(at, at + TYPED.length))
+        // In empty text the HTML goes in before the typed character: after it, a list's first item joins its line.
+        val into = if (before.isEmpty()) at else at + TYPED.length
+        state.insertHtml(if (endsLine) BLANK_LINE + html else html, into)
+        val typed = if (before.isEmpty()) state.annotatedString.text.length - TYPED.length else at
+        state.removeTextRange(TextRange(typed, typed + TYPED.length))
     }
     state.selection = TextRange(at + state.annotatedString.text.length - before.length)
     active = block
