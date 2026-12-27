@@ -10,7 +10,6 @@ import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.css
 import com.otusfoss.core.designsystem.mail.read.html.cssRule
 import com.otusfoss.core.designsystem.mail.read.html.inertAndSealed
-import com.otusfoss.core.designsystem.mail.read.html.inertFramesAndForms
 import com.otusfoss.core.designsystem.mail.read.html.inertLinks
 import com.otusfoss.core.designsystem.mail.read.html.localPlaceholderStyle
 import com.otusfoss.core.designsystem.mail.read.html.placeholderStyle
@@ -113,12 +112,8 @@ internal fun sandboxedPage(
     val local = parts.localImages
     val remote = loadRemote && local == null
     val quote = parts.quote
-    val document =
-        if (quote == null) {
-            inertFramesAndForms(html)
-        } else {
-            inertAndSealed(html) + quoteFold(quote, palette, key)
-        }
+    // Sealed also without a quote, so markup cut off at the end cannot take in the spacer under it.
+    val document = inertAndSealed(html) + quote?.let { quoteFold(it, palette, key) }.orEmpty()
     val links = withLinkMarks(document, key)
     val inert = if (remote) links.html else inertLinks(links.html)
     val shown = local?.let { withLocalImages(inert, it, key, parts.placeholders) }

@@ -4,6 +4,7 @@ import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
 import com.otusfoss.core.designsystem.mail.read.html.newRenderKey
+import com.otusfoss.core.designsystem.mail.read.html.scanHtml
 import com.otusfoss.core.designsystem.mail.read.html.sealedHtml
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import kotlin.test.Test
@@ -250,6 +251,13 @@ class HtmlViewTest {
         val box = page.substringAfter("<otus-k1-mail style=\"").substringBefore('"')
         assertContains(box, "clip-path:inset(0 -99999px -99999px)!important")
         assertContains(page, ">$covering</otus-k1-mail>")
+    }
+
+    @Test
+    fun aCommentCutOffAtTheEndLeavesTheRoomUnderThePage() {
+        val spacers = HtmlSpacers(bottom = 480, pageWidth = 360)
+        val page = sandboxedHtml("<p>Last line</p><!-- footer", false, OtusPalette.Otus, key, spacers = spacers)
+        assertTrue(scanHtml(page).tags.any { it.attributes["style"]?.startsWith("min-height:480px") == true }, page)
     }
 
     private fun renderHtml(
