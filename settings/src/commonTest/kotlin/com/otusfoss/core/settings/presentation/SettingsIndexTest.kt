@@ -77,4 +77,22 @@ class SettingsIndexTest {
     fun aBlankQueryFindsNothing() {
         assertEquals(emptyList<SettingsItem>(), index.search("  "))
     }
+
+    @Test
+    fun aPageThatWaitsAndWhatItHoldsOpenWhereItsRowIs() {
+        val opened = mutableListOf<String>()
+        val index =
+            settingsIndex {
+                page("Sidebar", { opened += "Sidebar: $it" }) {
+                    unavailable("Turn on Pinned") {
+                        page("Mailboxes", { opened += "Mailboxes: $it" }) { setting("Show as") }
+                    }
+                }
+            }
+        val inside = index.search("show as").single()
+        assertEquals("Turn on Pinned", inside.unavailable)
+        inside.onOpen()
+        index.search("mailboxes").first().onOpen()
+        assertEquals(listOf("Sidebar: Mailboxes", "Sidebar: Mailboxes"), opened)
+    }
 }
