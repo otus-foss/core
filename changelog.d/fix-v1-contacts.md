@@ -13,3 +13,4 @@
 - Mail: Retry, Undo and removing an account no longer leave a message unsent, saved twice or kept.
 - Mail contacts: an edit the server refused can be discarded from the contact's page. `SettingRow` takes `below`, content under its text.
 - Mail contacts: the import preview lists every address of each card, and those a merge would add come first.
+- Mail notifications: an address that follows a wildcard identity says so in its sheet, as in "Same as *@example.org".
