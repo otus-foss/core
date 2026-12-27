@@ -6,3 +6,8 @@
 - Mail contacts: merging keeps the person in their groups and gives a new card its own uid.
 - Mail contacts: writing to a group uses the cards of its own account, and your own photo shows ahead of a shared one.
 - Mail subscriptions: a list name with angle brackets keeps its own row, and a removed account stores no unsubscribe.
+- Mail: a reply stays in the account of the original, and an address that two accounts list no longer picks the account of a new message.
+- Mail: a catch-all identity sends as the address the mail reached, and a Reply-To under the sender's name shows its address.
+- Mail: a photo without a file type is cleaned too, and cleaned photos lose content credentials and JFXX thumbnails.
+- Mail: a reply reminder counts from when a held message goes out, and Undo keeps the draft's reminder.
+- Mail: Retry, Undo and removing an account no longer leave a message unsent, saved twice or kept.
