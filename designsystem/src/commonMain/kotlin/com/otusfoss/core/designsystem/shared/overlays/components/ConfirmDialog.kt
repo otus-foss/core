@@ -34,14 +34,16 @@ public fun ConfirmDialog(
         onDismiss()
         action()
     }
-    DialogFrame(title, { closeThen(onCancel) }) {
-        if (message != null) {
-            Text(message, color = OtusColors.text2, style = wholeLineStyle(TypeScale.label, DialogTokens.messageLine))
-        }
+    val buttons = @Composable {
         ButtonPair(
             UiAction(alternative?.label ?: dismissLabel) { closeThen(alternative?.onClick ?: onCancel) },
             UiAction(confirmLabel) { closeThen(onConfirm) },
             Modifier.padding(top = DialogTokens.buttonsGap),
         )
+    }
+    DialogFrame(title, { closeThen(onCancel) }, buttons) {
+        if (message != null) {
+            Text(message, color = OtusColors.text2, style = wholeLineStyle(TypeScale.label, DialogTokens.messageLine))
+        }
     }
 }
