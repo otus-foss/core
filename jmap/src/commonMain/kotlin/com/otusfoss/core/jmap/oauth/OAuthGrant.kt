@@ -39,6 +39,12 @@ public class OAuthGrant internal constructor(
 
     public fun auth(): JmapAuth = JmapAuth.Bearer(accessToken)
 
+    /** Whether revoking one of the two would end the other, since both rest on one token of one client. */
+    public fun sharesTokenWith(other: OAuthGrant): Boolean =
+        revocationEndpoint == other.revocationEndpoint &&
+            clientId == other.clientId &&
+            (refreshToken ?: accessToken) == (other.refreshToken ?: other.accessToken)
+
     /** Whether the access token has ended at [now], or will before a request can finish. */
     internal fun isEnding(now: Instant): Boolean =
         expiresAtMillis != null && Instant.fromEpochMilliseconds(expiresAtMillis) - RENEWAL_LEAD <= now

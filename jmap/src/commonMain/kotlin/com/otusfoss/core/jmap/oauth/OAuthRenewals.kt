@@ -44,6 +44,12 @@ internal class OAuthRenewals(
             }
         }
 
+    /** Runs [change] while the tokens of [loginId] are not being renewed. */
+    suspend fun <T> between(
+        loginId: String,
+        change: suspend () -> T,
+    ): T = lockOf(loginId).withLock { change() }
+
     private suspend fun lockOf(loginId: String): Mutex = guard.withLock { locks.getOrPut(loginId) { Mutex() } }
 
     private suspend fun savedSecret(loginId: String): String {
@@ -105,8 +111,10 @@ internal class OAuthRenewals(
                 throw JmapException.Unreachable(error)
             }
         if (isSaved) return renewed
-        oauth.revokeQuietly(renewed)
-        return OAuthGrant.decode(savedSecret(loginId)) ?: throw JmapException.CredentialsUnavailable(loginId)
+        val current = withContext(io) { logins.grant(loginId) }
+        // A new sign-in may have been given the same refresh token.
+        if (current?.sharesTokenWith(renewed) != true) oauth.revokeQuietly(renewed)
+        return current ?: throw JmapException.CredentialsUnavailable(loginId)
     }
 
     // A key store can fail once, and the server may already have ended the old token.

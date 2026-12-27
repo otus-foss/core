@@ -39,5 +39,6 @@ internal val FASTMAIL =
                 "urn:ietf:params:jmap:mail",
                 "urn:ietf:params:jmap:submission",
                 "urn:ietf:params:jmap:contacts",
+                "urn:ietf:params:jmap:vacationresponse",
             ),
     )

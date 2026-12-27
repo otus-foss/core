@@ -64,10 +64,10 @@ internal class PendingSignIn(
     ): SignInAnswer {
         val isOurs = redirect.substringBefore('?').substringBefore('#') == redirectUri
         val query = (if (isOurs) queryOf(redirect) else null) ?: return SignInAnswer.Foreign
-        val issuer = query["iss"]
+        val issuers = query.getAll("iss").orEmpty()
         return when {
             query.getAll("state") != listOf(state) -> SignInAnswer.Foreign
-            issuer != server.issuer && (issuer != null || server.sendsIssuer) -> SignInAnswer.Foreign
+            issuers != listOf(server.issuer) && (issuers.isNotEmpty() || server.sendsIssuer) -> SignInAnswer.Foreign
             isExpired(now) -> SignInAnswer.Refused(ConnectFailure.SignInExpired)
             else -> query["error"]?.let(::refusal) ?: query["code"]?.let { SignInAnswer.Code(it) } ?: NO_ANSWER
         }

@@ -10,6 +10,7 @@ import com.otusfoss.core.jmap.JmapConnections
 import com.otusfoss.core.jmap.JmapException
 import com.otusfoss.core.jmap.JmapSession
 import com.otusfoss.core.jmap.JmapType
+import com.otusfoss.core.jmap.login.AuthMethod
 import com.otusfoss.core.jmap.login.JmapLogin
 import com.otusfoss.core.jmap.login.LoginLifecycle
 import com.otusfoss.core.jmap.login.LoginStore
@@ -81,12 +82,14 @@ internal class AccountConnector(
     ): ConnectOutcome {
         currentCoroutineContext().ensureActive()
         return withContext(NonCancellable) {
-            val (saved, replaced) =
-                withContext(io) {
-                    val saved = login.replacingSaved()
-                    val replaced = logins.grant(saved.id)
-                    store(saved)
-                    saved to replaced
+            val saved = withContext(io) { login.replacingSaved() }
+            val replaced =
+                connections.withoutRenewal(saved.id) {
+                    withContext(io) {
+                        val replaced = logins.grant(saved.id)
+                        store(saved)
+                        replaced
+                    }
                 }
             connections.forget(saved.id)
             replaced?.let(revocations::revoke)
@@ -98,11 +101,27 @@ internal class AccountConnector(
     /** Signing in again as the same user on the same server replaces that login. */
     private fun JmapLogin.replacingSaved(): JmapLogin {
         val existing =
-            logins.logins().firstOrNull {
-                it.username == username && it.sessionUrl == sessionUrl && it.accountId == accountId
-            }
-        return copy(id = existing?.id ?: listOfNotNull(username, accountId, sessionUrl).joinToString(" "))
+            logins
+                .logins()
+                .filter { it.sessionUrl == sessionUrl && isSameUserAs(it) }
+                .maxByOrNull { it.username == username }
+        // No typed username holds a colon, so a shown account name and its id cannot spell one.
+        val user = if (accountId == null) username else "$username:$accountId"
+        return copy(id = existing?.id ?: "$user $sessionUrl")
     }
+
+    /**
+     * Whether [saved], on the same server, signs in the same user. Without a username from the server
+     * the account id tells, whatever the account is called now. A browser sign-in has the server's
+     * username, which a typed one may spell differently.
+     */
+    private fun JmapLogin.isSameUserAs(saved: JmapLogin): Boolean =
+        when {
+            accountId != null || saved.accountId != null -> accountId == saved.accountId
+            username == saved.username -> true
+            method == AuthMethod.OAuth -> username == saved.sessionUsername
+            else -> saved.method == AuthMethod.OAuth && sessionUsername == saved.username
+        }
 
     /**
      * The login to save. Without a typed [username], the one the server gives is used. RFC 8620,
@@ -124,7 +143,9 @@ internal class AccountConnector(
             user,
             name ?: user,
             trustedOrigins,
+            method = if (username == null) AuthMethod.OAuth else AuthMethod.Basic,
             accountId = accountId.takeIf { known == null },
+            sessionUsername = session.username.ifBlank { null },
         )
     }
 }

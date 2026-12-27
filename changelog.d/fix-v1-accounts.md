@@ -23,3 +23,15 @@
 - JMAP calendars: `InvitationFile.invitedDate` gives a guest of single dates the first of them, and
   `saving` answers there. An answer also replaces those of single dates, and a newer file keeps what the user
   set on single dates and takes away a time zone or length it no longer has.
+- Accounts: signing in again keeps the login after the account was renamed, and after a browser sign-in that
+  spells the username differently from the typed one. `JmapLogin.sessionUsername` holds the server's spelling.
+- Accounts: only tokens that no saved login holds are revoked, and a removal or new sign-in waits for a
+  renewal that is under way. `JmapConnections.withoutRenewal` and `OAuthGrant.sharesTokenWith` are new.
+- Accounts: the browser opens only once the sign-in is saved, a return with two issuers is refused, Fastmail is
+  also asked for Out of office, and a removal runs every clean-up step even after one fails.
+- JMAP: `AndroidLoginStore` leaves logins as they were after a failed save, and binds each secret to its login
+  and server. An older build cannot read a secret bound this way. `replaceSecret` throws when it cannot read
+  the saved secret.
+- JMAP: logins are offered only to an app with the current signing certificate, and never tokens saved during
+  the read.
+- iOS: the JMAP client keeps no web cache, and pictures in mail are asked for with a generic User-Agent.

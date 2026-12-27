@@ -49,7 +49,7 @@ public class JmapAccountRepository(
     private val io: CoroutineContext = Dispatchers.IO,
     background: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : AccountRepository {
-    internal val revocations = GrantRevocations(OAuthClient(client), background)
+    internal val revocations = GrantRevocations(OAuthClient(client), logins, background)
     internal val connector = AccountConnector(client, connections, logins, service, lifecycles, revocations, io)
 
     /** Asks every login's server at once, so the list waits for the slowest server, not for each in turn. */
@@ -96,11 +96,12 @@ public class JmapAccountRepository(
             currentCoroutineContext().ensureActive()
             // Credential deletion commits the removal, so its local cleanup must finish too.
             withContext(NonCancellable) {
-                val grant = storage { logins.grant(id).also { logins.remove(id) } }
+                val grant = connections.withoutRenewal(id) { storage { logins.grant(id).also { logins.remove(id) } } }
                 committed = true
                 grant?.let(revocations::revoke)
                 connections.forget(id)
-                lifecycles.forEach { it.removed(id) }
+                // A store that cannot be written must not keep the others from dropping the account's data.
+                lifecycles.map { runCatching { it.removed(id) } }.forEach { it.getOrThrow() }
             }
         } finally {
             if (!committed) withContext(NonCancellable) { stopRemoving(id) }

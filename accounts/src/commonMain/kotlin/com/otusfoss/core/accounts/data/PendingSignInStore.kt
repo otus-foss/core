@@ -22,9 +22,14 @@ internal class PendingSignInStore(
             }
         }
 
-    suspend fun write(pending: PendingSignIn?) {
-        val entries = pending?.let { mapOf(KEY to JmapJson.encodeToString(PendingSignIn.serializer(), it)) }
-        withContext(Dispatchers.IO) { store.write(entries.orEmpty()) }
+    /** Whether [pending] reached the store, so that it outlives this process. */
+    suspend fun save(pending: PendingSignIn): Boolean {
+        val entries = mapOf(KEY to JmapJson.encodeToString(PendingSignIn.serializer(), pending))
+        return withContext(Dispatchers.IO) { store.commit(entries) }
+    }
+
+    suspend fun clear() {
+        withContext(Dispatchers.IO) { store.write(emptyMap()) }
     }
 
     private companion object {

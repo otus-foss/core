@@ -24,6 +24,8 @@ public data class JmapLogin(
      * [username] is only the account's display name, which two people can share. Null otherwise.
      */
     val accountId: String? = null,
+    /** The username the server gave at sign-in, which [username] may spell differently. Null when none. */
+    val sessionUsername: String? = null,
 ) {
     public fun auth(secret: String): JmapAuth =
         when (method) {
