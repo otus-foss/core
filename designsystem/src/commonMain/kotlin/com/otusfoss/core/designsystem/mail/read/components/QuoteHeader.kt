@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -16,10 +15,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainWidth
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_chevron_right
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
@@ -43,22 +45,67 @@ internal fun QuoteHeader(
 ) {
     var full by remember(date, fullDate) { mutableStateOf(false) }
     val shown = if (full) fullDate else date
-    Row(
-        Modifier.heightIn(min = ReadTokens.quoteHeaderHeight),
-        horizontalArrangement = Arrangement.spacedBy(ReadTokens.quoteHeaderGap),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (person != null) QuoteAuthorName(person, onPerson, Modifier.weight(1f, fill = false))
-        if (shown.isBlank()) return@Row
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                shown,
-                style = panelTextStyle(),
-                color = OtusColors.text2,
-                fontSize = ReadTokens.quoteLabelSize,
-            )
-            if (fullDate.isNotBlank() && fullDate != date) DateToggle(full) { full = !full }
+    AuthorAndDate(
+        mayStack = full,
+        author = { if (person != null) QuoteAuthorName(person, onPerson, Modifier) },
+        date = {
+            if (shown.isNotBlank()) {
+                QuoteDate(shown, expandable = fullDate.isNotBlank() && fullDate != date, full) {
+                    full =
+                        !full
+                }
+            }
+        },
+    )
+}
+
+/**
+ * The [author] with the [date] after it, centered on one line. With [mayStack], a date too wide to
+ * stand beside the whole author goes under it instead.
+ */
+@Composable
+private fun AuthorAndDate(
+    mayStack: Boolean,
+    author: @Composable () -> Unit,
+    date: @Composable () -> Unit,
+) {
+    // Each in a box, so a missing one still measures, at no size.
+    Layout(listOf({ Box { author() } }, { Box { date() } })) { (authors, dates), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val gap = ReadTokens.quoteHeaderGap.roundToPx()
+        val whole = authors.single().maxIntrinsicWidth(Constraints.Infinity)
+        val wanted = whole + gap + dates.single().maxIntrinsicWidth(Constraints.Infinity)
+        val stacked = mayStack && whole > 0 && wanted > constraints.maxWidth
+        val stamp = dates.single().measure(loose)
+        val room = if (stacked) constraints.maxWidth else (constraints.maxWidth - stamp.width - gap).coerceAtLeast(0)
+        val name = authors.single().measure(loose.copy(maxWidth = room))
+        val beside = if (stacked || name.width == 0) 0 else name.width + gap
+        val line = maxOf(ReadTokens.quoteHeaderHeight.roundToPx(), name.height, if (stacked) 0 else stamp.height)
+        val width = constraints.constrainWidth(maxOf(name.width, beside + stamp.width))
+        layout(width, if (stacked) line + stamp.height else line) {
+            name.placeRelative(0, Alignment.CenterVertically.align(name.height, line))
+            stamp.placeRelative(beside, if (stacked) line else Alignment.CenterVertically.align(stamp.height, line))
         }
+    }
+}
+
+/** The [date], with the button for the full one if it is [expandable], which keeps its room beside long text. */
+@Composable
+private fun QuoteDate(
+    date: String,
+    expandable: Boolean,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            date,
+            Modifier.weight(1f, fill = false),
+            style = panelTextStyle(),
+            color = OtusColors.text2,
+            fontSize = ReadTokens.quoteLabelSize,
+        )
+        if (expandable) DateToggle(expanded, onToggle)
     }
 }
 
