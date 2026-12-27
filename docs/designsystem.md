@@ -607,6 +607,11 @@ the month's events.
 `rememberPanelExpansion(skips = false)` lets a drag reach every stop, and `startsAt` puts a panel at a
 stop from its first frame, such as a search room a screen comes back to.
 
+`ExpansionKeys` wraps a page whose panel grows, so a hardware keyboard gets there too: Alt and the
+down arrow opens the first stop and moves the focus into it, and Alt and the up arrow or Escape close
+it and give the focus back. A row or a chip of a scrolling strip takes `expansionReturnPoint`, or the
+focus would return to the strip's first one.
+
 `ExpandingSearchField` is the growing title search for a header that holds something else, such as a
 month's pill: its button sits at the end, and the field grows over the pill.
 

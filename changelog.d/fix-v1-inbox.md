@@ -23,3 +23,5 @@
   only on the same server.
 - Mail: filtered lists an older version saved per folder show offline again, mail filed from a search
   stays filed when the search closes, and a search result's actions leave a scheduled reply alone.
+- Mail: on a hardware keyboard, Alt and the down arrow open the inbox's quick view, and Alt and the
+  up arrow or Escape close it.

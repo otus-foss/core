@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -41,6 +42,9 @@ public class PanelExpansion internal constructor(
     startsAt: Int = 0,
 ) {
     internal var stops: List<Float> = listOf(0f)
+
+    /** Holds the grown room's content, so a keyboard can be sent into it. */
+    internal val room = FocusRequester()
     private var motionScale = 1f
     private var flingSpeed = 0f
     private var running: Job? = null
