@@ -44,13 +44,16 @@ tags count: an `<img>` or a `color` attribute inside a comment, a style sheet, o
 value is left alone.
 
 Each link that leaves the page carries a mark of its render at the end of its address, after a `#`,
-since the web view reports a tapped or held link only by its address. `HtmlView` takes the mark off
-and hands over an `HtmlLink`: the address as the browser engine resolved it, and the text the link
-shows. A null text means the scan did not see the link, as in a `<style>` inside an `<svg>`, that a
-part the mail hides may show after all, that a style sheet writes text into the link, or that the link
-holds neither text nor a picture, so the caller should treat it with care. A hold goes to `onHoldLink` for web links only. Android gives the
-platform's long-press haptic; on iOS the hold replaces WebKit's own menu, whose preview would open
-the link. `LinkSheet` and `LinkWarningSheet` show a link's address with its site in bold.
+since the web view reports a tapped or held link only by its address. Mail and phone links carry one
+on Android, so a page that goes to such an address by itself has no text. iOS reports only tapped
+links, leaves them unmarked, and gives them an empty text. `HtmlView` takes the mark off and hands
+over an `HtmlLink`: the address as the browser engine resolved it, and the text the link shows. A
+null text means the scan did not see the link, as in a `<style>` inside an `<svg>`, that a part the
+mail hides may show after all, that a style sheet writes text into the link, or that the link holds
+neither text nor a picture, so the caller should treat it with care. A hold goes to `onHoldLink` for
+web links only. Android gives the platform's long-press haptic; on iOS the hold replaces WebKit's
+own menu, whose preview would open the link. `LinkSheet` and `LinkWarningSheet` show a link's
+address with its site in bold.
 
 ### What a reader does not see
 

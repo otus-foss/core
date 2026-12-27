@@ -66,12 +66,20 @@ class HtmlLinksTest {
     @Test
     fun onlyLinksThatLeaveThePageAreMarked() {
         val kept =
-            "<a name=\"top\">x</a><a href=\"#top\">x</a><a href=\"\">x</a><a href=\"mailto:a@b.example\">x</a>" +
-                "<a href=\" &#109;ailto:a@b.example\">x</a><a href=\"tel:1\">x</a><!-- <a href=\"https://e.example\">x</a> -->"
+            "<a name=\"top\">x</a><a href=\"#top\">x</a><a href=\"\">x</a><!-- <a href=\"https://e.example\">x</a> -->"
         assertEquals(kept, withLinkMarks(kept, key).html)
         assertEquals(listOf("x"), texts("<base href=\"https://e.example\"><a href=\"#top\">x</a>"))
         assertEquals(listOf("x"), texts("<svg><a xlink:href=\"https://e.example\"><text>x</text></a></svg>"))
         assertEquals(listOf(""), texts("<map><area href=\"https://e.example\"></map>"))
+    }
+
+    @Test
+    fun aTappedMailOrPhoneLinkIsKnownFromAPageThatWentThere() {
+        val texts = texts("<a href=\"tel:+41441234567\">Call us</a><a href=\"mailto:a@b.example?subject=Hi\">Write</a>")
+        assertEquals(HtmlLink("tel:+41441234567", "Call us"), linkOf("tel:+41441234567#otus-n-0", texts, key))
+        assertEquals("Write", linkOf("mailto:a@b.example?subject=Hi#otus-n-1", texts, key).text)
+        // Without a mark, no link of the message was tapped.
+        assertNull(linkOf("tel:+41441234567", texts, key).text)
     }
 
     @Test

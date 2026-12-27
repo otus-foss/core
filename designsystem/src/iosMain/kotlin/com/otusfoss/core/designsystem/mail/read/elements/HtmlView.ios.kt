@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
+import com.otusfoss.core.designsystem.mail.read.html.HtmlLink
 import com.otusfoss.core.designsystem.mail.read.html.LOCAL_IMAGE_SCHEME
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
@@ -52,6 +53,12 @@ internal actual val documentRoomBelow: Int = 0
 
 /** WebKit never recolors a page. */
 internal actual val darkensPages: Boolean = false
+
+/**
+ * WebKit's own menu on a held mail or phone link would show a mark, and the dialer refuses a number
+ * with a `#`. WebKit reports only tapped links anyway.
+ */
+internal actual val marksAddressLinks: Boolean = false
 
 @Composable
 internal actual fun SandboxedWebView(
@@ -222,11 +229,15 @@ private class LinkDelegate(
         val tapped = decidePolicyForNavigationAction.navigationType == WKNavigationTypeLinkActivated
         when {
             tapped && isShowImagesLink(url, key) -> callbacks.showRemote()
-            tapped && isOpenableLink(url) -> callbacks.openLink(linkOf(url, linkTexts, key))
+            tapped && isOpenableLink(url) -> callbacks.openLink(tappedLink(url))
         }
         val ownLoad = url == "about:blank"
         decisionHandler(if (ownLoad) WKNavigationActionPolicyAllow else WKNavigationActionPolicyCancel)
     }
+
+    /** WebKit reports a link only when it was tapped, so an unmarked mail or phone address was one. */
+    private fun tappedLink(url: String): HtmlLink =
+        linkOf(url, linkTexts, key).let { if (it.isWeb) it else it.copy(text = it.text.orEmpty()) }
 
     /**
      * A held web link shows no menu of WebKit's own, whose preview would open the link. Any other

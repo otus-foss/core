@@ -158,6 +158,12 @@ internal expect fun SandboxedWebView(
 /** Whether this platform's [SandboxedWebView] darkens a page with light colors of its own under a dark theme. */
 internal expect val darkensPages: Boolean
 
+/**
+ * Whether mail and phone links take a mark, as web links do. Where the web view reports only tapped
+ * links, they need none.
+ */
+internal expect val marksAddressLinks: Boolean
+
 /** The empty space, in CSS pixels, that a document keeps under itself for this platform's [SandboxedWebView]. */
 internal expect val documentRoomBelow: Int
 

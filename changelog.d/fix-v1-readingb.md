@@ -7,3 +7,5 @@
 - Design system: `shownHtml`, a mail's markup without what its reader does not see.
 - Mail: a sign-in code is read only from what the open mail shows, and hidden preview text is left out of text, dates, and parcels.
 - Mail: a reply or forward of a mail with HTML quotes the text that its page shows, not its plain alternative.
+- Design system: `HtmlLink.text` is set for a tapped mail or phone link and null when a page goes to such an address by itself.
+- Mail: a mail or phone address that no link was tapped for shows before it opens.

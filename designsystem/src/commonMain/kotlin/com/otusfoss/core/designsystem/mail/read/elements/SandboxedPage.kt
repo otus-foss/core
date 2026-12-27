@@ -114,7 +114,7 @@ internal fun sandboxedPage(
     val quote = parts.quote
     // Sealed also without a quote, so markup cut off at the end cannot take in the spacer under it.
     val document = inertAndSealed(html) + quote?.let { quoteFold(it, palette, key) }.orEmpty()
-    val links = withLinkMarks(document, key)
+    val links = withLinkMarks(document, key, marksAddressLinks)
     val inert = if (remote) links.html else inertLinks(links.html)
     val shown = local?.let { withLocalImages(inert, it, key, parts.placeholders) }
     val blocked = !remote && parts.placeholders
