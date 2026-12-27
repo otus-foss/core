@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.collapse
@@ -121,7 +127,7 @@ public fun MonthPill(
                 contentDescription = month.fullName
                 if (room != null) opensOn(room)
             }
-        PillLabel(month, space - Sizes.touchTarget * 2, described.weight(1f))
+        PillLabel(month, space - Sizes.touchTarget * 2, described.weight(1f).openedByKeys(room))
         IconButton("Previous month", onPrevious, look = IconButtonLook.Bare) {
             Symbol(Res.drawable.symbol_chevron_left, mirrorInRtl = true, size = DateRoomTokens.pillArrow)
         }
@@ -131,6 +137,21 @@ public fun MonthPill(
         }
     }
 }
+
+/** Lets the keyboard open and close the month of [room] on its name, which takes no tap. */
+@Composable
+private fun Modifier.openedByKeys(room: DateRoomState?): Modifier {
+    if (room?.opens != true) return this
+    val interactions = remember { MutableInteractionSource() }
+    return onKeyEvent { event ->
+        val opens = event.type == KeyEventType.KeyUp && event.key in OpenKeys
+        if (opens) room.next()
+        opens
+    }.focusable(interactionSource = interactions)
+        .controlPressFeedback(interactions)
+}
+
+private val OpenKeys = setOf(Key.Enter, Key.NumPadEnter, Key.DirectionCenter, Key.Spacebar)
 
 /** The actions that stand in for a drag on the panel of [room], as far as it opens. */
 private fun SemanticsPropertyReceiver.opensOn(room: DateRoomState) {

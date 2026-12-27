@@ -43,3 +43,6 @@
   on its other days.
 - Calendar: an open month is laid out again when the window is resized, and the year view no longer fills
   a blank day beside a selection that ends a month.
+- Calendar: the date sheet scrolls in a short window and moves a pick that is no longer allowed, a
+  cancelled swipe turns nothing, the keyboard opens the month from its name, and screen readers are
+  offered only the month turns that exist.

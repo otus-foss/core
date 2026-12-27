@@ -52,6 +52,7 @@ internal fun SchedulePage(
     days: ScheduleDays,
     modifier: Modifier = Modifier,
     onNavigate: () -> Unit = {},
+    pill: @Composable (DateRoomState) -> Unit = { MonthPill(days.month, it) },
 ) {
     val room = rememberDateRoomState(days.month, days.dates.weekStart, restsAt = days.restsAt)
     days.room = room
@@ -63,6 +64,6 @@ internal fun SchedulePage(
                 IconButton("Search", {}, look = IconButtonLook.Bare) { Symbol(Res.drawable.symbol_search) }
             },
             motion = room.motion { DateRoom(room, days.month, days.dates, days::select, { days.month = it }) },
-        ) { MonthPill(days.month, room) }
+        ) { pill(room) }
     }
 }

@@ -498,7 +498,8 @@ These guides still live in Mail, which was the first app to use the components:
 
 `DateSheet` picks one day from a month grid. `CalendarDates.allowed` limits the days it offers: the
 others are muted, and the arrows and swipes stop at the first and last month. A tap marks a day, and
-Done confirms it. Mail picks the day of a scheduled mail or reminder with it, and Calendar the days
+Done confirms it. A window too short for the month scrolls it, and a marked day that stops being
+allowed moves to the nearest one that is. Mail picks the day of a scheduled mail or reminder with it, and Calendar the days
 of an event.
 
 `MonthYearPicker`, `TimeWheelPicker`, and `BirthdayPicker` are sheets with snapping wheels. The
@@ -594,7 +595,8 @@ allows, where every line and dot has grown into a bar with its event's name. A d
 over its whole cell, and a tapped day closes the room. A day with more events than fit leaves some out,
 and an event over several days still shows on its days with room. In a window too short for the names the month
 is the only stop, and `room.opens` is false. A room that is open while its rest changes closes by
-itself. `MonthPill` with arrows takes the `room` too, so a screen reader can open and close it there.
+itself. `MonthPill` with arrows takes the `room` too, so a screen reader and the keyboard can open and close it
+there.
 
 Fade the page under the panel out by `room.alone`, which goes from 0 at the month to 1 at the year or
 the month's events.

@@ -3,8 +3,11 @@ package com.otusfoss.core.designsystem.calendar.month.components
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
 import com.otusfoss.core.designsystem.calendar.month.DESIGN_PHONE
 import com.otusfoss.core.designsystem.calendar.month.HEADER_Y
 import com.otusfoss.core.designsystem.calendar.month.OCTOBER
@@ -61,6 +64,19 @@ class DatePagingTest {
         compose.swipeSideways(STRIP_Y, direction = 1f)
         compose.swipeSideways(STRIP_Y, direction = 1f)
         assertEquals(day(7)..day(7), days.selected)
+    }
+
+    @Test
+    fun aCancelledSwipeTurnsNothing() {
+        show()
+        compose.onRoot().performTouchInput {
+            down(Offset(centerX + 150f, STRIP_Y))
+            repeat(5) { moveBy(Offset(-60f, 0f)) }
+            cancel()
+        }
+        compose.waitForIdle()
+
+        assertEquals(TODAY..TODAY, days.selected)
     }
 
     @Test

@@ -3,6 +3,9 @@ package com.otusfoss.core.designsystem.calendar.month.components
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.interaction.Interaction
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,10 +59,10 @@ internal fun <T> DateSlider(
     val shown = if (turns.order(page) == turns.order(slider.shown)) page else slider.shown
     val turn = { direction: Int -> slider.turn(shown, direction, turns.step)?.let(onTurn) != null }
     val actions =
-        listOf(
-            CustomAccessibilityAction("Previous ${turns.unit}") { turn(-1) },
-            CustomAccessibilityAction("Next ${turns.unit}") { turn(1) },
-        )
+        listOf(-1 to "Previous", 1 to "Next")
+            .filter { (side, _) -> turns.step(shown, side) != null }
+            .map { (side, name) -> CustomAccessibilityAction("$name ${turns.unit}") { turn(side) } }
+    val drag = remember { DragEnd() }
     Box(
         modifier
             .clipToBounds()
@@ -67,7 +70,10 @@ internal fun <T> DateSlider(
             .draggable(
                 rememberDraggableState { slider.drag(it * sign, shown, turns.step) },
                 Orientation.Horizontal,
-                onDragStopped = { velocity -> slider.release(velocity * sign, shown)?.let(onTurn) },
+                interactionSource = drag,
+                onDragStopped = { velocity ->
+                    slider.release(velocity * sign, shown, drag.cancelled)?.let(onTurn)
+                },
             ),
     ) {
         // Keyed by place in the order, so the page turned to keeps what it composed while coming in.
@@ -79,6 +85,22 @@ internal fun <T> DateSlider(
                 ) { content(shownPage, if (side == 0) actions else emptyList()) }
             }
         }
+    }
+}
+
+/**
+ * Keeps whether the last drag was cancelled, which `draggable` says here before it stops the drag
+ * with no velocity, as it does a finger lifted at rest.
+ */
+private class DragEnd(
+    private val source: MutableInteractionSource = MutableInteractionSource(),
+) : MutableInteractionSource by source {
+    var cancelled = false
+        private set
+
+    override suspend fun emit(interaction: Interaction) {
+        cancelled = interaction is DragInteraction.Cancel
+        source.emit(interaction)
     }
 }
 
@@ -125,13 +147,17 @@ private class Slider<T>(
         if (other == null) offset = 0f
     }
 
-    /** Turns to the other page when the swipe went far or fast enough, and gives it; else returns. */
+    /**
+     * Turns to the other page when the swipe went far or fast enough, and gives it; else returns. A
+     * [cancelled] swipe always returns.
+     */
     fun release(
         velocity: Float,
         current: T,
+        cancelled: Boolean,
     ): T? {
         val next = other ?: return null
-        val turned = pageTurn(-offset, -velocity, width, fling) == otherSide
+        val turned = !cancelled && pageTurn(-offset, -velocity, width, fling) == otherSide
         if (turned) swap(current, next, otherSide)
         settle()
         return next.takeIf { turned }
