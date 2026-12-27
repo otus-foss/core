@@ -14,7 +14,8 @@ A group lands when every pull request in it:
 - has the `ready to land` label, added by a user with the admin or maintain role
 - has an `otus/land` approval on its latest commit
 - is not a draft
-- has at least one check on its latest commit, and every check and status passed
+- has at least one check on its latest commit, and every check and status passed; the ready gate,
+  the issue link warning, and the review request do not count as that check
 - has no review that requests changes
 - has no merge conflicts
 

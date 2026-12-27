@@ -106,6 +106,13 @@ class CoreWorkflowTests(unittest.TestCase):
             if name != "pull-request":
                 self.assertIn("github.sha", group, name)
 
+    def test_a_job_that_checks_nothing_never_counts_as_a_check(self):
+        first_job = r"^jobs:\n  ([\w-]+):"
+        gates = core_workflow_value("lander", r"^  GATES: (.+)$").split(",")
+        self.assertIn(core_workflow_value("issue-link", first_job), gates)
+        called = core_workflow_value("reviewer", first_job)
+        self.assertIn(f"{core_workflow_value('review', first_job)} / {called}", gates)
+
 
 class LaunchColorTests(unittest.TestCase):
     def test_colors_come_from_the_otus_theme_and_default_accent(self):

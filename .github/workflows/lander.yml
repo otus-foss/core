@@ -23,9 +23,10 @@ env:
   LABEL: ready to land
   STATUS: otus/land
   MARKER: <!-- otus-land -->
-  # The jobs that only ask the ready-gate action whether to check anything. They pass on every
-  # push, even when every real check is skipped, so they never count as checks.
-  GATES: gate,changes
+  # Jobs that pass though nothing was checked, so they never count as checks: the two that ask the
+  # ready-gate action pass on every push, the issue link runs on an edited description and never
+  # fails, and the review request runs on the "review" label.
+  GATES: gate,changes,issue-link,reviewer / request
 
 jobs:
   # Ties each approval to one commit: a maintainer's label sets the otus/land status on the head
