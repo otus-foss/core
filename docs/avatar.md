@@ -179,7 +179,7 @@ contacts account through the app's `JmapConnections`, so contact lookups never c
 cards and address books are jmap-contacts' `Card` and `AddressBook`. `AvatarService` is a
 `LoginLifecycle`: register it with the account repository, and a login's cached avatars clear when
 it connects again or goes. The disk cache names its files with `storedName` from `storage`.
-Calendar does not use the module yet.
+Both apps use the module.
 
 Contact queries ask for `id`, `addressBookIds`, `emails`, `media`, and `vCard`. Stalwart returns a
 card's extra vCard properties, where the style lives, only when `vCard` is asked for by name; a

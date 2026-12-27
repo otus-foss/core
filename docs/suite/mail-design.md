@@ -190,8 +190,7 @@ Rules for both apps:
   it plays backward, `Enter` is for things that arrive, and `Exit` is for things that leave.
 - To make everything faster or slower, change `LocalMotionScale`. Do not edit the speeds.
 
-Mail follows these rules. Calendar still has its own motion code and adopts `Motion` when it
-moves to Core's design system.
+Mail and Calendar follow these rules.
 
 The reusable `AnimatedText` element slides and fades between labels. Mail uses it for the
 date-picker month/year capsule: later months move up, earlier months move down, and year text

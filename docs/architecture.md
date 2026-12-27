@@ -9,9 +9,10 @@ access to the other app's accounts or storage. The one exception is a sign-in th
 app to the other; see [decision 0023](decisions/0023-copy-sign-in.md).
 
 Move code here when the second app needs it or the user explicitly requests a suite extraction
-of existing behavior. The settings/account extraction followed that request. Calendar now consumes
-the shared settings module; account setup remains app-specific there. The contacts modules began
-as requested suite code and now serve Mail; see [decision 0016](decisions/0016-contacts-modules.md).
+of existing behavior. The settings/account extraction followed that request. Calendar consumes
+the shared settings module and account setup screen. The contacts modules began
+as requested suite code and now serve both apps; see [decision
+0016](decisions/0016-contacts-modules.md).
 App-specific workflows and speculative modules stay out of this repository. All branded visual
 elements, reusable components, visual tokens, and symbols live here, including those currently
 used only by Mail. See [decision 0008](decisions/0008-central-ui-ownership.md).
