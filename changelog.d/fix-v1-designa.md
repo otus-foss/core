@@ -6,3 +6,4 @@
 - Design system: a closing `PanelSheet` takes no tap or key, and one swiped closed folds from where it was
   let go.
 - Design system: a `CollapsingTitle` closed to one line keeps its words and its heading for screen readers.
+- Design system: a `PanelExpansion` dragged open again while it closes settles where it was opened.

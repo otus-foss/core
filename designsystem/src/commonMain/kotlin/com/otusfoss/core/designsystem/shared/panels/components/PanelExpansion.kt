@@ -54,6 +54,9 @@ public class PanelExpansion internal constructor(
 
     /** Whether the panel was opened straight to its stop, past the ones in between. */
     private var direct = false
+
+    /** The last stop past the start, which a panel opened straight to it goes back to while it closes. */
+    private var openedStop = 0
     private var content: Any? = null
 
     /** The extra height in pixels, between 0 and the last stop. */
@@ -129,6 +132,7 @@ public class PanelExpansion internal constructor(
         if (jumps && index > 0) direct = true
         skipping = jumps || direct
         stop = index
+        if (index > 0) openedStop = index
         dragging = false
         resizing = false
         running?.cancel()
@@ -210,7 +214,7 @@ public class PanelExpansion internal constructor(
 
     internal fun release(velocity: Float) {
         // Opened straight to a stop, the panel only goes back to it or to the start.
-        val choices = if (direct) listOf(0, stop) else stops.indices.toList()
+        val choices = if (direct) listOf(0, if (stop > 0) stop else openedStop) else stops.indices.toList()
         val target =
             when {
                 velocity > flingSpeed -> choices.firstOrNull { stops[it] > height } ?: choices.last()
