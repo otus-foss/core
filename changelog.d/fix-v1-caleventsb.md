@@ -23,3 +23,5 @@
 - Design system: amounts typed in other scripts' digits count, and a recipient taken back gets the cursor after it.
 - Design system: `PlainAction`, `RowGroup`, `Modifier.darkSurface` and `ButtonPill(fill)` are removed; see
   `docs/removed-apis.md`.
+- Design system: `BarContext.keepsEnd` fades a subtitle that does not fit at its start, so an email address
+  keeps its domain.

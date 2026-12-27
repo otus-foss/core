@@ -37,6 +37,9 @@ public class BarWords(
  * Non-empty [choices] make the context its own button, which opens
  * them in a [ContextMenu][com.otusfoss.core.designsystem.shared.overlays.components.ContextMenu] above the
  * shell, such as other address books to save to, while the action keeps running the primary.
+ *
+ * A subtitle that does not fit fades at its end, or at its start with [keepsEnd], for one whose end
+ * tells the most, such as an email address with its domain.
  */
 public class BarContext(
     public val subtitle: String,
@@ -44,4 +47,5 @@ public class BarContext(
     public val description: String = subtitle,
     public val choices: List<UiAction> = emptyList(),
     public val whenTight: BarWords? = null,
+    public val keepsEnd: Boolean = false,
 )

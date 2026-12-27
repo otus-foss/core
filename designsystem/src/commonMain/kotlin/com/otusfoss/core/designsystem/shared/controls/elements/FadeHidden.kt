@@ -21,23 +21,28 @@ import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
  * Fades the end of a text's last line, in place of an ellipsis, while [layout] says that some of the
  * text is hidden. That is the right edge, or the left one for a line that reads from right to left.
  * The text draws with a visible overflow, which this clips. [layout] is read while drawing, so the
- * frame that measures a text already shows it right.
+ * frame that measures a text already shows it right. With [keepsEnd], a line shows its end and fades
+ * its start instead.
  */
-internal fun Modifier.fadeHidden(layout: () -> TextLayoutResult?): Modifier =
+internal fun Modifier.fadeHidden(
+    keepsEnd: Boolean = false,
+    layout: () -> TextLayoutResult?,
+): Modifier =
     drawWithCache {
         val directions = LineDirections()
         onDrawWithContent {
             val text = layout()?.takeIf { it.hidesWords } ?: return@onDrawWithContent drawContent()
             val last = text.lineCount - 1
-            // A line that does not wrap is as wide as its text and drawn from its left end, so one that
-            // reads leftwards moves until its start shows.
-            val shift = if (text.paragraphDirection(last) == Rtl) size.width - text.multiParagraph.width else 0f
+            // A line that does not wrap is as wide as its text and drawn from its left end, so it moves
+            // until its right end shows where that is its start, or its end with [keepsEnd].
+            val showsRight = (text.paragraphDirection(last) == Rtl) != keepsEnd
+            val shift = if (showsRight) size.width - text.multiParagraph.width else 0f
             val canvas = drawContext.canvas
             canvas.saveLayer(size.toRect(), Paint())
             clipRect { translate(left = shift) { this@onDrawWithContent.drawContent() } }
             val fade = ControlTokens.labelFade.toPx().coerceAtMost(size.width)
             val top = if (last == 0) 0f else text.getLineTop(last)
-            if (directions.ofLastLine(text) == Rtl) {
+            if ((directions.ofLastLine(text) == Rtl) != keepsEnd) {
                 val end = (text.getLineLeft(last) + shift).coerceAtLeast(0f)
                 fadeLine(top, opaque = end + fade, clear = end)
             } else {

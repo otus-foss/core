@@ -21,6 +21,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -31,6 +32,7 @@ class FadingTextTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private var text by mutableStateOf("Invoice 1042")
+    private var keepsEnd by mutableStateOf(false)
 
     @Test
     fun theFirstFrameOfACutTextIsItsLast() {
@@ -49,6 +51,23 @@ class FadingTextTest {
     }
 
     @Test
+    fun aCutTextCanKeepItsEndInstead() {
+        text = "$LONG_ADDRESS.net"
+        show()
+        val startKept = drawn()
+        compose.runOnIdle { text = "$LONG_ADDRESS.org" }
+        compose.waitForIdle()
+        assertTrue(startKept.sameAs(drawn()), "The hidden end changed what shows")
+
+        compose.runOnIdle { keepsEnd = true }
+        compose.waitForIdle()
+        val endKept = drawn()
+        compose.runOnIdle { text = "$LONG_ADDRESS.net" }
+        compose.waitForIdle()
+        assertFalse(endKept.sameAs(drawn()), "The end does not show")
+    }
+
+    @Test
     fun aLineBreakBecomesASpaceSoNothingHidesWithoutASign() {
         text = "550 no user\r\nThe address is not known here"
         show()
@@ -58,7 +77,9 @@ class FadingTextTest {
     private fun show() =
         compose.setContent {
             OtusTheme {
-                Box { FadingText(text, Modifier.width(200.dp), OtusColors.text1, TypeScale.body) }
+                Box {
+                    FadingText(text, Modifier.width(200.dp), OtusColors.text1, TypeScale.body, keepsEnd = keepsEnd)
+                }
             }
         }
 
@@ -72,5 +93,6 @@ class FadingTextTest {
 
     private companion object {
         const val FRAMES = 5
+        const val LONG_ADDRESS = "grace.hopper.accounts-department@secure-invoices.example"
     }
 }
