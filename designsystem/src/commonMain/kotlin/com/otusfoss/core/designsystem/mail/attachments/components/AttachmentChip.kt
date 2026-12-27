@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.mail.attachments.components
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_attach_file
 import com.otusfoss.core.designsystem.resources.symbol_close
 import com.otusfoss.core.designsystem.resources.symbol_error
+import com.otusfoss.core.designsystem.resources.symbol_upload
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
@@ -53,7 +55,8 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
  * and a [detail] under it such as its size or "Uploading…". The name steps back until the file is
  * [UploadState.Done], and a [UploadState.Failed] one is marked in red. Tapping the chip runs
  * [onRetry], or without one opens [actions] in a [ContextMenu] under it, such as Show in message,
- * when there are any; ✕ runs [onRemove].
+ * when there are any. A long press on a chip with both opens that menu with Retry upload first; ✕
+ * runs [onRemove].
  */
 @Composable
 public fun AttachmentChip(
@@ -68,9 +71,10 @@ public fun AttachmentChip(
     val shape = SmoothCornerShape(ComposeTokens.attachmentRadius)
     var open by remember { mutableStateOf(false) }
     var height by remember { mutableIntStateOf(0) }
+    val retry = onRetry?.let { UiAction("Retry upload", Res.drawable.symbol_upload, onClick = it) }
     val tap =
         when {
-            onRetry != null -> Modifier.clickable(onClickLabel = "Retry upload", role = Role.Button, onClick = onRetry)
+            onRetry != null -> Modifier.retryTaps(onRetry, onMore = { open = true }.takeIf { actions.isNotEmpty() })
             actions.isEmpty() -> Modifier
             else -> Modifier.clickable(onClickLabel = "More options", role = Role.Button) { open = true }
         }
@@ -97,9 +101,22 @@ public fun AttachmentChip(
                 Symbol(Res.drawable.symbol_close, size = ComposeTokens.attachmentRemoveSize)
             }
         }
-        if (open) ContextMenu(actions, Offset(0f, height.toFloat())) { open = false }
+        if (open) ContextMenu(listOfNotNull(retry) + actions, Offset(0f, height.toFloat())) { open = false }
     }
 }
+
+/** A tap runs [onRetry], and a long press [onMore], where there is more to do. */
+private fun Modifier.retryTaps(
+    onRetry: () -> Unit,
+    onMore: (() -> Unit)?,
+): Modifier =
+    combinedClickable(
+        onClickLabel = "Retry upload",
+        role = Role.Button,
+        onLongClickLabel = onMore?.let { "More options" },
+        onLongClick = onMore,
+        onClick = onRetry,
+    )
 
 private fun UiAction.spoken() =
     CustomAccessibilityAction(label) {

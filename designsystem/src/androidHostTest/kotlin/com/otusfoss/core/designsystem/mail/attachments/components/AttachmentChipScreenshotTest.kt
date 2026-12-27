@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.OnPage
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
@@ -63,6 +65,12 @@ class AttachmentChipScreenshotTest {
         chip.performClick()
         assertEquals(1, retries)
         compose.onNodeWithText("Show in message").assertDoesNotExist()
+
+        chip.performTouchInput { longClick() }
+
+        compose.onNodeWithText("Show in message").assertExists()
+        compose.onNodeWithText("Retry upload").performClick()
+        compose.runOnIdle { assertEquals(2, retries) }
     }
 
     private fun show(
