@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
@@ -24,8 +25,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.day.components.DayTimeline
 import com.otusfoss.core.designsystem.shared.day.components.InviteDay
 import com.otusfoss.core.designsystem.theme.OtusTheme
+import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import org.junit.Rule
@@ -150,6 +153,19 @@ class InviteItemTest {
     fun theDayOpensOnTheInviteAndSaysEachEventsTime() {
         compose.screenshot("invite_card_early") { OpenCard(DemoInvite.content(), DemoInvite.day(start = 0)) }
         compose.onNodeWithContentDescription("Poster design review, 0:00 to 1:30, Studio 3").assertIsDisplayed()
+    }
+
+    @Test
+    fun aDayScrollsToTheEndOfACardThatReachesPastMidnight() {
+        val ride = DemoInvite.block("Night ride", null, 1439, 1440, FolderColor.Blue)
+        compose.setContent { OtusTheme { DayTimeline(InviteDay(ride, emptyList()) { "$it:00" }) } }
+        compose
+            .onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollBy))
+            .performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100_000f) }
+        compose.waitForIdle()
+
+        val card = compose.onNodeWithContentDescription("Night ride", substring = true).fetchSemanticsNode()
+        assertEquals(card.size.height.toFloat(), card.boundsInRoot.height, 1f)
     }
 }
 

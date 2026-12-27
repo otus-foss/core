@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -45,7 +46,7 @@ internal fun DayTimeline(
         Box(Modifier.fillMaxWidth().fadeEdges(scroll).verticalScroll(scroll)) {
             val blockStart = DayTokens.blockStart * LocalDensity.current.fontScale.coerceAtLeast(1f)
             Hours(day.hourLabel, blockStart)
-            Blocks(day, Modifier.padding(start = blockStart, end = DayTokens.blockEnd, top = EDGE))
+            Blocks(day, Modifier.padding(start = blockStart, end = DayTokens.blockEnd, top = EDGE, bottom = EDGE))
         }
     }
 }
@@ -56,19 +57,20 @@ private fun Blocks(
     day: InviteDay,
     modifier: Modifier,
 ) {
-    BoxWithConstraints(modifier.fillMaxWidth().height(minutesHigh(DAY_MINUTES))) {
-        val placed =
-            remember(day) {
-                val shortest = (DayTokens.blockMinHeight / minutesHigh(1)).toInt()
-                placeBlocks(day.others + day.invite, shortest) { DayMinutes(it.start, it.end) }
-            }
+    val placed =
+        remember(day) {
+            val shortest = (DayTokens.blockMinHeight / minutesHigh(1)).toInt()
+            placeBlocks(day.others + day.invite, shortest) { DayMinutes(it.start, it.end) }
+        }
+    // A card never shorter than its title can reach past midnight, and the day scrolls to its end.
+    val bottom =
+        placed.maxOfOrNull { minutesHigh(it.block.start) + BLOCK_SEAM + cardHeight(it.block) } ?: 0.dp
+    BoxWithConstraints(modifier.fillMaxWidth().height(maxOf(minutesHigh(DAY_MINUTES), bottom))) {
         placed.forEach { block ->
             val width = (maxWidth - DayTokens.blockGap * (block.columns - 1)) / block.columns
-            // The lines of the hours stay in view, and back to back blocks keep their own corners.
-            val tall = minutesHigh(block.block.end - block.block.start) - BLOCK_SEAM * 2
             DayBlockCard(
                 block.block.face,
-                tall.coerceAtLeast(DayTokens.blockMinHeight),
+                cardHeight(block.block),
                 Modifier
                     .offset((width + DayTokens.blockGap) * block.column, minutesHigh(block.block.start) + BLOCK_SEAM)
                     .width(width),
@@ -76,6 +78,10 @@ private fun Blocks(
         }
     }
 }
+
+/** As long as the event, less a seam that keeps the hours' lines in view and neighbors' corners apart. */
+private fun cardHeight(block: DayBlock): Dp =
+    (minutesHigh(block.end - block.start) - BLOCK_SEAM * 2).coerceAtLeast(DayTokens.blockMinHeight)
 
 private val DayBlock.face: BlockFace
     get() = BlockFace(title, detail, color, proposed, listOfNotNull(title, time, detail).joinToString())
@@ -95,10 +101,13 @@ private fun Hours(
                     .fillMaxWidth()
                     .height(EDGE * 2)
                     .drawBehind {
+                        val rtl = layoutDirection == LayoutDirection.Rtl
+                        val left = if (rtl) DayTokens.blockEnd else blockStart
+                        val right = if (rtl) blockStart else DayTokens.blockEnd
                         drawLine(
                             line,
-                            Offset(blockStart.toPx(), center.y),
-                            Offset(size.width - DayTokens.blockEnd.toPx(), center.y),
+                            Offset(left.toPx(), center.y),
+                            Offset(size.width - right.toPx(), center.y),
                             Sizes.borderWidth.toPx(),
                         )
                     },
