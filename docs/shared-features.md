@@ -163,7 +163,8 @@ text the cipher did not seal or that changed. Sealed text starts with `SEALED_PR
 - A store saved before sealing began is taken in only when the `SealedMapStore` is built by the
   process that made the device's first key, which is `First` only when the Keystore or Keychain
   key is new as well. No later start can tell such a store from one planted in the app's files,
-  so it reads as empty. Build every sealed store when the app starts.
+  so it reads as empty. Build every sealed store when the app starts. An app that sealed its stores
+  from the start passes `adoptsUnsealed = false`, and then building one loads no key.
 - A saved key that is broken for good, such as one whose IV or Keychain item has the wrong size,
   is replaced like a lost one. On Android a lost Keystore key is deleted and made again. A key
   that could not be saved lasts for this process only, and a Keystore key that start made is

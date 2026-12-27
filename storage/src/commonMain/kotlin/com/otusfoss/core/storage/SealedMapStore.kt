@@ -12,17 +12,21 @@ import kotlin.concurrent.Volatile
  * key was lost, reads as an empty map. While the key lasts for this process only, writes stay in
  * memory, so they never replace what the kept key sealed, and a [commit] changes nothing and
  * returns false.
+ *
+ * An app whose stores were sealed from the start passes false for [adoptsUnsealed]. Building such a
+ * store then asks [cipher] nothing, so the key is loaded by the first read or write, on its thread.
  */
 public class SealedMapStore(
     private val store: StringMapStore,
     private val cipher: TextCipher,
     private val name: String,
+    adoptsUnsealed: Boolean = true,
 ) : StringMapStore {
     @Volatile
     private var unsaved: Map<String, String>? = null
 
     init {
-        if (cipher.keyLife == KeyLife.First) {
+        if (adoptsUnsealed && cipher.keyLife == KeyLife.First) {
             store.read().takeUnless { SEALED_KEY in it || it.isEmpty() }?.let(::write)
         }
     }
