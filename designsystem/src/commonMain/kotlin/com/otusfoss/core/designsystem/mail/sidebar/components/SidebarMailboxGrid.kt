@@ -39,7 +39,7 @@ public fun <T> SidebarMailboxGrid(
                 measurable.measure(Constraints.fixed(bound.width, bound.height))
             }
         layout(constraints.maxWidth, bounds.maxOfOrNull { it.bottom } ?: 0) {
-            placeables.zip(bounds) { placeable, bound -> placeable.place(bound.left, bound.top) }
+            placeables.zip(bounds) { placeable, bound -> placeable.placeRelative(bound.left, bound.top) }
         }
     }
 }

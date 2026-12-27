@@ -19,3 +19,4 @@
 - Design system: the tabs of an `ActionBar` take a row of their own where they cannot be 48 dp wide beside the
   primary.
 - Design system: the menu of an `ActionBar` scrolls inside the window and runs each pick once.
+- Design system: `SidebarMailboxGrid` starts at the right in right-to-left layouts.
