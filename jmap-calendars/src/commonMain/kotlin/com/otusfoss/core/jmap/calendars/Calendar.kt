@@ -25,6 +25,8 @@ public data class Calendar(
     val defaultAlertsWithTime: Map<String, JsonObject>? = null,
     /** The same for events that last whole days. */
     val defaultAlertsWithoutTime: Map<String, JsonObject>? = null,
+    /** Which of its events count as busy time: `all`, `attending`, or `none`; null when the server does not say. */
+    val includeInAvailability: String? = null,
 ) {
     /** Whether its events show. A calendar the user is not subscribed to never does. */
     public val isShown: Boolean get() = isSubscribed && isVisible

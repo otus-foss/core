@@ -54,6 +54,10 @@ class CalendarTest {
         assertEquals(listOf(true, false), calendars.map { it.isShown })
 
     @Test
+    fun readsWhichEventsCountAsBusyTime() =
+        assertEquals(listOf("all", null), calendars.map { it.includeInAvailability })
+
+    @Test
     fun readsDefaultAlertsWithAndWithoutTime() {
         assertEquals(listOf(15.minutes), calendars[0].defaultAlerts(allDay = false).values.map { it.before })
         assertEquals(listOf(1.days), calendars[0].defaultAlerts(allDay = true).values.map { it.before })

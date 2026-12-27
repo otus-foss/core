@@ -1,0 +1,1 @@
+- JMAP calendars: `Calendar.includeInAvailability` says which of a calendar's events count as busy time.
