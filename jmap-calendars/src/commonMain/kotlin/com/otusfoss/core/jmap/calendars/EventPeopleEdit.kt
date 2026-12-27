@@ -47,11 +47,17 @@ internal fun MutableMap<String, JsonElement>.answer(
     identities: List<ParticipantIdentity>,
     status: ParticipationStatus,
 ) {
-    val mine = CalendarEvent(JsonObject(this)).participants.filterValues { it.isOneOf(identities) }.keys
+    val event = CalendarEvent(JsonObject(this))
+    val named = event.participants.filterValues { identities.any(it::isSameAs) }.keys
+    // Another guest may give the user's address as their email, so that counts only when no calendar address does.
+    val mine = named.ifEmpty { setOfNotNull(event.participation(identities)?.key) }
+    val isUser = { one: EventParticipant ->
+        identities.any(one::isSameAs) || (named.isEmpty() && one.isOneOf(identities))
+    }
     // Stalwart tells the organizer about a date only while the date itself says the answer.
     val said = JsonPrimitive(status.value)
     // An override can add the user to its date under a key that is someone else's in the series.
-    setAnswers(status, emptyMap(), said) { key, participant -> participant?.isOneOf(identities) ?: (key in mine) }
+    setAnswers(status, emptyMap(), said) { key, participant -> participant?.let(isUser) ?: (key in mine) }
 }
 
 internal fun MutableMap<String, JsonElement>.askAgain() {

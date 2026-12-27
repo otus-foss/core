@@ -1,5 +1,6 @@
 package com.otusfoss.core.jmap.calendars
 
+import com.otusfoss.core.jmap.JmapJson
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -31,6 +32,19 @@ class InvitationFileTest {
 
         val date = event.getValue("recurrenceOverrides").jsonObject.getValue("2026-10-21T14:00:00")
         assertEquals(JsonPrimitive("declined"), date.jsonObject["participants/me/participationStatus"])
+    }
+
+    @Test
+    fun aGuestWhoGivesTheUsersAddressAsTheirEmailKeepsTheirAnswer() {
+        val ruby = """{"calendarAddress": "mailto:ruby@example.org", "email": "ada@example.org"}"""
+        val invited = review().json.getValue("participants").jsonObject
+        val both = JsonObject(mapOf("ruby" to JmapJson.parseToJsonElement(ruby)) + invited)
+        val parsed = CalendarEvent(JsonObject(review().json + ("participants" to both)))
+
+        val saved = CalendarEvent(file(parsed).saving("work", ParticipationStatus.Accepted))
+
+        assertEquals("accepted", saved.answer())
+        assertEquals("needs-action", saved.participants.getValue("ruby").participationStatus)
     }
 
     @Test
