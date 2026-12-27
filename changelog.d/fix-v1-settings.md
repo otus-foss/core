@@ -1,1 +1,4 @@
 - Accounts: `AccountRepository.account(id)` reads one saved account without asking any other account's server.
+- Mail: Reply on a notification answers the mail it names, also when its conversation has a newer one.
+- Mail: signature saves, template Undo, and a confirmed account removal now finish through a rotation.
+- Calendar: saved accounts that cannot be read now say so, instead of asking to sign in or add one.
