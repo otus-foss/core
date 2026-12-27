@@ -84,8 +84,8 @@ access setting; see [landing](landing.md#setup).
 
 Every app job checks core out with its full history and first switches it to the branch with
 the app's branch name. Without one it uses the branch named after the pull request's base, and
-without that Core's `main`. A pull request into `v1-launch` therefore builds against Core's
-`v1-launch`. Every action the job then runs comes from the chosen branch, so an action change is
+without that Core's `main`. A fork's pull request skips its own branch name and starts at the
+base's. A pull request into `v1-launch` therefore builds against Core's `v1-launch`. Every action the job then runs comes from the chosen branch, so an action change is
 tested by its partner app pull request, and an app pull request runs before its Core partner merges.
 A run by hand has no base, so it uses the branch of the same name or `main`; only `coverage` with a
 pull request number looks the base up.

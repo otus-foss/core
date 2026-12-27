@@ -60,7 +60,8 @@ the checkout by that name.
 
 Give the Core branch and the app branch the same name. The app's CI checks out core beside
 the app and switches to the branch with the app's branch name. When there is none, it uses the
-Core branch named after the pull request's base, such as `v1-launch`, or else Core's `main`. Every job does this before it runs a Core action, so the gate, the build, and the
+Core branch named after the pull request's base, such as `v1-launch`, or else Core's `main`. A fork's
+pull request skips its own branch name. Every job does this before it runs a Core action, so the gate, the build, and the
 pull-request facts all use the Core that lands with the change, and an app pull request runs
 before its Core partner merges. Core's `quality` workflow does the same the other way round: its
 `apps` job compiles Mail and Calendar at the branch with Core's branch name, else at the one named
