@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.accounts.domain.AccountService
 import com.otusfoss.core.accounts.domain.OfferedAccount
 import com.otusfoss.core.accounts.presentation.AccountsState
@@ -25,6 +26,8 @@ import com.otusfoss.core.designsystem.shared.pages.elements.isShortWindow
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.rows.components.DockSide
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
+import com.otusfoss.core.designsystem.theme.tokens.onboarding.OnboardingTokens
+import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 
 /**
@@ -48,15 +51,19 @@ public fun ColumnScope.ConnectStep(
     val asksToTrust = accounts.status is ConnectStatus.ConfirmHost
     // While typing or answering, the footer holds only what that needs.
     val onlySignIn = isKeyboardUp() || asksToTrust
-    // In a short window the footer would leave the fields no room.
-    val short = isShortWindow()
+    // A short window, or a card of many accounts, would leave the fields no room in the footer.
+    val offered = accounts.offers.accounts.size
+    val cardHeight = OnboardingTokens.offerHeight * offered + ActionBarTokens.height
+    val crowded = isShortWindow(taken = if (offered > 1) cardHeight else 0.dp)
     LaunchedEffect(accounts.status) {
         if (accounts.status is ConnectStatus.Connected) onNext()
     }
     OnboardingStepBody(
         "Connect your account",
         footer = {
-            if (!onlySignIn && !short) OfferedAccountsAction(draft, accounts, otherApp, DockSide.Bottom, avatar)
+            if (!onlySignIn) {
+                OfferedAccountsAction(draft, accounts, otherApp, DockSide.Bottom, shown = !crowded, avatar)
+            }
             ConnectButton(draft, accounts)
             if (asksToTrust) {
                 ActionButton("Cancel", accounts::cancelConnect, Modifier.wideButtonSize())
@@ -72,15 +79,19 @@ public fun ColumnScope.ConnectStep(
             }
         },
     ) {
-        // The bar leads there, so the button shows without scrolling.
-        if (short && !asksToTrust) OfferedAccountsAction(draft, accounts, otherApp, DockSide.Top, avatar)
+        // The card and the fields share one width.
         Column(
-            Modifier
-                .padding(
-                    horizontal = PageTokens.floatInset - PageTokens.pageInset,
-                ).padding(top = SheetTokens.fieldTop),
-            verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
-        ) { ConnectAccountFields(draft, accounts, service) }
+            Modifier.padding(horizontal = PageTokens.floatInset - PageTokens.pageInset),
+            verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
+        ) {
+            // The bar leads there, so the button shows without scrolling. The card is here before it shows,
+            // so that it unfolds when the accounts arrive.
+            if (!asksToTrust) OfferedAccountsAction(draft, accounts, otherApp, DockSide.Top, shown = crowded, avatar)
+            Column(
+                Modifier.padding(top = SheetTokens.fieldTop),
+                verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
+            ) { ConnectAccountFields(draft, accounts, service) }
+        }
     }
     if (providers) providersSheet { providers = false }
 }

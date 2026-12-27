@@ -257,6 +257,8 @@ installed app has its own store; sharing the library does not share credentials.
 avatars, as for the account page, from `AccountOffers.picture`, which arrives after the accounts. Connecting copies each login in turn, and one that fails does not stop the rest.
 The first that fails fills the form, so it is explained and can be corrected in the same place. Each app
 offers its logins, and `ConnectStep`, the sign-in step of both first runs, shows the other's; see [decision 0023](decisions/0023-copy-sign-in.md).
+It keeps them above the button that stays at the bottom, and puts them in the scrolling part where that
+would leave the fields no room.
 
 Saved mail accounts discover sending addresses through `Identity/get`, following
 [RFC 8621, section 6](https://www.rfc-editor.org/rfc/rfc8621.html#section-6). Discovery checks

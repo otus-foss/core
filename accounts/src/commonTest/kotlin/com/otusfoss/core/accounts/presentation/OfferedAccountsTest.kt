@@ -3,6 +3,7 @@ package com.otusfoss.core.accounts.presentation
 import com.otusfoss.core.accounts.data.LoginOfferedAccounts
 import com.otusfoss.core.accounts.domain.ConnectOutcome
 import com.otusfoss.core.accounts.domain.OfferedAccount
+import com.otusfoss.core.accounts.presentation.components.ConnectDraft
 import com.otusfoss.core.jmap.login.JmapLogin
 import com.otusfoss.core.jmap.login.LoginOffers
 import kotlinx.coroutines.CompletableDeferred
@@ -124,6 +125,15 @@ class OfferedAccountsTest {
             assertEquals("ada", retried.username)
             assertEquals(setOf("https://one.example"), retried.trustedOrigins)
         }
+
+    @Test
+    fun aFailedCopyFillsInTheServerWithItsWholePath() {
+        val draft = ConnectDraft()
+        draft.fill(offeredAda.copy(sessionUrl = "https://mail.example.org/tenant/.well-known/jmap"))
+        assertEquals("https://mail.example.org/tenant/.well-known/jmap", draft.sessionUrl)
+        draft.fill(offeredAda.copy(sessionUrl = "https://mail.example.org/.well-known/jmap"))
+        assertEquals("mail.example.org", draft.server)
+    }
 
     private fun offers(
         vararg logins: JmapLogin,

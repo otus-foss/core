@@ -16,16 +16,21 @@ import com.otusfoss.core.accounts.presentation.AccountsState
 
 /**
  * What the user has typed to sign in: the [server], the [username], and the [password], which
- * stays in memory only and is never saved with the screen's state.
+ * stays in memory only and is never saved with the screen's state. It also keeps which offered
+ * accounts they unticked.
  */
 @Stable
 public class ConnectDraft internal constructor(
     server: String = "",
     username: String = "",
+    unticked: List<String> = emptyList(),
 ) {
     internal var server by mutableStateOf(server)
     internal var username by mutableStateOf(username)
     internal var password by mutableStateOf("")
+
+    /** The ids of the offered accounts to leave out. */
+    internal var unticked by mutableStateOf(unticked)
 
     private val address: JmapServerAddress get() = parseJmapServer(server)
     internal val sessionUrl: String? get() = (address as? JmapServerAddress.Valid)?.sessionUrl
@@ -38,9 +43,16 @@ public class ConnectDraft internal constructor(
         sessionUrl?.let { state.connect(JmapAccountDraft(it, username.trim(), password)) }
     }
 
+    internal fun toggle(id: String) {
+        unticked = if (id in unticked) unticked - id else unticked + id
+    }
+
     /** Leaves only the password of [account] to type. */
     internal fun fill(account: OfferedAccount) {
-        server = account.sessionUrl.removePrefix("https://").removeSuffix("/.well-known/jmap")
+        // The standard path goes unsaid after a bare host alone, since a longer path is taken as it is.
+        val bare = account.sessionUrl.removePrefix("https://")
+        val host = bare.removeSuffix("/.well-known/jmap")
+        server = if ('/' in host) bare else host
         username = account.username
         password = ""
     }
@@ -52,13 +64,13 @@ public class ConnectDraft internal constructor(
     }
 }
 
-/** A [ConnectDraft] whose server and username survive a recreated screen; the password does not. */
+/** A [ConnectDraft] that survives a recreated screen, all but its password. */
 @Composable
 public fun rememberConnectDraft(): ConnectDraft =
     rememberSaveable(
         saver =
             listSaver(
-                save = { listOf(it.server, it.username) },
-                restore = { ConnectDraft(it[0], it[1]) },
+                save = { listOf(it.server, it.username) + it.unticked },
+                restore = { ConnectDraft(it[0], it[1], it.drop(2)) },
             ),
     ) { ConnectDraft() }

@@ -16,7 +16,7 @@ import com.otusfoss.core.designsystem.shared.rows.components.DockSide
  * Signs in with copies of the logins [appName], the other Otus app, offers: a "Continue as" button for
  * one account, or a card to pick from several, with its bar at [side]. Place it near the
  * [ConnectButton] of the same [draft]. A sign-in that fails fills [draft], so it can be corrected
- * there. Without offers it takes no room.
+ * there. Without offers, or while not [shown], it takes no room.
  */
 @Composable
 public fun OfferedAccountsAction(
@@ -24,6 +24,7 @@ public fun OfferedAccountsAction(
     state: AccountsState,
     appName: String,
     side: DockSide = DockSide.Bottom,
+    shown: Boolean = true,
     avatar: @Composable (OfferedAccount) -> ChipAvatar,
 ) {
     val accounts = state.offers.accounts
@@ -32,9 +33,9 @@ public fun OfferedAccountsAction(
     val primary = !draft.ready
     val enabled = state.status != ConnectStatus.Connecting
     val connect = { picked: List<OfferedAccount> -> state.offers.connect(picked, draft::fill) }
-    Collapsible(accounts.isNotEmpty()) {
+    Collapsible(shown && accounts.isNotEmpty()) {
         if (accounts.size > 1) {
-            OfferedAccountsCard(people, appName, primary, enabled, side, connect)
+            OfferedAccountsCard(people, appName, primary, enabled, side, draft, connect)
         } else {
             people.forEach { (account, person) ->
                 val onClick = { connect(listOf(account)) }

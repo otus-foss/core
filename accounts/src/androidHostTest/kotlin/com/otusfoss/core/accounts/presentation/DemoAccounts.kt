@@ -7,6 +7,7 @@ import com.otusfoss.core.accounts.domain.ConnectFailure
 import com.otusfoss.core.accounts.domain.ConnectOutcome
 import com.otusfoss.core.accounts.domain.ConnectedAccount
 import com.otusfoss.core.accounts.domain.JmapAccountDraft
+import com.otusfoss.core.accounts.domain.OfferedAccounts
 import com.otusfoss.core.accounts.domain.ProviderSignIns
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
@@ -63,10 +64,12 @@ internal object DemoAccounts {
         storageFails: Boolean = false,
         loads: Boolean = true,
         signIns: ProviderSignIns? = null,
+        offered: OfferedAccounts? = null,
     ) = AccountsState(
         DemoRepository(accounts, outcome, storageFails, loads),
         CoroutineScope(Dispatchers.Unconfined),
         signIns,
+        offered,
     )
 
     /** [state] after a sign-in that ended with [outcome], or is still running for null. */

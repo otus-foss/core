@@ -2,6 +2,9 @@
   other host would receive.
 - Accounts: a browser answer that arrives while the one before it is still read is no longer dropped, and a
   stray sign-in link leaves the host that waits to be trusted.
+- Accounts: `OfferedAccountsAction` takes `shown`. `ConnectStep` moves a card of many accounts into the part
+  that scrolls, keeps which accounts are unticked, and fills in a server's whole path after a failed copy.
+- Design system: `isShortWindow` takes the height that a part which stays would take.
 - JMAP calendars: one date of a series that lasts over a year is looked for only that far back, so an
   invitation with such a date no longer runs the app out of memory.
 - JMAP calendars: `participation` and `EventBuilder.answer` take the guest with the user's calendar address,
