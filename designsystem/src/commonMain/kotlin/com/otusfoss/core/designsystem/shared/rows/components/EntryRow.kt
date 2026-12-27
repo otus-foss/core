@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.feedback.components.LocalRefreshAction
 import com.otusfoss.core.designsystem.shared.swipe.components.LocalSwipeActions
 import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -69,7 +70,7 @@ internal fun EntryRow(
                 .fillMaxWidth()
                 .entryFill(selection)
                 .semantics { if (selection != null) this.selected = selected }
-                .selectAction(taps?.onSelect.takeIf { selection == null }, LocalSwipeActions.current)
+                .rowActions(selectAction(taps?.onSelect.takeIf { selection == null }))
                 .entryTaps(taps),
             propagateMinConstraints = true,
         ) {
@@ -110,20 +111,27 @@ private fun BoxScope.AvatarSide(
 )
 
 /**
- * Offers [onSelect] to screen readers, which cannot tell the avatar's side from the rest of the row,
- * along with the [swipes] around the row.
+ * Offers [onSelect] to screen readers, which cannot tell the avatar's side from the rest of the row;
+ * [rowActions] lists it.
  */
-private fun Modifier.selectAction(
-    onSelect: (() -> Unit)?,
-    swipes: List<CustomAccessibilityAction>,
-): Modifier {
-    if (onSelect == null) return this
-    val select =
+private fun selectAction(onSelect: (() -> Unit)?): CustomAccessibilityAction? =
+    onSelect?.let {
         CustomAccessibilityAction("Select") {
-            onSelect()
+            it()
             true
         }
-    return semantics { customActions = listOf(select) + swipes }
+    }
+
+/**
+ * Lists a row's [own] action, the swipes around it, and the refresh of its list as custom actions.
+ * They are one list, since a screen reader takes the nearest one only.
+ */
+@Composable
+internal fun Modifier.rowActions(own: CustomAccessibilityAction? = null): Modifier {
+    val refresh = LocalRefreshAction.current
+    if (own == null && refresh == null) return this
+    val actions = listOfNotNull(own) + LocalSwipeActions.current + listOfNotNull(refresh)
+    return semantics { customActions = actions }
 }
 
 /**
