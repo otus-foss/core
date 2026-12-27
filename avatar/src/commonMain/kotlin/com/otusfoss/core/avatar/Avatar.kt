@@ -109,11 +109,14 @@ public fun generatedAvatar(
     val words = name.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
     val initials =
         if (words.isEmpty() || '@' in name) {
-            key.take(1).uppercase().ifBlank { "?" }
+            key.firstCharacter().uppercase().ifBlank { "?" }
         } else {
-            (words.first().take(1) + if (words.size > 1) words.last().take(1) else "").uppercase()
+            (words.first().firstCharacter() + if (words.size > 1) words.last().firstCharacter() else "").uppercase()
         }
     return GeneratedAvatar(initials, (key.hashCode() and Int.MAX_VALUE) % AVATAR_COLOR_COUNT)
 }
+
+/** The first character, with both halves of one that takes two, such as an emoji. */
+private fun String.firstCharacter(): String = take(if (firstOrNull()?.isHighSurrogate() == true) 2 else 1)
 
 private const val AVATAR_COLOR_COUNT = 3

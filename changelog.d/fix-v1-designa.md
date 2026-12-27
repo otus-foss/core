@@ -28,3 +28,4 @@
 - Settings: screen readers hear where the colors without a description show.
 - Contributors: no redirect is followed to another host, GitHub's `Retry-After` is waited out, and nobody is
   counted twice.
+- Avatar: `HttpAvatarImageLoader(onlyHost = …)` requests nothing from another host, and initials keep an emoji whole.

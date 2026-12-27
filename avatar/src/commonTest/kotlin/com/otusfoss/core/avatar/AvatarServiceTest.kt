@@ -172,6 +172,8 @@ class AvatarServiceTest {
         assertEquals(original, generatedAvatar("Ada Lovelace", " ada@COMPANY.COM "))
         assertEquals("A", generatedAvatar("", "ada@company.com").initials)
         assertEquals("?", generatedAvatar("", "").initials)
+        val flower = "\uD83C\uDF3B"
+        assertEquals("${flower}L", generatedAvatar("$flower Lovelace", "ada@company.com").initials)
         assertNotEquals(avatarEmailKey("a.da@company.com"), avatarEmailKey("ada@company.com"))
         assertEquals(original, generatedAvatar("Ada Lovelace", "Ada@Company.Com"))
     }
