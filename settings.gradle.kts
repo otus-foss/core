@@ -25,6 +25,7 @@ plugins {
 
 // Library modules; see docs/architecture.md.
 include(":json-types")
+include(":text")
 include(":storage")
 include(":jmap")
 include(":dateformat")

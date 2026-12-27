@@ -24,6 +24,7 @@ from source_code import (
     suppression_violations,
     uses,
 )
+from whole_text import whole_text_violations
 
 NAMESPACE = "com.otusfoss.core"
 # Libraries are consumed by the apps; they must never reach back into app code.
@@ -35,8 +36,10 @@ UI_SCOPES = frozenset({"shared", "mail", "calendar"})
 PACKAGE_SEGMENT = r"[A-Za-z_]\w*"
 FEATURE_UI_MODULES = frozenset({"accounts", "avatar-ui", "settings"})
 UI_MODULE = "designsystem"
-# Design-system code may format dates, but must not reach protocol, storage, or feature modules.
-UI_ALLOWED_MODULES = frozenset({"dateformat"})
+# Design-system code may format dates and match text, but must not reach protocol, storage, or
+# feature modules.
+UI_ALLOWED_MODULES = frozenset({"dateformat", "text"})
+WHOLE_TEXT_PACKAGES = frozenset({"com.otusfoss.core.designsystem.mail.read.html"})
 
 
 def module_namespace(module: str) -> str:
@@ -138,6 +141,7 @@ def violations(path: Path, text: str) -> list[str]:
         errors.append("use responsibility-specific packages instead of catch-all packages")
     if "domain" in location and uses(code, (*PLATFORM_APIS, *DATA_APIS, *UI_APIS)):
         errors.append("domain contains UI/platform/network/database dependencies")
+    errors.extend(whole_text_violations(code, expected, WHOLE_TEXT_PACKAGES))
     in_theme = package_matches and is_ui_module(module) and theme_location(location)
     if not in_theme and literal_color(code):
         errors.append("literal colors belong in theme")
@@ -213,7 +217,9 @@ def ui_violations(location: list[str], code: str, references: list[str]) -> list
     allowed = [module_namespace(module) for module in {UI_MODULE, *UI_ALLOWED_MODULES}]
     for namespace in references:
         if not any(namespace == name or namespace.startswith(name + ".") for name in allowed):
-            errors.append("design-system modules may depend only on design-system and dateformat")
+            errors.append(
+                "design-system modules may depend only on design-system, dateformat, and text"
+            )
     return errors
 
 

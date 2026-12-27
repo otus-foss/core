@@ -5,6 +5,7 @@
 | Module | Artifact | Contents |
 | --- | --- | --- |
 | [`json-types`](jmap.md) | `com.otusfoss.core:json-types` | RFC 3339 dates and PatchObject paths that JMAP and JSContact share |
+| [`text`](text.md) | `com.otusfoss.core:text` | Regular expressions over whole messages |
 | [`storage`](shared-features.md#stored-choices) | `com.otusfoss.core:storage` | Key-value and string-map stores, stored choices, and stored names |
 | [`jmap`](jmap.md) | `com.otusfoss.core:jmap` | JMAP client (RFC 8620), account lookup, login lifecycle, and protected login storage |
 | [`jscontact`](contacts.md) | `com.otusfoss.core:jscontact` | JSContact cards (RFC 9553) |
@@ -46,6 +47,7 @@ More modules follow as code moves out of the apps. See
 - [Push subscriptions](push.md): the `jmap-push` module that keeps JMAP push subscriptions current.
 - [Recurring events](recurrence.md): how `jmap-calendars` expands a series, and what each edit does.
 - [Date formatting](dateformat.md): the `dateformat` module's choices, names, and API.
+- [Text](text.md): the `text` module, and why whole messages need it on Android.
 - [Avatars](avatar.md): the `avatar` and `avatar-ui` modules: lookup order, caching, privacy
   limits, and the own-avatar editor.
 - [Shared features](shared-features.md): settings, stored choices, and JMAP account setup.

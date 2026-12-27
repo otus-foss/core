@@ -1,11 +1,13 @@
 package com.otusfoss.core.designsystem.mail.read.html
 
+import com.otusfoss.core.text.replaceWithOneMatcher
+
 /**
  * [value] with its character references read as a browser reads them: every numeric one, and the
  * named ones that spell an address, its spacing, or its quotes. Any other name stays as written.
  */
 internal fun decodedReferences(value: String): String =
-    if ('&' !in value) value else REFERENCE.replace(value) { referenced(it, value) ?: it.value }
+    if ('&' !in value) value else REFERENCE.replaceWithOneMatcher(value) { referenced(it, value) ?: it.value }
 
 /** What the reference [match] found in [value] stands for, or null when it stays as written. */
 private fun referenced(
