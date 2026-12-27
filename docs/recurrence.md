@@ -22,7 +22,9 @@ local date-time the edits take, and it stays the same when the occurrence moves.
 none.
 
 - The rule runs in the event's own zone, so 9:00 stays 9:00 across a time change. A time the clock
-  skips moves forward, and a time that happens twice means the first.
+  skips moves forward, and a time that happens twice means the first. The days of a length count
+  from the written time, so a skipped start does not move the end.
+- An event or a date that starts outside the years 1 to 9999 is left out.
 - A floating event and a whole-day event keep their dates and times in every zone.
 - The start is always the first occurrence and counts toward `count`, also when the rule would not
   give it. `until` includes an occurrence at exactly that time.

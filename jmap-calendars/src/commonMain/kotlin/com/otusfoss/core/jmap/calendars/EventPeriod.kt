@@ -1,9 +1,11 @@
 package com.otusfoss.core.jmap.calendars
 
+import com.otusfoss.core.jmap.calendars.recurrence.toLocalDateTimeOrNull
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.IllegalTimeZoneException
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -37,7 +39,7 @@ internal fun CalendarEvent.startsAt(zone: TimeZone): Instant? =
     clock(shownIn(zone))?.let { own -> localStart?.toInstant(own) }
 
 private val CalendarEvent.localStart: LocalDateTime?
-    get() = json.text("start")?.let(LocalDateTime.Formats.ISO::parseOrNull)
+    get() = json.text("start")?.toLocalDateTimeOrNull()
 
 /** How long it lasts; no time without a duration, and null when that does not read. */
 internal val CalendarEvent.duration: EventDuration? get() = eventDuration(json.text("duration") ?: NO_TIME)
@@ -64,8 +66,17 @@ internal fun EventDuration.from(
     zone: TimeZone,
 ): EventPeriod {
     val starts = start.toInstant(own)
-    // Adding no days still looks up the time zone, which counts when a series has thousands of occurrences.
-    val lastDay = if (days == 0) starts else starts.plus(days, DateTimeUnit.DAY, own)
+    // Days go onto the written time, which the clock may skip on the first day alone. Adding none still looks up
+    // the time zone, which counts when a series has thousands of occurrences.
+    val lastDay =
+        if (days == 0) {
+            starts
+        } else {
+            start.date
+                .plus(days, DateTimeUnit.DAY)
+                .atTime(start.time)
+                .toInstant(own)
+        }
     return EventPeriod(starts.toLocalDateTime(zone), (lastDay + time).toLocalDateTime(zone))
 }
 
@@ -85,13 +96,14 @@ internal data class EventDuration(
 /** Reads a JSCalendar Duration, such as `PT1H30M`, `P1D`, or `P2W`; null when it is not one. */
 internal fun eventDuration(text: String): EventDuration? {
     val parts = DURATION.matchEntire(text)?.groupValues?.drop(1)
-    val numbers = parts?.mapNotNull { it.ifEmpty { "0" }.toIntOrNull() }
-    if (numbers == null || numbers.size < parts.size) return null
+    val numbers = parts?.dropLast(1)?.mapNotNull { it.ifEmpty { "0" }.toIntOrNull() }
+    if (numbers == null || numbers.size < parts.size - 1) return null
     val (weeks, days) = numbers
     val (hours, minutes, seconds) = numbers.drop(2)
-    return EventDuration(weeks * DAYS_IN_WEEK + days, hours.hours + minutes.minutes + seconds.seconds)
+    val fraction = "0${parts.last()}".toDouble().seconds
+    return EventDuration(weeks * DAYS_IN_WEEK + days, hours.hours + minutes.minutes + seconds.seconds + fraction)
 }
 
-private val DURATION = Regex("""P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)(?:\.\d+)?S)?)?""")
+private val DURATION = Regex("""P(?!$)(?:(\d+)W)?(?:(\d+)D)?(?:T(?=\d)(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)(\.\d+)?S)?)?""")
 private const val NO_TIME = "PT0S"
 private const val DAYS_IN_WEEK = 7
