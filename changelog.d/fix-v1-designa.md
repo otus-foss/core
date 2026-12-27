@@ -15,3 +15,4 @@
 - Design system: letters on a picked avatar color reach a contrast of 4.5 to 1.
 - Design system: an emoji in an avatar badge is no longer cut in half.
 - Design system: loading shapes show on the Black theme.
+- Design system: an `InfoTip` sheet scrolls text that does not fit.
