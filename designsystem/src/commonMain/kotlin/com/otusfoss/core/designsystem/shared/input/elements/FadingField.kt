@@ -18,7 +18,11 @@ import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 internal fun FadingField(field: @Composable () -> Unit) {
     val scroll = rememberScrollState()
     Box(
-        Modifier.fillMaxWidth().sidewaysFade(scroll, ControlTokens.labelFade).horizontalScroll(scroll),
+        Modifier
+            .fillMaxWidth()
+            .sidewaysFade(scroll, ControlTokens.labelFade)
+            // A field whose text fits leaves a sideways swipe to what is around it, such as the sidebar.
+            .horizontalScroll(scroll, enabled = scroll.canScrollForward || scroll.canScrollBackward),
         propagateMinConstraints = true,
     ) { field() }
 }
