@@ -114,10 +114,15 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   server reports in `Content-Disposition`, and defaults to `download`. Template values are
   percent-encoded, including slashes. A 404 throws `BlobNotFound`, because the server does not
   have that blob; other failure statuses map as for API requests.
-- `downloadStream(accountId, blobId, mediaType, name, receive)` reads a blob the same way without a
+- `downloadStream(accountId, blobId, mediaType, name, resume, receive)` reads a blob the same way without a
   size limit, handing each piece of up to 64 KiB to `receive` as it arrives, so an app can write a
   large attachment to disk without holding it. The caller bounds what it accepts, such as by the
   part's size; an exception from `receive` or a cancel ends the transfer.
+  With `resume`, a `JmapResume(from, size, restart)`, it sends `Range: bytes=<from>-` and
+  `Accept-Encoding: identity` and hands over only the rest (RFC 9110, section 14). It uses a 206 only
+  when `Content-Range` is exactly that rest of `size` bytes and the body is not encoded. A server
+  that answers with the whole blob makes `restart` run before the first piece. Any other answer, such
+  as a 416, makes it ask for the whole blob once more, except 401, 403, and 404, which throw as before.
 - `upload(accountId, bytes, mediaType)` stores a blob through the session's `uploadUrl` (section 6.1)
   with the same https and trusted-origin checks as downloads. Redirects are not followed. A blob over
   the advertised `maxSizeUpload` throws `UploadTooLarge` before anything is sent.
