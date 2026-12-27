@@ -29,6 +29,14 @@ class HtmlInertTest {
     }
 
     @Test
+    fun anSvgCannotCopyItsOwnShapes() {
+        assertEquals(
+            "<svg><otus-inert-use href=\"#a\"/><otus-inert-use xlink:href=\"#b\"></otus-inert-use></svg><user>",
+            inertFramesAndForms("<svg><use href=\"#a\"/><USE xlink:href=\"#b\"></use></svg><user>"),
+        )
+    }
+
+    @Test
     fun aFramesFallbackMarkupStaysForTheOtherChecksToRead() {
         assertEquals(
             "<otus-inert-iframe><link rel=preconnect href=https://example.org/></otus-inert-iframe><p>After</p>",

@@ -55,7 +55,6 @@ internal actual val darkensPages: Boolean = false
 @Composable
 internal actual fun SandboxedWebView(
     page: SandboxedPage,
-    html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
     scroll: HtmlScroll,

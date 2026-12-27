@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
+import kotlin.math.roundToInt
 
 /**
  * Where an [HtmlView]'s page is scrolled to. Parts drawn over the page follow its text with
@@ -26,6 +27,9 @@ public class HtmlScroll private constructor(
     private var spacer = 0f
     private var y = 0f
     private var zoom = 1f
+
+    /** The pixels the page was last scrolled to, where the next view that follows this opens. */
+    internal val place: Int get() = y.roundToInt()
 
     /** Whether the page itself, with its room above the text, is at its top. */
     internal val atTop: Boolean get() = y <= 0f

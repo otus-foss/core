@@ -62,9 +62,9 @@ internal data class SandboxedPage(
  * top edge, so what they position, even a fixed box, cannot cover the room, where the app shows its
  * words.
  *
- * Frames, plugins, and forms in the body and the quote always become inert, as
- * [inertFramesAndForms] describes: a frame would open a document this function never prepares, and
- * a form would send what the user typed to the sender.
+ * Frames, plugins, forms, and SVG `<use>` elements in the body and the quote always become inert, as
+ * [inertFramesAndForms] describes: a frame would open a document this function never prepares, a
+ * form would send what the user typed to the sender, and `<use>` can keep the drawing process busy.
  *
  * Without [loadRemote], DNS prefetching is off and the document's `<link>` elements become inert:
  * the policy does not cover `dns-prefetch` or `preconnect` hints, which would otherwise reach the

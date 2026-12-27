@@ -7,3 +7,6 @@
 - Design system: an open `MailItem`, `ShipmentItem`, and `InviteCard` show their title and detail whole.
 - Design system: each earlier update of a `ShipmentItem` is 48 dp tall.
 - Design system: `ScrollingFaces` takes the `search` its faces answer and starts over for a new one.
+- Design system: `HtmlView` makes SVG `<use>` inert, and drops a web view whose drawing process ended.
+- Design system: on Android a new page of the same `HtmlScroll` opens where the last one was scrolled to,
+  and a page scrolled while it loads says where it is.

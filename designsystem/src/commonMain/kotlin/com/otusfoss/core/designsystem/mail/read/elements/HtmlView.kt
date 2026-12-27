@@ -43,8 +43,7 @@ import kotlin.math.roundToInt
  * With [localImages], the view shows the document's remote images from the device instead, with
  * every network load still blocked, whatever [loadRemote] says: a cached image loads through an
  * address only this render knows, and one still downloading or whose download failed shows a
- * placeholder that says so. Only a change of their states builds the page again, as a new view;
- * on Android it opens where the last one was scrolled to.
+ * placeholder that says so. Only a change of their states builds the page again, as a new view.
  *
  * With [onShowRemote] and without [loadRemote], each remote image becomes a dashed placeholder of
  * its size, and tapping one runs [onShowRemote]. A [quote] folds under the body with its author
@@ -55,7 +54,8 @@ import kotlin.math.roundToInt
  *
  * The room above the page can grow up to [maxTop] and the text slides with it, such as when a part
  * over it opens. More than that builds the page again. [scroll] says where the page is, so those
- * parts can scroll with it.
+ * parts can scroll with it. On Android a new page of the same [scroll], such as when an image
+ * arrives, opens where the last one was scrolled to, so give each document its own.
  *
  * As a [preview], such as in a card over a list, the view only scrolls: it is as tall as its page
  * up to the height it may take, holding it selects no text and opens no link, and a downward drag
@@ -73,7 +73,7 @@ public fun HtmlView(
     insets: PaddingValues = PaddingValues(),
     localImages: LocalImages? = null,
     maxTop: Dp = 0.dp,
-    scroll: HtmlScroll = remember { HtmlScroll() },
+    scroll: HtmlScroll = remember(html) { HtmlScroll() },
     preview: Boolean = false,
 ) {
     val renderKey = remember { newRenderKey() }
@@ -104,7 +104,7 @@ public fun HtmlView(
             onCard = preview,
         )?.let { page ->
             room.built = true
-            SandboxedWebView(page, html, renderKey, callbacks, scroll, insets, Modifier.slidTo(top, page))
+            SandboxedWebView(page, renderKey, callbacks, scroll, insets, Modifier.slidTo(top, page))
         }
     }
 }
@@ -140,7 +140,7 @@ private fun Modifier.slidTo(
     }
 
 /**
- * The platform's web view of [page], made by render [renderKey] from [html]. A new page gets a new
+ * The platform's web view of [page], made by render [renderKey]. A new page gets a new
  * view, so no page or setting of the last one carries over. It hands taps and requests to the latest
  * [callbacks], and tells [scroll] where its page is. The page scrolls until its end clears the bottom
  * of [insets], and a change of that bottom does not load it again.
@@ -148,7 +148,6 @@ private fun Modifier.slidTo(
 @Composable
 internal expect fun SandboxedWebView(
     page: SandboxedPage,
-    html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
     scroll: HtmlScroll,
