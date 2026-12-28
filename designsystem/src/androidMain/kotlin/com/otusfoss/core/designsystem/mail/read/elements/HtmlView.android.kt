@@ -83,6 +83,15 @@ internal actual fun SandboxedWebView(
                     // Holding a preview selects nothing and opens nothing.
                     setOnLongClickListener { callbacks.preview || links.hold(this) }
                     loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
+                    postVisualStateCallback(
+                        0,
+                        object : WebView.VisualStateCallback() {
+                            // A view released before it drew still reports, and must not stand for the next one.
+                            override fun onComplete(requestId: Long) {
+                                if (!session.released) callbacks.shown()
+                            }
+                        },
+                    )
                 }
             },
             modifier =
