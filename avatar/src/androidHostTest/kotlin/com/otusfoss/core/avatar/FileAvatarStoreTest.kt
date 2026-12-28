@@ -52,15 +52,22 @@ class FileAvatarStoreTest {
         }
 
     @Test
-    fun nothingStaysOnDiskWithoutALastingKey() =
+    fun withoutALastingKeyNothingIsAddedAndSealedRecordsWaitUnlessAnAccountGoes() =
         runTest {
             val directory = Files.createTempDirectory("otus-avatars").toFile()
             try {
+                val older = File(directory, "public-${storedName(domain.value)}.avatar")
+                older.writeBytes(ByteArray(12))
+                val passing = store(directory, cipher = MarkingTextCipher(KeyLife.ProcessOnly))
+                assertNull(passing.read(domain))
+                assertFalse(older.exists())
                 val entry = StoredAvatar(AvatarImage(byteArrayOf(1, 2, 3)), 1)
                 store(directory).write(domain, entry)
-                val store = store(directory, cipher = MarkingTextCipher(KeyLife.ProcessOnly))
-                assertNull(store.read(domain))
-                store.write(contact, entry)
+                assertNull(passing.read(domain))
+                passing.write(contact, entry)
+                assertEquals(1, records(directory).size)
+                assertEquals(1L, store(directory).read(domain)?.created)
+                passing.removeAccount("private-login")
                 assertEquals(0, records(directory).size)
             } finally {
                 directory.deleteRecursively()

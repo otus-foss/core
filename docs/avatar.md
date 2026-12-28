@@ -62,8 +62,9 @@ App entry points supply `FileAvatarStore` in the app's private cache directory, 
 and at most 2,048 records. Every record is sealed and tied to its file name, and the names are keyed
 with a secret that the cipher seals in `names.key`, so a file does not say whose avatar it holds. A
 file's size and time still show how large its image is and when it was fetched. While the cipher
-has no lasting key, nothing stays on disk, and records under other names, such as an older
-version's, are deleted when the secret is made. Every image is capped at 512 KiB. Successful images are reused for 30 days. A contact
+has no lasting key, such as on iOS before the first unlock, the store reads and adds nothing, and the
+records sealed earlier wait. Removing an account then deletes every record, since none tells its account.
+Records without a secret, such as an older version's, are deleted. Every image is capped at 512 KiB. Successful images are reused for 30 days. A contact
 or icon-proxy lookup that found nothing is retried after five minutes, and a website that was asked
 directly is asked again after a day, as the [brand logos](#brand-logos) section explains. A contact
 lookup that could not reach the server, or whose search took too long, is not stored, so the next one

@@ -34,12 +34,12 @@ internal class KeptAvatarFileNames(
     private var names: AvatarFileNames? = null
 
     /**
-     * The names to use, or null while the device gives no lasting key, when nothing stays on disk.
-     * Records under other names, such as an older version's, are deleted before new ones are made.
+     * The names to use, or null while the device gives no lasting key, when nothing is kept and what an
+     * earlier process sealed waits. Records without a secret, such as an older version's, are deleted.
      */
     fun current(): AvatarFileNames? {
         if (cipher.keyLife == KeyLife.ProcessOnly) {
-            discardRecords()
+            if (!files.exists(file)) discardRecords()
             return null
         }
         // The system may empty a cache folder while the app runs.

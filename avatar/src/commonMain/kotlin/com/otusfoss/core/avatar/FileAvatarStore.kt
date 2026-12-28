@@ -13,7 +13,7 @@ import kotlinx.io.readByteArray
 
 /**
  * App-private, bounded encoded-image cache. Records are sealed by [cipher], named with a secret that
- * [cipher] seals, and replaced atomically; while [cipher] has no lasting key, nothing is kept. The
+ * [cipher] seals, and replaced atomically; while [cipher] has no lasting key, nothing is read or kept. The
  * store reads every record's size once and keeps it in memory, and its age once the limits are
  * exceeded, so use one store per directory.
  */
@@ -89,7 +89,8 @@ public class FileAvatarStore(
 
     override suspend fun removeAccount(account: String) {
         access {
-            val prefix = "${names.current()?.partition(account) ?: return@access}-"
+            // Without the names, no record tells its account, so all go.
+            val prefix = names.current()?.let { "${it.partition(account)}-" }.orEmpty()
             records().filter { it.name.startsWith(prefix) }.forEach { record ->
                 files.delete(record)
                 index?.remove(record.name)
