@@ -1,7 +1,9 @@
 # 0026: An optional model finds more dates in mail
 
 Status: accepted on 2026-12-23. The user asked for it that day, on the condition that it is
-optional. Part of [mail#28](https://github.com/otus-foss/mail/issues/28). Mail builds it.
+optional. Part of [mail#28](https://github.com/otus-foss/mail/issues/28). Mail runs it.
+
+[Decision 0027](0027-model-releases.md) revises point 3 and the release process.
 
 Changes point 1 of [decision 0025](0025-dates-in-mail.md), which said that no language model takes
 part, and the line in mail#28 that leaves one out of the first version.

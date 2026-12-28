@@ -13,3 +13,4 @@
 - Design system: toasts move with the bar they stand on, instead of following after it, and ease over only
   when another bar takes its place.
 - Design system: `Motion.tween` takes `after`, the speed of the tween it waits for.
+- Models: verify signed updates and limit downloads to the expected file size.
