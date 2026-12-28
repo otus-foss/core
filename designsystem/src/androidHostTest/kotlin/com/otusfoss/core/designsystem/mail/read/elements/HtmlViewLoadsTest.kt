@@ -43,6 +43,7 @@ class HtmlViewLoadsTest {
     @Before
     fun reset() {
         RecordingWebView.loads.clear()
+        RecordingWebView.paints.clear()
         RecordingWebView.destroyed = 0
     }
 
@@ -183,6 +184,25 @@ class HtmlViewLoadsTest {
     }
 
     @Test
+    fun onlyAViewStillShownReportsThatItsPageHasDrawn() {
+        var loadRemote by mutableStateOf(false)
+        var shown = 0
+        compose.setContent {
+            OtusTheme { HtmlView("<p>Hello</p>", loadRemote, {}, Modifier.fillMaxSize(), onShown = { shown++ }) }
+        }
+        compose.waitUntil(WAIT_MILLIS) { RecordingWebView.loads.isNotEmpty() }
+        settle()
+        compose.runOnUiThread { loadRemote = true }
+        settle()
+        val (released, current) = RecordingWebView.paints
+
+        compose.runOnUiThread { released.run() }
+        assertEquals("Reports after the released view's", 0, shown)
+        compose.runOnUiThread { current.run() }
+        assertEquals("Reports after the shown view's", 1, shown)
+    }
+
+    @Test
     fun theWarmUpStartsTheEngineOnceHoweverOftenItIsComposed() {
         compose.setContent {
             HtmlViewWarmUp()
@@ -215,7 +235,7 @@ class HtmlViewLoadsTest {
     }
 }
 
-/** A web view that keeps every document it was told to load and counts the views destroyed. */
+/** A web view that keeps every document it was told to load and every wait for a paint, and counts destroyed views. */
 @Implements(WebView::class)
 class RecordingWebView : ShadowWebView() {
     @Implementation
@@ -228,6 +248,14 @@ class RecordingWebView : ShadowWebView() {
     ) {
         loads += data.orEmpty()
         super.loadDataWithBaseURL(baseUrl, data, mimeType, encoding, historyUrl)
+    }
+
+    @Implementation
+    fun postVisualStateCallback(
+        requestId: Long,
+        callback: WebView.VisualStateCallback,
+    ) {
+        paints += Runnable { callback.onComplete(requestId) }
     }
 
     @Implementation
@@ -244,6 +272,7 @@ class RecordingWebView : ShadowWebView() {
     companion object {
         val clears = mutableListOf<Boolean>()
         val loads = mutableListOf<String>()
+        val paints = mutableListOf<Runnable>()
         var destroyed = 0
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -101,6 +102,7 @@ private fun WebPage(
     val follower = remember(scroll) { ScrollFollower(scroll) }
     var loaded by remember { mutableStateOf<WKWebView?>(null) }
     SideEffect { delegate.onLoaded = { loaded = it } }
+    LaunchedEffect(loaded) { if (loaded != null) callbacks.shown() }
     val sized =
         if (callbacks.preview) {
             val height = pageHeight(loaded, bottom)

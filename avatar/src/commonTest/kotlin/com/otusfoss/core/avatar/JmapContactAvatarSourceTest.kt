@@ -2,6 +2,7 @@ package com.otusfoss.core.avatar
 
 import com.otusfoss.core.jmap.JmapClient
 import com.otusfoss.core.jmap.JmapConnections
+import com.otusfoss.core.jmap.JmapException
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
@@ -12,9 +13,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
@@ -143,6 +146,15 @@ class JmapContactAvatarSourceTest {
         }
 
     @Test
+    fun aConnectionThatDropsDuringTheSearchOrThePhotoIsNoMiss() =
+        runTest {
+            for (path in listOf("/jmap/session", "/jmap/", "/download/contacts/photo/avatar")) {
+                val fixture = ContactFixture(unreachablePath = path)
+                assertFailsWith<JmapException.Unreachable>(path) { fixture.source.photoOf(request, false) }
+            }
+        }
+
+    @Test
     fun photoIsPreferredOverLogoAndPreferenceSelectsThePhoto() =
         runTest {
             val media = """{"a":{"kind":"logo","uri":"data:image/png;base64,CQ=="},
@@ -208,6 +220,7 @@ private class ContactFixture(
     otherCard: String? = null,
     failedBookReads: Int = 0,
     websiteSwitch: Boolean = false,
+    private val unreachablePath: String? = null,
 ) {
     // The other card's id sorts after "c", so only the own-book preference puts it first.
     private val other = otherCard?.let { """,{"id":"d","emails":{"e":{"address":"$cardEmail"}}$it}""" }.orEmpty()
@@ -222,6 +235,7 @@ private class ContactFixture(
             dispatcher = Dispatchers.Unconfined
             addHandler { request ->
                 assertEquals(ADA_SECRET_HEADER, request.headers[HttpHeaders.Authorization])
+                if (request.url.encodedPath == unreachablePath) throw IOException("Connection reset")
                 val json = headersOf(HttpHeaders.ContentType, "application/json")
                 when (request.url.encodedPath) {
                     "/jmap/session" -> {

@@ -36,13 +36,14 @@ public class JmapContactAvatarSource(
         request: AvatarRequest,
         allowExternalImages: Boolean,
     ): ContactAvatar? =
-        nullOnFailure {
+        nullUnlessUnreachable {
             // Contacts may live in a separate JMAP account from mail, within the same login.
-            val contacts = connections.account(request.accountKey, JmapCapability.CONTACTS) ?: return@nullOnFailure null
+            val contacts =
+                connections.account(request.accountKey, JmapCapability.CONTACTS) ?: return@nullUnlessUnreachable null
             val connection = contacts.connection
             val account = contacts.id
             val readable = books.of(connection, account)
-            if (readable.isEmpty()) return@nullOnFailure null
+            if (readable.isEmpty()) return@nullUnlessUnreachable null
             val own = readable.filter { it.myRights.mayWrite }.map { it.id }.toSet()
             findContactAvatar(connection, account, request.email, readable.map { it.id }.toSet(), own) { card ->
                 val style =
@@ -72,7 +73,8 @@ public class JmapContactAvatarSource(
             .sortedWith(
                 compareBy({ it.kind != MediaKind.Photo }, { it.pref ?: Int.MAX_VALUE }, { it.blobId ?: it.uri }),
             ).firstNotNullOfOrNull { photo ->
-                avatarOrNull { load(connection, account, photo, external) }?.let {
+                val image = nullUnlessUnreachable { load(connection, account, photo, external) }
+                image?.takeIf { it.isUsable() }?.let {
                     ContactAvatar.Photo(it, photo.mediaType ?: DEFAULT_PHOTO_TYPE)
                 }
             }

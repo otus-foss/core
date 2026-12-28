@@ -62,6 +62,8 @@ import kotlin.math.roundToInt
  * As a [preview], such as in a card over a list, the view only scrolls: it is as tall as its page
  * up to the height it may take, holding it selects no text and opens no link, and a downward drag
  * that starts at its top goes to the scrolling parent, which can close the card.
+ *
+ * [onShown] runs once a page has drawn, or on iOS once it has loaded.
  */
 @Composable
 public fun HtmlView(
@@ -78,6 +80,7 @@ public fun HtmlView(
     scroll: HtmlScroll = remember(html) { HtmlScroll() },
     preview: Boolean = false,
     refusesRemote: (String) -> Boolean = { false },
+    onShown: () -> Unit = {},
 ) {
     val renderKey = remember { newRenderKey() }
     val top = insets.calculateTopPadding()
@@ -89,6 +92,7 @@ public fun HtmlView(
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
             rememberUpdatedState(refusesRemote),
+            rememberUpdatedState(onShown),
             preview,
         )
     val pulls = if (preview) modifier.pullsParentAtTop(scroll) else modifier
@@ -181,11 +185,14 @@ internal class HtmlViewCallbacks(
     private val showRemote: State<(() -> Unit)?>,
     private val readImage: State<(suspend (String) -> LocalImage?)?>,
     private val refusesRemote: State<(String) -> Boolean>,
+    private val onShown: State<() -> Unit>,
     val preview: Boolean,
 ) {
     fun openLink(link: HtmlLink) = openLink.value(link)
 
     fun holdLink(link: HtmlLink) = holdLink.value(link)
+
+    fun shown() = onShown.value()
 
     fun showRemote() {
         showRemote.value?.invoke()

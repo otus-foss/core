@@ -41,3 +41,12 @@ internal class FittingWebView(
         return super.dispatchTouchEvent(event)
     }
 }
+
+/** Runs [drawn] once the view can draw the page it was last told to load. */
+internal fun WebView.onceDrawn(drawn: () -> Unit) =
+    postVisualStateCallback(
+        0,
+        object : WebView.VisualStateCallback() {
+            override fun onComplete(requestId: Long) = drawn()
+        },
+    )
