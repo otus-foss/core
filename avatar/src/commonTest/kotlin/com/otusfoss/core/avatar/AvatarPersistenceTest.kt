@@ -1,5 +1,6 @@
 package com.otusfoss.core.avatar
 
+import com.otusfoss.core.jmap.JmapException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
@@ -117,6 +118,51 @@ class AvatarPersistenceTest {
             now = 1_000_000
             assertSame(image, service.cached(request, options)?.image)
             assertSame(image, service.resolve(request, options).image)
+        }
+
+    @Test
+    fun anUnreachableServerIsAskedAgainWhileAFailedAnswerIsKeptAsAMiss() =
+        runTest {
+            val store = TestAvatarStore()
+            var calls = 0
+            var answer: () -> AvatarImage? = { throw JmapException.Unreachable(IllegalStateException("Offline")) }
+            val service =
+                AvatarService(
+                    contacts =
+                        photoSource { _, _ ->
+                            calls++
+                            answer()
+                        },
+                    cacheConfig = AvatarCacheConfig(store = store),
+                )
+            assertNull(service.resolve(request).image)
+            assertEquals(0, store.entries.size)
+            answer = { image }
+            assertSame(image, service.resolve(request).image)
+            assertEquals(2, calls)
+            answer = { error("Refused") }
+            val refused = request.copy(email = "refused@proton.me")
+            repeat(2) { assertNull(service.resolve(refused).image) }
+            assertEquals(3, calls)
+        }
+
+    @Test
+    fun anExpiredPhotoStaysWhileTheServerIsUnreachableAndIsRenewedAfterwards() =
+        runTest {
+            var now = 0L
+            val renewed = AvatarImage(byteArrayOf(9))
+            var answer: () -> AvatarImage? = { image }
+            val service =
+                AvatarService(
+                    contacts = photoSource { _, _ -> answer() },
+                    cacheConfig = AvatarCacheConfig(cacheMillis = 1_000, nowMillis = { now }),
+                )
+            service.resolve(request)
+            now = 1_000
+            answer = { throw JmapException.Unreachable(IllegalStateException("Offline")) }
+            assertSame(image, service.resolve(request).image)
+            answer = { renewed }
+            assertSame(renewed, service.resolve(request).image)
         }
 
     @Test

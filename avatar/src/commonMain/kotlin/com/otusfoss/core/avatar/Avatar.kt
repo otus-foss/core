@@ -1,5 +1,7 @@
 package com.otusfoss.core.avatar
 
+import com.otusfoss.core.jmap.JmapException
+
 /**
  * Account keys are app-private login IDs, never display names or credentials. [brandDomain] is the
  * From domain the message passed DMARC for, as the user's server recorded it. Only then may a
@@ -74,7 +76,10 @@ public sealed interface ContactAvatar {
 }
 
 public fun interface ContactAvatarSource {
-    /** Return null when no card has an avatar. External URIs require [allowExternalImages]. */
+    /**
+     * Return null when no card has an avatar. External URIs require [allowExternalImages]. Throw
+     * [JmapException.Unreachable] when the server could not be reached, so the next lookup asks again.
+     */
     public suspend fun avatar(
         request: AvatarRequest,
         allowExternalImages: Boolean,

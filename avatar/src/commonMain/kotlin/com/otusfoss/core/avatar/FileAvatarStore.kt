@@ -13,13 +13,13 @@ import kotlinx.io.readByteArray
 
 /**
  * App-private, bounded encoded-image cache. Records use hashed keys and atomic replacement. The
- * store reads every record's size and age once and keeps them in memory, so use one store per
- * directory.
+ * store reads every record's size once and keeps it in memory, and its age once the limits are
+ * exceeded, so use one store per directory.
  */
 public class FileAvatarStore(
     directory: String,
     private val maxBytes: Long = DEFAULT_MAX_BYTES,
-    private val maxEntries: Int = 256,
+    private val maxEntries: Int = 2048,
 ) : AvatarStore {
     private val directory = Path(directory)
     private val lock = Mutex()
@@ -61,7 +61,7 @@ public class FileAvatarStore(
                     sink.write(record)
                 }
                 files.atomicMove(temporary, target)
-                disk.put(target.name, CREATED_BYTES + record.size, entry.created)
+                disk.put(target.name, CREATED_BYTES + record.size, lazyOf(entry.created))
                 disk.prune().forEach { files.delete(Path(directory, it), mustExist = false) }
             } finally {
                 files.delete(temporary, mustExist = false)
@@ -105,7 +105,10 @@ public class FileAvatarStore(
         // A process killed during a write can leave a temporary record behind.
         records().filter { it.name.endsWith(".part") }.forEach { files.delete(it) }
         val loaded = AvatarDiskIndex(maxBytes, maxEntries)
-        records().forEach { path -> loaded.put(path.name, files.metadataOrNull(path)?.size ?: 0, created(path)) }
+        records().forEach { path ->
+            // Opening thousands of records takes long, and only a prune needs their age.
+            loaded.put(path.name, files.metadataOrNull(path)?.size ?: 0, lazy { created(path) })
+        }
         index = loaded
         return loaded
     }
