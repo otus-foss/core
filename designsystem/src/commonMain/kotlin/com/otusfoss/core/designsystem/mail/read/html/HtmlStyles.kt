@@ -1,5 +1,7 @@
 package com.otusfoss.core.designsystem.mail.read.html
 
+import com.otusfoss.core.text.replaceWithOneMatcher
+
 /**
  * What the styles of a mail say of each element: its `style`, `hidden`, and color attributes, and the
  * rules of its [sheets] that name one tag, class, or id outside an at-rule such as `@media`. A sheet
@@ -203,7 +205,7 @@ private fun cssText(css: String): String =
     if ('\\' !in css) {
         css
     } else {
-        CSS_ESCAPE.replace(css) { match ->
+        CSS_ESCAPE.replaceWithOneMatcher(css) { match ->
             val (hex, other) = match.destructured
             val code = hex.takeIf { it.isNotEmpty() }?.toInt(radix = 16)
             if (code == null) {

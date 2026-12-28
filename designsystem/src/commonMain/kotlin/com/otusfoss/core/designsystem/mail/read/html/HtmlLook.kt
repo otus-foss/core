@@ -1,5 +1,7 @@
 package com.otusfoss.core.designsystem.mail.read.html
 
+import com.otusfoss.core.text.findAllWithOneMatcher
+
 /** Whether nothing inside an element with [declared] can show, whatever the elements inside say. */
 internal fun removes(declared: Map<String, Declaration>): Boolean {
     fun value(name: String) = declared[name]?.value.orEmpty()
@@ -64,7 +66,7 @@ internal data class Look(
         val last = written.filterNot { it.name == "background-image" }.maxByOrNull { it.weight }
         val named =
             if (last?.name == "background") {
-                BACKGROUND_TOKEN.findAll(last.value).map { it.value }.firstOrNull { it !in NOT_COLORS }
+                BACKGROUND_TOKEN.findAllWithOneMatcher(last.value).map { it.value }.firstOrNull { it !in NOT_COLORS }
             } else {
                 last?.value
             }
@@ -124,7 +126,7 @@ private fun hexColor(digits: String): String {
 private fun rgbColor(channels: String): String? {
     val numbers =
         NUMBER
-            .findAll(channels)
+            .findAllWithOneMatcher(channels)
             .map { match ->
                 val number = match.value.removeSuffix("%").toFloatOrNull() ?: 0f
                 if (match.value.endsWith('%')) number * PERCENT_OF_CHANNEL else number
