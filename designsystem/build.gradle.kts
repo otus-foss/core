@@ -22,6 +22,9 @@ kotlin {
             }
             implementation(libs.kotlinx.coroutines.core)
         }
+        iosMain.dependencies {
+            implementation(libs.kotlinx.io)
+        }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
