@@ -24,6 +24,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   Without an injected engine, Android uses OkHttp with `retryOnConnectionFailure` off, because
   OkHttp would otherwise send a POST again after its connection fails, and JMAP has no idempotency
   keys. An injected engine keeps its own retry settings.
+  All logins on one host share 8 running requests, where OkHttp allows 5. Downloads and uploads count
+  separately from API requests, because Ktor gives each set of time limits its own OkHttp client.
 - A request whose connection fails is sent once more only when it reads: a session fetch, or a
   request whose calls are all `/get`, `/changes`, `/query`, or `/queryChanges`. This covers a
   pooled connection the server has already closed. A timeout is not repeated, and neither is any
@@ -118,10 +120,15 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   server reports in `Content-Disposition`, and defaults to `download`. Template values are
   percent-encoded, including slashes. A 404 throws `BlobNotFound`, because the server does not
   have that blob; other failure statuses map as for API requests.
-- `downloadStream(accountId, blobId, mediaType, name, receive)` reads a blob the same way without a
+- `downloadStream(accountId, blobId, mediaType, name, resume, receive)` reads a blob the same way without a
   size limit, handing each piece of up to 64 KiB to `receive` as it arrives, so an app can write a
   large attachment to disk without holding it. The caller bounds what it accepts, such as by the
   part's size; an exception from `receive` or a cancel ends the transfer.
+  With `resume`, a `JmapResume(from, size, restart)`, it sends `Range: bytes=<from>-` and
+  `Accept-Encoding: identity` and hands over only the rest (RFC 9110, section 14). It uses a 206 only
+  when `Content-Range` is exactly that rest of `size` bytes and the body is not encoded. A server
+  that answers with the whole blob makes `restart` run before the first piece. Any other answer, such
+  as a 416, makes it ask for the whole blob once more, except 401, 403, and 404, which throw as before.
 - `upload(accountId, bytes, mediaType)` stores a blob through the session's `uploadUrl` (section 6.1)
   with the same https and trusted-origin checks as downloads. A media type that does not parse is sent as
   `application/octet-stream`. Redirects are not followed. A blob over
@@ -222,6 +229,7 @@ connection-cache tests, and Android preference-store tests with an injected ciph
 by `checkAll` and the Android CI job. Tests cover explicit and implicit responses, method-name mismatches,
 network failures and cancellation, capability checks, changes, account replacement, storage failures,
 and corrupt-list preservation. Mail's app tests also cover storage-error recovery and same-named accounts.
+`JmapRequestsPerHostTest` counts the requests of several logins that one server sees at once.
 `JmapBlobRecoveryTest` covers endpoint rediscovery, cancellation, late failures after session replacement,
 and the failures that keep the session. `JmapTimeoutTest` runs slow servers in virtual time.
 `JmapReplayTest` drops a POST on a kept-alive connection through the real OkHttp engine: a `/set`

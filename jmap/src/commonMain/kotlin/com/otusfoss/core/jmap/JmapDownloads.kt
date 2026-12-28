@@ -4,12 +4,10 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
-import io.ktor.utils.io.readAvailable
 
 public class JmapBlob(
     public val bytes: ByteArray,
@@ -43,19 +41,26 @@ internal class JmapDownloads(
         blobId: String,
         mediaType: String,
         name: String,
+        resume: JmapResume? = null,
         receive: suspend (ByteArray) -> Unit,
-    ): String =
-        fetch(session, auth, accountId, blobId, mediaType, name) { response ->
-            val body = response.bodyAsChannel()
-            val buffer = ByteArray(STREAM_CHUNK_BYTES)
-            while (true) {
-                val read = body.readAvailable(buffer)
-                if (read < 0) break
-                if (read > 0) receive(buffer.copyOf(read))
+    ): String {
+        val rest = resume?.takeIf { it.from > 0 }
+        val restType =
+            rest?.let {
+                fetch(session, auth, accountId, blobId, mediaType, name, rest) { response ->
+                    if (response.sendRest(rest, receive)) response.mediaType(mediaType) else null
+                }
             }
+        return restType ?: fetch(session, auth, accountId, blobId, mediaType, name) { response ->
+            response.sendWhole(resume, receive)
             response.mediaType(mediaType)
         }
+    }
 
+    /**
+     * Gives [read] the blob's answer. With [rest], it asks for that part, and [read] also gets the
+     * failures that asking for the whole blob may avoid.
+     */
     private suspend fun <T> fetch(
         session: JmapSession,
         auth: JmapAuth,
@@ -63,6 +68,7 @@ internal class JmapDownloads(
         blobId: String,
         mediaType: String,
         name: String,
+        rest: JmapResume? = null,
         read: suspend (HttpResponse) -> T,
     ): T {
         require(accountId in session.accounts)
@@ -73,9 +79,12 @@ internal class JmapDownloads(
                     header(HttpHeaders.Authorization, auth.header())
                     header(HttpHeaders.Accept, acceptValue(mediaType))
                     blobTransfer()
+                    if (rest != null) rest(rest)
                 }.execute { response ->
                     if (response.status == HttpStatusCode.NotFound) throw JmapException.BlobNotFound(blobId)
-                    RawResponse(response.status.value, location = null, text = "").requireSuccess()
+                    if (rest == null || response.status in ACCESS_REFUSED) {
+                        RawResponse(response.status.value, location = null, text = "").requireSuccess()
+                    }
                     read(response)
                 }
         }
@@ -119,5 +128,5 @@ private fun HttpResponse.mediaType(requested: String): String =
 /** The `{name}` for a download whose caller has no file name (RFC 8620, section 6.2). */
 internal const val DEFAULT_DOWNLOAD_NAME = "download"
 
-/** The most bytes one streamed piece holds. */
-private const val STREAM_CHUNK_BYTES = 64 * 1024
+/** Failures that asking for a whole blob instead of its rest cannot avoid. */
+private val ACCESS_REFUSED = setOf(HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden)

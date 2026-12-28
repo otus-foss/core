@@ -47,6 +47,12 @@ Theme subpackages receive the same restrictions as the root, including dependenc
 checks. Literal colors are permitted only inside the design-system theme subtree. A package
 merely named `theme` elsewhere does not receive this permission.
 
+## Amendment, 2026-12-27
+
+The design system may also use `text`, which matches regular expressions over whole messages. The HTML reader
+needs it, and so do Mail's `domain` and `data` packages, which cannot use the design system. A module
+below both keeps one copy.
+
 ## Migration
 
 Move each file with its source-set counterparts and tests. Keep resource paths, the generated

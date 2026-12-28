@@ -1,5 +1,7 @@
 package com.otusfoss.core.designsystem.mail.read.html
 
+import com.otusfoss.core.text.replaceWithOneMatcher
+
 /**
  * [html] with its frames, plugins, forms, and SVG references made inert. A `<use>` copies a shape
  * into another place, so a few lines of shapes that copy each other keep the drawing process busy
@@ -22,8 +24,8 @@ package com.otusfoss.core.designsystem.mail.read.html
  * form, a control has nowhere to send anything.
  */
 internal fun inertFramesAndForms(html: String): String =
-    html
-        .replace(INERT_TAG) { "<${it.groupValues[1]}$INERT_PREFIX${it.groupValues[2].lowercase()}" }
+    INERT_TAG
+        .replaceWithOneMatcher(html) { "<${it.groupValues[1]}$INERT_PREFIX${it.groupValues[2].lowercase()}" }
         .let { renamed -> renamed.withEdits(scanHtml(renamed).tags.mapNotNull(::disabledEdit)) }
 
 /**

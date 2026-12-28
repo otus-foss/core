@@ -23,6 +23,7 @@ from source_code import (
     suppression_violations,
     uses,
 )
+from whole_text import whole_text_violations
 
 SOURCE_FOLDERS = ("shared/src", "androidApp/src", "iosApp")
 DRAWABLE = re.compile(r"drawable(?:-[\w-]+)?")
@@ -34,8 +35,17 @@ MATERIAL_DRAWING = (
 )
 
 
-def violations(path: Path, text: str, base: str, layers: frozenset[str]) -> list[str]:
-    """Errors for one app file; base is the app namespace and layers its top-level packages."""
+def violations(
+    path: Path,
+    text: str,
+    base: str,
+    layers: frozenset[str],
+    whole_text: frozenset[str] = frozenset(),
+) -> list[str]:
+    """Errors for one app file; base is the app namespace and layers its top-level packages.
+
+    The packages in whole_text, named from base on, read whole messages.
+    """
     errors = file_length_violations(path, text) + suppression_violations(text)
     if path.suffix != ".kt":
         return errors
@@ -52,6 +62,7 @@ def violations(path: Path, text: str, base: str, layers: frozenset[str]) -> list
     errors += motion_violations(code, builds_tweens=False)
     suffix = package.removeprefix(base).strip(".")
     location = suffix.split(".") if suffix else []
+    errors += whole_text_violations(code, suffix, whole_text)
     if "shared" in path.parts and "commonMain" in path.parts:
         if not location or location[0] not in layers:
             errors.append(f"common production code belongs in {'/'.join(sorted(layers))}")
@@ -128,7 +139,9 @@ def drawable_violations(root: Path) -> list[str]:
     ]
 
 
-def app_violations(root: Path, namespace: str, layers: frozenset[str]) -> list[str]:
+def app_violations(
+    root: Path, namespace: str, layers: frozenset[str], whole_text: frozenset[str] = frozenset()
+) -> list[str]:
     """Every error in the app under root, each prefixed with its file."""
     failures = drawable_violations(root)
     for folder in SOURCE_FOLDERS:
@@ -139,6 +152,6 @@ def app_violations(root: Path, namespace: str, layers: frozenset[str]) -> list[s
             if path.suffix == ".xml" and folder != "iosApp":
                 failures += [f"{relative}: {e}" for e in suppression_violations(path.read_text())]
             if path.suffix in {".kt", ".swift"}:
-                errors = violations(relative, path.read_text(), namespace, layers)
+                errors = violations(relative, path.read_text(), namespace, layers, whole_text)
                 failures += [f"{relative}: {error}" for error in errors]
     return failures
