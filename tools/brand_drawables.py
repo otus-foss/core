@@ -270,18 +270,39 @@ def _calendar_status(icon: list[dict[str, str]]) -> None:
             "    ",
         )
 
+    # The launcher paints a centered stroke over the owl and the page. Use its
+    # outer edge to clip the owl and its inner edge for the visible paper.
+    bounds = _path_bbox(page["d"])
+    if bounds is None:
+        raise ValueError("Expected an absolute rounded rectangle for the calendar page")
+    x, y, right_edge, bottom = bounds
+    radius = float(page["d"].split("H", 1)[1].split("C", 1)[0]) - x
+
+    def outline(offset: float) -> str:
+        r = radius + offset
+        arc = f"A{r:g},{r:g} 0 0 0 "
+        return (
+            f"M{x + radius:g},{y - offset:g}"
+            f"{arc}{x - offset:g},{y + radius:g}V{bottom - radius:g}"
+            f"{arc}{x + radius:g},{bottom + offset:g}H{right_edge - radius:g}"
+            f"{arc}{right_edge + offset:g},{bottom - radius:g}V{y + radius:g}"
+            f"{arc}{right_edge - radius:g},{y - offset:g}Z"
+        )
+
+    half = float(page["stroke-width"]) / 2
+    outer, inner = outline(half), outline(-half)
     owl = group(
         {},
         [
-            '    <clip-path android:pathData="M0,0H128V71H0Z" />',
+            f'    <clip-path android:pathData="M0,0H128V128H0Z {outer}" />',
             mask(head, left, right, glint_l, glint_r, beak),
         ],
     )
     sheet = group(
         {},
         [
-            f'    <clip-path android:pathData="{page["d"]}" />',
-            mask(page, *details),
+            f'    <clip-path android:pathData="{inner}" />',
+            mask({"d": inner}, *details),
         ],
     )
     write(ANDROID / "drawable/otus_calendar_status_icon.xml", vector(128, owl + sheet, 24))
