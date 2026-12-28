@@ -20,12 +20,15 @@ import kotlin.time.TimeSource
 /**
  * Uses standard contacts capabilities, plus the [AVATAR_STYLE_PROPERTY] Otus writes. Never searches
  * another saved login's address books. A Website style counts only in the user's own books: it
- * fetches the website icon even with website icons off, which a shared card must not turn on.
+ * asks a website, in an app without a website icons switch also unasked, which a shared card must
+ * not turn on. With [websiteSwitch], for an app that has the switch, a card's photo shows in place
+ * of its Website style while external images are not allowed.
  */
 public class JmapContactAvatarSource(
     private val connections: JmapConnections,
     private val images: AvatarImageLoader,
     timeSource: TimeSource = TimeSource.Monotonic,
+    private val websiteSwitch: Boolean = false,
 ) : ContactAvatarSource {
     private val books = ReadableBooks(timeSource)
 
@@ -39,14 +42,21 @@ public class JmapContactAvatarSource(
                 connections.account(request.accountKey, JmapCapability.CONTACTS) ?: return@nullUnlessUnreachable null
             val connection = contacts.connection
             val account = contacts.id
-            val books = books.of(connection, account)
-            if (books.isEmpty()) return@nullUnlessUnreachable null
-            val own = books.filter { it.myRights.mayWrite }.map { it.id }.toSet()
-            findContactAvatar(connection, account, request.email, books.map { it.id }.toSet(), own) { card ->
-                card.avatarStyle
-                    ?.takeIf { card.isIn(own) || it.mark != AvatarMark.Website }
-                    ?.let(ContactAvatar::Styled)
-                    ?: loadCard(connection, account, card, allowExternalImages)
+            val readable = books.of(connection, account)
+            if (readable.isEmpty()) return@nullUnlessUnreachable null
+            val own = readable.filter { it.myRights.mayWrite }.map { it.id }.toSet()
+            findContactAvatar(connection, account, request.email, readable.map { it.id }.toSet(), own) { card ->
+                val style =
+                    card.avatarStyle
+                        // The kept books may be a minute old, too old to let a card turn website icons on.
+                        ?.takeIf { it.mark != AvatarMark.Website || card.isIn(books.writableNow(connection, account)) }
+                val styled = style?.let(ContactAvatar::Styled)
+                val photoFirst = websiteSwitch && !allowExternalImages && style?.mark == AvatarMark.Website
+                if (styled == null || photoFirst) {
+                    loadCard(connection, account, card, allowExternalImages) ?: styled
+                } else {
+                    styled
+                }
             }
         }
 
@@ -144,6 +154,12 @@ private class ReadableBooks(
         // Lookups that start together wait for one read; a failed one is not kept.
         return kept.lock.withLock { kept.books ?: read(connection, account).also { kept.books = it } }
     }
+
+    /** The books the user may write as the server says now, past what [of] keeps. */
+    suspend fun writableNow(
+        connection: JmapConnection,
+        account: String,
+    ): Set<String> = read(connection, account).filter { it.myRights.mayWrite }.map { it.id }.toSet()
 
     // Servers such as Stalwart may leave the user's own books unsubscribed (RFC 9610, section 2).
     private suspend fun read(

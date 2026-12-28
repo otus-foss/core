@@ -17,8 +17,11 @@ storage keys, and platform delivery services keep their formats and identities.
 
 ## API
 
-- `PushSubscriptions(connections, store, deviceClientId, types, beforeCreate = { ... })`: create one per process,
-  so its lock covers every caller.
+- `PushSubscriptions(connections, store, deviceClientId, types, formerDeviceClientId, beforeCreate = { ... })`:
+  create one per process, so its lock covers every caller.
+  - `deviceClientId(loginId)` is what that login's server knows the device by. Give each login its own, made
+    from a secret no server sees, so two servers cannot tell that their accounts are on one device, and the
+    same one every time.
   - `setEndpoint(loginId, PushEndpoint(url, keys))` and `clearEndpoint(loginId)` save what the
     push service reported.
   - `receive(loginId, verification)` keeps the code of a `PushVerification` push for the
@@ -44,8 +47,10 @@ storage keys, and platform delivery services keep their formats and identities.
 - A server keeps the types a subscription was created with, so each record saves them, and `sync`
   replaces a subscription whose saved types differ from `types`. A record saved by an earlier
   version has no types, so its subscription is replaced once, and the new one is verified again.
-- Creating a subscription also deletes this device's earlier ones, found by `deviceClientId`, so
-  a reinstall does not leave the server pushing twice.
+- Creating a subscription also deletes this device's earlier ones, found by the login's
+  `deviceClientId`, so a lost record does not leave the server pushing twice. Each record saves the id,
+  and one with another id, or none, is replaced at the next `sync`. `formerDeviceClientId` is an id all
+  logins shared before; subscriptions under it are deleted along the way.
 - A server that answers `unknownMethod` or `forbidden`, or does not create the subscription, is
   marked `Refused`. The next `sync` tries again. A push URL that is not https is refused without
   asking the server, and the login's earlier subscription is deleted.

@@ -65,7 +65,7 @@ private fun RecurrenceRule.movedMonthDays(
     when (byMonthDay) {
         emptyList<Int>() -> byMonthDay
         listOf(from.day) -> listOf(to.day)
-        listOf(from.day - from.monthLength() - 1) -> listOf(to.day - to.monthLength() - 1)
+        listOf(from.dayFromEnd()) -> listOf(if (from.entersMonth(to)) to.day else to.dayFromEnd())
         else -> null
     }
 
@@ -95,12 +95,20 @@ private fun NDay.onDate(
         !isNth(nth, from.day, from.monthLength()) -> null
 
         // Many months lack a fifth one, so the fifth becomes the last.
-        nth < 0 || fromStart > LAST_SURE_WEEK -> NDay(to.dayOfWeek, -fromEnd)
+        fromStart > LAST_SURE_WEEK -> NDay(to.dayOfWeek, -fromEnd)
+
+        nth < 0 && fromEnd <= LAST_SURE_WEEK && !from.entersMonth(to) -> NDay(to.dayOfWeek, -fromEnd)
 
         else -> NDay(to.dayOfWeek, fromStart)
     }
 }
 
+// A date that moved into the first week of another month is meant as an early one there.
+private fun LocalDate.entersMonth(to: LocalDate): Boolean = to.month != month && to.day <= DAYS_IN_WEEK
+
 private fun LocalDate.monthLength(): Int = YearMonth(year, month).numberOfDays
+
+// As `byMonthDay` counts it from the end, so -1 is the last day.
+private fun LocalDate.dayFromEnd(): Int = day - monthLength() - 1
 
 private const val LAST_SURE_WEEK = 4

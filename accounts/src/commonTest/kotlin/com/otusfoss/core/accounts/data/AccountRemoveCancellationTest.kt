@@ -116,6 +116,22 @@ class AccountRemoveCancellationTest {
         }
 
     @Test
+    fun aCleanupThatFailsDoesNotSkipTheOnesAfterIt() =
+        runTest {
+            val cleaned = mutableListOf<String>()
+            val lifecycles =
+                listOf(
+                    TestLifecycle(onRemoved = { error("disk full") }),
+                    TestLifecycle(onRemoved = { cleaned += it }),
+                )
+            val repository = client.accountRepository(saved, lifecycles = lifecycles)
+
+            assertFailsWith<IllegalStateException> { repository.remove(login.id) }
+
+            assertEquals(listOf(login.id), cleaned)
+        }
+
+    @Test
     fun aFailingRemovalStepKeepsTheLoginAndReportsTheStop() =
         runTest {
             val failed = mutableListOf<String>()

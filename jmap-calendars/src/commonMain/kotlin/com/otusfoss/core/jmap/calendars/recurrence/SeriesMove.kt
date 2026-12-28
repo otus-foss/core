@@ -42,11 +42,25 @@ internal class SeriesMove(
     private val stays = newRule == null && series.ruleJson != null && shift == null
     private val keyDays = if (stays) 0 else days
 
+    // A rule that keeps its days counts its interval from the start. A move out of step with that leaves
+    // the start on its date, and the override there says where the meeting went.
+    private val offStep =
+        stays && !wholeSeries && edited == start && asked != null && old?.keepsStep(start.date, asked.date) == false
+
     /** When the series starts afterwards. */
     val newStart: LocalDateTime = startDate().atTime(time)
 
     // The new start then stands for the rule's date that the old start was on, so that date goes.
     private val replaced = start.date.atTime(time).takeIf { stays && newStart.date < start.date }
+
+    private val gone =
+        replaced?.let {
+            val excluded = JsonObject(mapOf(EXCLUDED to JsonPrimitive(true)))
+            PlacedOverride(it, it, Override(it.toJsonText(), excluded))
+        }
+
+    // Moved dates before the new start, which skip put out of step with the interval, so the rule cannot give them.
+    private val passed = shift?.let { series.datesBefore(newStart, it) }.orEmpty()
 
     /** The rule to write, or null to leave it. A rule this module does not expand is never rewritten. */
     val rule: JsonElement? = if (newRule == null) movedRule() else chosenRule(newRule)
@@ -56,7 +70,7 @@ internal class SeriesMove(
         return when {
             startsAtTarget -> target.date
             chosen != null -> chosen.completedFrom(target.date).firstDate(shifted, target.date) ?: shifted
-            stays && wholeSeries -> start.date
+            offStep || (stays && wholeSeries) -> start.date
             else -> firstMovedDate() ?: shifted
         }
     }
@@ -75,8 +89,8 @@ internal class SeriesMove(
     private fun movedRule(): JsonElement? {
         if (old == null) return null
         val kept = shift?.let { old.orPinned(it.rule, newStart.date) } ?: old
-        // The date that goes still takes its place in the count.
-        val counted = if (replaced == null) kept else kept.copy(count = kept.count?.plus(1))
+        // The date that goes still takes its place in the count, and those before the start give up theirs.
+        val counted = kept.copy(count = kept.count?.plus(listOfNotNull(replaced).size - passed.size))
         val ends = counted.count != null || counted.until != null
         val last = if (ends && (newStart != start || kept != old)) lastMovedDate() else null
         val ending = last?.let { counted.reaching(it) } ?: counted
@@ -141,20 +155,21 @@ internal class SeriesMove(
         if (newRule is JsonNull) return null
         val written = (rule as? JsonObject)?.let { RecurrenceRule.fromJson(it) }
         val next = newRule?.let { RuleExpansion(written, newStart) }
+        // A series that becomes whole days has each of them start at midnight, also one added at another time.
+        val whole = after.event.allDay && !series.event.allDay
         val placed =
             series.overrides
-                .mapNotNull { (id, override) -> movedId(id)?.let { PlacedOverride(id, it, override) } }
-                .filter { next == null || !series.expansion.includes(it.id) || it.isGivenBy(next) }
-        val excluded = JsonObject(mapOf(EXCLUDED to JsonPrimitive(true)))
-        val gone = replaced?.let { PlacedOverride(it, it, Override(it.toJsonText(), excluded)) }
-        val given = if (newRule == null) after.expansion else null
-        return (placed + listOfNotNull(gone))
-            .withOwnDates { series.isAdded(it.id) && given?.includes(it.moved) == true }
-            .associate { (id, moved, override) ->
-                val key = if (moved == id) override.key else moved.toJsonText()
-                val own = if (START in override.patch) timing + override.patch else override.patch
-                key to after.ownOf(moved, own.overlaid(changed) - changed.keys)
-            }.let(::JsonObject)
+                .mapNotNull { (id, override) ->
+                    movedId(id)?.let { PlacedOverride(id, if (whole) it.date.atTime(time) else it, override) }
+                }.filter { next == null || !series.expansion.includes(it.id) || it.isGivenBy(next) }
+        val given = after.expansion.takeIf { newRule == null || asked != null }
+        val dates =
+            (placed + passed.filter { it.id !in series.overrides } + listOfNotNull(gone))
+                // An added date on a date of the rule takes the place of that meeting. The edited one of a new
+                // rule does so on purpose.
+                .withOwnDates { series.isAdded(it.id) && (newRule == null || it.id != edited) && it.isOn(given) }
+                .written(after, timing, changed)
+        return JsonObject(if (offStep) dates.startingAt(series.keyOf(newStart), target) else dates)
     }
 
     // Where a new rule starts, the edited occurrence takes the place of the old rule's.

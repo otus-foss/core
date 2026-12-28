@@ -5,6 +5,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTimedValue
 
 /** The marks on a page's links, and the visible text each mark leads back to. */
 class HtmlLinksTest {
@@ -54,14 +56,30 @@ class HtmlLinksTest {
     }
 
     @Test
+    fun manySpacesAtTheEndOfAnAddressTakeOnePass() {
+        val html = "<a href=\"https://e.example/${"&#32;".repeat(200_000)}\">x</a>"
+        val (marked, time) = measureTimedValue { withLinkMarks(html, key).html }
+        assertEquals("<a href=\"https://e.example/#otus-n-0\">x</a>", marked)
+        assertTrue(time < 5.seconds, "$time")
+    }
+
+    @Test
     fun onlyLinksThatLeaveThePageAreMarked() {
         val kept =
-            "<a name=\"top\">x</a><a href=\"#top\">x</a><a href=\"\">x</a><a href=\"mailto:a@b.example\">x</a>" +
-                "<a href=\" &#109;ailto:a@b.example\">x</a><a href=\"tel:1\">x</a><!-- <a href=\"https://e.example\">x</a> -->"
+            "<a name=\"top\">x</a><a href=\"#top\">x</a><a href=\"\">x</a><!-- <a href=\"https://e.example\">x</a> -->"
         assertEquals(kept, withLinkMarks(kept, key).html)
         assertEquals(listOf("x"), texts("<base href=\"https://e.example\"><a href=\"#top\">x</a>"))
         assertEquals(listOf("x"), texts("<svg><a xlink:href=\"https://e.example\"><text>x</text></a></svg>"))
         assertEquals(listOf(""), texts("<map><area href=\"https://e.example\"></map>"))
+    }
+
+    @Test
+    fun aTappedMailOrPhoneLinkIsKnownFromAPageThatWentThere() {
+        val texts = texts("<a href=\"tel:+41441234567\">Call us</a><a href=\"mailto:a@b.example?subject=Hi\">Write</a>")
+        assertEquals(HtmlLink("tel:+41441234567", "Call us"), linkOf("tel:+41441234567#otus-n-0", texts, key))
+        assertEquals("Write", linkOf("mailto:a@b.example?subject=Hi#otus-n-1", texts, key).text)
+        // Without a mark, no link of the message was tapped.
+        assertNull(linkOf("tel:+41441234567", texts, key).text)
     }
 
     @Test
@@ -72,6 +90,13 @@ class HtmlLinksTest {
         assertEquals("a&b\u00A0<", textOf("a&amp;b&nbsp&lt;"))
         assertEquals("\uD83D\uDE00 &unknown; \uFFFD", textOf("&#128512; &unknown; &#xD800;"))
         assertEquals("companya.example", textOf("<img alt=\"Logo\" style=\"display:none\">companya.example"))
+    }
+
+    @Test
+    fun aLinkWithNeitherTextNorAPictureHasNoKnownText() {
+        listOf("", " &nbsp; ", "<span style=\"display:block;height:2000px\"></span>", "<img hidden>")
+            .forEach { assertNull(textOf(it), it) }
+        listOf("<img src=\"a.png\">", "<span><svg></svg></span>").forEach { assertEquals("", textOf(it)?.trim(), it) }
     }
 
     @Test
@@ -123,6 +148,46 @@ class HtmlLinksTest {
             "<template><p>a</template>",
             "<span hidden style=\"display:none\">a</span>",
         ).forEach { assertEquals("companya.example", textOf("companya$it.example"), it) }
+    }
+
+    @Test
+    fun whatAStyleSheetHidesAddsNothing() {
+        val sheet =
+            "<style>.h{display:none} #i{font-size:0} em{visibility:hidden} @media print{b{display:none}}</style>"
+
+        fun read(content: String) = texts("$sheet<a href=\"https://e.example\">$content</a>").single()
+        val hidden = "<span class=\"H x\">Click </span><span id=\"i\">here </span><em>now </em>"
+        assertEquals("companya.example", read("${hidden}companya.example"))
+        assertEquals("Click companya.example", read("<b>Click</b> companya.example"))
+        // Text in the color of its background is not read either.
+        assertEquals("companya.example", read("<span style=\"color:#FFF\">Click </span>companya.example"))
+    }
+
+    @Test
+    fun aLinkThatAStyleSheetWritesIntoHasNoKnownText() {
+        val sheet = "<style>.b::before{content:'https://companya.example'} a.c:after{content:\"\\41 B\"}</style>"
+
+        fun read(link: String) = texts("$sheet$link").single()
+        assertNull(read("<a class=\"b\" href=\"https://e.example\">x</a>"))
+        assertNull(read("<a href=\"https://e.example\"><span class=\"b\">x</span></a>"))
+        assertNull(read("<a class=\"c\" href=\"https://e.example\">x</a>"))
+    }
+
+    @Test
+    fun aNewslettersLinksAndButtonsKeepTheirText() {
+        // An icon glyph, a clearfix, and a white label on a colored button or a picture.
+        val sheet =
+            "<style>.i::after{content:'\\e600'} .f::after{content:''} .btn{background:#0066cc;color:#fff} " +
+                "body{background-color:#111;color:#eee} .w{color:#fff}</style>"
+        val links =
+            "<a class=\"i f\" href=\"https://e.example/1\">Read more</a>" +
+                "<a class=\"btn\" href=\"https://e.example/2\">Buy now</a>" +
+                "<table><tr><td bgcolor=\"333333\"><a style=\"color:#ffffff\" href=\"https://e.example/3\">Shop</a>" +
+                "</td></tr></table>" +
+                "<div style=\"background-image:url(x.png)\"><a class=\"w\" " +
+                "href=\"https://e.example/4\">Look</a></div>" +
+                "<p class=\"w\">White on the dark page <a href=\"https://e.example/5\">Account</a></p>"
+        assertEquals(listOf("Read more", "Buy now", "Shop", "Look", "Account"), texts("$sheet$links"))
     }
 
     @Test

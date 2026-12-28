@@ -107,6 +107,60 @@ class AvatarDomainIconTest {
         }
 
     @Test
+    fun aSenderNamingADeviceOfTheHomeNetworkIsAskedNothing() =
+        runTest {
+            val urls = mutableListOf<String>()
+            val service =
+                AvatarService(
+                    images = recordingLoader(urls) { image },
+                    domains = PublicSuffixDomainResolver { "com\nbox\nnet\nip" },
+                )
+            for (host in listOf("fritz.box", "nas.fritz.box", "speedport.ip", "router.mshome.net", "api.default.svc")) {
+                assertNull(service.resolve(request.copy(email = "x@$host"), options).image, host)
+            }
+            assertEquals(emptyList(), urls)
+        }
+
+    @Test
+    fun aSenderBelowAPrivateSuffixKeepsItsInitialsWithEverySource() =
+        runTest {
+            val urls = mutableListOf<String>()
+            val service =
+                AvatarService(
+                    images = recordingLoader(urls) { image },
+                    domains =
+                        PublicSuffixDomainResolver {
+                            "com\nio\n// ===BEGIN PRIVATE DOMAINS===\ngithub.io\n*.host.com\n// ===END"
+                        },
+                )
+            for (email in listOf("x@u-12345.github.io", "x@mail.u-12345.github.io", "x@u-12345.eu.host.com")) {
+                assertNull(service.resolve(request.copy(email = email), options).image, email)
+                assertNull(service.resolve(request.copy(email = email), proxied).image, email)
+            }
+            assertEquals(emptyList(), urls)
+            assertSame(image, service.resolve(request.copy(email = "x@host.com"), proxied).image)
+        }
+
+    @Test
+    fun onlyTheUsersIconProxyMayBeAtHome() =
+        runTest {
+            val atHome = mutableListOf<String>()
+            val loader =
+                object : AvatarImageLoader {
+                    override suspend fun load(url: String): AvatarImage? = null
+
+                    override suspend fun loadFromProxy(url: String): AvatarImage {
+                        atHome += url
+                        return image
+                    }
+                }
+            val service = AvatarService(images = loader, domains = domains)
+            assertNull(service.resolve(request, options).image)
+            assertSame(image, service.resolve(request, proxied).image)
+            assertEquals(listOf("https://icons.example.net/openai.com.ico"), atHome)
+        }
+
+    @Test
     fun theProxyIsAskedInsteadOfTheWebsite() =
         runTest {
             val urls = mutableListOf<String>()

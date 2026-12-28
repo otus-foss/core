@@ -39,6 +39,8 @@ internal data class PushRecord(
     val subscribed: PushEndpoint? = null,
     /** The data types the subscription pushes; null for one made before they were recorded. */
     val types: List<String>? = null,
+    /** The device client id the subscription was made under; null for one made before it was recorded. */
+    val clientId: String? = null,
     /** The UTCDate the server deletes the subscription. */
     val expires: String? = null,
     /** The UTCDate the subscription was created or last renewed. */

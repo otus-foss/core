@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.shared.controls.elements.Chip
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLabel
+import com.otusfoss.core.designsystem.shared.controls.elements.ChipRole
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
@@ -37,6 +38,7 @@ public fun AvatarStackChip(
         onClick,
         modifier.semantics { contentDescription = description },
         selected = true,
+        role = ChipRole.Button,
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),

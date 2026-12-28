@@ -32,7 +32,7 @@ import kotlinx.datetime.atTime
 
 /**
  * One [day] of a [TimeGrid]: its timed blocks, the empty time that can be held, and, for screen
- * readers, the free stretches between the blocks. A [heading] names the day where there are several,
+ * readers, the free stretches between the busy blocks. A [heading] names the day where there are several,
  * and [card] draws a block, given its height and its place in the reading order.
  */
 @Composable
@@ -48,7 +48,7 @@ internal fun DayColumn(
     val timed = remember(day, blocks) { blocks.filterNot { it.wholeDay }.segmentsOn(day) }
     val sharedStart = sharedStartMinutes()
     val slots = remember(timed, overlap, sharedStart) { placeSegments(timed, overlap, sharedStart) }
-    val free = remember(timed) { freeTimes(timed) }
+    val free = remember(timed) { freeTimes(timed.filter { it.block.busy }) }
     Box(modifier.semantics { isTraversalGroup = true }) {
         HoldSurface({ onHold(day.atMinute(it)) }, Modifier.fillMaxSize())
         if (heading != null) ColumnHeading(heading)

@@ -17,6 +17,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.actionbar.components.FadeRoom
 import com.otusfoss.core.designsystem.shared.pages.components.LocalBottomClearance
@@ -79,10 +80,13 @@ internal fun SizeGuides(
     val measurer = rememberTextMeasurer()
     val style = panelTextStyle().merge(TextStyle(fontSize = TypeScale.label))
     Canvas(modifier) {
+        // Widths count from the image's start edge, which stays put while it is resized.
+        val mirrored = layoutDirection == LayoutDirection.Rtl
         sizing.presets.forEach { preset ->
             val chosen = preset.width == sizing.width
             val reach = if (chosen) ComposeTokens.chosenGuideReach else ComposeTokens.guideReach
-            val x = preset.width.toPx()
+            val along = preset.width.toPx()
+            val x = if (mirrored) size.width - along else along
             drawLine(
                 if (chosen) OtusColors.accentLight else OtusColors.text3,
                 Offset(x, 0f),
@@ -94,7 +98,8 @@ internal fun SizeGuides(
             val text = measurer.measure(preset.short, style.copy(color = color, fontWeight = weight))
             // Centered on its line, but kept between the image's start and the widest size.
             val widest = sizing.range.endInclusive.toPx()
-            val left = (x - text.size.width / 2f).coerceIn(0f, (widest - text.size.width).coerceAtLeast(0f))
+            val start = (along - text.size.width / 2f).coerceIn(0f, (widest - text.size.width).coerceAtLeast(0f))
+            val left = if (mirrored) size.width - start - text.size.width else start
             drawText(text, topLeft = Offset(left, size.height + ComposeTokens.chosenGuideReach.toPx()))
         }
     }

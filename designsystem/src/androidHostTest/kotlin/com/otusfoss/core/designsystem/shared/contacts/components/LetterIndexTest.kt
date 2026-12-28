@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.ROBOLECTRIC_DEFAULT_DEVICE
 import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
+import com.otusfoss.core.designsystem.theme.tokens.rows.LetterIndexTokens
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -105,4 +106,23 @@ class LetterIndexTest {
 
     private fun hasClickLabel(label: String): SemanticsMatcher =
         SemanticsMatcher("has click label $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aLongPreviewLeavesTheLetterItsPlaceAtTheEnd() {
+        val state =
+            LetterIndexState().apply {
+                side = LetterIndexSide.End
+                anchor = "W"
+            }
+        val letter = IndexLetter("W", 1, listOf("weekly-volunteers@community-theatre.org".repeat(2)))
+        compose.setContent { LetterRow(state, letter, 0, LetterIndexTokens.rowHeight, 8.dp, 1f) }
+
+        val width =
+            compose
+                .onNodeWithText("W", useUnmergedTree = true)
+                .fetchSemanticsNode()
+                .size.width
+        assertTrue(width > 0, "the letter got $width px")
+    }
 }

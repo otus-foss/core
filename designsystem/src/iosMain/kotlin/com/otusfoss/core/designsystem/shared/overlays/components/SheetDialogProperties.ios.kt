@@ -1,10 +1,13 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.DialogProperties
 
-internal actual fun sheetDialogProperties(): DialogProperties = DialogProperties(usePlatformDefaultWidth = false)
+// The sheet's own Scrim dims the page, so the dialog must not dim it a second time.
+internal actual fun sheetDialogProperties(): DialogProperties =
+    DialogProperties(usePlatformDefaultWidth = false, scrimColor = Color.Transparent)
 
-/** An iOS dialog has no dim of its own here, since its properties leave the scrim to the content. */
+/** The iOS dialog takes its dim from its properties, so there is no window to undim. */
 @Composable
 internal actual fun UndimmedWindow() = Unit

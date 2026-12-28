@@ -72,7 +72,9 @@ internal fun LetterRow(
                 ).padding(horizontal = LetterIndexTokens.rowPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (atEnd) LetterDetail(letter, current)
+            // Weighted, so the letter is measured first and a long preview fades beside it.
+            val previewRoom = Modifier.weight(1f, fill = false)
+            if (atEnd) LetterDetail(letter, current, previewRoom)
             Text(
                 letter.letter,
                 Modifier.width(LetterIndexTokens.letterColumn),
@@ -83,7 +85,7 @@ internal fun LetterRow(
                 textAlign = if (atEnd) TextAlign.End else TextAlign.Start,
                 maxLines = 1,
             )
-            if (!atEnd) LetterDetail(letter, current)
+            if (!atEnd) LetterDetail(letter, current, previewRoom)
         }
     }
 }
@@ -93,10 +95,11 @@ internal fun LetterRow(
 private fun LetterDetail(
     letter: IndexLetter,
     current: Boolean,
+    modifier: Modifier,
 ) {
     FadingText(
         letter.preview.takeIf { current } ?: letter.count.toString(),
-        Modifier,
+        modifier,
         if (current) OtusColors.text2 else OtusColors.text3,
         TypeScale.detail,
     )

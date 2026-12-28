@@ -15,7 +15,7 @@ internal object ToastTokens {
     /** Space above and below the text, so a toast of several lines keeps air around them. */
     val textPadding = 14.dp
 
-    /** Longer messages are cut after this many lines. */
+    /** Longer messages are cut after this many lines at the default font size; a larger one allows more. */
     const val MAX_LINES = 3
 
     /** Space around the action button inside the toast; the button's touch area still fills the toast's height. */

@@ -26,6 +26,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,6 +41,7 @@ import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.feedback.ToastTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
+import kotlin.math.ceil
 
 /**
  * A short message in a pill, with an optional [action] at its end in the accent's text color. A ring
@@ -63,6 +65,8 @@ public fun Toast(
     // A one-line toast is a pill; a longer text grows it to up to [ToastTokens.MAX_LINES] lines with
     // the same corners, and the action keeps the full height beside it.
     val shape = SmoothCornerShape(ToastTokens.height / 2)
+    // A larger font fits fewer words on a line, so it gets more lines for the same message.
+    val lines = ceil(ToastTokens.MAX_LINES * LocalDensity.current.fontScale).toInt()
     Row(
         modifier
             .heightIn(min = ToastTokens.height)
@@ -75,7 +79,7 @@ public fun Toast(
         FadingText(
             text,
             Modifier.weight(1f).padding(vertical = ToastTokens.textPadding),
-            maxLines = ToastTokens.MAX_LINES,
+            maxLines = lines.coerceAtLeast(ToastTokens.MAX_LINES),
         )
         if (action != null) ToastButton(action, remaining, if (lifted) OtusColors.bgDark else OtusColors.bgLight)
     }
@@ -92,8 +96,13 @@ private fun ToastButton(
     Box(
         Modifier
             .fillMaxHeight()
-            .clickable(interactions, indication = null, role = Role.Button, onClick = action.onClick)
-            .padding(ToastTokens.actionInset),
+            .clickable(
+                interactions,
+                indication = null,
+                enabled = action.enabled,
+                role = Role.Button,
+                onClick = action.onClick,
+            ).padding(ToastTokens.actionInset),
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -108,7 +117,7 @@ private fun ToastButton(
             remaining?.let { TimerRing(it) }
             Text(
                 action.label,
-                color = OtusColors.accentLight,
+                color = if (action.enabled) OtusColors.accentLight else OtusColors.text3,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 style = panelTextStyle(),

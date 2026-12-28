@@ -87,8 +87,19 @@ public class JmapConnections(
         lock.withLock { open.remove(loginId) }
     }
 
-    private suspend fun create(login: JmapLogin): JmapConnection {
-        val secret = withContext(io) { logins.secret(login.id) }
+    /**
+     * Runs [change] while the tokens of [loginId] are not being renewed, so the grant it reads is
+     * still the newest one when it replaces or removes the login.
+     */
+    public suspend fun <T> withoutRenewal(
+        loginId: String,
+        change: suspend () -> T,
+    ): T = renewals.between(loginId, change)
+
+    // The caller may have read [asked] before a new sign-in, and its method would not fit the new secret.
+    private suspend fun create(asked: JmapLogin): JmapConnection {
+        val (login, secret) =
+            withContext(io) { (logins.logins().firstOrNull { it.id == asked.id } ?: asked) to logins.secret(asked.id) }
         if (secret !is LoginSecret.Found) throw JmapException.CredentialsUnavailable(login.id)
         val credentials =
             when (login.method) {

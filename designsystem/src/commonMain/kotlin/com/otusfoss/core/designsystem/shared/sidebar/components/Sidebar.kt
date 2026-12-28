@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.shared.sidebar.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -28,16 +29,22 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -117,7 +124,8 @@ public fun Sidebar(
         Box(
             Modifier
                 .fillMaxHeight()
-                .width(min(SidebarTokens.width, maxWidth - SidebarTokens.pageVisible))
+                .width(sidebarWidth(maxWidth))
+                .takesKeyboardFocus()
                 .onSizeChanged { state.widthPx = it.width.toFloat() }
                 .graphicsLayer {
                     // Slide fully past the leading screen edge.
@@ -128,6 +136,23 @@ public fun Sidebar(
         }
     }
 }
+
+/** Takes a keyboard's focus as this comes on show, so it goes on in here and not on the covered page. */
+@Composable
+private fun Modifier.takesKeyboardFocus(): Modifier {
+    val input = LocalInputModeManager.current
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (input.inputMode != InputMode.Keyboard) return@LaunchedEffect
+        // Placed by the next frame.
+        withFrameNanos {}
+        requester.requestFocus()
+    }
+    return focusRequester(requester).focusGroup()
+}
+
+/** The sidebar's width where [available] is the room for it and the page. */
+internal fun sidebarWidth(available: Dp): Dp = min(SidebarTokens.width, available - SidebarTokens.pageVisible)
 
 /** Flush with the top, leading, and bottom screen edges, so only the corners at the open side round. */
 private val sidebarShape =

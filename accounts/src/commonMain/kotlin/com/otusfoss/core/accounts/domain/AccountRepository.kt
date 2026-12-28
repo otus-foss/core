@@ -72,6 +72,12 @@ public interface AccountRepository {
      */
     public suspend fun savedAccounts(): List<ConnectedAccount> = emptyList()
 
+    /**
+     * The account [id] alone, so no other account's server holds it up: as the device knows it while
+     * that has an own address, and else with what its server tells. Null when it is not saved.
+     */
+    public suspend fun account(id: String): ConnectedAccount? = accounts().firstOrNull { it.id == id }
+
     /** Verifies the server and credentials before anything is saved. */
     public suspend fun connect(draft: JmapAccountDraft): ConnectOutcome
 
@@ -79,6 +85,12 @@ public interface AccountRepository {
     public suspend fun checkServer(sessionUrl: String): ConnectFailure?
 
     public suspend fun remove(id: String)
+
+    /**
+     * Finishes the removals an earlier process did not live to finish. The app calls it as it starts,
+     * where it would call [remove].
+     */
+    public suspend fun finishRemovals() {}
 }
 
 /** A local account operation failed; callers may retry without treating it as a server rejection. */

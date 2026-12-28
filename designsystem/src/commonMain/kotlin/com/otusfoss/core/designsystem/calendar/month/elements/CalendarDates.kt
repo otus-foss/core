@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.calendar.month.elements
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.util.lerp
 import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.dateformat.formatLongDay
 import com.otusfoss.core.designsystem.shared.dates.elements.startOfWeek
@@ -12,6 +13,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
+import kotlinx.datetime.yearMonth
 
 /**
  * What a week, month, or year of days shows: [today], the [selected] days, such as one day or
@@ -62,6 +64,22 @@ internal fun monthDays(
 ): ClosedRange<LocalDate> {
     val weeks = monthWeeks(month, weekStart)
     return weeks.first().first()..weeks.last().last()
+}
+
+/**
+ * The [selected] columns of a week, drawn in as far as the year [shrunk] the [month] onto its own
+ * days, so the fill does not reach a day without a number. The week holds some of the month.
+ */
+internal fun numberedColumns(
+    selected: ClosedFloatingPointRange<Float>,
+    days: List<LocalDate>,
+    month: YearMonth,
+    shrunk: Float,
+): ClosedFloatingPointRange<Float> {
+    val first = days.indexOfFirst { it.yearMonth == month }.toFloat()
+    val last = days.indexOfLast { it.yearMonth == month }.toFloat()
+    val start = lerp(selected.start, maxOf(selected.start, first), shrunk)
+    return start..lerp(selected.endInclusive, minOf(selected.endInclusive, last), shrunk)
 }
 
 /** How a screen reader names [day] with its [events], such as "Friday, 25 December, today, PTO, Christmas lunch". */

@@ -8,6 +8,13 @@ import kotlin.test.assertTrue
 
 class ThemeChoiceTest {
     @Test
+    fun theAccentStaysReadableOnTheSelectedFill() {
+        val palette = ThemeChoice(ThemeBase.Black).withAccent(Color(0xFF8263C7)).palette
+        assertTrue(contrast(palette.accentOnSelected, palette.selectedFill) >= 4.5f)
+        assertEquals(OtusPalette.Otus.accentLight, OtusPalette.Otus.accentOnSelected)
+    }
+
+    @Test
     fun changingAColorMakesACustomThemeAndLeavesTheBuiltInOneAlone() {
         val page = Color(0xFF101828)
         val choice = ThemeChoice(ThemeBase.Light).withColor(ThemeColor.Page, page)
@@ -175,5 +182,28 @@ class ThemeChoiceTest {
 
     private companion object {
         const val READABLE = 4.5f
+    }
+
+    @Test
+    fun theAccentWordStaysReadableWhereTheThemesTextIsDim() {
+        val dim = Color(0xFF1A1A1D)
+        val palette =
+            ThemeChoice()
+                .withColor(ThemeColor.Text, dim)
+                .withColor(ThemeColor.AccentText, dim)
+                .palette
+        assertTrue(contrast(palette.readableAccent, palette.bgDark) >= 4.5f)
+    }
+
+    @Test
+    fun aNewThemeSkipsANumberSomeThemeIsNamedAfter() {
+        val page = Color(0xFF101828)
+        val choice =
+            ThemeChoice()
+                .withColor(ThemeColor.Page, page)
+                .withName(1, "Custom 2")
+                .withBase(ThemeBase.Light)
+                .withColor(ThemeColor.Page, page)
+        assertEquals(3, choice.customId)
     }
 }

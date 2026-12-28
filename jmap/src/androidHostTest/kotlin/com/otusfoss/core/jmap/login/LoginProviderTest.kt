@@ -5,8 +5,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.content.pm.ProviderInfo
 import android.content.pm.Signature
+import android.content.pm.SigningInfo
 import android.os.Bundle
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -16,6 +18,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowApplicationPackageManager
 import org.robolectric.shadows.ShadowContentResolver
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -62,6 +67,25 @@ class LoginProviderTest {
         assertEquals("secret of a", provider.call("password", "a", null)?.getString("password"))
         assertNull(provider.call("password", "t", null))
         assertNull(provider.call("password", "gone", null))
+    }
+
+    @Test
+    fun tokensSavedBetweenTheCheckAndTheReadAreNotHandedOver() {
+        val signingIn =
+            object : LoginStore by saved {
+                override fun secret(id: String): LoginSecret {
+                    saved.save(login.copy(method = AuthMethod.OAuth), "tokens")
+                    return saved.secret(id)
+                }
+            }
+        assertNull(mail(signingIn).call("password", "a", null))
+    }
+
+    @Test
+    @Config(shadows = [RotatedKeyPackageManager::class])
+    fun calendarWithoutTheCurrentCertificateIsTurnedAway() {
+        install(CALENDAR, OTHER_KEY)
+        assertTurnsAway(mail(saved))
     }
 
     @Test
@@ -140,8 +164,8 @@ class LoginProviderTest {
     ) = shadowOf(application.packageManager).installPackage(
         PackageInfo().apply {
             packageName = name
-            // Robolectric compares this deprecated field, which Kotlin refuses to name.
-            PackageInfo::class.java.getField("signatures").set(this, arrayOf(Signature(key)))
+            signingInfo = SigningInfo()
+            shadowOf(signingInfo).setSignatures(arrayOf(Signature(key)))
         },
     )
 
@@ -171,4 +195,17 @@ class LoginProviderTest {
     private object LockedLogins : LoginStore by InMemoryLoginStore() {
         override fun logins(): List<JmapLogin> = throw LoginStoreException("locked")
     }
+}
+
+/**
+ * As Android 9 and later answer after a key rotation, where an app signed with the retired key still
+ * matches. Robolectric compares the current certificates only.
+ */
+@Implements(className = "android.app.ApplicationPackageManager", isInAndroidSdk = false)
+class RotatedKeyPackageManager : ShadowApplicationPackageManager() {
+    @Implementation
+    override fun checkSignatures(
+        packageName1: String,
+        packageName2: String,
+    ) = PackageManager.SIGNATURE_MATCH
 }

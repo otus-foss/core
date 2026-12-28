@@ -1,8 +1,12 @@
 package com.otusfoss.core.designsystem.calendar.month.elements
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
 import kotlinx.datetime.YearMonth
 
 /**
@@ -28,6 +32,16 @@ internal fun pageOf(
     return DatePage(month, focus, selected)
 }
 
+/** A month of the year view as days since the epoch: its [first], how many, and the first's [column]. */
+internal class MiniMonth(
+    month: YearMonth,
+    weekStart: DayOfWeek,
+) {
+    val first: Long = month.firstDay.toEpochDays()
+    val days: Int = month.numberOfDays
+    val column: Int = (month.firstDay.dayOfWeek.ordinal - weekStart.ordinal).mod(CalendarTokens.DAYS_PER_WEEK)
+}
+
 /**
  * Everything a page draws from: its days, their events, the sizes, and the measured text. The grid
  * grows to [namedHeight] in the open month, if it opens.
@@ -36,10 +50,20 @@ internal class DateScene(
     val page: DatePage,
     val dates: CalendarDates,
     val sizes: DateSizes,
-    val glyphs: DateGlyphs,
+    val names: DateNames,
     namedHeight: Dp? = null,
 ) {
+    val glyphs: DateGlyphs = names.glyphs
+    val months: List<MiniMonth> = Month.entries.map { MiniMonth(YearMonth(page.month.year, it), dates.weekStart) }
+
     val weeks: List<List<LocalDate>> = monthWeeks(page.month, dates.weekStart)
+
+    /** Today's number, in a shade that reads on the selected days' fill while it is one of them. */
+    val todayColor: Color
+        get() {
+            val filled = dates.showsSelection && dates.today in page.selected
+            return if (filled) OtusColors.accentOnSelected else OtusColors.accentLight
+        }
 
     /** From one week to the next in the open month. */
     val namedPitch: Dp = if (namedHeight == null) sizes.pitch else sizes.pitchIn(namedHeight, weeks.size)

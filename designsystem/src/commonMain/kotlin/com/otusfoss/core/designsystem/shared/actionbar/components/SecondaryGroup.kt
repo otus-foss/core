@@ -5,8 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,7 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Constraints
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_add
 import com.otusfoss.core.designsystem.shared.actionbar.elements.BarIconButton
@@ -25,7 +31,9 @@ import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
+import kotlin.math.roundToInt
 
 /**
  * The bar's secondary [actions] in one surface. A button with a menu grows the group into it, and
@@ -42,6 +50,8 @@ internal fun SecondaryGroup(
 ) {
     val shape = SmoothCornerShape(ActionBarTokens.radius)
     val menu = rememberGroupMenu()
+    val statusBar = WindowInsets.statusBars.getTop(LocalDensity.current)
+    val oneRow = with(LocalDensity.current) { Sizes.touchTarget.toPx() }
     val hidden by animateFloatAsState(
         if (menu.actions.isEmpty()) 1f else 0f,
         motionTween(MotionSpeed.Quick),
@@ -52,7 +62,11 @@ internal fun SecondaryGroup(
         modifier
             .height(ActionBarTokens.height)
             .onSizeChanged { menu.group = it }
-            .pullsUp(menu, allActions)
+            .onGloballyPositioned {
+                // Without room for one row above, such as at the window's top, the popup moves down instead.
+                val above = it.positionInWindow().y - menu.gap - statusBar
+                menu.headroom = if (above < oneRow) Constraints.Infinity else above.roundToInt()
+            }.pullsUp(menu, allActions)
             .clip(shape)
             .then(if (onSurface) Modifier.background(OtusColors.bgLight) else Modifier.raisedSurface(shape)),
     ) {
@@ -61,10 +75,9 @@ internal fun SecondaryGroup(
         }
         menu.Shown {
             // A tap on the open menu's group closes it first, and runs the action if it has no menu.
-            val add = onAdd?.let { run -> { menu.close().also { run() } } }
+            val add = onAdd?.let { run -> { menu.pick(run) } }
             GroupIcons(actions, add, Modifier.align(Alignment.CenterStart)) {
-                menu.close()
-                if (it.menu.isEmpty()) it.action.onClick()
+                menu.pick { if (it.menu.isEmpty()) it.action.onClick() }
             }
         }
     }

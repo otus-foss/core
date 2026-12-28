@@ -138,13 +138,14 @@ public class AvatarService(
             .any { it }
     }
 
-    /** Logout/reconnect purges private photos while retaining public website icons. */
+    /** Purges the private photos of [account] while retaining public website icons. */
     public suspend fun removeAccount(account: String): Unit = cache.clear(account)
 
     /** New credentials may see other contacts, so the login's avatars are read again. */
     override suspend fun connected(loginId: String): Unit = removeAccount(loginId)
 
-    override suspend fun removed(loginId: String): Unit = removeAccount(loginId)
+    /** Public icons name senders the login had mail from, so they go too and are fetched again. */
+    override suspend fun removed(loginId: String): Unit = clear()
 
     private companion object {
         const val MAX_CONCURRENT_FETCHES = 8
@@ -184,11 +185,11 @@ private suspend fun ContactAvatarSource.storedAvatar(
         null -> null
     }
 
-/** A [AvatarMark.Website] style asks for the website icon even with website icons off. */
+/** With [AvatarOptions.styleIcons], a [AvatarMark.Website] style asks for its icon with website icons off. */
 private fun iconOptions(
     style: AvatarStyle?,
     options: AvatarOptions,
-) = if (style?.mark == AvatarMark.Website) options.copy(domainIcons = true) else options
+) = if (options.styleIcons && style?.mark == AvatarMark.Website) options.copy(domainIcons = true) else options
 
 /** The request with its address as a cache key, or null when it is no address to look up. */
 private fun AvatarRequest.normalized(): AvatarRequest? =

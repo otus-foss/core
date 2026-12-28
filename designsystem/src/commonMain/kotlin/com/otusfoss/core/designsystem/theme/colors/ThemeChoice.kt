@@ -153,8 +153,11 @@ public data class ThemeChoice(
             systemSelected = false,
         )
 
+    // The apps call an unnamed theme "Custom 2" after its number, so a number whose name is taken is skipped.
     private val nextId: Int
-        get() = (customThemes.maxOfOrNull { it.id } ?: 0) + 1
+        get() =
+            generateSequence((customThemes.maxOfOrNull { it.id } ?: 0) + 1) { it + 1 }
+                .first { id -> customThemes.none { it.name.equals("Custom $id", ignoreCase = true) } }
 
     /** A surface or text color of the theme; only called for colors the theme defines itself. */
     private fun color(color: ThemeColor): Color =

@@ -78,4 +78,12 @@ class OverridePatchTest {
             eventPatch(event, answered),
         )
     }
+
+    // A deleted date can leave the device with an empty map, while the server has dates of others.
+    @Test
+    fun aRenameOfASeriesWithoutOverridesLeavesThemAlone() {
+        val patch = standup("").patchedSeries(third, json("""{"title": "Sync"}"""))
+
+        assertEquals(json("""{"title": "Sync"}"""), patch)
+    }
 }

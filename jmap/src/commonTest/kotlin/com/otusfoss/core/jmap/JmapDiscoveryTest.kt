@@ -70,10 +70,7 @@ class JmapDiscoveryTest {
             val error =
                 assertFailsWith<JmapException.RedirectedElsewhere> { JmapClient(engine).session(wellKnown, ADA) }
             assertEquals("login.example.net", error.host)
-            assertTrue(
-                requests.none { it.host == "login.example.net" && it.authorized },
-                "No credentials to an untrusted host",
-            )
+            assertTrue(requests.none { it.host == "login.example.net" }, "Nothing goes to an untrusted host")
 
             requests.clear()
             val session = JmapClient(engine).session(wellKnown, ADA, setOf(error.origin))

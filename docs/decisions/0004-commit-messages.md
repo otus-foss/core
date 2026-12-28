@@ -21,8 +21,8 @@ checks. Review breaking changes for an impact statement and migration instructio
 ## Automatic checks
 
 The user requested documented guidance and an automatic commit check. A versioned `commit-msg`
-hook invokes a Python checker. Each checkout enables it through the local `core.hooksPath`
-setting; new clones must do the same. No extra Python package is needed for the hook.
+hook invokes a Python checker. Each clone copies the hook into `.git/hooks`, so that a checked-out
+branch cannot run hooks of its own; new clones must do the same. No extra Python package is needed for the hook.
 
 The checker validates supported types, lowercase kebab-case scopes, a lowercase subject opening,
 the blank separator, and 1–8 nonempty body bullets. It rejects a final period in the title.

@@ -185,6 +185,20 @@ class PanelExpansionTest {
         assertEquals(2, expansion.stop)
     }
 
+    @Test
+    fun aPanelDraggedBackWhileItClosesSettlesWhereItWasOpened() {
+        show()
+        compose.runOnIdle { expansion.expandTo(2) }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        compose.runOnIdle { expansion.collapse() }
+        compose.mainClock.advanceTimeBy(64)
+        dragTo(FILTERS.value)
+        compose.mainClock.autoAdvance = true
+        release()
+        assertAt(2, FILTERS)
+    }
+
     private companion object {
         val QUICK = 100.dp
         val FILTERS = 300.dp

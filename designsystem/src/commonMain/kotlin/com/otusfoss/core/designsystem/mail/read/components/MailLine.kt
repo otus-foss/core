@@ -11,6 +11,8 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -46,6 +48,8 @@ public fun MailLineRow(
         modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
+            // The semibold subject says it to the eye only.
+            .semantics { if (line.unread) stateDescription = "Unread" }
             .heightIn(min = height)
             .padding(horizontal = inset),
         verticalArrangement = Arrangement.Center,

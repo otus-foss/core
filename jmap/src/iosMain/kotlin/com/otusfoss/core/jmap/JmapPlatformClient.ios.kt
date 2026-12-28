@@ -2,6 +2,11 @@ package com.otusfoss.core.jmap
 
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.darwin.Darwin
 
-/** The engine the app provides, Darwin in Otus. Ktor's Darwin engine has no retry of its own. */
-internal actual fun platformHttpClient(configure: HttpClientConfig<*>.() -> Unit): HttpClient = HttpClient(configure)
+/** Darwin, without the system's web cache, which would keep downloads unsealed. It never retries by itself. */
+internal actual fun platformHttpClient(configure: HttpClientConfig<*>.() -> Unit): HttpClient =
+    HttpClient(Darwin) {
+        engine { configureSession { setURLCache(null) } }
+        configure()
+    }

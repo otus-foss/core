@@ -28,6 +28,7 @@ class FakeOAuthServer {
     var refreshToken = "refresh-0"
     var refusal: String? = null
     var isDown = false
+    var downPage = "<html>"
     var rotates = true
     var beforeAnswer: suspend () -> Unit = { yield() }
     var resource = """{"resource":"$SESSION_URL","authorization_servers":["https://mail.example.org"]}"""
@@ -88,7 +89,7 @@ class FakeOAuthServer {
         val isRenewal = form["grant_type"] == "refresh_token"
         val error = refusal ?: "invalid_grant".takeIf { isRenewal && form["refresh_token"] != refreshToken }
         return when {
-            isDown -> respond("<html>", HttpStatusCode.ServiceUnavailable)
+            isDown -> respond(downPage, HttpStatusCode.ServiceUnavailable)
             error != null -> respond("""{"error":"$error"}""", HttpStatusCode.BadRequest)
             else -> json(renewedTokens())
         }

@@ -22,7 +22,9 @@ local date-time the edits take, and it stays the same when the occurrence moves.
 none.
 
 - The rule runs in the event's own zone, so 9:00 stays 9:00 across a time change. A time the clock
-  skips moves forward, and a time that happens twice means the first.
+  skips moves forward, and a time that happens twice means the first. The days of a length count
+  from the written time, so a skipped start does not move the end.
+- An event or a date that starts outside the years 1 to 9999 is left out.
 - A floating event and a whole-day event keep their dates and times in every zone.
 - The start is always the first occurrence and counts toward `count`, also when the rule would not
   give it. `until` includes an occurrence at exactly that time.
@@ -31,7 +33,11 @@ none.
 - `skip` decides where 30 February goes. `omit` drops it, `backward` gives the end of February, and
   `forward` gives 1 March.
 - An override can change, move, or exclude an occurrence, or add a date the rule does not give. An
-  override with a path that does not fit the event is ignored as a whole.
+  override with a path that does not fit the event, or with a path inside another of its paths, is
+  ignored as a whole.
+- A date of a series is looked for up to a year before the days it could show on, so one that lasts
+  longer shows only in its first year. An invitation can give a date any length, and building every
+  date that centuries cover would run the device out of memory.
 
 A rule with `byHour`, `byMinute`, `bySecond`, another calendar system, or anything else the module
 does not know reads as null. Such a series, and one that repeats within a day, shows its first
@@ -55,7 +61,8 @@ The patches write `recurrenceOverrides` one key at a time, so an override that a
 meanwhile stays. A series without overrides gets the whole property. An override that the series has
 gets only the properties that differ, so an answer that someone gave for that date meanwhile stays. It
 goes whole where a server could not follow: when it was empty, when it has to hold a null, when an
-object in it changes, and when the date is deleted. When every override is empty, they go whole.
+object in it changes, and when the date is deleted. When every override is empty, they go whole. A
+series without any override before and after the change gets none in the patch.
 
 A value that is the series' own again leaves the override. An answer to an invitation stays, since the
 organizer would not hear about it otherwise.
@@ -106,10 +113,13 @@ changes set `recurrenceRule` as a whole, not a path into it.
   - A series without people gains only those who were added, and the organizer.
 - Overrides move with the series. In a monthly or yearly series each goes to the new rule's date in
   its own period, and one whose period has none is dropped. An added date at another time of day stays
-  where it is, unless it is the edited one.
+  where it is, unless it is the edited one. A start that the rule does not give, as another app can
+  write it, moves by as many days as the edited date.
 - Weekly and daily weekdays turn with the start. A monthly or yearly rule takes the new day of the
   month, month, or numbered weekday, and a fifth weekday becomes the last. Where `skip` had moved
   the edited date, the start's day says what the rule's day is.
+- A rule that counts from the end counts from the start once a date moves into the first week of
+  another month, so the last Monday of November moved to 1 December gives every first Tuesday.
 - A rule whose days cannot move, such as the last weekday of a month, keeps its dates and takes
   only the new time.
 - `count` does not change, and `until` moves with the last occurrence, so the series keeps its
@@ -118,6 +128,9 @@ changes set `recurrenceRule` as a whole, not a path into it.
 - Where the moved rule also gives dates in months the old one skipped, the count would run out before
   the last moved date. The rule then takes `until` as that date in place of `count`, and keeps the
   extra dates: a series on the 31st moved a day later also falls on 1 March.
+- With `skip` set to `forward` and an `interval` above 1, a moved date pushed into the next month
+  cannot start the rule. The series starts at the next date that can, and lists the ones before it
+  as added dates.
 - A whole-day series moves by days. Making a series whole-day puts its overrides at midnight.
 - With a new rule, the series starts on the rule's first date from the moved start on, and takes from
   the chosen day what the rule leaves out. Overrides on dates it no longer gives are dropped. Added
@@ -155,11 +168,13 @@ other in `relatedTo`, with `next` on the old one and `first` on the new one.
   start the rule. The new series then starts at the next date that can, and lists the ones before
   it as added dates.
 - A rule whose days cannot move keeps them. The edited occurrence goes where the user put it, in
-  place of the rule's date.
+  place of the rule's date. In a month or year that the rule's `interval` passes over, the start
+  stays on its date and an override moves it there.
 - With a new rule, the series starts where the edited occurrence is seen, also when it was moved or
   added, and takes its zone, kind of day, and length. A daily series whose Wednesday was moved to
   Thursday at noon goes on every Thursday at noon. The old rule's dates end there. Later overrides stay
   on their day at the new time while the rule gives that day, and added dates stay where they are.
 - `{"recurrenceRule": null}` makes the new event the one occurrence.
 - At the first occurrence there is nothing to end, so `following` is null and `patch` changes all
-  events. A new rule starts where that occurrence is seen, as above.
+  events. A new rule starts where that occurrence is seen, as above. Without a rule the stored event
+  becomes that occurrence, as it looks now.

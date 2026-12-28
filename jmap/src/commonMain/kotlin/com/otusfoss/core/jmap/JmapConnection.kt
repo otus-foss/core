@@ -1,9 +1,11 @@
 package com.otusfoss.core.jmap
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.withPermit
 
 /**
  * One signed-in server. Caches the session, refetches it when a response reports a new session
@@ -26,15 +28,14 @@ public class JmapConnection internal constructor(
     ) : this(client, sessionUrl, FixedCredentials(auth), trustedOrigins)
 
     private val cache = SessionCache()
-    private var turns = RequestTurns(limit = null)
+    private val turns = RequestTurns()
 
     public suspend fun session(): JmapSession = credentials.authorized(::session)
 
     private suspend fun session(auth: JmapAuth): JmapSession =
         cache.get {
             val fetched = client.session(sessionUrl, auth, trustedOrigins)
-            // Requests under way keep their turns while the limit stays the same.
-            if (turns.limit != fetched.maxConcurrentRequests) turns = RequestTurns(fetched.maxConcurrentRequests)
+            turns.limitTo(fetched.maxConcurrentRequests)
             fetched
         }
 
@@ -110,14 +111,30 @@ private class SessionCache {
     }
 }
 
-/** Lets [limit] requests run at once, or all of them without one; the others wait in order. */
-private class RequestTurns(
-    val limit: Long?,
-) {
-    private val permits = limit?.let { Semaphore(it.coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()) }
+/**
+ * Lets as many requests run at once as the latest limit says, or all of them without one; the others
+ * wait in order. A request under way counts also after the limit changed.
+ */
+private class RequestTurns {
+    private val limit = MutableStateFlow(Long.MAX_VALUE)
+    private val running = MutableStateFlow(0)
+    private val queue = Mutex()
 
-    suspend fun <T> take(request: suspend () -> T): T =
-        if (permits == null) request() else permits.withPermit { request() }
+    fun limitTo(most: Long?) {
+        limit.value = most?.coerceAtLeast(1) ?: Long.MAX_VALUE
+    }
+
+    suspend fun <T> take(request: suspend () -> T): T {
+        queue.withLock {
+            combine(running, limit) { busy, most -> busy < most }.first { it }
+            running.update { it + 1 }
+        }
+        try {
+            return request()
+        } finally {
+            running.update { it - 1 }
+        }
+    }
 }
 
 /**

@@ -1,9 +1,12 @@
 package com.otusfoss.core.designsystem.calendar.month.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,19 +54,27 @@ public fun DateSheet(
 ) {
     var picked by rememberSaveable { mutableLongStateOf(dates.selected.start.toEpochDays()) }
     var months by rememberSaveable { mutableIntStateOf(dates.selected.start.yearMonth.monthNumber) }
-    val day = LocalDate.fromEpochDays(picked)
-    val month = YearMonth(months.floorDiv(MONTHS_IN_YEAR), months.mod(MONTHS_IN_YEAR) + 1)
+    // The allowed days may move while the sheet is open, such as past today, and the pick moves with them.
+    val day =
+        LocalDate.fromEpochDays(picked).let { marked ->
+            dates.allowed?.let { marked.coerceIn(it.start, it.endInclusive) } ?: marked
+        }
+    val turned = YearMonth(months.floorDiv(MONTHS_IN_YEAR), months.mod(MONTHS_IN_YEAR) + 1)
+    val month = if (dates.allows(turned)) turned else day.yearMonth
     val show = { shown: YearMonth -> months = shown.monthNumber }
     SheetFrame(title, onDismiss, done = UiAction("Done") { onConfirm(day) }) {
-        MonthHeading(month, dates, show)
-        MonthGrid(
-            month,
-            dates.copy(selected = day..day, events = emptyList(), showsSelection = true),
-            onSelect = { picked = it.toEpochDays() },
-            onShow = show,
-            Modifier.daySides(DateRoomTokens.sideInset).padding(bottom = SheetTokens.inset),
-            dotted = false,
-        )
+        // A window too short for the month scrolls it, so Done stays in place.
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            MonthHeading(month, dates, show)
+            MonthGrid(
+                month,
+                dates.copy(selected = day..day, events = emptyList(), showsSelection = true),
+                onSelect = { picked = it.toEpochDays() },
+                onShow = show,
+                Modifier.daySides(DateRoomTokens.sideInset).padding(bottom = SheetTokens.inset),
+                dotted = false,
+            )
+        }
     }
 }
 

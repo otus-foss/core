@@ -15,7 +15,7 @@ internal class RuleDates(
     written: RecurrenceRule,
     private val start: LocalDate,
 ) {
-    private val rule = written.completedFrom(start)
+    private val rule = written.completedFrom(start).withoutRepeatedValues()
     private val firstWeek = start.weekStart(rule.firstDayOfWeek)
 
     // BYDAY's numbers count within the month, unless a yearly rule names none (RFC 5545, note 2).
@@ -89,16 +89,17 @@ internal class RuleDates(
         val newYear = LocalDate(year, 1, 1)
         val length = lengthOfYear(year)
         return when {
+            // The dates of the weeks first, since `isKept` narrows them by the year day too.
+            rule.byWeekNo.isNotEmpty() -> {
+                weekDates(year).filter(::isKept)
+            }
+
             rule.byYearDay.isNotEmpty() -> {
                 rule.byYearDay
                     .map { if (it > 0) it else length + 1 + it }
                     .filter { it in 1..length }
                     .map { newYear.plusDays(it - 1) }
                     .filter(::isKept)
-            }
-
-            rule.byWeekNo.isNotEmpty() -> {
-                weekDates(year).filter(::isKept)
             }
 
             rule.byMonth.isNotEmpty() -> {
@@ -176,6 +177,15 @@ internal fun RecurrenceRule.completedFrom(start: LocalDate): RecurrenceRule =
             this
         }
     }
+
+// A list may name a value many times over, and each time would list its dates again.
+private fun RecurrenceRule.withoutRepeatedValues(): RecurrenceRule =
+    copy(
+        byMonth = byMonth.distinct(),
+        byMonthDay = byMonthDay.distinct(),
+        byYearDay = byYearDay.distinct(),
+        byWeekNo = byWeekNo.distinct(),
+    )
 
 private fun RecurrenceRule.completedYearFrom(start: LocalDate): RecurrenceRule {
     if (byYearDay.isNotEmpty()) return this

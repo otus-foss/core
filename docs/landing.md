@@ -1,8 +1,9 @@
 # Landing pull requests
 
 A pull request merges when a maintainer adds the `ready to land` label. If open pull requests in
-the other Otus repositories come from a branch with the same name, they are its partners, and the
-whole group merges together, Core first, once every one of them is ready. The nightly build pairs
+the other Otus repositories come from a branch with the same name and target a base with the same
+name, such as `main` or `v1-launch`, they are its partners, and the whole group merges together, Core
+first, once every one of them is ready. The nightly build pairs
 Mail `main` with Core `main`, so partners must not land hours apart.
 
 Each repository's `land` workflow calls Core's `lander` workflow, which does the work.
@@ -14,7 +15,8 @@ A group lands when every pull request in it:
 - has the `ready to land` label, added by a user with the admin or maintain role
 - has an `otus/land` approval on its latest commit
 - is not a draft
-- has at least one check on its latest commit, and every check and status passed
+- has at least one check on its latest commit, and every check and status passed; the ready gate,
+  the issue link warning, and the review request do not count as that check
 - has no review that requests changes
 - has no merge conflicts
 
@@ -36,6 +38,18 @@ lander updates that comment as the state changes. Pull requests without the labe
   comment, and fails its run. Merge the rest by hand.
 
 Agents add `ready to land` only when the user asks them to land a pull request.
+
+## Landing a release branch
+
+A branch that collects a whole release, such as `v1-launch`, is merged by hand with a merge commit,
+Core first, not with the label:
+
+```sh
+gh pr merge <number> --merge
+```
+
+The label squashes it into one commit, and [the changelog page](shared-features.md#changelog) would
+then list that one title instead of every change in the release.
 
 ## Setup
 

@@ -104,6 +104,19 @@ class AvatarOptionsTest {
     }
 
     @Test
+    fun aWebsiteStyleAsksNothingWhileTheAppsSwitchIsOff() =
+        runTest {
+            val website = ContactAvatar.Styled(AvatarStyle("Blue", AvatarMark.Website))
+            val styled = AvatarService(ContactAvatarSource { _, _ -> website }, recordingLoader(proxied) { icon })
+            assertSame(icon, styled.resolve(bob, AvatarOptions()).image, "Without a switch the style asks")
+            val asked = proxied.size
+            val off = avatarOptions(websiteIcons = false)
+            assertNull(styled.cached(bob, off)?.image, "The saved icon does not show either")
+            assertNull(styled.resolve(bob, off).image)
+            assertEquals(asked, proxied.size, "No website is asked: $proxied")
+        }
+
+    @Test
     fun websiteIconsFoundBeforeTurningThemOffAreNotShownAfterwards() =
         runTest {
             val on = avatarOptions(websiteIcons = true, IconSource.DuckDuckGo)

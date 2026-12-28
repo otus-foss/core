@@ -110,6 +110,7 @@ class OAuthSignInsTest {
             assertEquals(expired, finish(browser.redirect(code, issuer = null)))
             assertEquals(expired, finish(browser.redirect(code).replace("/mail.example.org?", "/other.example.org?")))
             assertEquals(expired, finish(browser.redirect(code) + "&state=second"))
+            assertEquals(expired, finish(browser.redirect(code) + "&iss=https://evil.example.org"))
             assertEquals(0, server.exchanges.size)
             assertIs<ConnectOutcome.Connected>(finish(browser.redirect(code)))
         }
@@ -267,24 +268,26 @@ class OAuthSignInsTest {
                         "ada@example.org",
                         "Personal",
                     ).replace("\"username\": \"Personal\", ", "")
-            listOf(unnamed, unnamed.replace("d333333", "d444444"), unnamed).forEach { session ->
+            listOf(unnamed, unnamed.replace("d333333", "d444444"), unnamed).forEachIndexed { index, session ->
                 server.session = session
+                server.refreshToken = "refresh-$index"
                 startAtServer()
                 assertIs<ConnectOutcome.Connected>(finish(browser.redirect("code=${server.code}")))
             }
             // The first person signed in twice, which replaces their own login only.
             assertEquals(2, setup.logins.logins().size)
-            assertEquals(listOf<String?>("refresh-secret"), setup.revoked())
+            assertEquals(listOf<String?>("refresh-0"), setup.revoked())
         }
 
     @Test
     fun signingInAgainReplacesTheLoginAndRevokesTheOldTokens() =
         runTest {
-            repeat(2) {
+            listOf("refresh-old", "refresh-new").forEach {
+                server.refreshToken = it
                 startAtServer()
                 assertIs<ConnectOutcome.Connected>(finish(browser.redirect("code=${server.code}")))
             }
             assertEquals(1, setup.logins.logins().size)
-            assertEquals(listOf<String?>("refresh-secret"), setup.revoked())
+            assertEquals(listOf<String?>("refresh-old"), setup.revoked())
         }
 }

@@ -14,6 +14,7 @@ import kotlinx.datetime.plus
 internal const val DAYS_IN_WEEK = 7
 internal const val MONTHS_IN_YEAR = 12
 internal const val SHORTEST_MONTH = 28
+private const val LAST_YEAR = 9999
 
 /**
  * JSCalendar's LocalDateTime, which always has seconds, unlike [LocalDateTime.toString]. It is put
@@ -26,7 +27,11 @@ internal fun LocalDateTime.toJsonText(): String =
         format(LocalDateTime.Formats.ISO)
     }
 
-internal fun String.toLocalDateTimeOrNull(): LocalDateTime? = LocalDateTime.Formats.ISO.parseOrNull(this)
+internal fun String.toLocalDateTimeOrNull(): LocalDateTime? =
+    // Far outside these years, another zone or one more day is past what a date can hold, which throws.
+    LocalDateTime.Formats.ISO
+        .parseOrNull(this)
+        ?.takeIf { it.year in 1..LAST_YEAR }
 
 internal fun LocalDate.isLeapDay(): Boolean = month.number == 2 && day > SHORTEST_MONTH
 

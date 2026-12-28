@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
@@ -93,16 +94,22 @@ private fun rememberArrivals(): Animatable<Float, *> {
     val motionScale = LocalMotionScale.current
     val arrived = remember { Animatable(0f) }
     LaunchedEffect(motionScale) {
-        if (motionScale.isInfinite()) return@LaunchedEffect
+        if (motionScale.isInfinite()) {
+            arrived.snapTo(0f)
+            return@LaunchedEffect
+        }
         val drop = Motion.tween<Float>(MotionSpeed.Relaxed, MotionCurve.Enter, motionScale)
+        val system = coroutineContext[MotionDurationScale]
 
         // Tests and other hosts that stop endless animations can stop the arrivals this way.
-        suspend fun arrive(): Nothing {
+        suspend fun arrive() {
             arrived.snapTo(-START_ARRIVALS.toFloat())
-            while (true) {
+            // Android's switch for animations ends each drop at once but leaves the waits, so it is read here.
+            while (system?.scaleFactor != 0f) {
                 delay(if (arrived.value < 0f) Motion.NOTIFICATION_START_MILLIS else Motion.NOTIFICATION_STAY_MILLIS)
                 arrived.animateTo(arrived.targetValue + 1, drop)
             }
+            arrived.snapTo(0f)
         }
         coroutineContext[InfiniteAnimationPolicy]?.onInfiniteOperation { arrive() } ?: arrive()
     }

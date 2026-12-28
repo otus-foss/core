@@ -91,11 +91,9 @@ private class RowDrag(
         val id = listState.rowAt(y, ids(), clamp = true) ?: return
         // The row's long press toggles the anchor, so read the selection once the finger leaves it.
         if (selection == null && id == anchor) return
-        var active = selection
-        if (active == null) {
-            active = start()
-            selection = active
-        }
+        // More rows can load during the drag, so the range runs over the ones listed now.
+        val active = selection?.copy(ids = ids()) ?: start()
+        selection = active
         onSelect(active.through(id))
     }
 }

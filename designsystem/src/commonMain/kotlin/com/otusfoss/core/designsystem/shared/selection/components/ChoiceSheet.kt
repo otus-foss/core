@@ -80,7 +80,7 @@ public fun <T> ChoiceSheet(
     var query by rememberSaveable { mutableStateOf("") }
     val options = choices.ordered.filter { query.isBlank() || row(it).label.contains(query.trim(), ignoreCase = true) }
     // Held as the option, so options that change while the sheet is open never move the pick to another row.
-    var held by rememberSaveable(stateSaver = positionSaver(choices)) { mutableStateOf(choices.selected) }
+    var held by rememberSaveable(stateSaver = optionSaver(choices)) { mutableStateOf(choices.selected) }
     val picked = if (saveOnDone == null || held !in choices.options) choices.selected else held
     val done =
         if (saveOnDone == null) {
@@ -131,11 +131,14 @@ public fun <T> ChoiceSheet(
     }
 }
 
-/** Saves an option as its position in [choices], since an option of any type might not be saveable itself. */
-private fun <T> positionSaver(choices: ChoiceOptions<T>): Saver<T, Int> =
+/**
+ * Saves an option as its text, since an option of any type might not be saveable itself. Not as its
+ * position, which another option may have taken by the time the sheet is restored.
+ */
+private fun <T> optionSaver(choices: ChoiceOptions<T>): Saver<T, String> =
     Saver(
-        save = { choices.options.indexOf(it) },
-        restore = { choices.options.getOrElse(it) { choices.selected } },
+        save = { it.toString() },
+        restore = { saved -> choices.options.firstOrNull { it.toString() == saved } ?: choices.selected },
     )
 
 /**

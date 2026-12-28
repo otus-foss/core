@@ -10,7 +10,6 @@ import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.css
 import com.otusfoss.core.designsystem.mail.read.html.cssRule
 import com.otusfoss.core.designsystem.mail.read.html.inertAndSealed
-import com.otusfoss.core.designsystem.mail.read.html.inertFramesAndForms
 import com.otusfoss.core.designsystem.mail.read.html.inertLinks
 import com.otusfoss.core.designsystem.mail.read.html.localPlaceholderStyle
 import com.otusfoss.core.designsystem.mail.read.html.placeholderStyle
@@ -59,9 +58,13 @@ internal data class SandboxedPage(
  * very long ones such as a link: a table of many columns then grows past the view, which zooms out
  * to fit it, instead of shrinking its columns to a letter.
  *
- * Frames, plugins, and forms in the body and the quote always become inert, as
- * [inertFramesAndForms] describes: a frame would open a document this function never prepares, and
- * a form would send what the user typed to the sender.
+ * Below room above the page, the message and its quote stay in a box that paints nothing above its
+ * top edge, so what they position, even a fixed box, cannot cover the room, where the app shows its
+ * words.
+ *
+ * Frames, plugins, forms, and SVG `<use>` elements in the body and the quote always become inert, as
+ * [inertFramesAndForms] describes: a frame would open a document this function never prepares, a
+ * form would send what the user typed to the sender, and `<use>` can keep the drawing process busy.
  *
  * Without [loadRemote], DNS prefetching is off and the document's `<link>` elements become inert:
  * the policy does not cover `dns-prefetch` or `preconnect` hints, which would otherwise reach the
@@ -82,7 +85,8 @@ internal fun sandboxedHtml(
 /**
  * What a page holds besides its [sandboxedHtml] document: whether remote images become
  * [placeholders], the [quote], the [spacers], the states of the [localImages] it shows from the
- * device, and whether it lies [onCard], a raised card, instead of on the app's page.
+ * device, whether it lies [onCard], a raised card, instead of on the app's page, and whether the
+ * view [darkens] a light page under a dark theme.
  */
 internal class PageParts(
     val placeholders: Boolean = false,
@@ -90,6 +94,7 @@ internal class PageParts(
     val spacers: HtmlSpacers = HtmlSpacers(),
     val localImages: Map<String, LocalImageState>? = null,
     val onCard: Boolean = false,
+    val darkens: Boolean = darkensPages,
 )
 
 /**
@@ -107,20 +112,17 @@ internal fun sandboxedPage(
     val local = parts.localImages
     val remote = loadRemote && local == null
     val quote = parts.quote
-    val document =
-        if (quote == null) {
-            inertFramesAndForms(html)
-        } else {
-            inertAndSealed(html) + quoteFold(quote, palette, key)
-        }
-    val links = withLinkMarks(document, key)
+    // Sealed also without a quote, so markup cut off at the end cannot take in the spacer under it.
+    val document = inertAndSealed(html) + quote?.let { quoteFold(it, palette, key) }.orEmpty()
+    val links = withLinkMarks(document, key, marksAddressLinks)
     val inert = if (remote) links.html else inertLinks(links.html)
     val shown = local?.let { withLocalImages(inert, it, key, parts.placeholders) }
     val blocked = !remote && parts.placeholders
     val images = withDeclaredRatios(shown?.html ?: if (blocked) withImagePlaceholders(inert, key) else inert)
     val body = withBreaksInLongWords(images)
+    val behind = if (parts.onCard) palette.bgDark else palette.bgRegular
     val styles =
-        pageColors(html, quote, palette, if (parts.onCard) palette.bgDark else palette.bgRegular) +
+        pageColors(html, quote, palette, behind.takeIf { parts.darkens && !palette.isLight }) +
             (if (blocked) placeholderStyle(palette, key) else "") +
             (if (shown != null) localPlaceholderStyle(palette, key) else "")
     val sides = if (hasOwnLayout(html)) 0 to 0 else parts.spacers.right to parts.spacers.left
@@ -133,7 +135,7 @@ internal fun sandboxedPage(
             "img{max-width:100%;height:auto}$WIDE_BODY$styles</style>" +
             // Spacers, not body padding, since a mail's own styles may reset the body's padding.
             spacer(parts.spacers.top, width) +
-            body +
+            (if (parts.spacers.top > 0) boxed(body, key) else body) +
             spacer(parts.spacers.bottom, width)
     return SandboxedPage(
         page,
@@ -147,18 +149,19 @@ internal fun sandboxedPage(
 
 /**
  * The page colors of a document of [html] and its [quote], as [sandboxedHtml] describes: the
- * [palette]'s text and link colors, or the white page of a document with colors of its own. Under a
- * dark theme such a page takes the color [behind] the view.
+ * [palette]'s text and link colors, or the white page of a document with colors of its own. Such a
+ * page takes the color [behind] the view, which is given only where the view darkens it: elsewhere
+ * its black text stays black, so it keeps its white page.
  */
 private fun pageColors(
     html: String,
     quote: HtmlQuote?,
     palette: OtusPalette,
-    behind: Color,
+    behind: Color?,
 ): String =
     if (hasOwnColors(html) || quote?.html?.let(::hasOwnColors) == true) {
         "body{color:#000;background:#fff}" +
-            if (palette.isLight) "" else cssRule("html,body", "background:${behind.css()}")
+            behind?.let { cssRule("html,body", "background:${it.css()}") }.orEmpty()
     } else {
         val scheme = if (palette.isLight) "light" else "dark"
         ":root{color-scheme:$scheme}body{color:${palette.text1.css()}}a{color:${palette.accentLight.css()}}"
@@ -186,6 +189,23 @@ internal fun PaddingValues.spacers(width: Dp): HtmlSpacers =
         calculateRightPadding(LayoutDirection.Ltr).value.roundToInt(),
         width.value.roundToInt(),
     )
+
+/**
+ * The [body] in a box that paints nothing above its top edge. It clips there only: a box that
+ * contained the message's positioned content would have no height, or nothing to scroll to, for a
+ * message laid out that way. The box's name holds the render [key], so the message cannot close it,
+ * and its style outranks the message's. The layer outranks the message's styles for the boxes a
+ * style sheet can add to the page itself.
+ */
+private fun boxed(
+    body: String,
+    key: RenderKey,
+): String {
+    val name = key.className("mail")
+    return "<style>@layer{html::before,html::after,body::before,body::after{content:none!important}}</style>" +
+        "<$name style=\"display:block!important;position:static!important;margin:0!important;" +
+        "transform:none!important;clip-path:inset(0 -99999px -99999px)!important\">$body</$name>"
+}
 
 /** Space [height] tall on a page [width] wide, and as much taller as the page is wider than that. */
 private fun spacer(

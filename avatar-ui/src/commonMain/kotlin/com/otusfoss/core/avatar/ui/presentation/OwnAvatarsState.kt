@@ -25,7 +25,7 @@ import kotlinx.coroutines.sync.withLock
  * choice.
  */
 public class OwnAvatarsState(
-    private val avatars: OwnAvatars,
+    internal val avatars: OwnAvatars,
     private val photos: AvatarPhotoPicker?,
     private val scope: CoroutineScope,
     private val onChange: () -> Unit = {},
@@ -35,8 +35,11 @@ public class OwnAvatarsState(
     /** What the server holds, as last loaded or saved, to roll a failed save back to. */
     private var saved: Map<AddressKey, ResolvedAvatar> = emptyMap()
 
-    /** The newest save of each address; an older save that finishes later leaves the screen alone. */
+    /** The newest save of each address while it runs; older saves and lookups leave the screen alone. */
     private var newest: Map<AddressKey, Any> = emptyMap()
+
+    /** How often a save of each address succeeded, so a lookup started before one cannot undo it. */
+    private var writes: Map<AddressKey, Int> = emptyMap()
 
     private val saving = Mutex()
 
@@ -62,7 +65,12 @@ public class OwnAvatarsState(
     public fun load(accounts: List<OwnAccount>) {
         accounts.forEach { account ->
             account.addresses.forEach { email ->
-                scope.launch { confirm(key(account, email), avatars.avatar(account.id, email, account.name)) }
+                val key = key(account, email)
+                scope.launch {
+                    val before = writes[key]
+                    val found = avatars.avatar(account.id, email, account.name)
+                    if (writes[key] == before) confirm(key, found)
+                }
             }
         }
     }
@@ -71,27 +79,16 @@ public class OwnAvatarsState(
 
     /**
      * The addresses of [accounts] whose own avatar would change if [avatar] went to all of them:
-     * those with a photo or a style of their own that differs from it.
+     * those with a photo or a style of their own that differs from it, and those not looked up yet,
+     * which may have one.
      */
-    public fun replaced(
+    internal fun replaced(
         accounts: List<OwnAccount>,
         avatar: ContactAvatar?,
-    ): List<String> =
-        accounts
-            .flatMap { account ->
-                account.addresses.filter { email ->
-                    shown[key(account, email)]?.let { it.isSet && !it.looksLike(avatar.resolved(it.fallback)) } == true
-                }
-            }.distinct()
-
-    /** Saves [avatar] for each of [emails] in every one of [accounts] that has it, as [save] does for one. */
-    public fun saveAll(
-        accounts: List<OwnAccount>,
-        emails: List<String>,
-        avatar: ContactAvatar?,
-    ): Unit =
-        accounts.forEach { account ->
-            account.addresses.filter { it in emails }.forEach { save(account, it, avatar) }
+    ): List<OwnAddress> =
+        accounts.ownAddresses().filter { (account, email) ->
+            val now = shown[key(account, email)] ?: return@filter true
+            now.isSet && !now.looksLike(avatar.resolved(now.fallback))
         }
 
     /** Saves [avatar] for [email], or goes back to the generated avatar when it is null. */
@@ -110,26 +107,38 @@ public class OwnAvatarsState(
             saving.withLock {
                 try {
                     avatars.save(account.id, email, account.name, avatar)
+                    writes = writes + (key to (writes[key] ?: 0) + 1)
                     onChange()
-                    confirm(key, avatars.avatar(account.id, email, account.name), save)
+                    val stored = avatars.avatar(account.id, email, account.name)
+                    retire(key, save)
+                    confirm(key, stored)
                 } catch (failure: OwnAvatarException) {
-                    val previous = if (newest[key] === save) saved[key] else null
-                    if (previous != null) show(key, previous)
+                    // Back to what the server holds, or to nothing while that is not known yet.
+                    if (retire(key, save)) shown = saved[key]?.let { shown + (key to it) } ?: (shown - key)
                     error = failure.reason.message()
                 }
             }
         }
     }
 
-    /** Records what the server holds, and shows it unless a newer save is on screen. */
+    /** Ends [save] and says whether no newer save of the address is waiting. */
+    private fun retire(
+        key: AddressKey,
+        save: Any,
+    ): Boolean {
+        if (newest[key] !== save) return false
+        newest = newest - key
+        return true
+    }
+
+    /** Records what the server holds, and shows it unless a save is running. */
     private fun confirm(
         key: AddressKey,
         avatar: ResolvedAvatar,
-        save: Any? = null,
     ) {
         saved = saved + (key to avatar)
         // Same-looking bytes from the server would decode again and flash the initials.
-        if (newest[key] === save && !avatar.looksLike(shown[key])) show(key, avatar)
+        if (key !in newest && !avatar.looksLike(shown[key])) show(key, avatar)
     }
 
     private fun show(

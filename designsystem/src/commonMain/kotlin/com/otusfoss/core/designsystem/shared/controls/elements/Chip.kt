@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import com.otusfoss.core.designsystem.theme.colors.LocalOnAccent
@@ -44,7 +45,7 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * A compact pill inside a non-overlapping, minimum 48 dp touch target, filled one step up from what it
  * lies on and with the accent while [selected]. [role] sets how it toggles and reads to screen
- * readers; a [ChipRole.Button] ignores [selected]. [look] can keep the selection gray.
+ * readers. [look] can keep the selection gray.
  *
  * A null [label] shows only [leading]; give the chip a content description through [modifier].
  */
@@ -77,7 +78,7 @@ public fun Chip(
     ChipFrame(
         onClick,
         modifier.spokenAs(label),
-        selected = selected.takeUnless { role == ChipRole.Button },
+        selected = selected,
         enabled = enabled,
         role = role,
         look = look,
@@ -98,9 +99,9 @@ private fun Modifier.spokenAs(label: ChipLabel): Modifier =
 
 /**
  * The pill and its 48 dp touch target, shared by [Chip], [IconPill], and the other pills. It is filled
- * one step up from what it lies on, or with [fill], and eases to its [look]'s color while [selected]. [layout]
+ * one step up from what it lies on, and eases to its [look]'s color while [selected]. [layout]
  * sets how wide the pill is and where its content starts. A chip with a [selected] state toggles as
- * [role] says; one without, a null, is a button.
+ * [role] says; one without, a null, or with [ChipRole.Button] is a button.
  */
 @Composable
 internal fun ChipFrame(
@@ -109,7 +110,6 @@ internal fun ChipFrame(
     selected: Boolean?,
     enabled: Boolean,
     role: ChipRole = ChipRole.Checkbox,
-    fill: Color? = null,
     look: ChipLook = ChipLook.Accent,
     layout: ChipLayout = ChipLayout(),
     content: @Composable RowScope.() -> Unit,
@@ -119,7 +119,7 @@ internal fun ChipFrame(
     val turned by animateFloatAsState(if (on) 1f else 0f, motionTween(MotionSpeed.Fast), label = "Chip")
     val light = controlIsLight
     val quiet = look == ChipLook.Quiet
-    val fills = chipFills(look, fill)
+    val fills = chipFills(look)
     val resting = if (enabled) OtusColors.text1 else OtusColors.text3
     Box(
         modifier
@@ -143,7 +143,7 @@ internal fun ChipFrame(
             CompositionLocalProvider(
                 LocalContentColor provides if (quiet) resting else lerp(resting, OtusColors.onAccent, turned),
                 LocalContentAlpha provides 1f,
-                LocalOnSelectedFill provides (on || (fill == null && light)),
+                LocalOnSelectedFill provides (on || light),
                 LocalOnAccent provides (on && !quiet),
                 LocalSymbolSize provides ControlTokens.chipIconSize,
             ) { content() }
@@ -159,15 +159,12 @@ private class ChipFills(
 )
 
 @Composable
-private fun chipFills(
-    look: ChipLook,
-    fill: Color?,
-): ChipFills {
+private fun chipFills(look: ChipLook): ChipFills {
     val control = controlColors()
-    val rest = fill ?: control.fill
+    val rest = control.fill
     val gray = OtusColors.selectedFill
     return when {
-        look == ChipLook.Accent -> ChipFills(rest, fill ?: control.edge ?: rest, OtusColors.accentDark)
+        look == ChipLook.Accent -> ChipFills(rest, control.edge ?: rest, OtusColors.accentDark)
 
         // On a surface every other chip has this gray, so a quiet one at rest has no fill to stand apart from it.
         controlIsLight -> gray.copy(alpha = 0f).let { ChipFills(it, it, gray) }
@@ -214,8 +211,9 @@ internal fun Modifier.chipAction(
     onClick: () -> Unit,
 ): Modifier =
     when {
-        selected == null -> {
+        selected == null || role == ChipRole.Button -> {
             clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+                .readAsSelected(selected)
         }
 
         role == ChipRole.Radio -> {
@@ -233,3 +231,7 @@ internal fun Modifier.chipAction(
             toggleable(selected, interactions, indication = null, enabled = enabled, role = Role.Checkbox) { onClick() }
         }
     }
+
+/** A button that is filled as selected, such as a filter in use, says so without becoming a toggle. */
+private fun Modifier.readAsSelected(selected: Boolean?): Modifier =
+    if (selected == true) semantics { this.selected = true } else this

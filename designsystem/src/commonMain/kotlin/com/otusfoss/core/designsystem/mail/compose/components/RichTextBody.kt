@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.mail.compose.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -143,8 +144,8 @@ private fun TextBlock(
 }
 
 /**
- * An image as wide as the text until it is resized; a `bgDark` box until it loads. Tapping it
- * selects it, and the page's [ImageBar] takes over its other controls.
+ * An image as wide as the text until it is resized; a `bgDark` box until it has a preview. Tapping
+ * either selects it, and the page's [ImageBar] takes over its other controls.
  */
 @Composable
 private fun ImageBlock(
@@ -162,42 +163,52 @@ private fun ImageBlock(
         val width = maxWidth
         SideEffect { text.textWidth = width }
         val drawn = image?.takeIf { it.painter.intrinsicSize.isSpecified && it.painter.intrinsicSize.width > 0f }
+        val selected = text.selected === block
+        val select = {
+            focus.clearFocus()
+            text.selected = block
+        }
         if (drawn == null) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(ComposeTokens.inlineImageLoadingHeight)
-                    .clip(SmoothCornerShape(ComposeTokens.recipientRadius))
-                    .background(OtusColors.bgDark),
-            )
+            NoPreview(block.description, selected, select)
         } else {
-            ResizableImage(
-                drawn,
-                text.imageSizing(block.source),
-                selected = text.selected === block,
-                onSelect = {
-                    focus.clearFocus()
-                    text.selected = block
-                },
-            )
+            ResizableImage(drawn, text.imageSizing(block), selected, select)
         }
     }
 }
 
+/** The box of an image without a preview, such as an SVG file, which can still be changed or removed. */
+@Composable
+private fun NoPreview(
+    description: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+) {
+    val shape = SmoothCornerShape(ComposeTokens.recipientRadius)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(ComposeTokens.inlineImageLoadingHeight)
+            .clip(shape)
+            .clickable(onClickLabel = "Select", onClick = onSelect)
+            .background(OtusColors.bgDark)
+            .selectionOutline(selected, shape)
+            .semantics { contentDescription = description.ifBlank { "Image" } },
+    )
+}
+
 /** The selected image's sizing for an [ImageBar], or null while no image is selected. */
-public fun RichText.selectedImageSizing(): ImageSizing? = images.selected?.let(::imageSizing)
+public fun RichText.selectedImageSizing(): ImageSizing? = selected?.let(::imageSizing)
 
 /** Small, Medium, Large, and Full width, which is the text's width and leaves the width unset. */
-private fun RichText.imageSizing(source: String): ImageSizing {
+private fun RichText.imageSizing(image: RichBlock.Image): ImageSizing {
     val full = textWidth.coerceAtLeast(ComposeTokens.inlineImageMinWidth)
     return ImageSizing(
-        images.width(source)?.coerceAtMost(full) ?: full,
+        image.width?.coerceAtMost(full) ?: full,
         listOf(
             ImagePreset("Small", ComposeTokens.inlineImageSmall),
             ImagePreset("Medium", ComposeTokens.inlineImageMedium),
             ImagePreset("Large", ComposeTokens.inlineImageLarge),
-            ImagePreset("Full", full, short = "Full"),
-        ).filter { it.width <= full },
+        ).filter { it.width < full } + ImagePreset("Full", full, short = "Full"),
         range = ComposeTokens.inlineImageMinWidth..full,
-    ) { images.resize(source, it.takeIf { width -> width < full }) }
+    ) { image.width = it.takeIf { width -> width < full } }
 }

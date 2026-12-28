@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
+import com.otusfoss.core.designsystem.shared.selection.elements.WheelHold
 import kotlinx.datetime.LocalTime
 import kotlin.math.abs
 
@@ -31,18 +32,22 @@ public fun TimeWheelPicker(
     onConfirm: (LocalTime) -> Unit,
 ) {
     val times = remember(allowed) { pickableTimes(allowed, initial) }
-    var chosen by rememberSaveable { mutableIntStateOf(times.closestTo(initial)) }
+    // Kept as a time of day, not a place in the list, which loses its first times as they pass.
+    var chosen by rememberSaveable { mutableIntStateOf(initial.toSecondOfDay()) }
     val hours = times.map { it.hour }.distinct()
-    val time = times[chosen.coerceIn(times.indices)]
+    // Read from the state each time: a wheel that Done just stopped has not recomposed the sheet yet.
+    val shown = { times.closestTo(LocalTime.fromSecondOfDay(chosen)) }
+    val time = shown()
     val minutes = times.filter { it.hour == time.hour }
-    SheetFrame(title, onDismiss, done = UiAction(confirmLabel) { onConfirm(time) }) {
-        DateWheels {
+    val wheels = remember { WheelHold() }
+    SheetFrame(title, onDismiss, done = UiAction(confirmLabel) { onConfirm(shown()) }, beforeDone = wheels::settle) {
+        DateWheels(wheels) {
             DatePickerColumn(
                 "Hour",
                 hours.map(::twoDigits),
                 hours.indexOf(time.hour),
                 // A new hour keeps the minute where that hour allows it, else its nearest one.
-                { chosen = times.closestTo(LocalTime(hours[it], time.minute)) },
+                { chosen = LocalTime(hours[it], shown().minute).toSecondOfDay() },
                 Modifier.weight(1f),
                 loops = hours.size == HOURS,
             )
@@ -50,7 +55,7 @@ public fun TimeWheelPicker(
                 "Minute",
                 minutes.map { twoDigits(it.minute) },
                 minutes.indexOf(time),
-                { chosen = times.indexOf(minutes[it]) },
+                { chosen = LocalTime(shown().hour, minutes[it].minute).toSecondOfDay() },
                 Modifier.weight(1f),
                 loops = minutes.count { it.minute % MINUTE_STEP == 0 } == MINUTES / MINUTE_STEP,
             )
@@ -86,9 +91,9 @@ private fun betweenSteps(
     return (0 until HOURS).map { LocalTime(it, initial.minute) }.filter { it in allowed }
 }
 
-/** The index of the time nearest [time], or the first. */
-private fun List<LocalTime>.closestTo(time: LocalTime): Int =
-    indices.minByOrNull { abs(this[it].toSecondOfDay() - time.toSecondOfDay()) } ?: 0
+/** The time nearest [time], the earlier of two that are as near. */
+private fun List<LocalTime>.closestTo(time: LocalTime): LocalTime =
+    minBy { abs(it.toSecondOfDay() - time.toSecondOfDay()) }
 
 private fun twoDigits(value: Int): String = value.toString().padStart(2, '0')
 

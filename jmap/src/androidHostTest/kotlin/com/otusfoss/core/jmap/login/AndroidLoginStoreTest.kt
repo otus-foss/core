@@ -71,6 +71,45 @@ class AndroidLoginStoreTest {
     }
 
     @Test
+    fun aFailedCommitLeavesTheLoginsAsTheyWere() {
+        store.save(login, "old")
+        val full = AndroidLoginStore(FullDiskPreferences(preferences), cipher)
+        assertFailsWith<LoginStoreException> { full.save(login.copy(name = "Updated"), "new") }
+        assertFailsWith<LoginStoreException> { full.save(login.copy(id = "b"), "second") }
+        assertFailsWith<LoginStoreException> { full.replaceSecret("a", expected = "old", secret = "renewed") }
+        assertFailsWith<LoginStoreException> { full.remove("a") }
+        assertEquals(listOf(login), full.logins())
+        assertEquals("old", assertIs<LoginSecret.Found>(full.secret("a")).value)
+        assertIs<LoginSecret.Missing>(full.secret("b"))
+    }
+
+    @Test
+    fun aSecretThatCannotBeReadIsNotTakenForAChangedOne() {
+        store.save(login, "old")
+        cipher.unreadable = true
+        assertFailsWith<LoginStoreException> { store.replaceSecret("a", expected = "old", secret = "new") }
+    }
+
+    @Test
+    fun aChangedServerAddressDoesNotOpenTheSavedSecret() {
+        store.save(login, "secret")
+        val moved = login.copy(sessionUrl = "https://elsewhere.example/session")
+        preferences.edit().putString("accounts", LoginCodec.encode(listOf(moved))).commit()
+        assertIs<LoginSecret.Unreadable>(store.secret("a"))
+    }
+
+    @Test
+    fun aSecretSealedWithoutAnOwnerIsReadAndBound() {
+        preferences
+            .edit()
+            .putString("accounts", LoginCodec.encode(listOf(login)))
+            .putString("secret:a", "sealed::secret")
+            .commit()
+        assertEquals("secret", assertIs<LoginSecret.Found>(store.secret("a")).value)
+        assertEquals("sealed:a\n${login.sessionUrl}:secret", preferences.getString("secret:a", null))
+    }
+
+    @Test
     fun corruptListIsBackedUpBeforeAReplacementIsSaved() {
         preferences.edit().putString("accounts", "broken").commit()
         assertEquals(emptyList(), store.logins())
@@ -81,15 +120,52 @@ class AndroidLoginStoreTest {
     }
 }
 
+/** Seals as `sealed:<owner>:<value>`, with an empty owner for what was sealed without one. */
 private class TestLoginCipher : LoginCipher {
     var fail = false
+    var unreadable = false
 
-    override fun seal(value: String): String {
+    override fun seal(
+        value: String,
+        owner: String,
+    ): String {
         if (fail) throw GeneralSecurityException("encryption failed")
-        return "sealed:$value"
+        return "sealed:$owner:$value"
     }
 
-    override fun open(value: String): LoginSecret = LoginSecret.Found(value.removePrefix("sealed:"))
+    override fun open(
+        value: String,
+        owner: String?,
+    ): LoginSecret {
+        val prefix = "sealed:${owner.orEmpty()}:"
+        if (unreadable || !value.startsWith(prefix)) return LoginSecret.Unreadable()
+        return LoginSecret.Found(value.removePrefix(prefix))
+    }
+}
+
+/** A full disk: a commit changes what this process reads and then reports that it did not reach the disk. */
+private class FullDiskPreferences(
+    private val preferences: SharedPreferences,
+) : SharedPreferences by preferences {
+    override fun edit(): SharedPreferences.Editor = FullDiskEditor(preferences.edit())
+}
+
+private class FullDiskEditor(
+    private val editor: SharedPreferences.Editor,
+) : SharedPreferences.Editor by editor {
+    override fun putString(
+        key: String?,
+        value: String?,
+    ): SharedPreferences.Editor = apply { editor.putString(key, value) }
+
+    override fun remove(key: String?): SharedPreferences.Editor = apply { editor.remove(key) }
+
+    override fun clear(): SharedPreferences.Editor = apply { editor.clear() }
+
+    override fun commit(): Boolean {
+        editor.commit()
+        return false
+    }
 }
 
 private class UncommittedPreferences(

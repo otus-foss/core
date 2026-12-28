@@ -15,17 +15,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.AccessibilityManager
-import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -48,7 +44,6 @@ import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.feedback.ToastTokens
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
-import kotlinx.coroutines.flow.collectLatest
 
 /**
  * Shows the toasts in [state] as a stack: the newest in front and up to two older ones peeking
@@ -191,13 +186,22 @@ private fun ToastItem(
                     scaleY = shown
                     alpha = peeking * presence.value
                 }.liveToast(reachable, entry.message.swipeAction?.label ?: "Dismiss") { state.swipe(entry) }
-                .clickable(
-                    remember { MutableInteractionSource() },
-                    indication = null,
-                    enabled = state.entries.size > 1,
-                    onClickLabel = if (expanded) "Stack toasts" else "Show all toasts",
-                ) { state.expanded = !expanded },
+                .stackToggle(state),
     ) { lifted -> ToastContent(state, entry, reachable, lifted) }
+}
+
+/**
+ * A tap fans the stack out or stacks it again. A toast alone gets no click at all, since a disabled one
+ * would tell screen readers that the toast and its swipe action are disabled.
+ */
+@Composable
+private fun Modifier.stackToggle(state: ToastState): Modifier {
+    if (state.entries.size <= 1) return this
+    return clickable(
+        remember { MutableInteractionSource() },
+        indication = null,
+        onClickLabel = if (state.expanded) "Stack toasts" else "Show all toasts",
+    ) { state.expanded = !state.expanded }
 }
 
 /** The toast itself. A toast behind the front one only fans the group out; its action stays out of reach. */
@@ -208,16 +212,23 @@ private fun ToastContent(
     reachable: Boolean,
     lifted: Boolean,
 ) {
-    // Running the action is the toast's purpose, so it leaves with it.
+    // Running the action is the toast's purpose, so it leaves with it, and runs once however often it is tapped.
     val action =
         entry.message.action?.let { shown ->
-            UiAction(shown.label) {
-                shown.onClick()
-                state.leave(entry, acted = true)
+            UiAction(shown.label, enabled = shown.enabled) {
+                if (!reachable) {
+                    state.expanded = true
+                } else if (!entry.acted) {
+                    state.leave(entry, acted = true)
+                    shown.onClick()
+                }
             }
         }
     Box {
-        Toast(entry.message.text, action, entry.remaining.takeUnless { entry.message.sticky }, lifted = lifted)
+        // A covered toast's button takes no keyboard focus, as a touch cannot reach it either.
+        Box(Modifier.focusProperties { canFocus = reachable }, propagateMinConstraints = true) {
+            Toast(entry.message.text, action, entry.remaining.takeUnless { entry.message.sticky }, lifted = lifted)
+        }
         if (!reachable) {
             Box(
                 Modifier.matchParentSize().clickable(interactionSource = null, indication = null) {
@@ -235,7 +246,7 @@ private fun Modifier.liveToast(
     onDismiss: () -> Unit,
 ): Modifier =
     if (reachable) {
-        semantics {
+        semantics(mergeDescendants = true) {
             liveRegion = LiveRegionMode.Polite
             customActions =
                 listOf(
@@ -248,35 +259,6 @@ private fun Modifier.liveToast(
     } else {
         clearAndSetSemantics {}
     }
-
-/**
- * Advances every timer once per frame while a toast that can time out is on screen; sticky toasts
- * alone ask for no frames. Screen reader users get the longer time Android recommends for content
- * with controls.
- */
-@Composable
-private fun RunTimers(state: ToastState) {
-    val accessibility by rememberUpdatedState(LocalAccessibilityManager.current)
-    LaunchedEffect(state) {
-        snapshotFlow { state.entries.any { !it.leaving && !it.message.sticky } }.collectLatest { active ->
-            if (!active) return@collectLatest
-            var last = withFrameMillis { it }
-            while (true) {
-                val now = withFrameMillis { it }
-                state.tick(now - last) { accessibility.timeout(it) }
-                last = now
-            }
-        }
-    }
-}
-
-private fun AccessibilityManager?.timeout(message: ToastMessage): Long =
-    this?.calculateRecommendedTimeoutMillis(
-        baseTimeout(message),
-        containsIcons = message.action != null,
-        containsText = true,
-        containsControls = message.action != null,
-    ) ?: baseTimeout(message)
 
 /** Fades whatever moves into the outer bar inset at either side, such as a toast swiped away. */
 private fun Modifier.screenEdgeFade(): Modifier =

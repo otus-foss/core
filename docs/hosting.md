@@ -18,10 +18,13 @@ source; see [consuming](consuming.md):
 git clone git@github.com:otus-foss/core.git
 git clone git@github.com:otus-foss/mail.git
 git clone git@github.com:otus-foss/calendar.git
-(cd core && git config --local core.hooksPath .githooks)
-(cd mail && git config --local core.hooksPath .githooks)
-(cd calendar && git config --local core.hooksPath .githooks)
+(cd core && cp .githooks/commit-msg .githooks/pre-commit .git/hooks/)
+(cd mail && cp .githooks/commit-msg .githooks/pre-commit .git/hooks/)
+(cd calendar && cp .githooks/commit-msg .githooks/pre-commit .git/hooks/)
 ```
+
+The hooks are copied, so that checking out a pull request never runs the hooks it brings; see
+[the agent guide](../AGENTS.md#commit-messages).
 
 ## Workflows
 
@@ -60,8 +63,10 @@ versions update here, in Core's catalog.
 
 Pull request workflows run once, when a pull request opens as ready or a draft is marked ready.
 Drafts run nothing. Later pushes run them again only while the pull request has the
-`ci on every push` label, and adding the label runs them at once. `quality` and `coverage` also run
-on every push to `main`, so each merge is checked again, and those runs never cancel each other.
+`ci on every push` label, and adding the label runs them at once. Another label cancels none of those
+runs. `quality` and `coverage` also run on every push to `main` that changes more than Markdown, so
+each such merge is checked again. Each push has its own concurrency group, so none of these runs
+cancels or replaces another.
 
 The rule lives once, in the `ready-gate` action. Each workflow starts with a small job, or for
 `quality` the `changes` job, that asks it, and the other jobs need that job. `quality` then lists
@@ -84,8 +89,8 @@ access setting; see [landing](landing.md#setup).
 
 Every app job checks core out with its full history and first switches it to the branch with
 the app's branch name. Without one it uses the branch named after the pull request's base, and
-without that Core's `main`. A pull request into `v1-launch` therefore builds against Core's
-`v1-launch`. Every action the job then runs comes from the chosen branch, so an action change is
+without that Core's `main`. A fork's pull request skips its own branch name and starts at the
+base's. A pull request into `v1-launch` therefore builds against Core's `v1-launch`. Every action the job then runs comes from the chosen branch, so an action change is
 tested by its partner app pull request, and an app pull request runs before its Core partner merges.
 A run by hand has no base, so it uses the branch of the same name or `main`; only `coverage` with a
 pull request number looks the base up.
@@ -97,7 +102,8 @@ An app's build jobs check the app out to `otus-<app>` and Core to `core`, side b
 a development machine, so Gradle finds Core at `../core` and Spotless never sees Core's
 files. The repositories are public, so the checkouts need no key, and Dependabot's pull requests
 run the same checks. Core's architecture check fails a workflow that gives a repository
-secret to a Gradle step or shares one through a workflow or job `env`.
+secret to a Gradle step or shares one through a workflow or job `env`, and one that runs Gradle
+and shares the job's token that way.
 
 ## Packages
 

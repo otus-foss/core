@@ -25,8 +25,10 @@ import kotlin.time.Duration.Companion.seconds
  * app's push service gave that login. Changes are saved at once; [sync] makes the server match.
  * Create one per process, so its lock covers every caller.
  *
- * [deviceClientId] identifies this app on this device to the server. It lets [sync] delete
- * subscriptions this app made before it lost its saved state, such as after a reinstall.
+ * [deviceClientId] identifies this app on this device to a login's server. Give each login its own,
+ * so servers cannot tell that two accounts share a device, and the same one every time, so [sync]
+ * can delete subscriptions this app made before it lost its saved state. [formerDeviceClientId] is
+ * one that all logins shared before; [sync] replaces the subscriptions made under it.
  * [types] are the data type names to push, such as `EmailDelivery`.
  *
  * [store] keeps each login's push record, keyed by login id. It holds no account credentials, but
@@ -37,8 +39,9 @@ import kotlin.time.Duration.Companion.seconds
 public class PushSubscriptions(
     private val connections: JmapConnections,
     private val store: StringMapStore,
-    private val deviceClientId: String,
+    private val deviceClientId: (loginId: String) -> String,
     private val types: List<String>,
+    private val formerDeviceClientId: String? = null,
     private val clock: Clock = Clock.System,
     /**
      * Pauses alert delivery before a new subscription sends its verification message. When it
@@ -64,17 +67,21 @@ public class PushSubscriptions(
     /** Stops pushes for [loginId]. Call [sync] to delete the server's subscription. */
     public suspend fun clearEndpoint(loginId: String): Unit = change(loginId) { it.copy(endpoint = null) }
 
-    /** Keeps the code of a verification push for [loginId], if it is for the current subscription. */
+    /**
+     * Keeps the code of a verification push for [loginId], if it is for the current subscription.
+     * False when it is for none, which leaves a [sync] nothing to do.
+     */
     public suspend fun receive(
         loginId: String,
         verification: PushMessage.Verification,
-    ): Unit =
+    ): Boolean {
+        var current = false
         change(loginId) { record ->
-            record
-                .takeIf { it.subscriptionId == verification.pushSubscriptionId }
-                ?.copy(verificationCode = verification.verificationCode)
-                ?: record
+            current = record.subscriptionId == verification.pushSubscriptionId
+            if (current) record.copy(verificationCode = verification.verificationCode) else record
         }
+        return current
+    }
 
     /**
      * Creates, replaces, verifies, renews, or deletes each login's subscription so the server
@@ -127,9 +134,13 @@ public class PushSubscriptions(
         record: PushRecord,
     ): PushRecord? =
         try {
-            ServerSubscription(connections.connection(login), deviceClientId, types, clock) {
-                pauseOrSkip(beforeCreate, login.id)
-            }.synced(record)
+            ServerSubscription(
+                connections.connection(login),
+                deviceClientId(login.id),
+                types,
+                clock,
+                formerDeviceClientId,
+            ) { pauseOrSkip(beforeCreate, login.id) }.synced(record)
         } catch (_: JmapException) {
             record
         } catch (_: PauseFailed) {

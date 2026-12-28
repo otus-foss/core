@@ -36,5 +36,11 @@ public fun ConnectFailure.message(service: AccountService): String =
 private fun notPermittedMessage(service: AccountService): String =
     "The server accepted the sign-in but doesn't allow this account to use JMAP ${service.name}."
 
-public fun confirmHostMessage(host: String): String =
-    "This server hands sign-in to $host. Your sign-in will be sent there. Continue only if you trust it."
+/** Asks to trust [host]. With [password], the user typed one, and it is what [host] would receive. */
+public fun confirmHostMessage(
+    host: String,
+    password: Boolean,
+): String {
+    val sent = if (password) "password" else "sign-in"
+    return "This server hands sign-in to $host. Your $sent will be sent there. Continue only if you trust it."
+}

@@ -6,8 +6,10 @@ import com.otusfoss.core.settings.domain.profile
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
+import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -163,6 +165,34 @@ class GitHubContributorsTest {
                     }
                 }
             assertEquals(1, contributors(engine, "one", "two").contributors()?.size)
+        }
+
+    @Test
+    fun someoneListedOnTwoPagesIsCountedOnce() =
+        runTest {
+            val people = List(100) { answer("person-$it", contributions = 2) } + answer("person-99", 2)
+            val found = source("one" to people).contributors()
+            assertEquals(2, found?.single { it.login == "person-99" }?.contributions)
+        }
+
+    @Test
+    fun noRedirectIsFollowed() =
+        runTest {
+            val elsewhere = headersOf(HttpHeaders.Location, "https://elsewhere.org/list")
+            val engine = MockEngine { respond("", HttpStatusCode.MovedPermanently, elsewhere) }
+            assertNull(contributors(engine, "one").contributors())
+            assertEquals(1, engine.requestHistory.size)
+        }
+
+    @Test
+    fun nothingIsSentWhileGitHubAsksToWait() =
+        runTest {
+            val wait = headersOf(HttpHeaders.RetryAfter, "90")
+            val engine = MockEngine { respond("", HttpStatusCode.TooManyRequests, wait) }
+            val source = contributors(engine, "one")
+            assertNull(source.contributors())
+            assertNull(source.contributors())
+            assertEquals(1, engine.requestHistory.size)
         }
 
     /** Answers each repository's people in pages, as GitHub does. */

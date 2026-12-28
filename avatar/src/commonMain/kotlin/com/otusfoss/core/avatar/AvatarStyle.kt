@@ -55,9 +55,9 @@ public sealed interface AvatarMark {
     ) : AvatarMark
 
     /**
-     * The website icon of the address's domain instead of a mark. It shows even when the app has
-     * website icons off, because the user chose it for their own address; the color is the
-     * fallback while there is none.
+     * The website icon of the address's domain instead of a mark; the color is the fallback while
+     * there is none. With [AvatarOptions.styleIcons] it shows even with website icons off, because
+     * the user chose it for their own address.
      */
     public data object Website : AvatarMark
 }
@@ -113,8 +113,18 @@ private fun JsonArray.isAvatarStyle(): Boolean =
 
 private const val VALUE_INDEX = 3
 
-/** Letters keep their case but lose spaces, and stop at [MAX_AVATAR_LETTERS]. */
-public fun avatarLetters(text: String): String = text.filterNot(Char::isWhitespace).take(MAX_AVATAR_LETTERS)
+/**
+ * Letters keep their case but lose spaces, and stop at [MAX_AVATAR_LETTERS]. A letter keeps its accents,
+ * and one that takes two UTF-16 units stays whole.
+ */
+public fun avatarLetters(text: String): String {
+    val kept = text.filterNot(Char::isWhitespace)
+    val starts = kept.indices.filter { !kept[it].isLowSurrogate() && kept[it].category !in COMBINING_MARKS }
+    return kept.take(starts.getOrElse(MAX_AVATAR_LETTERS) { kept.length })
+}
+
+private val COMBINING_MARKS =
+    setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
 
 internal fun AvatarStyle.encoded(): String = StyleJson.encodeToString(AvatarStyleDto.serializer(), toDto())
 

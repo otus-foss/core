@@ -13,13 +13,13 @@ import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.shared.overlays.elements.sheetInset
+import com.otusfoss.core.designsystem.shared.selection.elements.WheelHold
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.number
-import kotlinx.datetime.onDay
 
 /**
  * A sheet with wheels for a month within [allowedDates], with an optional day. Go gives the choice
@@ -39,23 +39,25 @@ public fun MonthYearPicker(
     var year by rememberSaveable { mutableIntStateOf(initialMonth.year.coerceIn(minDate.year, maxDate.year)) }
     var month by rememberSaveable { mutableIntStateOf(initialMonth.month.number) }
     var day by rememberSaveable { mutableStateOf(initialDay) }
-    val selectedYear = year.coerceIn(minDate.year, maxDate.year)
+    val chosen = bounds.month(year, month)
+    val selectedYear = chosen.year
     val months = bounds.months(selectedYear)
-    val selectedMonth = month.coerceIn(months)
+    val selectedMonth = chosen.month.number
     val allowedDays = bounds.days(selectedYear, selectedMonth)
     val days = remember(allowedDays) { listOf(ANY_DAY) + allowedDays.map(Int::toString) }
     val selectedDay = day?.coerceIn(allowedDays)
     val years = remember(minDate, maxDate) { (maxDate.year downTo minDate.year).map(Int::toString) }
-    val chosen = YearMonth(selectedYear, selectedMonth)
-    val go = UiAction("Go") { onConfirm(chosen, selectedDay?.let(chosen::onDay)) }
-    SheetFrame("Choose date", onDismiss, done = go) {
+    // Read from the state: a wheel that Go just stopped has not recomposed the sheet yet.
+    val go = UiAction("Go") { bounds.month(year, month).let { onConfirm(it, bounds.date(it, day)) } }
+    val wheels = remember { WheelHold() }
+    SheetFrame("Choose date", onDismiss, done = go, beforeDone = wheels::settle) {
         Text(
             "Leave day as Any to choose a month.",
             Modifier.sheetInset().padding(bottom = SheetTokens.gap),
             color = OtusColors.text2,
             fontSize = SheetTokens.detailSize,
         )
-        DateWheels {
+        DateWheels(wheels) {
             DatePickerColumn(
                 "Day",
                 days,

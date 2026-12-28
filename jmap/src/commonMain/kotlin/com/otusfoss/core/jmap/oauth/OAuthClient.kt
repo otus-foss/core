@@ -26,7 +26,8 @@ public class OAuthClient(
 
     /**
      * The authorization server of the JMAP server at [sessionUrl], or null when it offers no sign-in
-     * this client can use. Sends no credentials. Throws a [JmapException] when nothing answers.
+     * this client can use. Sends no credentials. Throws a [JmapException] when nothing answers, and
+     * when the server redirects to another origin, which is not contacted.
      */
     public suspend fun discover(sessionUrl: String): OAuthServer? = discovery.server(sessionUrl)
 

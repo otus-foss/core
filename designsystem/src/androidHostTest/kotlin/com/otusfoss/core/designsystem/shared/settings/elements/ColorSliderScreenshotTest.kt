@@ -3,13 +3,16 @@ package com.otusfoss.core.designsystem.shared.settings.elements
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import org.junit.Rule
@@ -28,6 +31,17 @@ class ColorSliderScreenshotTest {
         compose.screenshot("color_slider_positions") {
             Column(Modifier.width(300.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 listOf(0f, 0.5f, 1f).forEach { ColorSlider(it, {}, HUES, "Hue") }
+            }
+        }
+
+    /** The track is a picture of the colors, so the thumb stays on its side of it in every language. */
+    @Test
+    fun positionsRightToLeft() =
+        compose.screenshot("color_slider_positions") {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(Modifier.width(300.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    listOf(0f, 0.5f, 1f).forEach { ColorSlider(it, {}, HUES, "Hue") }
+                }
             }
         }
 

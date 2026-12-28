@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import com.otusfoss.core.designsystem.shared.feedback.components.LocalRefreshAction
+import com.otusfoss.core.designsystem.shared.swipe.components.LocalSwipeActions
 import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.motionTween
@@ -68,7 +70,7 @@ internal fun EntryRow(
                 .fillMaxWidth()
                 .entryFill(selection)
                 .semantics { if (selection != null) this.selected = selected }
-                .selectAction(taps?.onSelect.takeIf { selection == null })
+                .rowActions(selectAction(taps?.onSelect.takeIf { selection == null }))
                 .entryTaps(taps),
             propagateMinConstraints = true,
         ) {
@@ -108,21 +110,28 @@ private fun BoxScope.AvatarSide(
         .combinedClickable(presses, indication = null, onLongClick = onSelect, onClick = onSelect),
 )
 
-/** Offers [onSelect] to screen readers, which cannot tell the avatar's side from the rest of the row. */
-private fun Modifier.selectAction(onSelect: (() -> Unit)?): Modifier =
-    if (onSelect == null) {
-        this
-    } else {
-        semantics {
-            customActions =
-                listOf(
-                    CustomAccessibilityAction("Select") {
-                        onSelect()
-                        true
-                    },
-                )
+/**
+ * Offers [onSelect] to screen readers, which cannot tell the avatar's side from the rest of the row;
+ * [rowActions] lists it.
+ */
+private fun selectAction(onSelect: (() -> Unit)?): CustomAccessibilityAction? =
+    onSelect?.let {
+        CustomAccessibilityAction("Select") {
+            it()
+            true
         }
     }
+
+/**
+ * Lists a row's [own] action, the swipes around it, and the refresh of its list as custom actions.
+ * They are one list, since a screen reader takes the nearest one only.
+ */
+@Composable
+internal fun Modifier.rowActions(own: CustomAccessibilityAction? = null): Modifier {
+    val actions = listOfNotNull(own) + LocalSwipeActions.current + listOfNotNull(LocalRefreshAction.current)
+    if (actions.isEmpty()) return this
+    return semantics { customActions = actions }
+}
 
 /**
  * What tapping an [EntryRow] does, and holding it, such as opening a preview. Screen readers name the

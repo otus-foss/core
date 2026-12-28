@@ -63,8 +63,9 @@ public abstract class LoginProvider : CallProvider() {
         return runBlocking { withTimeoutOrNull(PICTURE_TIMEOUT) { picture(login) } }
     }
 
-    private fun password(id: String?): String? =
-        login(id)
-            ?.let { logins.secret(it.id) as? LoginSecret.Found }
-            ?.value
+    /** A browser sign-in may be saved between the two reads, so the kind is checked again after. */
+    private fun password(id: String?): String? {
+        val secret = login(id)?.let { logins.secret(it.id) as? LoginSecret.Found }
+        return secret?.value?.takeIf { login(id) != null }
+    }
 }

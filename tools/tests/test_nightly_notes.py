@@ -2,7 +2,10 @@
 
 import io
 import json
+import os
+import subprocess
 import sys
+import tempfile
 import unittest
 import urllib.error
 from email.message import Message
@@ -23,8 +26,10 @@ def pull(
     head_repo=None,
     base_ref="main",
     default_branch="main",
+    title="",
 ):
     return {
+        "title": title,
         "merged_at": "2026-11-30T12:00:00Z" if merged else None,
         "merge_commit_sha": merge_sha,
         "head": {
@@ -43,6 +48,9 @@ def http_error(code, headers=None):
     for key, value in (headers or {}).items():
         message[key] = value
     return urllib.error.HTTPError("https://api.github.com/test", code, "err", message, None)
+
+
+OTHER_PULLS = "repos/org/calendar/pulls?state=closed&sort=updated&direction=desc&per_page=100"
 
 
 class FakeResponse(io.BytesIO):
@@ -76,6 +84,7 @@ class NightlyNotesTests(unittest.TestCase):
         self.assertEqual([], nightly_notes.build_notes(commits, [], "org/mail", "org/core"))
 
     def build_with(self, app_commits, core_commits, responses):
+        responses = {OTHER_PULLS: []} | responses
         with patch.object(
             nightly_notes, "fetch_json", side_effect=lambda path, **_: responses[path]
         ):
@@ -113,10 +122,27 @@ class NightlyNotesTests(unittest.TestCase):
     def test_keeps_core_entry_when_app_same_branch_commit_is_not_user_facing(self):
         app_commits = [Commit("m1", "refactor(accounts): pass retry callback (#430)")]
         core_commits = [Commit("c1", "fix(accounts): retry failed fetch (#230)")]
-        with patch.object(nightly_notes, "fetch_json") as fetch:
-            notes = nightly_notes.build_notes(app_commits, core_commits, "org/mail", "org/core")
+        notes = self.build_with(app_commits, core_commits, {})
         self.assertEqual(["- fix(accounts): retry failed fetch (#230)"], notes)
-        fetch.assert_not_called()
+
+    def test_leaves_out_core_changes_only_the_other_app_shows(self):
+        row = "designsystem/src/commonMain/kotlin/shared/Row.kt"
+        month = "designsystem/src/commonMain/kotlin/calendar/month/Month.kt"
+        core_commits = [
+            Commit("c1", "feat(month): turn the name sideways (#349)", (row,)),
+            Commit("c2", "fix(rows): draw less (#350)", (month,)),
+            Commit("c3", "feat(people): add a line of people (#351)", (row,)),
+            Commit("c4", "fix(rows): keep the gap (#352)", (row, month)),
+        ]
+        responses = {
+            OTHER_PULLS: [pull("org/calendar", "feat/guests", "k1", title="feat(event): guests")],
+            "repos/org/core/pulls?state=closed&sort=updated&direction=desc&per_page=100": [
+                pull("org/core", "feat/guests", "c3"),
+                pull("org/core", "fix/gap", "c4"),
+            ],
+        }
+        notes = self.build_with([], core_commits, responses)
+        self.assertEqual(["- fix(rows): keep the gap (#352)"], notes)
 
     def test_does_not_pair_fork_unmerged_or_non_default_branch_prs(self):
         app_commits = [
@@ -201,6 +227,35 @@ class NightlyNotesTests(unittest.TestCase):
             )
         rejected.exception.close()
 
+    def test_fetch_json_leaves_a_request_github_asked_to_wait_with(self):
+        error = http_error(403, {"Retry-After": "90", "X-RateLimit-Remaining": "999"})
+        with (
+            patch.object(nightly_notes.urllib.request, "urlopen", side_effect=error) as opened,
+            self.assertRaises(urllib.error.HTTPError) as refused,
+        ):
+            nightly_notes.fetch_json(
+                "repos/org/core/pulls", token="repo-token", anonymous_fallback=True
+            )
+        refused.exception.close()
+        opened.assert_called_once()
+
+    def test_date_fallback_finds_a_commit_below_an_older_timestamp(self):
+        author = ["-c", "user.name=Ruby Stein", "-c", "user.email=ruby@example.com"]
+        with tempfile.TemporaryDirectory() as repo:
+            git = ["git", "-C", repo, *author, "-c", "core.hooksPath=/dev/null"]
+            subprocess.run([*git, "init", "-q"], check=True)
+            for subject, date in (
+                ("fix(settings): retain theme", "2026-11-30T00:10:00Z"),
+                ("docs(settings): describe themes", "2026-11-29T23:59:00Z"),
+            ):
+                subprocess.run(
+                    [*git, "commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", subject],
+                    env={**os.environ, "GIT_COMMITTER_DATE": date},
+                    check=True,
+                )
+            commits = nightly_notes.git_commits(repo, "", "2026-11-30T00:00:00Z")
+        self.assertEqual(["fix(settings): retain theme"], [commit.subject for commit in commits])
+
     def test_git_commits_uses_range_then_date_then_recent_count(self):
         class Done:
             def __init__(self, returncode):
@@ -225,7 +280,7 @@ class NightlyNotesTests(unittest.TestCase):
             patch.object(nightly_notes.subprocess, "check_output", side_effect=fake_check_output),
         ):
             nightly_notes.git_commits(".", "oldsha", "2026-11-29T00:00:00Z")
-        self.assertIn("--since=2026-11-29T00:00:00Z", calls[-1])
+        self.assertIn("--since-as-filter=2026-11-29T00:00:00Z", calls[-1])
 
         with patch.object(nightly_notes.subprocess, "check_output", side_effect=fake_check_output):
             nightly_notes.git_commits(".", "", "")

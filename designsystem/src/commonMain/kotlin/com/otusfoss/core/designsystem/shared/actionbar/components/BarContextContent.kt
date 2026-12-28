@@ -1,6 +1,8 @@
 package com.otusfoss.core.designsystem.shared.actionbar.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -54,7 +56,13 @@ internal fun ContextContent(
             val shown = context.whenTight?.takeIf { titleWidth(title) > maxWidth } ?: words
             Column {
                 SwappingText(shown.title, ActionBarTokens.titleSize, FontWeight.SemiBold, LocalContentColor.current)
-                SwappingText(shown.subtitle, ActionBarTokens.subtitleSize, FontWeight.Normal, subtitleColor)
+                SwappingText(
+                    shown.subtitle,
+                    ActionBarTokens.subtitleSize,
+                    FontWeight.Normal,
+                    subtitleColor,
+                    context.keepsEnd,
+                )
             }
         }
     }
@@ -75,12 +83,14 @@ private fun SwappingText(
     size: TextUnit,
     weight: FontWeight,
     color: Color,
+    keepsEnd: Boolean = false,
 ) {
     val motionScale = LocalMotionScale.current
     AnimatedContent(text, transitionSpec = { crossfade(motionScale) }, label = "Bar text") {
-        FadingText(it, Modifier, color = color, fontSize = size, fontWeight = weight)
+        FadingText(it, Modifier, color = color, fontSize = size, fontWeight = weight, keepsEnd = keepsEnd)
     }
 }
 
-private fun crossfade(motionScale: Float) =
-    fadeIn(textEnterSpec(motionScale)) togetherWith fadeOut(textExitSpec(motionScale))
+private fun AnimatedContentTransitionScope<*>.crossfade(motionScale: Float) =
+    fadeIn(textEnterSpec(motionScale)) togetherWith fadeOut(textExitSpec(motionScale)) using
+        SizeTransform { _, _ -> textEnterSpec(motionScale) }

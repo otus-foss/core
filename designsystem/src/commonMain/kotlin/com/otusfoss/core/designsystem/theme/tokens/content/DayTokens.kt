@@ -27,6 +27,11 @@ internal object DayTokens {
     /** The room after the text of any block. */
     val blockTextEnd: Dp = 6.dp
 
+    /** A block narrower than this gives its title the room that the insets around its text take. */
+    val narrowBlock: Dp = 48.dp
+    val narrowTextGap: Dp = 2.dp
+    val narrowTextEnd: Dp = 1.dp
+
     /** The insets and the detail line of a block in a card, which has more room. */
     val flatInset: Dp = Spacing.s
     val flatBarStart: Dp = 7.dp

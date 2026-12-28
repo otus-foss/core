@@ -85,14 +85,14 @@ public class EventBuilder internal constructor(
      * exceptions too.
      */
     public fun repeat(rule: JsonObject?) {
-        val current = json["recurrenceRule"] as? JsonObject
-        if (rule?.minus("@type") == current?.minus("@type")) return
-        if (rule != null) {
-            json["recurrenceRule"] = rule
+        // A series can have no rule and repeat on added dates alone.
+        if (rule == null) {
+            json.remove("recurrenceRule")
+            json.remove("recurrenceOverrides")
             return
         }
-        json.remove("recurrenceRule")
-        json.remove("recurrenceOverrides")
+        val current = json["recurrenceRule"] as? JsonObject
+        if (rule.minus("@type") != current?.minus("@type")) json["recurrenceRule"] = rule
     }
 
     /**

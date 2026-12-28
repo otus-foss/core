@@ -32,6 +32,15 @@ class JmapDecodingTest {
         assertSame(rejected, assertFailsWith<JmapException.MethodError> { jmapDecoding { throw rejected } })
     }
 
+    // Millions of tiny values fit under the byte limit, and their tree does not fit in memory.
+    @Test
+    fun anAnswerOfTooManyValuesIsTooLargeAndTextWithCommasIsNot() {
+        val crowded = "[" + "{},".repeat(600_000) + "{}]"
+        assertFailsWith<JmapException.ResponseTooLarge> { crowded.requireFewValues(1) }
+        val prose = "[\"" + ",".repeat(2_000_000) + "\\\"{\"]"
+        assertSame(prose, prose.requireFewValues(1))
+    }
+
     @Test
     fun queryCountersAcceptTheFullUnsignedRange() {
         for (value in listOf(0L, 2_147_483_648L, 9_007_199_254_740_991L)) {

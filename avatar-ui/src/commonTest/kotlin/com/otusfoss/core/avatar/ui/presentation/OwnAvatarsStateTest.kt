@@ -60,16 +60,59 @@ class OwnAvatarsStateTest {
         }
 
     @Test
+    fun aSaveThatFailsBeforeTheFirstLookupLeavesWhatTheServerHolds() =
+        runTest {
+            val server = GatedAvatars()
+            server.lookup = CompletableDeferred()
+            server.failing = true
+            val state = OwnAvatarsState(server, photos = null, this)
+            state.load(listOf(account))
+            state.save(account, "ada@example.org", first)
+            advanceUntilIdle()
+            server.waiting.removeFirst().complete(Unit)
+            advanceUntilIdle()
+            assertNull(state.avatar(account, "ada@example.org"))
+            server.lookup?.complete(Unit)
+            advanceUntilIdle()
+            assertNull(state.avatar(account, "ada@example.org")?.style)
+            assertNotNull(state.avatar(account, "ada@example.org"))
+        }
+
+    @Test
+    fun aLookupStartedBeforeASaveDoesNotUndoIt() =
+        runTest {
+            val server = GatedAvatars()
+            server.lookup = CompletableDeferred()
+            val state = OwnAvatarsState(server, photos = null, this)
+            state.load(listOf(account))
+            advanceUntilIdle()
+            val old = requireNotNull(server.lookup)
+            server.lookup = null
+            state.save(account, "ada@example.org", first)
+            advanceUntilIdle()
+            server.waiting.removeFirst().complete(Unit)
+            advanceUntilIdle()
+            old.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(first.style, state.avatar(account, "ada@example.org")?.style)
+        }
+
+    @Test
     fun oneAvatarForEveryAddressReachesEachAccountThatHasIt() =
         runTest {
             val state = OwnAvatarsState(GatedAvatars(), photos = null, this)
             val grace = OwnAccount("grace", "Grace", listOf("grace@example.org", "hello@example.org"))
             val accounts = listOf(account, grace)
-            state.saveAll(accounts, listOf("ada@example.org", "hello@example.org"), first)
+            val asked = listOf(OwnAddress(account, "ada@example.org"), OwnAddress(grace, "hello@example.org"))
+            state.everyEdit(accounts).saveAll(asked, first)
             assertEquals(first.style, state.avatar(account, "ada@example.org")?.style)
             assertEquals(first.style, state.avatar(grace, "hello@example.org")?.style)
             assertNull(state.avatar(grace, "grace@example.org"))
-            assertEquals(listOf("ada@example.org", "hello@example.org"), state.replaced(accounts, second))
+            // grace@ was never looked up, so it may have an avatar of its own and is asked about too.
+            assertEquals(
+                listOf("ada@example.org", "grace@example.org", "hello@example.org"),
+                state.replaced(accounts, second).map { it.email },
+            )
             coroutineContext.cancelChildren()
         }
 
@@ -83,6 +126,25 @@ class OwnAvatarsStateTest {
             coroutineContext.cancelChildren()
         }
 
+    @Test
+    fun onlyTheAddressesOnOneCardAreNamedAsSharingIt() =
+        runTest {
+            val cards = mapOf("ada@example.org" to "c", "countess@example.org" to "c", "work@example.org" to "d")
+            val server =
+                object : OwnAvatars by GatedAvatars() {
+                    override suspend fun cardOf(
+                        accountKey: String,
+                        email: String,
+                    ) = cards[email]
+                }
+            val state = OwnAvatarsState(server, photos = null, this)
+            val all = OwnAccount("ada", "Ada", cards.keys.toList() + "new@example.org")
+            val shared = state.sharedCards(listOf(all).ownAddresses())
+            assertEquals(listOf(setOf("ada@example.org", "countess@example.org")), shared.map { it.emails() })
+        }
+
+    private fun Set<OwnAddress>.emails() = map { it.email }.toSet()
+
     private fun styled(letters: String) = ContactAvatar.Styled(AvatarStyle("Blue", AvatarMark.Letters(letters)))
 }
 
@@ -91,6 +153,9 @@ private class GatedAvatars : OwnAvatars {
     val waiting = ArrayDeque<CompletableDeferred<Unit>>()
     var failing = false
     var mostAtOnce = 0
+
+    /** Holds the next lookups back until completed; they answer what was stored when they began. */
+    var lookup: CompletableDeferred<Unit>? = null
     private var running = 0
     private var stored: ContactAvatar? = null
 
@@ -98,7 +163,11 @@ private class GatedAvatars : OwnAvatars {
         accountKey: String,
         email: String,
         name: String,
-    ) = ResolvedAvatar(generatedAvatar(name, email), style = (stored as? ContactAvatar.Styled)?.style)
+    ): ResolvedAvatar {
+        val found = ResolvedAvatar(generatedAvatar(name, email), style = (stored as? ContactAvatar.Styled)?.style)
+        lookup?.await()
+        return found
+    }
 
     override suspend fun save(
         accountKey: String,

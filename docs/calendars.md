@@ -29,10 +29,13 @@ client looks like this.
 - `InvitationFile` puts the event of a calendar file next to the stored copy. It says which is newer,
   whether the event is cancelled, and whether the user is asked to answer. `saving(calendarId, answer)`
   gives the object to create, or the patch when the event is stored. Send either with
-  `SendSchedulingMessages`.
+  `SendSchedulingMessages`. A guest of single dates of a series is asked about the first of them,
+  which `invitedDate(event)` gives. An answer also goes on the dates that have their own, and a
+  newer version of a series keeps what the user set on the dates it still has, such as free time.
 - `isCalendarFile`, `singleEvent()`, `isPublished`, `isRequest`, `isCancellation`, and
   `isNewerThan(other)` read the files that mail brings. A newer event has a higher `sequence`, or the
-  same one and a later `updated`.
+  same one and a later `updated`. `isSameOccurrence(other)` compares two recurrence ids as moments
+  where both name a time zone.
 
 Reading and writing use the methods of `jmap`: `GetMethod`, `SetMethod`, `QueryMethod`, and
 `ChangesMethod`, with `CalendarType`, `CalendarEventType`, `ParticipantIdentityType`, or
@@ -62,7 +65,8 @@ cannot double it.
 - `time` keeps the zone the event is in and writes the given times there. A floating event stays
   floating. A new event, and one that was whole days, takes the given zone. Whole days have no zone.
   The same period sends nothing, and the same start sends only the new length, so a start that the
-  clock skips stays as it is written.
+  clock skips stays as it is written. A new start that the clock skips moves forward and keeps the
+  length of the times given.
 - `place` names the first named location, or removes it for a blank name. The others stay.
 - `repeat` sets or drops the rule. Dropping it drops the exceptions too.
 - `reminders` replaces the alerts that are reminders with ones before the start. Email alerts, other

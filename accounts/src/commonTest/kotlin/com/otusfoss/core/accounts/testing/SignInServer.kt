@@ -33,7 +33,10 @@ class SignInServer {
     var registrationError: String? = null
     var tokenError: String? = null
     var acceptsItsTokens = true
+    var acceptsPasswords = false
+    var refreshToken = "refresh-secret"
     var onApi: suspend () -> Unit = {}
+    var onRefresh: suspend () -> Unit = {}
     var onRegister: suspend () -> Unit = {}
     val requests = mutableListOf<Url>()
     val exchanges = mutableListOf<Parameters>()
@@ -84,10 +87,13 @@ class SignInServer {
 
     private suspend fun MockRequestHandleScope.token(form: Parameters): HttpResponseData {
         exchanges += form
+        val isRefresh = form["grant_type"] == "refresh_token"
+        if (isRefresh) onRefresh()
         return when {
             tokenError != null -> refuse(tokenError.orEmpty())
+            isRefresh -> json(tokens("renewed-secret"))
             form["code"] != code -> refuse("invalid_grant")
-            else -> json(TOKENS)
+            else -> json(tokens(refreshToken))
         }
     }
 
@@ -96,7 +102,8 @@ class SignInServer {
         text: String,
     ): HttpResponseData {
         val sent = request.headers[HttpHeaders.Authorization]
-        val isAllowed = sent == null || (acceptsItsTokens && sent == "Bearer access-secret")
+        val isToken = acceptsItsTokens && sent == "Bearer access-secret"
+        val isAllowed = sent == null || isToken || (acceptsPasswords && sent.startsWith("Basic "))
         return if (isAllowed) json(text) else respond("", HttpStatusCode.Unauthorized)
     }
 
@@ -109,8 +116,8 @@ class SignInServer {
     private fun MockRequestHandleScope.missing() = respond("", HttpStatusCode.NotFound)
 
     private companion object {
-        const val TOKENS =
-            """{"access_token":"access-secret","token_type":"bearer","expires_in":3600,"refresh_token":"refresh-secret"}"""
+        fun tokens(refresh: String) =
+            """{"access_token":"access-secret","token_type":"bearer","expires_in":3600,"refresh_token":"$refresh"}"""
 
         fun mailboxes(request: String): String {
             val id = Regex("\"Mailbox/get\",\\{.*},\"([^\"]+)\"").find(request)?.groupValues?.get(1)

@@ -20,6 +20,13 @@ class RichTextClearTest {
         text.toggle(TextFormat.Clear)
         assertFalse("<a " in text.html, text.html)
     }
+
+    @Test
+    fun clearingASelectionRemovesACrossOutFromAnotherProgram() {
+        val text = richText("<p><span style=\"text-decoration:line-through\">Friday</span></p>", TextRange(0, 6))
+        text.toggle(TextFormat.Clear)
+        assertEquals("<p>Friday</p>", text.html)
+    }
 }
 
 /** A [RichText] of [html] with [selection] in its first text block. */

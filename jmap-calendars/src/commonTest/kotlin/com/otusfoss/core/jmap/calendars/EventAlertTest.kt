@@ -7,6 +7,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 class EventAlertTest {
     private fun alert(trigger: String) = EventAlert(parse("""{"@type": "Alert", "trigger": $trigger}"""))
@@ -30,6 +31,16 @@ class EventAlertTest {
         assertNull(alert("""{"@type": "example.com:NearTrigger", "offset": "-PT5M"}""").before)
         assertNull(before("soon"))
         assertNull(EventAlert(parse("{}")).before)
+    }
+
+    @Test
+    fun saysWhetherTheOffsetCountsDaysAndWhenItWasDismissed() {
+        val offsets = listOf("-P1D", "-P1W", "-P1DT2H", "-PT24H")
+        val read = offsets.map { alert("""{"offset": "$it"}""").inDays }
+        assertEquals(listOf(true, true, true, false), read)
+        val dismissed = EventAlert(parse("""{"acknowledged": "2026-10-14T08:00:00Z"}"""))
+        assertEquals(Instant.parse("2026-10-14T08:00:00Z"), dismissed.acknowledged)
+        assertNull(EventAlert(parse("{}")).acknowledged)
     }
 
     @Test

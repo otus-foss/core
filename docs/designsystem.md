@@ -44,13 +44,31 @@ tags count: an `<img>` or a `color` attribute inside a comment, a style sheet, o
 value is left alone.
 
 Each link that leaves the page carries a mark of its render at the end of its address, after a `#`,
-since the web view reports a tapped or held link only by its address. `HtmlView` takes the mark off
-and hands over an `HtmlLink`: the address as the browser engine resolved it, and the text the link
-shows. A null text means the scan did not see the link, as in a `<style>` inside an `<svg>`, or that
-a part its inline style or `hidden` attribute hides may show after all, so the caller should treat it
-with care. A hold goes to `onHoldLink` for web links only. Android gives the
-platform's long-press haptic; on iOS the hold replaces WebKit's own menu, whose preview would open
-the link. `LinkSheet` and `LinkWarningSheet` show a link's address with its site in bold.
+since the web view reports a tapped or held link only by its address. Mail and phone links carry one
+on Android, so a page that goes to such an address by itself has no text. iOS reports only tapped
+links, leaves them unmarked, and gives them an empty text. `HtmlView` takes the mark off and hands
+over an `HtmlLink`: the address as the browser engine resolved it, and the text the link shows. A
+null text means the scan did not see the link, as in a `<style>` inside an `<svg>`, that a part the
+mail hides may show after all, that a style sheet writes text into the link, or that the link holds
+neither text nor a picture, so the caller should treat it with care. A hold goes to `onHoldLink` for
+web links only. Android gives the platform's long-press haptic; on iOS the hold replaces WebKit's
+own menu, whose preview would open the link. `LinkSheet` and `LinkWarningSheet` show a link's
+address with its site in bold.
+
+### What a reader does not see
+
+One rule in `mail/read/html` says which text of a mail its reader does not see, and link texts leave
+that out. It reads the mail's `style` and `hidden` attributes, the color attributes, and the rules of
+its own `<style>` blocks whose selector is one tag, one class, or one id, outside any at-rule.
+An element is gone, with all in it, under `display:none`, `opacity:0`, `max-height:0`, `height:0`
+with hidden overflow, or a position or margin far off the page. Text alone is gone while it is
+`visibility:hidden`, sized 0, indented far off, or in the color of its background, since an element
+inside can set each of those back. The background is white where none is set, and unknown over a
+background picture, where no color hides text.
+
+The rule is not a browser. Text stays seen when it is hidden by another selector, such as `.a .b` or
+`div.a`, by a rule inside `@media` or another at-rule, by a tiny but nonzero size, by a color that
+only nearly matches the background, or by something that covers it.
 
 A page wider than the screen shrinks to fit, down to `MIN_FIT_ZOOM`, and scrolls sideways below that.
 The room `HtmlView` leaves for the header and the bar grows by as much as the page shrinks, so
@@ -222,6 +240,10 @@ parameter only when a caller needs it.
 - **Popups.** Menus, dropdowns, tooltips, and the quick action bar place themselves through
   `PopupPlacement.kt`, which keeps them inside the window. A `Dropdown` that is not `focusable`, such as
   suggestions while typing, also ends above the page's action bar.
+- **Suggestions by keyboard.** A list of suggestions under a field takes `rememberSuggestionKeys`, so the
+  arrow keys, Enter, Tab, and Escape work from the field, and marks its rows with `keptInView`.
+- **Spoken only.** `Announcement` tells a screen reader of a change that nothing on screen shows right
+  then, such as a failure whose line the keyboard hides.
 - **Holding.** `HoldMenu` opens an element's actions where the finger is when it is held. Pass the key of what the
   element shows as `item`: when a sync puts another one in its place, the menu closes. `HeldRow` takes it too.
 - **Previews.** `PreviewOverlay` shows a held row's item over its list, with its actions in a menu.
@@ -449,7 +471,9 @@ The parts the Calendar screens are built from; see
 - **Views.** `ActionBar(tabs = BarTabs(tabs, selected))` puts labelled tabs where the icon group
   sits. The primary keeps its label while there is room. On a narrow bar, or at large text, it
   shows only its icon and the tabs share the width. Labels grow with the text size as far as they
-  fit, and never go below their default size. A bar with tabs takes no secondary actions.
+  fit, and never go below their default size. Where a tab beside that icon would be narrower than
+  48 dp, the tabs take the whole width and the primary moves to a row below, with its label. A bar
+  with tabs takes no secondary actions.
 - **Words in the bar.** A secondary `BarAction` without a symbol shows its label as a word, such as
   Decline and Maybe beside Accept; `on` marks the chosen one with a pill. When the words leave the
   primary no room for its label, as at large text, the group moves to a row above it.
@@ -474,6 +498,7 @@ The parts the Calendar screens are built from; see
 - **On a page.** `NoticeCard` says something about what the page shows, such as that a theme's colors are hard
   to read, and may offer one action that settles it.
 - **Above the bar.** `BarNotice` says what keeps the main action from running, with one way past it.
+  With `wraps`, a sentence too long for its line wraps, and the button moves below it.
   `BarSummary` sums up what the action takes along and opens all of it. Show one of them at a time.
 - **Sidebar.** `SidebarEntry` is a destination, with a `CountBadge` at its end when something in it
   waits for the user. `SidebarCalendarEntry` shows or hides a calendar, and `SidebarCaption` names the
@@ -492,13 +517,15 @@ These guides still live in Mail, which was the first app to use the components:
 
 `DateSheet` picks one day from a month grid. `CalendarDates.allowed` limits the days it offers: the
 others are muted, and the arrows and swipes stop at the first and last month. A tap marks a day, and
-Done confirms it. Mail picks the day of a scheduled mail or reminder with it, and Calendar the days
+Done confirms it. A window too short for the month scrolls it, and a marked day that stops being
+allowed moves to the nearest one that is. Mail picks the day of a scheduled mail or reminder with it, and Calendar the days
 of an event.
 
 `MonthYearPicker`, `TimeWheelPicker`, and `BirthdayPicker` are sheets with snapping wheels. The
 chosen row lies on a gray pill, and the rows around it are smaller and fade out. The hours and
 minutes go round without an end while every hour or every step can be picked. The action at the end
-of the header confirms, and dismissing the sheet or going back discards the choice.
+of the header confirms, and dismissing the sheet or going back discards the choice. Confirming while a
+wheel still spins stops it on the row it shows.
 
 `MonthYearPicker` takes an initial `YearMonth`, an optional day, and an inclusive `allowedDates`
 range. The day starts at Any, and Go gives the chosen `YearMonth` with a `LocalDate?` that is null
@@ -528,13 +555,15 @@ shared state's `value`, not its `maxValue`.
 `GridBlock` carries local date-times. A column always has 24 hours, also on the days the clocks
 change. A block is cut at midnight and drawn at least 30 minutes tall. On one day and in an
 `AvailabilityGrid`, blocks that touch share the column's width. With several days a later block
-lies indented on an earlier one, and blocks that start within 15 minutes of each other stand side
-by side so both titles show. Larger text takes a taller title, so more minutes.
+lies indented on an earlier one. Blocks that each start within 15 minutes of the one before stand
+side by side so every title shows. Larger text takes a taller title, so more minutes. A block
+narrower than 48 dp sets its text closer to its edges. In a window too low for one whole-day block
+and a 48 dp stretch of hours above the `contentPadding`, the whole-day row scrolls with the hours.
 
 A screen reader hears a block's `description` and nothing else of it, so put the title, the times,
 and the calendar's name there, such as "Client call, 11:15 to 11:55, Work". Blocks are read in the
-order of their start. Between them it hears each free stretch, such as "Free, 12:00 to 13:00",
-with a "New event" action that runs `onHold`.
+order of their start. Between those with `busy` set it hears each free stretch, such as "Free,
+12:00 to 13:00", with a "New event" action that runs `onHold`.
 
 `Modifier.pinchSteps` turns a two-finger spread or pinch into one step per gesture. Put it around
 the pager. It leaves one-finger taps, holds, and scrolls alone.
@@ -582,9 +611,11 @@ A panel without it looks and behaves as before.
 A page that always shows its month passes `restsAt = DateStop.Month`. The strip then unfolds into the
 month and stays there. From there the room opens on `DateStop.Events`, the month as tall as the page
 allows, where every line and dot has grown into a bar with its event's name. A day of it takes taps
-over its whole cell, and a tapped day closes the room. In a window too short for the names the month
+over its whole cell, and a tapped day closes the room. A day with more events than fit leaves some out,
+and an event over several days still shows on its days with room. In a window too short for the names the month
 is the only stop, and `room.opens` is false. A room that is open while its rest changes closes by
-itself. `MonthPill` with arrows takes the `room` too, so a screen reader can open and close it there.
+itself. `MonthPill` with arrows takes the `room` too, so a screen reader and the keyboard can open and close it
+there.
 
 Fade the page under the panel out by `room.alone`, which goes from 0 at the month to 1 at the year or
 the month's events.
@@ -594,6 +625,11 @@ the month's events.
 
 `rememberPanelExpansion(skips = false)` lets a drag reach every stop, and `startsAt` puts a panel at a
 stop from its first frame, such as a search room a screen comes back to.
+
+`ExpansionKeys` wraps a page whose panel grows, so a hardware keyboard gets there too: Alt and the
+down arrow opens the first stop and moves the focus into it, and Alt and the up arrow or Escape close
+it and give the focus back. A row or a chip of a scrolling strip takes `expansionReturnPoint`, or the
+focus would return to the strip's first one.
 
 `ExpandingSearchField` is the growing title search for a header that holds something else, such as a
 month's pill: its button sits at the end, and the field grows over the pill.

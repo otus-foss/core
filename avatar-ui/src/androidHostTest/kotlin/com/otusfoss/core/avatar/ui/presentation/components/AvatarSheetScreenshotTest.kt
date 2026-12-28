@@ -1,5 +1,6 @@
 package com.otusfoss.core.avatar.ui.presentation.components
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.otusfoss.core.avatar.ResolvedAvatar
 import com.otusfoss.core.avatar.ui.presentation.DemoAvatars
@@ -22,6 +23,9 @@ class AvatarSheetScreenshotTest {
     fun generatedWithoutPhotos() = shot("avatar_sheet_no_photos", DemoAvatars.generated(), canPick = false)
 
     @Test
+    fun websiteIconsOff() = shot("avatar_sheet_website_icons_off", DemoAvatars.generated(), websiteIcons = false)
+
+    @Test
     fun letters() = shot("avatar_sheet_letters", DemoAvatars.styled(DemoAvatars.lettersStyle))
 
     @Test
@@ -31,14 +35,17 @@ class AvatarSheetScreenshotTest {
         name: String,
         shown: ResolvedAvatar,
         canPick: Boolean = true,
+        websiteIcons: Boolean = true,
     ) = compose.screenScreenshot(name) {
-        AvatarSheet(
-            "ada@example.org",
-            "example.org",
-            shown,
-            pickPhoto = if (canPick) ({ null }) else null,
-            onSave = {},
-            onDismiss = {},
-        )
+        CompositionLocalProvider(LocalWebsiteIcons provides websiteIcons) {
+            AvatarSheet(
+                "ada@example.org",
+                "example.org",
+                shown,
+                pickPhoto = if (canPick) ({ null }) else null,
+                onSave = {},
+                onDismiss = {},
+            )
+        }
     }
 }

@@ -27,7 +27,9 @@ changes initials without changing the address's color.
 images and authenticated JMAP blobs still work. Public image requests use a separate HTTP client
 that has no account credentials. Mail turns on `externalContactImages` and `domainIcons` together
 with its website-icons setting, which is off by default, and sets `iconProxy` from the icon source the
-user picks: none for the websites themselves, DuckDuckGo, or a Bulwark server. Callers of the
+user picks: none for the websites themselves, DuckDuckGo, or a Bulwark server. `LocalWebsiteIcons`
+in `avatar-ui` tells the avatar editor of the switch, which then offers **Website icon** only for an
+avatar that uses it. Callers of the
 reusable service can keep remote requests disabled.
 
 ```kotlin
@@ -55,9 +57,14 @@ icon once, and so do `a@mail.example.com` and `b@news.example.com`;
 their individual contact photos still take priority and remain separate. Display names never enter
 cache keys, so initials always follow the current name.
 
-App entry points supply `FileAvatarStore` in the app's private cache directory. It survives
-process restarts and uses hashed filenames, atomic record replacement, a 32 MiB disk limit and at most
-2,048 records. Every image is capped at 512 KiB. Successful images are reused for 30 days. A contact
+App entry points supply `FileAvatarStore` in the app's private cache directory, with their
+`TextCipher`. It survives process restarts and replaces records atomically, with a 32 MiB disk limit
+and at most 2,048 records. Every record is sealed and tied to its file name, and the names are keyed
+with a secret that the cipher seals in `names.key`, so a file does not say whose avatar it holds. A
+file's size and time still show how large its image is and when it was fetched. While the cipher
+has no lasting key, such as on iOS before the first unlock, the store reads and adds nothing, and the
+records sealed earlier wait. Removing an account then deletes every record, since none tells its account.
+Records without a secret, such as an older version's, are deleted. Every image is capped at 512 KiB. Successful images are reused for 30 days. A contact
 or icon-proxy lookup that found nothing is retried after five minutes, and a website that was asked
 directly is asked again after a day, as the [brand logos](#brand-logos) section explains. A contact
 lookup that could not reach the server, or whose search took too long, is not stored, so the next one
@@ -67,8 +74,9 @@ it passes the service a `ContactAvatarSource` that returns null for them and ask
 complete and current, since a miss stays for five minutes. Mail does this with one request for all
 senders of a list; see its
 [avatar guide](https://github.com/otus-foss/mail/blob/main/docs/avatars.md#senders-who-are-no-contacts).
-Existing images remain visible during an expired/offline lookup. The OS may reclaim cache files.
-Removing or reconnecting an account deletes its private contact records while retaining public website icons. Callers must not mutate image bytes.
+Existing images remain visible during an expired/offline lookup. The OS may reclaim cache files. Reconnecting an account deletes its private
+contact records; removing one empties the cache, public website icons included, since they show whom
+the account had mail from. Icons still needed are fetched again. Callers must not mutate image bytes.
 The store reads the size of its records once, on its first write, and keeps it in memory. It reads
 their ages, which means opening each record, only once a limit is exceeded, and keeps those too, so
 later writes delete the oldest records without opening the others. A prune frees a sixteenth of the
@@ -87,9 +95,12 @@ It reads the `<link>` tags before `</head>` in one pass that skips comments and 
 2 KiB, so its time grows linearly with the page, and it parses on `Dispatchers.Default`, never on
 the caller's thread. If discovery fails, it tries HTTPS `apple-touch-icon.png`, `favicon.png`, and `favicon.ico`.
 The service sends all of these requests to the sender's registrable website domain from the bundled
-Public Suffix List, never to the exact hostname. All direct website attempts together have an
-8-second budget. For example, `noreply@email.openai.com` fetches only from `openai.com`. Multi-label suffixes such as `co.uk`, private hosting suffixes
-such as `github.io`, wildcards, and exceptions are respected. Bare public suffixes, IP literals,
+Public Suffix List, never to the exact hostname, and only when that domain ends in an ending of the
+public (ICANN) part of the list. All direct website attempts together have an
+8-second budget. For example, `noreply@email.openai.com` fetches only from `openai.com`. Multi-label suffixes such as `co.uk`,
+wildcards, and exceptions are respected. A sender below a suffix of the list's private part, such as
+`name.github.io`, gets no website icon or brand logo from any source and keeps initials: such names
+are handed out freely, and the domain above belongs to somebody else. Bare public suffixes, IP literals,
 internal hosts, and malformed hostnames retain initials. Shared mail providers such as `proton.me`
 are eligible for a website logo; this identifies the provider, not the individual sender.
 
@@ -159,7 +170,7 @@ A public hostname is an ASCII DNS name of at least two labels whose last label i
 `xn--` IDN label. The same check covers the sender's domain and every request of the public
 loader: the first URL, each redirect, advertised icon links, and external contact photos. The loader
 also requires HTTPS on the default port 443. A website therefore cannot send the device to a private
-or special-use name on the user's network, but see the DNS limit below. The check refuses:
+or special-use name on the user's network; see the address check below. The check refuses:
 
 - single-label names, such as `printer`;
 - IP literals in every form the URL parser accepts, such as `192.168.1.1`, `127.1`, `0x7f.0x1`, and
@@ -169,17 +180,21 @@ or special-use name on the user's network, but see the DNS limit below. The chec
   (RFC 6762), `onion` (RFC 7686), `alt` (RFC 9476), `internal` (reserved by ICANN for private use),
   and all of `arpa`, which includes `home.arpa` (RFC 8375);
 - the widespread private top-level names `lan`, `home`, `corp`, `intranet`, `private`, and
-  `localdomain`.
+  `localdomain`;
+- `fritz.box`, `speedport.ip`, `mshome.net`, and names under them, which home routers and Windows
+  give the devices of their network.
 
 Suffixes match whole labels and ignore case, so `lan` and `printer.lan` are refused while `plan.com`
 is allowed. Names with a trailing dot, percent-encoding, or non-ASCII characters are refused rather
 than normalized, so they cannot bypass the list.
 
-The check sees only the name, never the address it resolves to. A public name whose DNS answer is a
-private, loopback, or link-local address, such as a wildcard DNS service or a record the sender
-controls, still receives the request, so a website can direct icon requests into the user's network
-that way. Common code has no resolver to check the address; refusing such answers needs a DNS check
-in each platform's HTTP engine, which the module does not have yet.
+On Android the addresses behind a name are checked too, as the request connects and after every
+redirect. The loader's client, `externalHttpClient` in `jmap`, refuses a name when any of its
+addresses is private, loopback, link-local, unique local, carrier-grade NAT, multicast, or
+unspecified, in IPv4, IPv6, and IPv4 inside IPv6. The icon proxy's own host is exempt, since the
+user typed it and may run it at home. Behind an HTTP proxy the proxy resolves names, so only the
+name check applies. iOS resolves inside its HTTP stack and cannot check addresses: there a public
+name that points into the local network still receives the request.
 
 ## Use in the apps
 
@@ -190,8 +205,9 @@ The app chooses which remote requests to allow through `AvatarOptions` and names
 contacts account through the app's `JmapConnections`, so contact lookups never cross apps. Contact
 cards and address books are jmap-contacts' `Card` and `AddressBook`. `AvatarService` is a
 `LoginLifecycle`: register it with the account repository, and a login's cached avatars clear when
-it connects again or goes. The disk cache names its files with `storedName` from `storage`.
-Calendar does not use the module yet.
+it connects again, and every cached avatar clears when it goes. The disk cache seals and names its
+files with `storage`.
+Both apps use the module.
 
 Contact queries ask for `id`, `addressBookIds`, `emails`, `media`, and `vCard`. Stalwart returns a
 card's extra vCard properties, where the style lives, only when `vCard` is asked for by name; a
@@ -243,10 +259,14 @@ parent on the server (RFC 8620, section 5.3).
   `Blue`, or a custom `#RRGGBB`. Ids never change, so a renamed design-system color does not
   change saved avatars. The ids are the capitalized names older builds wrote and still read;
   reading accepts any case. The mark is up to `MAX_AVATAR_LETTERS` letters, an icon name from `AvatarSymbols`, or
-  `Website`. `Website` shows the website icon of the address's domain even when
-  `AvatarOptions.domainIcons` is off, because the user picked it for their own address;
+  `Website`. `Website` shows the website icon of the address's domain. While
+  `AvatarOptions.domainIcons` is off it still does with `styleIcons`, the default, because the user
+  picked it for their own address. An app with a website icons switch, as Mail, gets `styleIcons`
+  from `avatarOptions` only while the switch is on, and passes `websiteSwitch` to
+  `JmapContactAvatarSource`, so the card's photo shows while it is off.
   `ResolvedAvatar` then has both the icon and the style. Lookups honor `Website` only on cards in
-  books the user may write, so a shared card cannot turn website icons on. A style is stored as the vCard extension
+  books the user may write, so a shared card cannot turn website icons on; before such a style
+  counts, the lookup reads the books again instead of using the minute-old list. A style is stored as the vCard extension
   property `AVATAR_STYLE_PROPERTY` (`x-otus-avatar`) in the card's `vCard.properties` (RFC 9555),
   with a JSON text value such as `{"color": "blue", "icon": "work"}`. Stalwart refuses unknown
   top-level card properties ("Invalid property."), so a JSContact vendor property does not work there.
@@ -254,6 +274,9 @@ parent on the server (RFC 8620, section 5.3).
   keep the property but show no avatar.
 - Saving null removes the photos and the style but keeps the card.
 - `OwnAvatarException` names why a save failed: `NoContacts`, `ReadOnly`, or `Failed`.
+
+`cardOf` names the card a save for an address writes. One card can hold several of the user's
+addresses, which then share one avatar.
 
 A save clears the login's cached avatars, so the next `resolve` reads the new one. The disk cache
 stores a style as its JSON. An `AvatarPhotoPicker` from the app supplies photos, already cropped
@@ -272,4 +295,7 @@ and small enough to upload.
 - `OwnAvatarsState` holds the shown avatar of each own address, with optimistic saves that roll
   back on failure. It takes each account as an `OwnAccount(id, name, addresses)`.
 - `OwnAvatarEditor` opens `AvatarSheet` for one address, or `EveryAvatarSheet` for one avatar on every
-  address of all accounts. Apps pass it as the account page's editor slot.
+  address of all accounts. Apps pass it as the account page's editor slot. Before it replaces an avatar
+  it asks, listing each account's address on its own, also one not looked up yet. An address that
+  several accounts have shows the account's name under each of its rows. Addresses on one card are ticked
+  and unticked together.

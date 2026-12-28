@@ -1,12 +1,26 @@
 package com.otusfoss.core.designsystem.calendar.month.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.DirectNavigationEventInput
 import com.otusfoss.core.designsystem.calendar.month.DESIGN_PHONE
@@ -103,6 +117,51 @@ class OpenMonthTest {
     }
 
     @Test
+    fun theKeyboardOpensAndClosesTheMonthOnItsName() {
+        compose.setContent {
+            OtusTheme {
+                WithBackDispatcher(back) {
+                    SchedulePage(days, pill = { MonthPill(days.month, onPrevious = {}, onNext = {}, room = it) })
+                }
+            }
+        }
+        compose.waitForIdle()
+        val name = compose.onNodeWithContentDescription("December 2026")
+        name.requestFocus()
+
+        name.performKeyInput { pressKey(Key.Enter) }
+        compose.waitForIdle()
+        assertStop(DateStop.Events)
+
+        name.performKeyInput { pressKey(Key.Spacebar) }
+        compose.waitForIdle()
+        assertStop(DateStop.Month)
+    }
+
+    @Test
+    fun aResizedWindowLaysTheOpenMonthOutAgain() {
+        var height by mutableStateOf(TALL)
+        compose.setContent {
+            val window =
+                object : WindowInfo {
+                    override val isWindowFocused = true
+                    override val containerSize = IntSize(WIDE, height)
+                }
+            CompositionLocalProvider(LocalWindowInfo provides window) {
+                OtusTheme { Box(Modifier.size(WIDE.dp, height.dp)) { WithBackDispatcher(back) { SchedulePage(days) } } }
+            }
+        }
+        compose.waitForIdle()
+        open()
+
+        height = SHORT
+        compose.waitForIdle()
+
+        assertStop(DateStop.Events)
+        assertTrue(lastWeek().bottom <= SHORT.dp, "The last week ends at ${lastWeek().bottom}")
+    }
+
+    @Test
     fun backClosesTheOpenMonth() {
         show()
         open()
@@ -161,5 +220,10 @@ class OpenMonthTest {
         /** Frames that outlast the room's change of rest, and more than one of them moves the room by. */
         const val A_MOVE = 60
         const val A_LEAP = 0.4f
+
+        /** A window inside the phone's screen, before and after it is made shorter. */
+        const val WIDE = 412
+        const val TALL = 900
+        const val SHORT = 620
     }
 }

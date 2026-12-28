@@ -89,7 +89,7 @@ class ContributorsScreenTest {
         val source = DemoSource(people = null)
         show(contributorsState(source))
         compose.onNodeWithText("Couldn't load the contributors").assertIsDisplayed()
-        compose.onNodeWithText("Check your connection and try again.").assertIsDisplayed()
+        compose.onNodeWithText("Check your connection, or try again later.").assertIsDisplayed()
         source.people = DemoContributors.two
         compose.onNodeWithText("Try again").performClick()
         compose.onNodeWithContentDescription("tobiaskern, 1 contribution").assertIsDisplayed()

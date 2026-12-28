@@ -1,7 +1,7 @@
 # 0021: One rule system for filing, notifications, and categories
 
-Status: **Proposed** on 2026-11-27, revised after two plan reviews the same day. Nothing here is
-implemented. Mail's current rules are described in
+Status: **Proposed** on 2026-11-27, revised after two plan reviews the same day. Mail has since
+built parts of it, among them the v3 rule block and the Rules page. What Mail does today is in
 [Mail's folders guide](https://github.com/otus-foss/mail/blob/main/docs/folders.md#rules) and its
 categories in [Mail's categories guide](https://github.com/otus-foss/mail/blob/main/docs/categories.md).
 

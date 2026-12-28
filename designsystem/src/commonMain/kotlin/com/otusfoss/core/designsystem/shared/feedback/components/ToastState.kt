@@ -19,7 +19,9 @@ import com.otusfoss.core.designsystem.theme.tokens.feedback.ToastTokens
  * [swipeAction] runs instead of [onClose] when the user swipes the toast away, and its label
  * names the swipe for screen readers, such as Send to send a held message at once.
  * [durationMillis] sets how long it stays in place of the default, such as an Undo window the user
- * chose; screen readers may still lengthen it.
+ * chose; screen readers may still lengthen it. With [fixedDuration] the action only works that long,
+ * such as Undo on a mail the server sends then, so neither a screen reader, a fanned-out stack, nor a
+ * drag keeps it any longer.
  */
 @Immutable
 public data class ToastMessage(
@@ -30,6 +32,7 @@ public data class ToastMessage(
     val onClose: (() -> Unit)? = null,
     val durationMillis: Long? = null,
     val swipeAction: UiAction? = null,
+    val fixedDuration: Boolean = false,
 )
 
 /** The toasts on screen, newest last. Create it with `remember` and pass it to [ToastHost]. */
@@ -73,9 +76,9 @@ public class ToastState {
         deltaMillis: Long,
         timeout: (ToastMessage) -> Long,
     ) {
-        if (expanded) return
         entries
-            .filterNot { it.leaving || it.held || it.message.sticky }
+            .filterNot { it.leaving || it.message.sticky }
+            .filter { it.message.fixedDuration || !(expanded || it.held) }
             .forEach { entry ->
                 entry.durationMillis = timeout(entry.message)
                 entry.elapsedMillis += deltaMillis

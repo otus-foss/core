@@ -115,10 +115,9 @@ class GitHookTests(unittest.TestCase):
             git("config", "user.name", "Otus test")
             git("config", "user.email", "otus-test@example.invalid")
             git("config", "commit.gpgsign", "false")
-            git("config", "core.hooksPath", ".githooks")
-            (repo / ".githooks").mkdir()
+            (repo / ".git/hooks").mkdir(exist_ok=True)
             (repo / "tools").mkdir()
-            hook = repo / ".githooks/commit-msg"
+            hook = repo / ".git/hooks/commit-msg"
             shutil.copyfile(ROOT / ".githooks/commit-msg", hook)
             hook.chmod(0o755)
             shutil.copyfile(

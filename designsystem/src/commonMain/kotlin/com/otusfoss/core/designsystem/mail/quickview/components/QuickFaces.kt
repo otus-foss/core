@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,20 +86,23 @@ public fun quickFacesHeight(): Dp =
 
 /**
  * [faces] in a row that scrolls sideways, such as the people a search finds, fading at an edge
- * with more faces past it. A "+N" pill at the row's end counts the faces still to the right.
+ * with more faces past it. A "+N" pill at the row's end counts the faces still to the right. The row
+ * starts over at its first face for each new [search].
  */
 @Composable
 public fun ScrollingFaces(
     faces: List<QuickFace>,
     modifier: Modifier = Modifier,
+    search: String = "",
 ) {
-    val scroll = rememberScrollState()
-    val slot = with(LocalDensity.current) { QuickViewTokens.faceSlot.toPx() }
+    val scroll = key(search) { rememberScrollState() }
+    // Whole pixels, as each face is laid out, or the parts of a pixel add up to one face too many.
+    val slot = with(LocalDensity.current) { QuickViewTokens.faceSlot.roundToPx() }
     // Faces wholly or partly past the right edge.
     // Until the row is first measured, its scroll has no end yet and counts nothing.
     val left by remember(scroll, slot) {
         derivedStateOf {
-            if (scroll.maxValue == Int.MAX_VALUE) 0 else ceil((scroll.maxValue - scroll.value) / slot).toInt()
+            if (scroll.maxValue == Int.MAX_VALUE) 0 else ceil((scroll.maxValue - scroll.value) / slot.toFloat()).toInt()
         }
     }
     Box(modifier.fillMaxWidth()) {

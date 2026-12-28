@@ -75,10 +75,10 @@ public fun settingsIndex(build: SettingsIndexScope.() -> Unit): List<SettingsIte
 public class SettingsIndexScope internal constructor(
     private val page: SettingsPage?,
     private val items: MutableList<SettingsItem>,
+    private var waiting: String? = null,
 ) {
     private val icon = page?.icon
     private var section: String? = null
-    private var waiting: String? = null
     private val pageKeywords = mutableListOf<String>()
 
     /**
@@ -96,8 +96,11 @@ public class SettingsIndexScope internal constructor(
         startsGroup: Boolean = false,
         content: SettingsIndexScope.() -> Unit = {},
     ) {
-        val child = SettingsPage(page?.path.orEmpty() + title, icon ?: this.icon, open)
-        val inside = SettingsIndexScope(child, mutableListOf()).apply(content)
+        // A page that waits on a setting cannot be used yet, so it and what it holds open its disabled row.
+        val host = page.takeIf { waiting != null }
+        val shown: (String?) -> Unit = if (host == null) open else { _ -> host.open(title) }
+        val child = SettingsPage(page?.path.orEmpty() + title, icon ?: this.icon, shown)
+        val inside = SettingsIndexScope(child, mutableListOf(), waiting).apply(content)
         val facts = ItemFacts(value, options, inside.pageKeywords, waiting, startsGroup)
         items += SettingsItem(title, page, section ?: summary, child.icon, facts, opens = child)
         items += inside.items
@@ -126,7 +129,8 @@ public class SettingsIndexScope internal constructor(
 
     /**
      * Settings and pages that this page shows disabled while they wait on another setting, which
-     * [reason] names; null while they are available. Search shows the reason with each one.
+     * [reason] names; null while they are available. Search shows the reason with each one, and
+     * opens a page among them, and what that page holds, on the page's disabled row.
      */
     public fun unavailable(
         reason: String?,

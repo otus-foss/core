@@ -18,6 +18,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -31,8 +32,8 @@ import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowWebView
 
 /**
- * How often [HtmlView] loads its page and how far its view reaches below its box, and how often
- * [HtmlViewWarmUp] starts the web engine.
+ * How often [HtmlView] loads its page and how far its view reaches below its box, how often
+ * [HtmlViewWarmUp] starts the web engine, and what [clearHtmlViewCache] drops.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [RecordingWebView::class])
@@ -213,6 +214,14 @@ class HtmlViewLoadsTest {
         assertEquals("The warm-up loads no page", emptyList<String>(), RecordingWebView.loads)
     }
 
+    @Test
+    fun clearingTheCacheDropsItsFilesAndLetsItsViewGo() {
+        runBlocking { clearHtmlViewCache(compose.activity) }
+
+        assertEquals("Clears with the files", listOf(true), RecordingWebView.clears)
+        assertEquals("Web views let go", 1, RecordingWebView.destroyed)
+    }
+
     private companion object {
         const val WAIT_MILLIS = 5_000L
         const val MEASURED_FRAMES = 3
@@ -255,7 +264,13 @@ class RecordingWebView : ShadowWebView() {
         super.destroy()
     }
 
+    @Implementation
+    override fun clearCache(includeDiskFiles: Boolean) {
+        clears += includeDiskFiles
+    }
+
     companion object {
+        val clears = mutableListOf<Boolean>()
         val loads = mutableListOf<String>()
         val paints = mutableListOf<Runnable>()
         var destroyed = 0

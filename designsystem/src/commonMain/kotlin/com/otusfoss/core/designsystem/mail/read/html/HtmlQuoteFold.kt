@@ -68,6 +68,12 @@ private fun foldStyle(
             "user-select:none",
         ),
         cssRule("${className("label")}::-webkit-details-marker", "display:none"),
+        // A ring for keyboard focus on the fold and the date; a tap shows none.
+        cssRule(
+            "${className("label")}:focus-visible,${className("when-label")}:focus-visible",
+            "outline:2px solid currentColor",
+            "outline-offset:-2px",
+        ),
         headerStyle(palette, className),
         cssRule(
             className("text"),

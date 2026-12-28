@@ -2,9 +2,11 @@ package com.otusfoss.core.designsystem.shared.feedback.elements
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
+import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -29,5 +31,14 @@ class RefreshIndicatorScreenshotTest {
     fun refreshing() =
         compose.screenshot("refresh_indicator_refreshing") {
             RefreshIndicator({ 1f }, refreshing = true)
+        }
+
+    /** With instant animations the arc stands still instead of turning. */
+    @Test
+    fun refreshingInstantly() =
+        compose.screenshot("refresh_indicator_instant") {
+            CompositionLocalProvider(LocalMotionScale provides Float.POSITIVE_INFINITY) {
+                RefreshIndicator({ 1f }, refreshing = true)
+            }
         }
 }

@@ -3,7 +3,9 @@ package com.otusfoss.core.designsystem.mail.read.html
 import com.otusfoss.core.text.replaceWithOneMatcher
 
 /**
- * [html] with its frames, plugins, and forms made inert. A frame or plugin opens a document of its
+ * [html] with its frames, plugins, forms, and SVG references made inert. A `<use>` copies a shape
+ * into another place, so a few lines of shapes that copy each other keep the drawing process busy
+ * for good. A frame or plugin opens a document of its
  * own, and a `srcdoc` frame fills it from markup that reaches this page only as escaped text, so
  * no pass over this page sees its tags. A form sends what the user typed to an address of the
  * sender's choosing.
@@ -22,7 +24,7 @@ import com.otusfoss.core.text.replaceWithOneMatcher
  * form, a control has nowhere to send anything.
  */
 internal fun inertFramesAndForms(html: String): String =
-    DOCUMENT_OR_FORM_TAG
+    INERT_TAG
         .replaceWithOneMatcher(html) { "<${it.groupValues[1]}$INERT_PREFIX${it.groupValues[2].lowercase()}" }
         .let { renamed -> renamed.withEdits(scanHtml(renamed).tags.mapNotNull(::disabledEdit)) }
 
@@ -42,11 +44,12 @@ private fun disabledEdit(tag: HtmlTag): HtmlEdit? =
 private const val INERT_PREFIX = "otus-inert-"
 
 /**
- * A start or end tag of an element that opens a document of its own or sends what the user typed.
+ * A start or end tag of an element that opens a document of its own, sends what the user typed, or
+ * copies an SVG shape.
  * The name ends at whitespace, `/`, or `>`, in any case, as in [inertLinks].
  */
-private val DOCUMENT_OR_FORM_TAG =
-    Regex("<(/?)(iframe|frame|frameset|object|embed|form)(?=[\\s/>])", RegexOption.IGNORE_CASE)
+private val INERT_TAG =
+    Regex("<(/?)(iframe|frame|frameset|object|embed|form|use)(?=[\\s/>])", RegexOption.IGNORE_CASE)
 
 /** Form controls, which stay for their looks. */
 private val CONTROLS = setOf("input", "button", "select", "textarea")

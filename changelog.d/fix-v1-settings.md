@@ -1,0 +1,9 @@
+- Accounts: `AccountRepository.account(id)` reads one saved account without asking any other account's server.
+- Mail: Reply on a notification answers the mail it names, also when its conversation has a newer one.
+- Mail: signature saves, template Undo, and a confirmed account removal now finish through a rotation.
+- Calendar: saved accounts that cannot be read now say so, instead of asking to sign in or add one.
+- Mail: a new mail alert posted while the device is locked writes a one-time code as dots; Copy code stays.
+- Storage: `FileMapStore`, `MapKeyValueStore`, and on iOS `privateFolder` and `preparePrivateFolder`; `UserDefaultsMap` is removed.
+- JMAP: on iOS `IosLoginStore` takes the file its list of logins is kept in, instead of user defaults.
+- Mail and Calendar: on iOS, accounts, settings, and stores are kept in files that stay out of backups.
+- Design system: `HideOverlayWindows` hides other apps' windows on Android 12 and later; password and server fields ask for it, and the module's manifest adds `HIDE_OVERLAY_WINDOWS`.

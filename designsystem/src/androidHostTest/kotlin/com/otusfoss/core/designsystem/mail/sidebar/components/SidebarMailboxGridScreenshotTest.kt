@@ -1,8 +1,14 @@
 package com.otusfoss.core.designsystem.mail.sidebar.components
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.mail.sidebar.elements.PinnedTile
 import com.otusfoss.core.designsystem.mail.sidebar.elements.SidebarMailboxTile
@@ -21,6 +27,7 @@ import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class SidebarMailboxGridScreenshotTest {
@@ -56,6 +63,20 @@ class SidebarMailboxGridScreenshotTest {
                 )
             }
         }
+
+    @Test
+    fun aRightToLeftRowStartsAtTheRight() {
+        compose.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                SidebarMailboxGrid(listOf("Inbox", "Sent"), Modifier.width(320.dp)) { Text(it) }
+            }
+        }
+
+        val first = compose.onNodeWithText("Inbox").getBoundsInRoot()
+        val second = compose.onNodeWithText("Sent").getBoundsInRoot()
+
+        assertTrue(first.left > second.left, "Inbox at $first, Sent at $second")
+    }
 
     @Test
     fun editorShowsHandlesOnEveryTile() =

@@ -42,7 +42,7 @@ internal class WebsiteIcons(
     suspend fun brandLogo(
         site: String,
         options: AvatarOptions,
-    ): AvatarImage? = options.iconProxy?.brandLogoUrl?.let { avatarOrNull { images.load(proxyUrl(it, site)) } }
+    ): AvatarImage? = options.iconProxy?.brandLogoUrl?.let { avatarOrNull { images.loadFromProxy(proxyUrl(it, site)) } }
 
     /** Only the proxy when there is one, so the website never sees the device. */
     suspend fun icon(
@@ -54,12 +54,12 @@ internal class WebsiteIcons(
         return when {
             proxy == null -> website(domain)
             template == null -> null
-            else -> avatarOrNull { images.load(proxyUrl(template, domain)) }
+            else -> avatarOrNull { images.loadFromProxy(proxyUrl(template, domain)) }
         }
     }
 
     private suspend fun registrable(host: String): String? {
-        val domain = nullOnFailure { domains.resolve(host) }
+        val domain = nullOnFailure { domains.iconSite(host) }
         return domain?.takeIf { isPublicAvatarHost(it) && (host == it || host.endsWith(".$it")) }
     }
 

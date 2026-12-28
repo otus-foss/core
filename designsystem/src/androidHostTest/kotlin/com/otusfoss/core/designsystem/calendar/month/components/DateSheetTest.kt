@@ -1,12 +1,18 @@
 package com.otusfoss.core.designsystem.calendar.month.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import com.otusfoss.core.designsystem.calendar.month.DESIGN_PHONE
@@ -82,6 +88,50 @@ class DateSheetTest {
         swipeDays(-SWIPE)
         compose.onNodeWithText("November 2026").assertExists()
         compose.onNodeWithContentDescription("Next month").assertIsNotEnabled()
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-mdpi")
+    fun aShortWindowScrollsToTheLastWeekAndKeepsDone() {
+        show()
+        compose.onNodeWithContentDescription("Friday, 30 October").performScrollTo().assertIsDisplayed()
+        compose.tap("Friday, 30 October")
+        compose.onNodeWithText("Done").assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(LocalDate(2026, 10, 30)), picked)
+    }
+
+    @Test
+    fun aPickThatIsNoLongerAllowedMovesToTheFirstDayThatIs() {
+        var from by mutableStateOf(LocalDate(2026, 10, 14))
+        compose.setContent {
+            OtusTheme {
+                val dates = sampleDates().copy(allowed = from..LocalDate(2026, 11, 20))
+                WithBackDispatcher { DateSheet(dates, onDismiss = {}, onConfirm = { picked += it }) }
+            }
+        }
+        compose.waitForIdle()
+
+        from = LocalDate(2026, 11, 1)
+        compose.waitForIdle()
+
+        compose.onNodeWithText("November 2026").assertExists()
+        compose.onNodeWithText("Done").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(LocalDate(2026, 11, 1)), picked)
+    }
+
+    @Test
+    fun aScreenReaderIsOfferedOnlyTheTurnsThatExist() {
+        show(LocalDate(2026, 10, 12)..LocalDate(2026, 11, 20))
+        val offered =
+            compose
+                .onNodeWithContentDescription("Friday, 23 October")
+                .fetchSemanticsNode()
+                .config[SemanticsActions.CustomActions]
+                .map { it.label }
+
+        assertEquals(listOf("Next month"), offered)
     }
 
     private fun swipeDays(by: Float) {

@@ -4,6 +4,7 @@ import com.otusfoss.core.designsystem.mail.read.html.HtmlQuote
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
 import com.otusfoss.core.designsystem.mail.read.html.newRenderKey
+import com.otusfoss.core.designsystem.mail.read.html.scanHtml
 import com.otusfoss.core.designsystem.mail.read.html.sealedHtml
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import kotlin.test.Test
@@ -236,9 +237,36 @@ class HtmlViewTest {
 
         fun page(html: String) = sandboxedHtml(html, loadRemote = false, OtusPalette.Otus, key, spacers = spacers)
 
-        assertContains(page(wide), "<div style=\"min-height:140px;aspect-ratio:411/140;max-height:467px\"></div>$wide")
+        assertContains(page(wide), "<div style=\"min-height:140px;aspect-ratio:411/140;max-height:467px\"></div>")
         assertContains(page(wide), "min-width:min-content!important")
         assertContains(page("<p>Hi</p>"), "aspect-ratio:379/140")
+    }
+
+    @Test
+    fun nothingTheMessagePositionsReachesTheRoomAboveIt() {
+        val covering = "<div style=\"position:fixed;top:0\">Show images</div>"
+        val page =
+            sandboxedHtml(covering, loadRemote = false, OtusPalette.Otus, key, spacers = HtmlSpacers(top = 140))
+
+        val box = page.substringAfter("<otus-k1-mail style=\"").substringBefore('"')
+        assertContains(box, "clip-path:inset(0 -99999px -99999px)!important")
+        assertContains(page, ">$covering</otus-k1-mail>")
+    }
+
+    @Test
+    fun aCommentCutOffAtTheEndLeavesTheRoomUnderThePage() {
+        val spacers = HtmlSpacers(bottom = 480, pageWidth = 360)
+        val page = sandboxedHtml("<p>Last line</p><!-- footer", false, OtusPalette.Otus, key, spacers = spacers)
+        assertTrue(scanHtml(page).tags.any { it.attributes["style"]?.startsWith("min-height:480px") == true }, page)
+    }
+
+    @Test
+    fun theFoldAndItsDateShowKeyboardFocus() {
+        val quote = HtmlQuote(name = "Ada", initials = "AL", date = "9 Oct", html = "<p>Earlier</p>")
+        assertContains(
+            renderHtml("<p>Reply</p>", loadRemote = false, quote = quote),
+            ":focus-visible{outline:2px solid",
+        )
     }
 
     private fun renderHtml(

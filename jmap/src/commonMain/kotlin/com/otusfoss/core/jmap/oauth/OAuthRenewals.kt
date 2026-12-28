@@ -28,9 +28,6 @@ internal class OAuthRenewals(
     private val guard = Mutex()
     private val locks = mutableMapOf<String, Mutex>()
 
-    /** Refresh tokens the server refused for good, by login. Asking again could not help. */
-    private val refused = mutableMapOf<String, String>()
-
     /** The grant of [loginId], renewed when it is ending or when the server [rejected] its credentials. */
     suspend fun current(
         loginId: String,
@@ -47,6 +44,12 @@ internal class OAuthRenewals(
             }
         }
 
+    /** Runs [change] while the tokens of [loginId] are not being renewed. */
+    suspend fun <T> between(
+        loginId: String,
+        change: suspend () -> T,
+    ): T = lockOf(loginId).withLock { change() }
+
     private suspend fun lockOf(loginId: String): Mutex = guard.withLock { locks.getOrPut(loginId) { Mutex() } }
 
     private suspend fun savedSecret(loginId: String): String {
@@ -59,26 +62,36 @@ internal class OAuthRenewals(
         secret: String,
         saved: OAuthGrant,
     ): OAuthGrant {
-        val refreshToken =
-            saved.refreshToken?.takeUnless { it == guard.withLock { refused[loginId] } }
-                ?: throw JmapException.Unauthorized()
-        val renewed =
-            try {
-                oauth.refresh(saved)
-            } catch (error: JmapException.OAuthRefused) {
-                throw failure(loginId, refreshToken, error)
-            }
-        return keep(loginId, secret, renewed)
+        if (saved.refreshToken == null || saved.isRefused) throw JmapException.Unauthorized()
+        return keep(loginId, secret, refreshed(loginId, secret, saved))
     }
 
-    /** What the refusal [error] means for the login. A final one is remembered. */
+    private suspend fun refreshed(
+        loginId: String,
+        secret: String,
+        saved: OAuthGrant,
+    ): OAuthGrant =
+        try {
+            oauth.refresh(saved)
+        } catch (error: JmapException.OAuthRefused) {
+            throw failure(loginId, secret, saved, error)
+        } catch (error: JmapException.ResponseTooLarge) {
+            throw JmapException.Unreachable(error)
+        }
+
+    /** What the refusal [error] means for the login. A final one is saved, so no later process asks again. */
     private suspend fun failure(
         loginId: String,
-        refreshToken: String,
+        secret: String,
+        saved: OAuthGrant,
         error: JmapException.OAuthRefused,
     ): JmapException {
         if (!error.endsTheGrant) return JmapException.Unreachable(error)
-        guard.withLock { refused[loginId] = refreshToken }
+        try {
+            withContext(io) { logins.replaceSecret(loginId, secret, saved.refused().encoded()) }
+        } catch (ignored: LoginStoreException) {
+            // The user has to sign in again all the same, and the next renewal is refused once more.
+        }
         return JmapException.Unauthorized()
     }
 
@@ -93,14 +106,30 @@ internal class OAuthRenewals(
     ): OAuthGrant {
         val isSaved =
             try {
-                withContext(io) { logins.replaceSecret(loginId, secret, renewed.encoded()) }
+                withContext(io) { replace(loginId, secret, renewed.encoded()) }
             } catch (error: LoginStoreException) {
                 throw JmapException.Unreachable(error)
             }
         if (isSaved) return renewed
-        oauth.revokeQuietly(renewed)
-        return OAuthGrant.decode(savedSecret(loginId)) ?: throw JmapException.CredentialsUnavailable(loginId)
+        val current = withContext(io) { logins.grant(loginId) }
+        // A new sign-in may have been given the same refresh token.
+        if (current?.sharesTokenWith(renewed) != true) oauth.revokeQuietly(renewed)
+        return current ?: throw JmapException.CredentialsUnavailable(loginId)
     }
+
+    // A key store can fail once, and the server may already have ended the old token.
+    private fun replace(
+        loginId: String,
+        secret: String,
+        renewed: String,
+    ): Boolean =
+        try {
+            logins.replaceSecret(loginId, secret, renewed)
+        } catch (first: LoginStoreException) {
+            // A save that failed after changing what is read back would now look like a new sign-in.
+            if ((logins.secret(loginId) as? LoginSecret.Found)?.value == renewed) throw first
+            logins.replaceSecret(loginId, secret, renewed)
+        }
 }
 
 /** Whether the refresh token or the client is no longer valid, so only a new sign-in can help. */

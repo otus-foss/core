@@ -14,11 +14,16 @@ public data class AvatarRequest(
     val brandDomain: String? = null,
 )
 
-/** [iconProxy] is asked instead of the sender's website, so the website never sees the device. */
+/**
+ * [iconProxy] is asked instead of the sender's website, so the website never sees the device. With
+ * [styleIcons], a card styled [AvatarMark.Website] asks for its icon also while [domainIcons] is off,
+ * for an app without a website icons switch.
+ */
 public data class AvatarOptions(
     val externalContactImages: Boolean = false,
     val domainIcons: Boolean = false,
     val iconProxy: IconProxy? = null,
+    val styleIcons: Boolean = true,
 )
 
 /**
@@ -90,6 +95,9 @@ public fun interface AvatarImageLoader {
     /** Fetch public images without any account credentials. */
     public suspend fun load(url: String): AvatarImage?
 
+    /** [load] for an address at the icon proxy the user chose, which may be in their home network. */
+    public suspend fun loadFromProxy(url: String): AvatarImage? = load(url)
+
     /** Optional discovery of larger raster icons declared in a public website's HTML. */
     public suspend fun websiteIcon(domain: String): AvatarImage? = null
 }
@@ -97,6 +105,9 @@ public fun interface AvatarImageLoader {
 public fun interface AvatarDomainResolver {
     /** Return a website domain for this host, or null for a bare public suffix. */
     public suspend fun resolve(host: String): String?
+
+    /** The domain whose website icon stands for a sender at [host], or null when none may be asked. */
+    public suspend fun iconSite(host: String): String? = resolve(host)
 }
 
 /**
@@ -114,11 +125,14 @@ public fun generatedAvatar(
     val words = name.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
     val initials =
         if (words.isEmpty() || '@' in name) {
-            key.take(1).uppercase().ifBlank { "?" }
+            key.firstCharacter().uppercase().ifBlank { "?" }
         } else {
-            (words.first().take(1) + if (words.size > 1) words.last().take(1) else "").uppercase()
+            (words.first().firstCharacter() + if (words.size > 1) words.last().firstCharacter() else "").uppercase()
         }
     return GeneratedAvatar(initials, (key.hashCode() and Int.MAX_VALUE) % AVATAR_COLOR_COUNT)
 }
+
+/** The first character, with both halves of one that takes two, such as an emoji. */
+private fun String.firstCharacter(): String = take(if (firstOrNull()?.isHighSurrogate() == true) 2 else 1)
 
 private const val AVATAR_COLOR_COUNT = 3

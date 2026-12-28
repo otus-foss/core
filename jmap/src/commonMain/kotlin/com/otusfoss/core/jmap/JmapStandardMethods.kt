@@ -38,11 +38,23 @@ public class GetMethod<T>(
 
     override fun decode(arguments: JsonObject): GetResult<T> {
         val dto = JmapJson.decodeFromJsonElement(GetDto.serializer(), arguments)
-        return GetResult(
-            dto.state,
-            JmapJson.decodeFromJsonElement(ListSerializer(type.serializer), dto.list),
-            dto.notFound,
-        )
+        val list =
+            if (type.skipsUnreadable) {
+                dto.list.mapNotNull { type.readable(it) }
+            } else {
+                JmapJson.decodeFromJsonElement(ListSerializer(type.serializer), dto.list)
+            }
+        return GetResult(dto.state, list, dto.notFound)
+    }
+}
+
+/** [element] decoded; null without the `id` every object has (RFC 8620, section 5.1) or in the wrong shape. */
+private fun <T> JmapType<T>.readable(element: JsonElement): T? {
+    if (((element as? JsonObject)?.get("id") as? JsonPrimitive)?.isString != true) return null
+    return try {
+        JmapJson.decodeFromJsonElement(serializer, element)
+    } catch (expected: IllegalArgumentException) {
+        null
     }
 }
 

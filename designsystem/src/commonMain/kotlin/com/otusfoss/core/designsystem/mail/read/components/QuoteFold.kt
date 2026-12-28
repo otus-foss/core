@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_expand_less
 import com.otusfoss.core.designsystem.resources.symbol_expand_more
@@ -113,7 +114,8 @@ private fun QuoteToggle(
 internal fun Modifier.startBorder(): Modifier {
     val color = OtusColors.bgLight
     return drawBehind {
-        val x = ReadTokens.quoteBorder.toPx() / 2
+        val half = ReadTokens.quoteBorder.toPx() / 2
+        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - half else half
         drawLine(color, Offset(x, 0f), Offset(x, size.height), ReadTokens.quoteBorder.toPx())
     }
 }

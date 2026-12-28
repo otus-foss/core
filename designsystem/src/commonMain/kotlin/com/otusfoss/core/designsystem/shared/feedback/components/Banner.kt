@@ -46,6 +46,8 @@ public fun Banner(
     ) {
         CompositionLocalProvider(LocalContentColor provides iconColor) { Symbol(icon) }
         FadingText(text, Modifier.weight(1f), OtusColors.text1, TypeScale.label, lineHeight = TypeScale.bodyLineHeight)
-        actions.forEach { NeutralButton(it.label, it.onClick, height = BannerTokens.buttonHeight) }
+        actions.forEach {
+            NeutralButton(it.label, it.onClick, height = BannerTokens.buttonHeight, enabled = it.enabled)
+        }
     }
 }

@@ -169,9 +169,9 @@ private fun RichTextState.keepingTypingStyle(change: RichTextState.() -> Unit) {
 }
 
 /**
- * Removes the styles and link at the cursor, or every bold, italic and link across a selection,
- * even where only some of the selected words have them, and the list on the line. Naming the link
- * style to remove needs the library's experimental span API.
+ * Removes the styles and link at the cursor, or every style the whole selection has and every
+ * bold, italic and link in it, even where only some of the selected words have them, and the list
+ * on the line. Naming the link style to remove needs the library's experimental span API.
  */
 @OptIn(ExperimentalRichTextApi::class)
 private fun RichTextState.clearFormatting() {
@@ -179,6 +179,8 @@ private fun RichTextState.clearFormatting() {
         clearSpanStyles()
         clearRichSpans()
     } else {
+        // Also what only another program writes, such as crossed-out text in its draft.
+        removeSpanStyle(currentSpanStyle, selection)
         removeSpanStyle(SpanStyle(fontWeight = FontWeight.Bold), selection)
         removeSpanStyle(SpanStyle(fontStyle = FontStyle.Italic), selection)
         removeRichSpan(RichSpanStyle.Link(""), selection)
@@ -216,9 +218,8 @@ internal sealed interface RichBlock {
 /** [html] as text blocks with an image block between each two, always starting and ending in text. */
 internal fun split(html: String): List<RichBlock> {
     val images = imageTags(html)
-    return (listOf(0) + images.map { it.end })
-        .zip(images.map { it.start } + html.length)
-        .map { (end, start) -> RichBlock.Text(html.substring(end, start)) }
+    return textAround(html, images)
+        .map { RichBlock.Text(it) }
         .zip(images.map { RichBlock.Image(it.source, it.width?.dp, it.description) } + null)
         .flatMap { (text, image) -> listOfNotNull(text, image) }
 }
@@ -231,7 +232,7 @@ internal fun imageHtml(
 ): String {
     val sized = width?.let { " width=\"${it.value.roundToInt()}\"" }.orEmpty()
     val alt = description.takeIf { it.isNotBlank() }?.let { " alt=\"${it.escaped()}\"" }.orEmpty()
-    return "<img src=\"$source\"$sized$alt style=\"max-width:100%\">"
+    return "<img src=\"${source.replace("\"", "&quot;")}\"$sized$alt style=\"max-width:100%\">"
 }
 
 private fun String.escaped(): String = replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;")

@@ -15,6 +15,9 @@ internal object ContactTokens {
     val rowGap: Dp = 14.dp
     val detailSize: TextUnit = TypeScale.detail
 
+    /** The least room an editor's field keeps to type in, below which its label moves to a line of its own. */
+    val fieldMinWidth: Dp = 96.dp
+
     /** A contact's page: the avatar, the lines under it, and the room above and below both. */
     val headerAvatarSize: Dp = 120.dp
     val headerGap: Dp = 10.dp

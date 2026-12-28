@@ -31,6 +31,7 @@ import com.otusfoss.core.designsystem.shared.day.elements.drawSlantedLines
 import com.otusfoss.core.designsystem.shared.day.elements.mutedBy
 import com.otusfoss.core.designsystem.shared.day.elements.slantedLines
 import com.otusfoss.core.designsystem.shared.day.elements.spokenAnswer
+import com.otusfoss.core.designsystem.shared.rows.components.rowActions
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
@@ -73,6 +74,7 @@ public fun EventRow(
             .fillMaxWidth()
             .declinedLines(color.mark) { dimmed }
             .clip(SmoothCornerShape(EventRowTokens.radius))
+            .rowActions()
             .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
             .heightIn(min = EventRowTokens.height)
             .padding(EventRowTokens.paddingHorizontal, EventRowTokens.paddingVertical),

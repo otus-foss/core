@@ -175,6 +175,29 @@ class JmapContactAvatarSourceTest {
         }
 
     @Test
+    fun aWebsiteStyleGivesWayToTheCardsPhotoWhileTheAppsSwitchIsOff() =
+        runTest {
+            val website = AvatarStyle("Blue", AvatarMark.Website)
+            val vCard = ""","vCard":{"properties":${avatarPropertiesWith(null, website)}}"""
+            val photo = ContactFixture(cardBook = "own", cardExtra = vCard, websiteSwitch = true)
+            assertContentEquals(byteArrayOf(1, 2, 3), photo.source.photoOf(request, false)?.bytes)
+            assertEquals(ContactAvatar.Styled(website), photo.source.avatar(request, true))
+            val none = ContactFixture(mediaMap = "{}", cardBook = "own", cardExtra = vCard, websiteSwitch = true)
+            assertEquals(ContactAvatar.Styled(website), none.source.avatar(request, false))
+        }
+
+    @Test
+    fun aBookThatTurnedReadOnlyNoLongerTurnsWebsiteIconsOn() =
+        runTest {
+            val website = AvatarStyle("Blue", AvatarMark.Website)
+            val vCard = ""","vCard":{"properties":${avatarPropertiesWith(null, website)}}"""
+            val fixture = ContactFixture(mediaMap = "{}", cardBook = "own", cardExtra = vCard)
+            assertEquals(ContactAvatar.Styled(website), fixture.source.avatar(request, false))
+            fixture.mayWriteOwn = false
+            assertNull(fixture.source.avatar(request, false))
+        }
+
+    @Test
     fun aCardInTheUsersOwnBookWinsOverASharedOne() =
         runTest {
             val photo = """{"p":{"kind":"photo","uri":"data:image/png;base64,Ag=="}}"""
@@ -196,6 +219,7 @@ private class ContactFixture(
     cardExtra: String = "",
     otherCard: String? = null,
     failedBookReads: Int = 0,
+    websiteSwitch: Boolean = false,
     private val unreachablePath: String? = null,
 ) {
     // The other card's id sorts after "c", so only the own-book preference puts it first.
@@ -205,6 +229,7 @@ private class ContactFixture(
     val bookReads get() = apiBodies.count { "AddressBook/get" in it }
     val time = TestTimeSource()
     var downloads = 0
+    var mayWriteOwn = true
     private val engine =
         MockEngine.create {
             dispatcher = Dispatchers.Unconfined
@@ -229,7 +254,7 @@ private class ContactFixture(
                         {"id":"hidden","isSubscribed":false,"myRights":{"mayRead":true}},
                         {"id":"denied","isSubscribed":true,"myRights":{"mayRead":false}},
                         {"id":"unmarked","myRights":{"mayRead":true}},
-                        {"id":"own","myRights":{"mayRead":true,"mayWrite":true}}]},"c0"]]}"""
+                        {"id":"own","myRights":{"mayRead":true,"mayWrite":$mayWriteOwn}}]},"c0"]]}"""
                             } else {
                                 """{"methodResponses":[["ContactCard/query",{"ids":["c"]},"c0"],
                         ["ContactCard/get",{"list":[{"id":"c","addressBookIds":{"$cardBook":true},
@@ -250,7 +275,7 @@ private class ContactFixture(
             }
         }
     private val store = adaLogins()
-    val source = JmapContactAvatarSource(JmapConnections(JmapClient(engine), store), images, time)
+    val source = JmapContactAvatarSource(JmapConnections(JmapClient(engine), store), images, time, websiteSwitch)
 }
 
 private const val CONTACT_SESSION = """

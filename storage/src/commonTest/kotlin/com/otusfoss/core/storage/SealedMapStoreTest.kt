@@ -39,6 +39,11 @@ class SealedMapStoreTest {
     }
 
     @Test
+    fun aStoreWithNothingToTakeInIsBuiltWithoutLoadingTheKey() {
+        SealedMapStore(plain, UnloadedKey(cipher), "outbox", adoptsUnsealed = false)
+    }
+
+    @Test
     fun anUnsealedStoreAfterTheFirstStartIsNeverUsed() {
         plain.write(mapOf("planted" to "send this"))
 
@@ -137,4 +142,11 @@ class SealedMapStoreTest {
             this.values = values
         }
     }
+}
+
+/** A cipher that fails as soon as something needs its key. */
+private class UnloadedKey(
+    cipher: TextCipher,
+) : TextCipher by cipher {
+    override val keyLife: KeyLife get() = error("The key was loaded")
 }

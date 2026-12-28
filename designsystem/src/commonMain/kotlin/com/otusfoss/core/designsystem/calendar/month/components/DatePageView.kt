@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.otusfoss.core.designsystem.calendar.month.elements.CalendarDates
 import com.otusfoss.core.designsystem.calendar.month.elements.DateGeometry
 import com.otusfoss.core.designsystem.calendar.month.elements.DateGlyphs
+import com.otusfoss.core.designsystem.calendar.month.elements.DateNames
 import com.otusfoss.core.designsystem.calendar.month.elements.DatePage
 import com.otusfoss.core.designsystem.calendar.month.elements.DatePose
 import com.otusfoss.core.designsystem.calendar.month.elements.DateScene
@@ -82,13 +83,9 @@ internal fun DatePageView(
     modifier: Modifier = Modifier,
 ) {
     val sizes = rememberDateSizes(stage.dotted)
-    val scene =
-        remember(
-            page,
-            dates,
-            sizes,
-            glyphs,
-        ) { DateScene(page, dates, sizes, glyphs, stage.namedHeight?.minus(stage.top)) }
+    val namedHeight = stage.namedHeight?.minus(stage.top)
+    val names = remember(glyphs) { DateNames(glyphs) }
+    val scene = remember(page, dates, sizes, glyphs, namedHeight) { DateScene(page, dates, sizes, names, namedHeight) }
     if (stage.namesSoon) MeasureNames(scene)
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -111,7 +108,7 @@ private fun MeasureNames(scene: DateScene) {
             .flatMap { week -> week.places.filter { it.stays }.map { it.event.title } }
             .distinct()
             .chunked(NAMES_A_FRAME)
-            .forEach { titles -> withFrameNanos { titles.forEach(scene.glyphs::name) } }
+            .forEach { titles -> withFrameNanos { titles.forEach(scene.names::get) } }
     }
 }
 

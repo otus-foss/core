@@ -221,4 +221,20 @@ class SplitAtTest {
         )
         assertEquals(setOf("u1", "u3"), (once.new.applying(twice.patch).json["relatedTo"] as Map<*, *>).keys)
     }
+
+    @Test
+    fun endingTheRepeatingFromTheFirstDateLeftKeepsThatDate() {
+        val overrides =
+            """
+            {"recurrenceOverrides": {"2026-10-14T09:00:00": {"excluded": true},
+             "2026-10-21T09:00:00": {"title": "Retro", "start": "2026-10-22T15:00:00"}}}
+            """
+        val event = standup(more = overrides)
+        val split = event.splitAt(at("2026-10-21T09:00:00"), json("""{"recurrenceRule": null}"""), "u2")
+        val kept = event.applying(split.patch)
+        assertNull(split.following)
+        assertNull(kept.json["recurrenceOverrides"])
+        assertNull(kept.recurrenceId)
+        assertEquals(listOf("2026-10-22T15:00 Retro"), kept.shown("2027-01-01"))
+    }
 }

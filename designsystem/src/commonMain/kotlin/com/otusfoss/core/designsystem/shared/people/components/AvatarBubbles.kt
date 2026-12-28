@@ -22,9 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.shared.controls.elements.spokenAsButton
+import com.otusfoss.core.designsystem.shared.feedback.elements.loadingFill
 import com.otusfoss.core.designsystem.shared.feedback.elements.loadingShapes
 import com.otusfoss.core.designsystem.shared.people.elements.ArrivingAvatar
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.people.BubbleTokens
 import kotlin.math.ln
 
@@ -51,7 +51,7 @@ public fun AvatarBubbles(
 @Composable
 public fun LoadingBubbles(modifier: Modifier = Modifier) {
     BubbleCluster(BubbleTokens.loadingWeights, modifier.loadingShapes()) { _, size, place ->
-        Box(place.size(size).background(OtusColors.bgDark, CircleShape))
+        Box(place.size(size).background(loadingFill, CircleShape))
     }
 }
 

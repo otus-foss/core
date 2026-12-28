@@ -45,8 +45,15 @@ public fun contrast(
     return (lighter + CONTRAST_OFFSET) / (darker + CONTRAST_OFFSET)
 }
 
-/** `text1` or `bgDark`, whichever contrasts more with [fill], for letters and symbols drawn on it. */
-internal fun readableOn(fill: Color): Color = listOf(OtusColors.text1, OtusColors.bgDark).maxBy { contrast(it, fill) }
+/**
+ * `text1` or `bgDark`, whichever contrasts more with [fill], for letters and symbols drawn on it.
+ * Where neither reads as text on it, black or white does.
+ */
+internal fun readableOn(fill: Color): Color {
+    val contrasting = { color: Color -> contrast(color, fill) }
+    val own = listOf(OtusColors.text1, OtusColors.bgDark).maxBy(contrasting)
+    return if (contrasting(own) >= TEXT_CONTRAST) own else listOf(Color.Black, Color.White).maxBy(contrasting)
+}
 
 /** The color as `#RRGGBB`, upper case. */
 public fun Color.toHex(): String = "#" + (toArgb() and RGB_MASK).toString(HEX).padStart(HEX_DIGITS, '0').uppercase()
@@ -64,6 +71,7 @@ private const val HUE_TURN = 360f
 private const val SECTORS = 6f
 private const val HALF = 0.5f
 private const val CONTRAST_OFFSET = 0.05f
+private const val TEXT_CONTRAST = 4.5f
 private const val RGB_MASK = 0xFFFFFF
 private const val HEX = 16
 private const val HEX_DIGITS = 6

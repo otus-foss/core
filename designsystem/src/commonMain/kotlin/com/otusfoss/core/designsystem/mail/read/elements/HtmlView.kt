@@ -37,14 +37,15 @@ import kotlin.math.roundToInt
  * [onHoldLink], and holding anything else selects text as usual. Both get the text the link shows
  * with its address. Remote images, styles,
  * and fonts load only while [loadRemote] is true, and no DNS prefetch or preconnect hint is
- * followed without it, so a message cannot report that it was read.
+ * followed without it, so a message cannot report that it was read. On Android, [refusesRemote] is
+ * asked off the main thread before each web request of the page, and a request it refuses stays
+ * unloaded. A redirect of a request it let through is not asked about.
  * Colors follow the theme the user picked, not the platform's dark mode.
  *
  * With [localImages], the view shows the document's remote images from the device instead, with
  * every network load still blocked, whatever [loadRemote] says: a cached image loads through an
  * address only this render knows, and one still downloading or whose download failed shows a
- * placeholder that says so. Only a change of their states builds the page again, as a new view;
- * on Android it opens where the last one was scrolled to.
+ * placeholder that says so. Only a change of their states builds the page again, as a new view.
  *
  * With [onShowRemote] and without [loadRemote], each remote image becomes a dashed placeholder of
  * its size, and tapping one runs [onShowRemote]. A [quote] folds under the body with its author
@@ -55,7 +56,8 @@ import kotlin.math.roundToInt
  *
  * The room above the page can grow up to [maxTop] and the text slides with it, such as when a part
  * over it opens. More than that builds the page again. [scroll] says where the page is, so those
- * parts can scroll with it.
+ * parts can scroll with it. On Android a new page of the same [scroll], such as when an image
+ * arrives, opens where the last one was scrolled to, so give each document its own.
  *
  * As a [preview], such as in a card over a list, the view only scrolls: it is as tall as its page
  * up to the height it may take, holding it selects no text and opens no link, and a downward drag
@@ -75,8 +77,9 @@ public fun HtmlView(
     insets: PaddingValues = PaddingValues(),
     localImages: LocalImages? = null,
     maxTop: Dp = 0.dp,
-    scroll: HtmlScroll = remember { HtmlScroll() },
+    scroll: HtmlScroll = remember(html) { HtmlScroll() },
     preview: Boolean = false,
+    refusesRemote: (String) -> Boolean = { false },
     onShown: () -> Unit = {},
 ) {
     val renderKey = remember { newRenderKey() }
@@ -88,6 +91,7 @@ public fun HtmlView(
             rememberUpdatedState(onHoldLink),
             rememberUpdatedState(onShowRemote),
             rememberUpdatedState(localImages?.read),
+            rememberUpdatedState(refusesRemote),
             rememberUpdatedState(onShown),
             preview,
         )
@@ -108,7 +112,7 @@ public fun HtmlView(
             onCard = preview,
         )?.let { page ->
             room.built = true
-            SandboxedWebView(page, html, renderKey, callbacks, scroll, insets, Modifier.slidTo(top, page))
+            SandboxedWebView(page, renderKey, callbacks, scroll, insets, Modifier.slidTo(top, page))
         }
     }
 }
@@ -144,7 +148,7 @@ private fun Modifier.slidTo(
     }
 
 /**
- * The platform's web view of [page], made by render [renderKey] from [html]. A new page gets a new
+ * The platform's web view of [page], made by render [renderKey]. A new page gets a new
  * view, so no page or setting of the last one carries over. It hands taps and requests to the latest
  * [callbacks], and tells [scroll] where its page is. The page scrolls until its end clears the bottom
  * of [insets], and a change of that bottom does not load it again.
@@ -152,13 +156,21 @@ private fun Modifier.slidTo(
 @Composable
 internal expect fun SandboxedWebView(
     page: SandboxedPage,
-    html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
     scroll: HtmlScroll,
     insets: PaddingValues,
     modifier: Modifier,
 )
+
+/** Whether this platform's [SandboxedWebView] darkens a page with light colors of its own under a dark theme. */
+internal expect val darkensPages: Boolean
+
+/**
+ * Whether mail and phone links take a mark, as web links do. Where the web view reports only tapped
+ * links, they need none.
+ */
+internal expect val marksAddressLinks: Boolean
 
 /** The empty space, in CSS pixels, that a document keeps under itself for this platform's [SandboxedWebView]. */
 internal expect val documentRoomBelow: Int
@@ -172,6 +184,7 @@ internal class HtmlViewCallbacks(
     private val holdLink: State<(HtmlLink) -> Unit>,
     private val showRemote: State<(() -> Unit)?>,
     private val readImage: State<(suspend (String) -> LocalImage?)?>,
+    private val refusesRemote: State<(String) -> Boolean>,
     private val onShown: State<() -> Unit>,
     val preview: Boolean,
 ) {
@@ -186,6 +199,8 @@ internal class HtmlViewCallbacks(
     }
 
     suspend fun readImage(address: String): LocalImage? = readImage.value?.invoke(address)
+
+    fun refusesRemote(url: String): Boolean = refusesRemote.value(url)
 }
 
 /** How many frames [HtmlView]'s arguments hold still before its page is built. */

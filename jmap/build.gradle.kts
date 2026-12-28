@@ -13,8 +13,9 @@ kotlin {
             api(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
         }
-        // The default engine, set never to repeat a request by itself.
+        // The default engine of each platform, set never to repeat a request by itself or keep answers.
         androidMain.dependencies { implementation(libs.ktor.client.okhttp) }
+        iosMain.dependencies { implementation(libs.ktor.client.darwin) }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.ktor.client.mock)

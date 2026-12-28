@@ -34,6 +34,22 @@ class HttpAvatarImageLoaderTest {
             }
         }
 
+    @Test
+    fun aLoaderForOneHostFollowsNoRedirectAwayFromIt() =
+        runTest {
+            var calls = 0
+            val away = headersOf(HttpHeaders.Location, "https://elsewhere.org/a.png")
+            val engine =
+                avatarEngine {
+                    calls++
+                    respond("", HttpStatusCode.Found, away)
+                }
+            HttpAvatarImageLoader(engine, onlyHost = "company.com").use { loader ->
+                assertNull(loader.load("https://company.com/a.png"))
+            }
+            assertEquals(1, calls)
+        }
+
     /** GitHub serves an animated picture as one, whatever size is asked for. */
     @Test
     fun aGifLoads() =

@@ -14,12 +14,6 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
  * and the sender details. Strips round like the action bar they sit on.
  */
 public object ReadTokens {
-    /** The closed attachment strip, and the header of the opened one. */
-    public val attachmentHeight: Dp = 52.dp
-
-    /** The small second line of a file or mail row. */
-    public val detailSize: TextUnit = TypeScale.detail
-
     /** The folder names beside other text. */
     public val hintSize: TextUnit = 15.sp
 
@@ -30,7 +24,6 @@ public object ReadTokens {
 
     /** The earlier updates of a parcel the card lists before it folds the rest into one row. */
     internal const val SHIPMENT_UPDATE_ROWS: Int = 3
-    internal val shipmentUpdateHeight: Dp = 32.dp
 
     /**
      * A row of the message history, which fits two lines of text, its inset, its avatar, and the space
@@ -101,7 +94,6 @@ public object ReadTokens {
      * surface's.
      */
     public val lineHeight: Dp = 48.dp
-    public val lineRadius: Dp = lineHeight / 2
     public val lineStart: Dp = 16.dp
     public val lineEnd: Dp = 6.dp
     public val lineGap: Dp = 12.dp

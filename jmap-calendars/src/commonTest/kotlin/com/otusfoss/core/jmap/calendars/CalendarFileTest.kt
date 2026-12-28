@@ -38,4 +38,16 @@ class CalendarFileTest {
         assertFalse(first.isNewerThan(later))
         assertFalse(later.isNewerThan(undated), "Without a time only the sequence counts")
     }
+
+    @Test
+    fun anOccurrenceNamedInAnotherZoneIsTheSameOne() {
+        val own = event("""{"recurrenceId": "2027-03-08T10:00:00", "timeZone": "Europe/Zurich"}""")
+        val utc = event("""{"recurrenceId": "2027-03-08T09:00:00", "recurrenceIdTimeZone": "Etc/UTC"}""")
+        val floating = event("""{"recurrenceId": "2027-03-08T10:00:00"}""")
+
+        assertTrue(own.isSameOccurrence(utc))
+        assertTrue(own.isSameOccurrence(floating), "Without a zone the local time counts")
+        assertFalse(utc.isSameOccurrence(floating))
+        assertFalse(event("{}").isSameOccurrence(event("{}")))
+    }
 }

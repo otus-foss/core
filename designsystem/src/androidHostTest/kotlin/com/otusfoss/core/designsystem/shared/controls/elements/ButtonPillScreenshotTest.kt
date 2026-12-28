@@ -7,7 +7,6 @@ import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_add
 import com.otusfoss.core.designsystem.screenshot.screenshot
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -18,14 +17,13 @@ class ButtonPillScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    /** With a leading icon, plain, and on a raised fill. */
+    /** With a leading icon and without. */
     @Test
     fun variants() =
         compose.screenshot("button_pill") {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 ButtonPill("Cc", {}, description = "Add Cc", leading = { Symbol(Res.drawable.symbol_add) })
                 ButtonPill("Show all", {})
-                ButtonPill("Retry", {}, fill = OtusColors.bgRegular)
             }
         }
 }

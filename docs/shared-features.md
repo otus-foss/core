@@ -69,12 +69,15 @@ It asks GitHub for the merged pull requests of the three repositories, about ten
 change came from. `GH_TOKEN` is optional, because the repositories are public. These rules decide which of Core's
 changes an app lists. Work on the repositories themselves, such as `fix(ci)`, is in no list (`INTERNAL_SCOPES`):
 
-- A change that landed in Core and the app from branches with the same name keeps only the app's line. An app pull
-  request that is no `feat`, `fix`, or `perf`, such as `docs`, does not count as a partner.
+- A change that landed in Core and the app from branches with the same name, within a week of each
+  other, keeps only the app's line. An app pull request that is no `feat`, `fix`, or `perf`, such as
+  `docs`, does not count as a partner.
 - A change that landed in Core and only the other app stays out.
 - A change without a partner stays out when every source file it touches sits in the design system's folder for the
   other app, or when its scope names a part only the other app shows, such as `month` for Calendar (`APP_SCOPES`).
 - Exact doubles appear once, and the pull request's number is dropped.
+
+The nightly release notes leave the same Core changes out of an app's list by the first three rules.
 
 The file is committed, so a local build has it and Gradle never needs the tool. Nightly builds write it again before
 Gradle runs. The tool stops in a shallow clone, whose history would be cut short.
@@ -114,8 +117,9 @@ After a change to the dependencies or the entries, run this in each app and comm
 ```
 
 `qualityCheck` runs `otherSoftwareCheck`, which fails when an artifact has no entry, when the license in an artifact's
-POM is not the one its entry names, or when a list is out of date. It cannot see code copied into a library or into
-Otus, so look for that by hand when you add or update one. An artifact whose license is not clear goes under
+POM is not the one its entry names, or when a list is out of date. It prints a note for an artifact whose POM Gradle
+does not hold, as after a restored cache, and leaves that license unchecked. It cannot see code copied into a library
+or into Otus, so look for that by hand when you add or update one. An artifact whose license is not clear goes under
 `[[unclear]]` with the reason, and the page leaves it out until someone finds out.
 
 `LICENSES/Unicode-3.0-ICU.txt` leaves out the comment signs of its original, and
@@ -128,7 +132,8 @@ The theme, app icon, animation speed, and date format are each a `StoredChoiceSt
 `ThemeSettingsState`, `AppIconSettingsState`, `AnimationSettingsState`, and
 `DateFormatSettingsState`. Each takes a `StoredChoice` from `com.otusfoss.core:storage`, one text value
 under a key in a `KeyValueStore`. The app chooses the file and key; `SharedPreferenceValues` keeps
-them in Android shared preferences and `UserDefaultsValues` in iOS user defaults. Previews and
+them in Android shared preferences and `UserDefaultsValues` in iOS user defaults, which go into
+backups, so only plain choices such as these belong there. Previews and
 tests pass `inMemoryChoice()`. `text` is the choice as the store keeps it and `parse` reads such
 text back, so an app can write a choice to a settings file and restore it with `select`.
 
@@ -138,7 +143,11 @@ unchanged. The platform stores save in the background, with `SharedPreferences.a
 a restart.
 
 `com.otusfoss.core:storage` also holds `StringMapStore`, a map read and replaced whole, with
-`PreferenceMap` and `UserDefaultsMap`, and `storedName`, the SHA-256 name of a value for a file.
+`PreferenceMap` on Android and `FileMapStore`, which iOS uses, and `storedName`, the SHA-256 name
+of a value for a file. `MapKeyValueStore` is a `KeyValueStore` on any of them. On iOS what names
+people, addresses, folders, views, logins, accounts, calendars, or events goes into files in the
+folders `privateFolder` makes in Application Support, which stay out of backups and whose files are
+readable only after the first unlock.
 
 ### Sealed storage
 
@@ -163,7 +172,8 @@ text the cipher did not seal or that changed. Sealed text starts with `SEALED_PR
 - A store saved before sealing began is taken in only when the `SealedMapStore` is built by the
   process that made the device's first key, which is `First` only when the Keystore or Keychain
   key is new as well. No later start can tell such a store from one planted in the app's files,
-  so it reads as empty. Build every sealed store when the app starts.
+  so it reads as empty. Build every sealed store when the app starts. An app that sealed its stores
+  from the start passes `adoptsUnsealed = false`, and then building one loads no key.
 - A saved key that is broken for good, such as one whose IV or Keychain item has the wrong size,
   is replaced like a lost one. On Android a lost Keystore key is deleted and made again. A key
   that could not be saved lasts for this process only, and a Keystore key that start made is
@@ -174,16 +184,13 @@ text the cipher did not seal or that changed. Sealed text starts with `SEALED_PR
 
 Create one cipher per process and share it. Mail seals its mail cache and device stores with it;
 see Mail's [storage](https://github.com/otus-foss/mail/blob/main/docs/storage.md#encryption).
-The appearance screen offers date formatting as a flat `SettingRow` with the pattern in a
-`ValueButton`; tapping it opens a `ChoiceSheet`. Its trailing `content` slot places app-owned
-sections below it, such as Mail's swipe actions. Its Look section starts with a Theme row that
-shows the theme's name and accent and opens `ThemeSettingsScreen`, and an app adds its own rows
-to the section through the `look` slot. `ThemeSettingsScreen` shows a phone with the app on it,
-from its `phoneScreen` and `phonePanel` slots (see the
-[theme preview](designsystem.md#theme-preview)), the four
-themes as cards, the accent presets with a custom color sheet, and the three accent shades. A
-choice applies at once and is written to the theme's `StoredChoice` first. Pass
-`ThemeSettingsState.palette` to `OtusTheme`.
+`AppearanceSettingsScreen` shows the sections that `appearanceSections` builds. Their Look section
+starts with a Theme row that shows the theme's name and opens `ThemeSettingsScreen`, holds the font,
+date format, and animation speed, and takes an app's own rows through `look`. Behavior, such as
+swipe actions, belongs on a page of the app's own. `ThemeSettingsScreen` shows a phone with the app
+on it, from its `phoneScreen` slot (see the [theme preview](designsystem.md#theme-preview)), the
+themes as cards, the colors and accent, and a reset to Otus. A choice applies at once and is written
+to the theme's `StoredChoice` first. Pass `ThemeSettingsState.palette` to `OtusTheme`.
 
 ### Contributors
 
@@ -192,7 +199,8 @@ contributions, and a tap opens a sheet with the way to their GitHub profile. Its
 `CONTRIBUTORS_TITLE`. The app builds one `ContributorsState` per process over a `ContributorSource`:
 `GitHubContributors` asks GitHub, without a token, for the contributors of `mail`, `calendar`, `core`, and
 `relay-server`, and adds up what each person did. It leaves out bots, names GitHub would not allow, and
-pictures from any host but `avatars.githubusercontent.com`. Nothing is asked before the page opens, and what
+pictures from any host but `avatars.githubusercontent.com`, follows no redirect to another host, and sends
+nothing for as long as GitHub asks it to wait. Nothing is asked before the page opens, and what
 arrived stays in memory, so opening the page again asks nothing. An app that lists the hosts it contacts lists
 these two.
 
@@ -216,6 +224,13 @@ and the login is still saved, and `removed` once it is gone. A `removing` that t
 `LoginLifecycleException` stops the removal, and `AccountsState` shows it as a storage failure. Mail registers its cache, waiting changes, attachments, device data and push, and the
 avatar service, so no wrapper repository has to undo a failed removal.
 
+`JmapAccountRepository` notes a removal in its `removals` store before the first step and drops the
+note after the last. An app calls `AccountRepository.finishRemovals` as it starts, on the thread it
+removes from, so that a removal the process did not live to finish, or whose clean-up failed, runs
+again: whole while the login is still saved, and only `removed` once it is gone. Signing in to the
+login again drops the note. Every step must be safe to run twice. The second run cannot revoke the
+tokens of a login that was already deleted.
+
 `AccountSetupScreen` takes the avatars it shows as an `AccountAvatars` and the avatar editor as a
 slot, so `accounts` does not depend on `avatar`. Mail and Calendar fill both from `avatar-ui`. The
 accounts come first, then "Address avatars", a row for each address that opens the editor. With
@@ -238,9 +253,10 @@ A failed sign-in says why under its button, which then tries again. The password
 time. Without `ProviderSignIns` the form has a server and a password only, as in an app without a
 browser. The rules are in [decision 0024](decisions/0024-provider-sign-in.md).
 
-Signing in again as the same user on the same server replaces that login. A server may give no username
-after a sign-in in the browser. The login then shows the account's name, and `JmapLogin.accountId` tells
-two people with the same account name apart.
+Signing in again as the same user on the same server replaces that login. A browser sign-in also matches a
+password login whose typed username the server spells differently, through `JmapLogin.sessionUsername`. A
+server may give no username after a sign-in in the browser. The login then shows the account's name, and
+`JmapLogin.accountId` alone tells which login it is, so a renamed account keeps it.
 
 HTTPS discovery, HTTP Basic authentication, explicit consent for a redirect, API endpoint, or
 blob endpoint on another host, credential redaction, and app-private protected storage retain the existing Mail behavior.
@@ -251,12 +267,25 @@ password in memory. Dismissal cancels pending connection work and drops credenti
 consent. Each
 installed app has its own store; sharing the library does not share credentials.
 
+While a page asks for a password or a server address, Android 12 and later hide the windows other
+apps draw over Mail and Calendar, through the design system's `HideOverlayWindows`. A password
+`InputField` asks for it on its own, and the fields for a server address ask for it themselves. It
+needs the `HIDE_OVERLAY_WINDOWS` permission, which the design system's manifest adds to both apps and
+Android grants on install. Android 7 to 11 cannot hide them, so there another app that may draw over
+others can still cover these fields. No touch filter stands in for it, since one would leave the app
+dead to touch under a screen filter. Both apps also keep other apps' screens out of their task on
+every version.
+
 `AccountsState` takes the other app's `OfferedAccounts`, which `LoginOfferedAccounts` reads from its `LoginOffers`.
 `AccountsState.offers` asks for them, and `OfferedAccountsAction` shows those that are not connected yet: one as a
-"Continue as" button, several as a `DockedCard` to pick from, with all of them picked at first. The app passes the
+"Continue as" button, several as a `DockedCard` to pick from, with all of them picked at first. A row goes by the
+account's name, or by its username while another has that name, and shows its server's host under it while
+another row still reads the same. The app passes the
 avatars, as for the account page, from `AccountOffers.picture`, which arrives after the accounts. Connecting copies each login in turn, and one that fails does not stop the rest.
 The first that fails fills the form, so it is explained and can be corrected in the same place. Each app
 offers its logins, and `ConnectStep`, the sign-in step of both first runs, shows the other's; see [decision 0023](decisions/0023-copy-sign-in.md).
+It keeps them above the button that stays at the bottom, and puts them in the scrolling part where that
+would leave the fields no room.
 
 Saved mail accounts discover sending addresses through `Identity/get`, following
 [RFC 8621, section 6](https://www.rfc-editor.org/rfc/rfc8621.html#section-6). Discovery checks

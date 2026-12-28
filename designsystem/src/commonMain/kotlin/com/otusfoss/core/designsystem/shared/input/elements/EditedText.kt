@@ -21,11 +21,12 @@ internal class EditedText(
 
     /**
      * The owner's [text] with the cursor in it. The owner can change it as well, such as to a picked
-     * suggestion, and a cursor that was after the text stays after it.
+     * suggestion, and a cursor that was after the text stays after it. A field that starts [atEnd]
+     * takes its cursor after whatever the owner puts there.
      */
     @Composable
     fun shown(text: String): TextFieldValue {
-        val follows = value.selection.min == value.text.length && (atEnd || value.text.isNotEmpty())
+        val follows = atEnd || (value.text.isNotEmpty() && value.selection.min == value.text.length)
         val cursor = if (text != value.text && follows) TextRange(text.length) else value.selection
         val shown = value.copy(text = text, selection = cursor)
         SideEffect { value = shown }

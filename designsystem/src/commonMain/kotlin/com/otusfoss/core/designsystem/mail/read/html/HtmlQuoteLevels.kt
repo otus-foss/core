@@ -74,7 +74,7 @@ internal fun dateToggleStyle(className: (String) -> String): String {
             "gap:${StripTokens.glyphGap.css()}",
             "list-style:none",
             "cursor:pointer",
-            // No browser tap box or focus ring; the date and chevron changing are the feedback.
+            // No browser tap box; the date and chevron changing are the feedback.
             "-webkit-tap-highlight-color:transparent",
             "outline:none",
             "user-select:none",

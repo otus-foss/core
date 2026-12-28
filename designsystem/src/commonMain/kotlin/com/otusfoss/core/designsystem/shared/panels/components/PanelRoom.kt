@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.shared.panels.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -12,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
@@ -28,7 +30,9 @@ internal fun PanelRoom(motion: PanelMotion) {
     val resting = motion.restingHeight > 0.dp
     if (!resting && motion.expansion?.expanded != true) return
     Column(Modifier.clipToBounds()) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        // Where a keyboard that opened the room goes first.
+        val entry = motion.expansion?.let { Modifier.focusRequester(it.room).focusGroup() } ?: Modifier
+        Box(Modifier.weight(1f).fillMaxWidth().then(entry)) {
             CompositionLocalProvider(LocalOnSurface provides true) { motion.expanded() }
         }
         if (resting) RestingHandle(grows = motion.expansion != null) else PanelHandle()

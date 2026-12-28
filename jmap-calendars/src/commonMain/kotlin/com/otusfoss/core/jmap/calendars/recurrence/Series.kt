@@ -111,7 +111,7 @@ internal class Series(
 
 /** Whether [path] leads to what one participant answers. */
 private fun isAnswer(path: String): Boolean =
-    tokensOf(path).let { it.first() == PARTICIPANTS && it.drop(2) == listOf(PARTICIPATION_STATUS) }
+    tokensOf(path).let { it.firstOrNull() == PARTICIPANTS && it.drop(2) == listOf(PARTICIPATION_STATUS) }
 
 // Whether the object already is as the patch entry would leave it.
 private fun JsonObject.holds(

@@ -55,6 +55,19 @@ class ChangelogTests(unittest.TestCase):
             ),
         )
 
+    def test_keeps_cores_later_change_from_a_branch_name_used_again(self):
+        self.assertEqual(
+            ["2026-12-24 fix(theme): keep saved accents", "2025-12-24 fix(theme): raise contrast"],
+            lines(
+                [change("fix(theme): raise contrast", 7, days_ago=365)],
+                [change("fix(theme): keep saved accents", 3)],
+                mail={
+                    7: Pull("fix(theme): raise contrast", "fix/theme", CHRISTMAS_EVE - 365 * DAY)
+                },
+                core={3: Pull("fix(theme): keep saved accents", "fix/theme", CHRISTMAS_EVE)},
+            ),
+        )
+
     def test_keeps_cores_line_when_the_partner_is_not_user_facing(self):
         self.assertEqual(
             ["2026-12-24 feat(month): turn the name sideways"],
@@ -90,6 +103,11 @@ class ChangelogTests(unittest.TestCase):
         self.assertEqual(["2026-12-24 " + reading.title], lines([], [month, reading]))
         self.assertEqual(["2026-12-24 " + month.title], lines([], [month, reading], app="calendar"))
 
+    def test_leaves_out_a_listed_change_of_the_other_app_that_touches_shared_code(self):
+        tiles = change("fix(sidebar): fade out long mailbox tile names", 268, SHARED)
+        self.assertEqual([], lines([], [tiles], app="calendar"))
+        self.assertEqual(["2026-12-24 " + tiles.title], lines([], [tiles]))
+
     def test_drops_exact_doubles(self):
         title = "feat: add motion tokens"
         self.assertEqual(
@@ -114,7 +132,7 @@ class PullTests(unittest.TestCase):
             pulls = app_changelog.merged_pulls("mail", "token")
         self.assertEqual(2, fetch.call_count)
         self.assertEqual(set(range(101)), set(pulls))
-        self.assertEqual(Pull("fix: change 100", "fix/100"), pulls[100])
+        self.assertEqual(Pull("fix: change 100", "fix/100", CHRISTMAS_EVE), pulls[100])
 
 
 class CheckoutTests(unittest.TestCase):

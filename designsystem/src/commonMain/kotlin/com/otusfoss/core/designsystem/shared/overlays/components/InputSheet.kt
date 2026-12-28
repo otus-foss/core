@@ -34,17 +34,20 @@ public fun InputSheet(
 ) {
     var value by rememberSaveable { mutableStateOf(initial) }
     var refusal by remember { mutableStateOf<String?>(null) }
+    // The field still takes typing while the sheet slides away, so the text checked on the tap is the one saved.
+    var accepted by remember { mutableStateOf(initial) }
     val error = problem(value).takeIf { value != initial } ?: refusal
     SheetFrame(
         title,
         onDismiss,
         done =
             UiAction(confirmLabel, enabled = problem(value) == null, onClick = {
-                onConfirm(value)
+                onConfirm(accepted)
                 onDismiss()
             }),
         beforeDone = {
-            refusal = beforeConfirm(value)
+            accepted = value
+            refusal = beforeConfirm(accepted)
             refusal == null
         },
     ) {

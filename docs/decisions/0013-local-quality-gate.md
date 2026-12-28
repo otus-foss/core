@@ -23,8 +23,8 @@ runner minute.
 
 ## Consequences
 
-- The hooks are the only check on a direct push to `main`. A checkout without
-  `core.hooksPath .githooks`, or a push with `--no-verify`, goes unchecked.
+- The hooks are the only check on a direct push to `main`. A clone without
+  the copied hooks, or a push with `--no-verify`, goes unchecked.
 - The hooks check the working tree rather than the pushed commits, so uncommitted changes can make
   a local result differ from CI.
 - A pull request that changes only Markdown gets no CI run. The `pre-commit` Spotless check still

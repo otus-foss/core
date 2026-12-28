@@ -1,5 +1,6 @@
 package com.otusfoss.core.designsystem.mail.read.elements
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -17,7 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
+import com.otusfoss.core.designsystem.mail.read.html.HtmlLink
 import com.otusfoss.core.designsystem.mail.read.html.LOCAL_IMAGE_SCHEME
 import com.otusfoss.core.designsystem.mail.read.html.RenderKey
 import com.otusfoss.core.designsystem.mail.read.html.isShowImagesLink
@@ -49,16 +52,46 @@ import platform.darwin.NSObject
 /** None: the scroll view's own inset keeps the room under a page. */
 internal actual val documentRoomBelow: Int = 0
 
-@OptIn(ExperimentalForeignApi::class)
+/** WebKit never recolors a page. */
+internal actual val darkensPages: Boolean = false
+
+/**
+ * WebKit's own menu on a held mail or phone link would show a mark, and the dialer refuses a number
+ * with a `#`. WebKit reports only tapped links anyway.
+ */
+internal actual val marksAddressLinks: Boolean = false
+
 @Composable
 internal actual fun SandboxedWebView(
     page: SandboxedPage,
-    html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
     scroll: HtmlScroll,
     insets: PaddingValues,
     modifier: Modifier,
+) {
+    var drawn by remember { mutableStateOf<SandboxedPage?>(null) }
+    // A preview keeps its drawn page under one that replaces it, such as when an image arrives, until
+    // that one has a height, so the card neither blanks nor shrinks in between.
+    val kept = drawn?.takeIf { callbacks.preview && it != page }
+    Box {
+        listOfNotNull(kept, page).forEach { shown ->
+            key(shown) { WebPage(shown, renderKey, callbacks, scroll, insets, modifier) { drawn = shown } }
+        }
+    }
+}
+
+/** The web view of one [page]; a preview runs [onDrawn] once it has a height. */
+@OptIn(ExperimentalForeignApi::class)
+@Composable
+private fun WebPage(
+    page: SandboxedPage,
+    renderKey: RenderKey,
+    callbacks: HtmlViewCallbacks,
+    scroll: HtmlScroll,
+    insets: PaddingValues,
+    modifier: Modifier,
+    onDrawn: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current.density
@@ -66,28 +99,36 @@ internal actual fun SandboxedWebView(
     val delegate = remember(renderKey, page) { LinkDelegate(renderKey, page.linkTexts, callbacks) }
     // Points, which are dp.
     val bottom = insets.calculateBottomPadding()
-    key(page) {
-        val follower = remember { ScrollFollower(scroll) }
-        var loaded by remember { mutableStateOf<WKWebView?>(null) }
-        SideEffect { delegate.onLoaded = { loaded = it } }
-        LaunchedEffect(loaded) { if (loaded != null) callbacks.shown() }
-        UIKitView(
-            factory = {
-                // WebKit keeps the handler for as long as the view lives.
-                val images = LocalImageHandler(page, renderKey, scope, callbacks::readImage).takeIf { page.localImages }
-                htmlWebView(page.document, page.loadRemote, delegate, images, selectsText = !callbacks.preview).apply {
-                    follower.view = scrollView
-                    scrollView.delegate = follower
-                    // A UIKit point is one dp, as the room at the top is measured once the page fits.
-                    scroll.follow(follower.scroller, page.topSpacer * density)
-                    scroll.scrolledTo(0f)
-                }
-            },
-            modifier = if (callbacks.preview) modifier.height(pageHeight(loaded, bottom)) else modifier,
-            update = { it.scrollView.contentInset = UIEdgeInsetsMake(0.0, 0.0, bottom.value.toDouble(), 0.0) },
-            onRelease = { scroll.leave(follower.scroller) },
-        )
-    }
+    val follower = remember(scroll) { ScrollFollower(scroll) }
+    var loaded by remember { mutableStateOf<WKWebView?>(null) }
+    SideEffect { delegate.onLoaded = { loaded = it } }
+    LaunchedEffect(loaded) { if (loaded != null) callbacks.shown() }
+    val sized =
+        if (callbacks.preview) {
+            val height = pageHeight(loaded, bottom)
+            if (height > 0.dp) SideEffect(onDrawn)
+            modifier.height(height)
+        } else {
+            modifier
+        }
+    UIKitView(
+        factory = {
+            // WebKit keeps the handler for as long as the view lives.
+            val images = LocalImageHandler(page, renderKey, scope, callbacks::readImage).takeIf { page.localImages }
+            htmlWebView(page.document, page.loadRemote, delegate, images, selectsText = !callbacks.preview).apply {
+                follower.view = scrollView
+                scrollView.delegate = follower
+                // A UIKit point is one dp, as the room at the top is measured once the page fits.
+                scroll.follow(follower.scroller, page.topSpacer * density)
+                scroll.scrolledTo(0f)
+            }
+        },
+        modifier = sized,
+        update = { it.scrollView.contentInset = UIEdgeInsetsMake(0.0, 0.0, bottom.value.toDouble(), 0.0) },
+        onRelease = { scroll.leave(follower.scroller) },
+        // VoiceOver reads the message itself. A preview is one card, which names itself.
+        properties = UIKitInteropProperties(isNativeAccessibilityEnabled = !callbacks.preview),
+    )
 }
 
 /**
@@ -117,6 +158,10 @@ private fun pageHeight(
 /** How many frames after a load the page's height is read, about half a second. */
 private const val LAYOUT_FRAMES = 30
 
+/** WebKit's own names the iOS version, which the host of a picture has no use for. */
+private const val GENERIC_USER_AGENT =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
+
 @OptIn(ExperimentalForeignApi::class)
 private fun htmlWebView(
     document: String,
@@ -140,6 +185,7 @@ private fun htmlWebView(
     return WKWebView(CGRectZero.readValue(), configuration).apply {
         navigationDelegate = delegate
         UIDelegate = delegate
+        customUserAgent = GENERIC_USER_AGENT
         setOpaque(false)
         if (loadRemote) {
             loadHTMLString(document, baseURL = null)
@@ -185,11 +231,15 @@ private class LinkDelegate(
         val tapped = decidePolicyForNavigationAction.navigationType == WKNavigationTypeLinkActivated
         when {
             tapped && isShowImagesLink(url, key) -> callbacks.showRemote()
-            tapped && isOpenableLink(url) -> callbacks.openLink(linkOf(url, linkTexts, key))
+            tapped && isOpenableLink(url) -> callbacks.openLink(tappedLink(url))
         }
         val ownLoad = url == "about:blank"
         decisionHandler(if (ownLoad) WKNavigationActionPolicyAllow else WKNavigationActionPolicyCancel)
     }
+
+    /** WebKit reports a link only when it was tapped, so an unmarked mail or phone address was one. */
+    private fun tappedLink(url: String): HtmlLink =
+        linkOf(url, linkTexts, key).let { if (it.isWeb) it else it.copy(text = it.text.orEmpty()) }
 
     /**
      * A held web link shows no menu of WebKit's own, whose preview would open the link. Any other

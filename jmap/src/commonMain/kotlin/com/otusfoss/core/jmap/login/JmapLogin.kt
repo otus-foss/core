@@ -24,6 +24,8 @@ public data class JmapLogin(
      * [username] is only the account's display name, which two people can share. Null otherwise.
      */
     val accountId: String? = null,
+    /** The username the server gave at sign-in, which [username] may spell differently. Null when none. */
+    val sessionUsername: String? = null,
 ) {
     public fun auth(secret: String): JmapAuth =
         when (method) {
@@ -56,6 +58,14 @@ public sealed class LoginSecret {
     ) : LoginSecret()
 }
 
+/** Whether this secret is [expected]. One that cannot be read says nothing about that, so it throws. */
+internal fun LoginSecret.isStill(expected: String): Boolean =
+    when (this) {
+        is LoginSecret.Found -> value == expected
+        LoginSecret.Missing -> false
+        is LoginSecret.Unreadable -> throw LoginStoreException("The saved secret could not be read.", cause)
+    }
+
 /** Storage could not complete an operation. Callers should report the failure and allow retry. */
 public class LoginStoreException(
     message: String,
@@ -79,7 +89,8 @@ public interface LoginStore {
 
     /**
      * Replaces the secret of the login [id] in one step, but only while it is still [expected]. False
-     * when the login was removed or its secret changed meanwhile. Throws [LoginStoreException].
+     * when the login was removed or its secret changed meanwhile. Throws [LoginStoreException], also
+     * when the saved secret cannot be read to compare it.
      */
     public fun replaceSecret(
         id: String,

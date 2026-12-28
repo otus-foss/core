@@ -5,9 +5,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import org.junit.Rule
@@ -45,4 +48,15 @@ class InfoTipScreenshotTest {
                 ),
             )
         }
+
+    @Test
+    fun aTextTallerThanTheSheetScrollsToItsEnd() {
+        val paragraphs = List(12) { "Paragraph $it. Images download in the background when mail arrives." }
+        compose.setContent { InfoTip(InfoText("Remote images", paragraphs)) }
+        compose.onNodeWithContentDescription("About Remote images").performClick()
+        compose
+            .onNodeWithText(paragraphs.last())
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
 }

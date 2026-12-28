@@ -2,9 +2,12 @@ package com.otusfoss.core.designsystem.mail.read.html
 
 /**
  * A link tapped or held in an `HtmlView`: the [url] it opens, as the browser engine resolved it,
- * and the visible [text] it shows, empty for one without text, such as an image. A null [text]
- * means that `HtmlView` cannot tell what the link shows, because its markup hides the link, or hides
- * parts of its text in a way that a browser may not follow, as a crafted message can do.
+ * and the visible [text] it shows, empty for an image or an image map's area. A mail or phone
+ * address that the user tapped has its text too, except on iOS, where it is empty. A null [text]
+ * means that no link of the message was tapped, as when a page goes to an address by itself, or that
+ * `HtmlView` cannot tell what the link shows, because its markup hides the link, or hides parts of
+ * its text in a way that a browser may not follow, or writes text into it from a style sheet, or
+ * gives it neither text nor a picture, as a crafted message can do.
  */
 public data class HtmlLink(
     public val url: String,
@@ -26,15 +29,19 @@ internal class MarkedLinks(
  * rewrites, so the address alone does not tell which text was tapped. A mark goes after a `#`,
  * where a browser keeps it as written and changes nothing before it. [linkOf] takes it off again.
  *
- * Links to a place in the page, and mail and phone links, stay as they are.
+ * Links to a place in the page stay as they are, and so do mail and phone links without
+ * [marksAddresses]. Their mark tells a tapped one from a page that went to such an address by itself.
  */
 internal fun withLinkMarks(
     html: String,
     key: RenderKey,
+    marksAddresses: Boolean = true,
 ): MarkedLinks {
     val scan = scanHtml(html)
     val hasBase = scan.tags.any { it.name == "base" }
-    val links = scan.tags.filter { tag -> tag.name in LINKS && addresses(tag).any { isMarkable(it.value, hasBase) } }
+
+    fun leaves(address: String) = isMarkable(address, hasBase, marksAddresses)
+    val links = scan.tags.filter { tag -> tag.name in LINKS && addresses(tag).any { leaves(it.value) } }
     if (links.isEmpty()) return MarkedLinks(html, emptyList())
     val texts = linkTexts(html, scan)
     val edits = links.mapIndexed { index, tag -> HtmlEdit(tag.start, tag.end, markedTag(tag, key.linkMark(index))) }
@@ -57,12 +64,13 @@ private fun addresses(tag: HtmlTag) = tag.attributes.filterKeys { it in ADDRESSE
 private fun isMarkable(
     address: String,
     hasBase: Boolean,
+    marksAddresses: Boolean,
 ): Boolean {
     val start = decodedReferences(address).trimStart { it <= ' ' }
     return when {
         start.isEmpty() -> false
         start.startsWith('#') -> hasBase
-        else -> start.substringBefore(':').lowercase() !in UNMARKED_SCHEMES
+        else -> marksAddresses || start.substringBefore(':').lowercase() !in ADDRESS_SCHEMES
     }
 }
 
@@ -80,10 +88,13 @@ private fun marked(
     address: String,
     mark: String,
 ): String {
-    var trimmed = address.trimEnd { it <= ' ' }
+    // Only the end moves: a copy of the address for every space would grow with its length squared.
+    var end = address.length
     while (true) {
-        val space = TRAILING_SPACE.find(trimmed.takeLast(LONGEST_SPACE)) ?: return trimmed + mark
-        trimmed = trimmed.dropLast(space.value.length).trimEnd { it <= ' ' }
+        while (end > 0 && address[end - 1] <= ' ') end--
+        val tail = address.substring(maxOf(0, end - LONGEST_SPACE), end)
+        val space = TRAILING_SPACE.find(tail) ?: return address.substring(0, end) + mark
+        end -= space.value.length
     }
 }
 
@@ -93,4 +104,4 @@ private const val LONGEST_SPACE = 9
 private val LINKS = setOf("a", "area")
 private val ADDRESSES = setOf("href", "xlink:href")
 private val WEB_SCHEMES = setOf("http", "https")
-private val UNMARKED_SCHEMES = setOf("mailto", "tel")
+private val ADDRESS_SCHEMES = setOf("mailto", "tel")

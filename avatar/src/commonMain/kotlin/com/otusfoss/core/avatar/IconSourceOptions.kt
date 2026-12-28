@@ -2,9 +2,9 @@ package com.otusfoss.core.avatar
 
 /**
  * Avatars always look up contact photos on the user's own servers. [websiteIcons] also lets them
- * load photos that contact cards link to and website icons from [source]. A Bulwark source
- * without a usable [bulwarkAddress] shows no icons rather than asking the websites, even for a
- * contact styled to show its website.
+ * load photos that contact cards link to and website icons from [source]. Without it no website or
+ * icon service is asked, also not for a contact styled to show its website. A Bulwark source without
+ * a usable [bulwarkAddress] shows no icons rather than asking the websites.
  */
 public fun avatarOptions(
     websiteIcons: Boolean,
@@ -17,7 +17,12 @@ public fun avatarOptions(
             IconSource.DuckDuckGo -> DUCKDUCKGO
             IconSource.Bulwark -> bulwarkProxy(bulwarkAddress)
         }
-    return AvatarOptions(externalContactImages = websiteIcons, domainIcons = websiteIcons, iconProxy = proxy)
+    return AvatarOptions(
+        externalContactImages = websiteIcons,
+        domainIcons = websiteIcons,
+        iconProxy = proxy,
+        styleIcons = websiteIcons,
+    )
 }
 
 /**

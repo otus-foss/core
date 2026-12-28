@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
 import android.view.View
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -41,6 +42,10 @@ private const val DOCUMENT_ROOM_BELOW = 480
 
 internal actual val documentRoomBelow: Int = DOCUMENT_ROOM_BELOW
 
+internal actual val darkensPages: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
+internal actual val marksAddressLinks: Boolean = true
+
 /**
  * How tall [documentRoomBelow] is on screen, in pixels, at [scale] pixels per CSS pixel. On a page
  * [pageWidths] times as wide as the view, the document makes that room as much taller, up to where
@@ -54,7 +59,6 @@ internal fun roomOnScreen(
 @Composable
 internal actual fun SandboxedWebView(
     page: SandboxedPage,
-    html: String,
     renderKey: RenderKey,
     callbacks: HtmlViewCallbacks,
     scroll: HtmlScroll,
@@ -62,51 +66,42 @@ internal actual fun SandboxedWebView(
     modifier: Modifier,
 ) {
     val palette = OtusColors.palette
-    // A new page of the same document opens where the last one was scrolled to, such as when an
-    // image it waited for arrives; another document starts at the top.
-    val memory = remember(html) { ScrollMemory() }
     key(page) {
-        val session = remember { PageSession(memory) }
-        AndroidView(
-            factory = { context ->
-                val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
-                val links = LinkClient(renderKey, page.linkTexts, callbacks, images, session, scroll)
-                sandboxedWebView(context, page, darken = !palette.isLight, links).apply {
-                    scroll.follow(this, page.topSpacer * resources.displayMetrics.density)
-                    if (memory.y == 0) scroll.scrolledTo(0f)
-                    setOnScrollChangeListener { _, _, y, _, _ ->
-                        if (session.ready) {
-                            memory.y = y
-                            scroll.scrolledTo(y.toFloat())
+        val session = remember { PageSession(restoreY = scroll.place) }
+        // A view whose drawing process ended cannot draw again, so it leaves.
+        if (!session.gone) {
+            AndroidView(
+                factory = { context ->
+                    val images = LocalImageResponses(page, renderKey, callbacks::readImage).takeIf { page.localImages }
+                    val links = LinkClient(renderKey, page, callbacks, images, session, scroll)
+                    sandboxedWebView(context, page, darken = !palette.isLight, links).apply {
+                        scroll.follow(this, page.topSpacer * resources.displayMetrics.density)
+                        if (session.restoreY == 0) scroll.scrolledTo(0f)
+                        setOnScrollChangeListener { _, _, y, _, _ ->
+                            // Until the page is back at its place, what it reports would replace that place.
+                            if (session.restoreY == 0) scroll.scrolledTo(y.toFloat())
                         }
+                        // Holding a preview selects nothing and opens nothing.
+                        setOnLongClickListener { callbacks.preview || links.hold(this) }
+                        loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
+                        // A view released before it drew still reports, and must not stand for the next one.
+                        onceDrawn { if (!session.released) callbacks.shown() }
                     }
-                    // Holding a preview selects nothing and opens nothing.
-                    setOnLongClickListener { callbacks.preview || links.hold(this) }
-                    loadDataWithBaseURL(null, page.document, "text/html", "utf-8", null)
-                    postVisualStateCallback(
-                        0,
-                        object : WebView.VisualStateCallback() {
-                            // A view released before it drew still reports, and must not stand for the next one.
-                            override fun onComplete(requestId: Long) {
-                                if (!session.released) callbacks.shown()
-                            }
-                        },
-                    )
-                }
-            },
-            modifier =
-                modifier.reachingBelow {
-                    // The document's room as the page is zoomed, less the room something floats in.
-                    val room = roomOnScreen(session.pageWidths, session.scale ?: density)
-                    (room - insets.calculateBottomPadding().toPx()).roundToInt()
                 },
-            onRelease = { view ->
-                session.released = true
-                view.setOnScrollChangeListener(null)
-                scroll.leave(view)
-                view.destroy()
-            },
-        )
+                modifier =
+                    modifier.reachingBelow {
+                        // The document's room as the page is zoomed, less the room something floats in.
+                        val room = roomOnScreen(session.pageWidths, session.scale ?: density)
+                        (room - insets.calculateBottomPadding().toPx()).roundToInt()
+                    },
+                onRelease = { view ->
+                    session.released = true
+                    view.setOnScrollChangeListener(null)
+                    scroll.leave(view)
+                    view.destroy()
+                },
+            )
+        }
     }
 }
 
@@ -173,37 +168,32 @@ internal fun genericUserAgent(default: String): String =
 private val DEVICE = Regex("""\(Linux; Android[^)]*\)""")
 private val CHROME_VERSION = Regex("""Chrome/(\d+)[\d.]*""")
 
-/** Where an [HtmlView]'s last page of a document was scrolled to, so the next one opens there. */
-private class ScrollMemory {
-    var y: Int = 0
-}
-
 /**
- * One web view's page of the document that [memory] remembers: the scroll position it opens at,
- * [restoreY], used once; whether it is [ready], laid out and scrolled there, so earlier scroll events
- * do not overwrite the position; and whether its view was [released], after which nothing touches it.
- * Its [scale] is in view pixels per CSS pixel, null until it zooms from the screen's density, and its
- * content is [pageWidths] times as wide as the view shows without zoom.
+ * One web view's page: the scroll position it opens at, [restoreY], used once; whether it is
+ * [ready], laid out and scrolled there; whether its view was [released], after which nothing
+ * touches it; and whether its drawing process is [gone]. Its [scale] is in view pixels per CSS
+ * pixel, null until it zooms from the screen's density, and its content is [pageWidths] times as
+ * wide as the view shows without zoom.
  */
 private class PageSession(
-    val memory: ScrollMemory,
+    var restoreY: Int,
 ) {
-    var restoreY: Int = memory.y
     var ready: Boolean = false
     var released: Boolean = false
+    var gone: Boolean by mutableStateOf(false)
     var scale: Float? by mutableStateOf(null)
     var pageWidths: Float by mutableFloatStateOf(1f)
 }
 
 /**
  * Keeps every navigation out of the view; a tapped openable link goes to the [callbacks]' link
- * opener with its text from [linkTexts], a held web link to their hold, and a tapped image
+ * opener with its text from the [page]'s, a held web link to their hold, and a tapped image
  * placeholder to their show remote. With [images], the page's requests go to them. Once the page
  * lays out, it scrolls as its [session] says. [scroll] hears of each zoom.
  */
 private class LinkClient(
     private val key: RenderKey,
-    private val linkTexts: List<String?>,
+    private val page: SandboxedPage,
     private val callbacks: HtmlViewCallbacks,
     private val images: LocalImageResponses?,
     private val session: PageSession,
@@ -222,10 +212,21 @@ private class LinkClient(
         if (!session.ready || (view as? FittingWebView)?.touched != true) scroll.fitted()
     }
 
+    /** Android closes the app unless each view of an ended drawing process says it copes. */
+    override fun onRenderProcessGone(
+        view: WebView,
+        detail: RenderProcessGoneDetail?,
+    ): Boolean {
+        session.gone = true
+        return true
+    }
+
     override fun shouldInterceptRequest(
         view: WebView,
         request: WebResourceRequest,
-    ): WebResourceResponse? = images?.respond(request.url.toString())
+    ): WebResourceResponse? =
+        images?.respond(request.url.toString())
+            ?: refusedRemote(request.url.toString(), page.loadRemote, callbacks::refusesRemote)
 
     override fun shouldOverrideUrlLoading(
         view: WebView,
@@ -235,7 +236,7 @@ private class LinkClient(
         val tapped = request.isForMainFrame && request.hasGesture()
         when {
             tapped && isShowImagesLink(url, key) -> callbacks.showRemote()
-            tapped && isOpenableLink(url) -> callbacks.openLink(linkOf(url, linkTexts, key))
+            tapped && isOpenableLink(url) -> callbacks.openLink(linkOf(url, page.linkTexts, key))
         }
         return true
     }
@@ -254,7 +255,7 @@ private class LinkClient(
     }
 
     private fun hold(url: String): Boolean {
-        val link = linkOf(url, linkTexts, key)
+        val link = linkOf(url, page.linkTexts, key)
         if (link.isWeb) callbacks.holdLink(link)
         return link.isWeb
     }
@@ -285,9 +286,11 @@ private class LinkClient(
         session.pageWidths = view.pageWidths(session.scale)
         view.fitWidth()
         view.touched = false
-        if (session.restoreY > 0) view.scrollTo(0, session.restoreY)
+        // A page the user scrolled while it loaded stays where they put it.
+        if (session.restoreY > 0 && view.scrollY == 0) view.scrollTo(0, session.restoreY)
         session.restoreY = 0
         session.ready = true
+        scroll.scrolledTo(view.scrollY.toFloat())
     }
 }
 

@@ -22,10 +22,10 @@ on:
 permissions:
   contents: read
 
-# Each kind of event gets its own group, so a run that skips every job, such as an unlabeled push,
-# does not cancel a real one. Runs on main never cancel each other.
+# Each kind of event, each label, and each push to main gets its own group, so a run that skips every
+# job, such as an unrelated label, cancels no real one, and no push to main drops a waiting one.
 concurrency:
-  group: coverage-${{ github.workflow }}-${{ github.ref }}-${{ github.event.action }}-${{ inputs.pr }}
+  group: coverage-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'push' && github.sha || github.event.action }}-${{ github.event.label.name }}-${{ inputs.pr }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
@@ -120,7 +120,9 @@ jobs:
   comment:
     # A fork's pull request gets a read-only token, so it skips this job, which writes to the pull request.
     needs: report
-    if: needs.report.outputs.pr != '' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      needs.report.outputs.pr != '' && (github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     permissions:
       pull-requests: write

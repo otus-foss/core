@@ -31,6 +31,20 @@ class BarNoticeScreenshotTest {
     fun light() =
         compose.screenshot("bar_notice_light", palette = ThemeChoice(ThemeBase.Light).palette, content = strips)
 
+    @Test
+    fun wrapping() =
+        compose.screenshot("bar_notice_wrapping") {
+            Column(Modifier.width(336.dp)) {
+                BarNotice(
+                    Res.drawable.symbol_error,
+                    "This repeat can't be saved again",
+                    "Change repeat",
+                    {},
+                    wraps = true,
+                )
+            }
+        }
+
     /** Notices and summaries, each with a short text and one that fades out before the end. */
     private val strips: @Composable () -> Unit = {
         Column(Modifier.width(388.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

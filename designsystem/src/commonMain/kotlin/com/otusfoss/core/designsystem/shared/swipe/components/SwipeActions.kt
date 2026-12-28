@@ -12,8 +12,11 @@ import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,7 +53,8 @@ import kotlin.math.abs
  * Releasing past it flashes and runs the action once; shorter drags spring back. The row follows
  * the finger, and drags cannot move it again until it is still. A null
  * action leaves that direction still, and a horizontal drag never reaches the row as a tap.
- * A dismissing action slides the row out for the list to remove. A row that
+ * A dismissing action slides the row out for the list to remove, and runs also when the row is
+ * scrolled away during that slide. A row that
  * stays returns to rest when [settledBy], such as the row's own data, changes, or after
  * [SwipeTokens.DISMISS_RESTORE_MILLIS] when nothing changes, such as an action that opens a sheet
  * the user cancels. It returns even when its action took itself away, such as Archive on filed
@@ -71,7 +75,8 @@ public fun SwipeActions(
     val motionScale = LocalMotionScale.current
     var width by remember { mutableIntStateOf(0) }
     // The swipe a release ran, until the row is back at rest. Meanwhile no release runs another one.
-    var running by remember { mutableStateOf<RunningSwipe?>(null) }
+    val release = remember { mutableStateOf<RunningSwipe?>(null) }
+    val running by release
     val state =
         rememberSwipeState(
             width,
@@ -79,8 +84,7 @@ public fun SwipeActions(
             endToStart = endToStart != null || running?.side == SwipeAnchor.EndToStart,
         )
     val flash = remember { Animatable(0f) }
-    val fling =
-        rememberSwipeRelease(state, threshold, flash, startToEnd, endToStart, { running }) { running = it }
+    val fling = rememberSwipeRelease(state, threshold, flash, startToEnd, endToStart, group, release)
     LaunchedEffect(settledBy) {
         snapshotFlow { running?.ran != false }.first { it }
         if (state.requireOffset() != 0f) state.returnToRest(motionScale)
@@ -99,12 +103,13 @@ public fun SwipeActions(
     val offset = state.requireOffset()
     ThresholdHaptic(armed = abs(offset) >= threshold && directionOf(offset).pick(startToEnd, endToStart) != null)
     val view = group.view(own)
+    val offered = customActions(startToEnd, endToStart)
     Box(
         modifier
             .onSizeChanged { width = it.width }
             // Always claims horizontal drags, so a swipe toward a side without an action is not a tap.
             .anchoredDraggable(state, Orientation.Horizontal, flingBehavior = fling)
-            .swipeAccessibility(startToEnd, endToStart),
+            .semantics { customActions = offered },
     ) {
         val action = view.action
         if (action != null) {
@@ -117,13 +122,16 @@ public fun SwipeActions(
                 Modifier.matchParentSize(),
             )
         }
-        SwipeForeground(view.offset, edgeInset, content)
+        CompositionLocalProvider(LocalSwipeActions provides offered) {
+            SwipeForeground(view.offset, edgeInset, content)
+        }
     }
 }
 
 /**
  * What releasing a drag past the threshold does: runs the side's action once, while none is
- * [running], so a row waiting at its anchor after a dismissing action only goes back.
+ * [running] in the row or its [group], so a row waiting at its anchor after a dismissing action only
+ * goes back.
  */
 @Composable
 private fun rememberSwipeRelease(
@@ -132,29 +140,34 @@ private fun rememberSwipeRelease(
     flash: Animatable<Float, *>,
     startToEnd: SwipeAction?,
     endToStart: SwipeAction?,
-    running: () -> RunningSwipe?,
-    onRunning: (RunningSwipe?) -> Unit,
+    group: SwipeGroup?,
+    running: MutableState<RunningSwipe?>,
 ): TargetedFlingBehavior {
     val motionScale = LocalMotionScale.current
     val scope = rememberCoroutineScope()
     val currentStartToEnd by rememberUpdatedState(startToEnd)
     val currentEndToStart by rememberUpdatedState(endToStart)
+    val currentGroup by rememberUpdatedState(group)
     return remember(state, threshold, motionScale) {
         thresholdFlingBehavior(state, threshold, motionScale) { side ->
             val action =
                 side
                     .pick(currentStartToEnd, currentEndToStart)
-                    ?.takeIf { running() == null }
+                    ?.takeIf { running.value == null && currentGroup?.released != true }
                     ?: return@thresholdFlingBehavior false
             // Set before the launch, so a second release in the same frame cannot also commit.
             val swipe = RunningSwipe(side, action)
-            onRunning(swipe)
+            running.value = swipe
+            val claimed = currentGroup?.also { it.released = true }
             scope
                 .launch {
                     runSwipe(state, side, action, flash, motionScale)
                     swipe.ran = true
                     if (action.dismisses) state.returnUnlessRemoved(motionScale)
-                }.invokeOnCompletion { onRunning(null) }
+                }.invokeOnCompletion {
+                    claimed?.released = false
+                    running.value = null
+                }
             true
         }
     }
@@ -200,7 +213,8 @@ private class RunningSwipe(
  * the row out first, so its list removes a row that is already gone. The row then waits there, for
  * [returnToRest] once its state changes or [returnUnlessRemoved] times out. Any other action runs at
  * once and the row returns to rest. The slides outrank user drags, so a touch cannot stop the row
- * halfway and release it past the threshold a second time.
+ * halfway and release it past the threshold a second time. A dismissing action also runs when the
+ * slide is cancelled, as by a list that drops the row once it has scrolled off.
  */
 internal suspend fun runSwipe(
     state: AnchoredDraggableState<SwipeAnchor>,
@@ -210,17 +224,20 @@ internal suspend fun runSwipe(
     motionScale: Float,
 ) {
     if (!action.dismisses) action.action.onClick()
-    coroutineScope {
-        launch {
-            flash.snapTo(SwipeTokens.FLASH_ALPHA)
-            flash.animateTo(0f, Motion.tween(scale = motionScale))
+    try {
+        coroutineScope {
+            launch {
+                flash.snapTo(SwipeTokens.FLASH_ALPHA)
+                flash.animateTo(0f, Motion.tween(scale = motionScale))
+            }
+            state.anchoredDrag(MutatePriority.PreventUserInput) { anchors ->
+                val end = if (action.dismisses) side else SwipeAnchor.Settled
+                slideTo(state.requireOffset(), anchors.positionOf(end), motionScale)
+            }
         }
-        state.anchoredDrag(MutatePriority.PreventUserInput) { anchors ->
-            val end = if (action.dismisses) side else SwipeAnchor.Settled
-            slideTo(state.requireOffset(), anchors.positionOf(end), motionScale)
-        }
+    } finally {
+        if (action.dismisses) action.action.onClick()
     }
-    if (action.dismisses) action.action.onClick()
 }
 
 /**
@@ -257,14 +274,17 @@ internal fun ThresholdHaptic(armed: Boolean) {
     LaunchedEffect(armed) { if (armed) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) }
 }
 
-/** Offers the row's swipes as custom actions, so they work without the gesture. */
-private fun Modifier.swipeAccessibility(vararg actions: SwipeAction?): Modifier =
-    semantics {
-        customActions =
-            actions.filterNotNull().map { action ->
-                CustomAccessibilityAction(action.action.label) {
-                    action.action.onClick()
-                    true
-                }
-            }
+/** The row's swipes as custom actions, so they work without the gesture. */
+private fun customActions(vararg actions: SwipeAction?): List<CustomAccessibilityAction> =
+    actions.filterNotNull().map { action ->
+        CustomAccessibilityAction(action.action.label) {
+            action.action.onClick()
+            true
+        }
     }
+
+/**
+ * The swipes around a row, for a row with actions of its own to list beside them: a screen reader
+ * takes the nearest list only.
+ */
+internal val LocalSwipeActions = compositionLocalOf<List<CustomAccessibilityAction>> { emptyList() }

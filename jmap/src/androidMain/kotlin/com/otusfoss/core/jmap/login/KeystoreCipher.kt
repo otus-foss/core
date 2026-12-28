@@ -20,9 +20,13 @@ internal class KeystoreCipher(
     @Volatile private var key: SecretKey? = null
 
     /** Throws [GeneralSecurityException] when the Keystore refuses, including provider and I/O failures. */
-    override fun seal(value: String): String =
+    override fun seal(
+        value: String,
+        owner: String,
+    ): String =
         try {
             val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, key()) }
+            cipher.updateAAD(owner.encodeToByteArray())
             val sealed = cipher.doFinal(value.encodeToByteArray())
             encode(cipher.iv) + SEPARATOR + encode(sealed)
         } catch (error: ProviderException) {
@@ -31,12 +35,16 @@ internal class KeystoreCipher(
             throw GeneralSecurityException(error)
         }
 
-    override fun open(value: String): LoginSecret {
+    override fun open(
+        value: String,
+        owner: String?,
+    ): LoginSecret {
         val parts = value.split(SEPARATOR)
         if (parts.size != 2) return LoginSecret.Unreadable()
         return try {
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, decode(parts[0])))
+            if (owner != null) cipher.updateAAD(owner.encodeToByteArray())
             LoginSecret.Found(cipher.doFinal(decode(parts[1])).decodeToString())
         } catch (error: GeneralSecurityException) {
             LoginSecret.Unreadable(error)
@@ -98,7 +106,15 @@ private fun generateKey(keyAlias: String): SecretKey =
 
 /** Encryption boundary for platform storage tests. Production uses the Android Keystore. */
 internal interface LoginCipher {
-    fun seal(value: String): String
+    /** Only the same [owner] opens what this returns. */
+    fun seal(
+        value: String,
+        owner: String,
+    ): String
 
-    fun open(value: String): LoginSecret
+    /** A null [owner] opens what was sealed without one. */
+    fun open(
+        value: String,
+        owner: String?,
+    ): LoginSecret
 }

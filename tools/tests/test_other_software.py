@@ -1,5 +1,7 @@
 """Exercise the lists of other software with a made-up app and Gradle cache."""
 
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -106,6 +108,11 @@ class OtherSoftwareTest(unittest.TestCase):
         self.publish("org.fruit:banana-split:2.0", pom(licensed("https://example.org/mine")))
         [problem] = self.problems("org.fruit:banana-split:2.0")
         self.assertIn("its POM names ['https://example.org/mine'], not Apache-2.0", problem)
+
+    def test_an_artifact_without_a_pom_is_noted(self):
+        with contextlib.redirect_stderr(io.StringIO()) as notes:
+            self.assertEqual([], self.problems("org.fruit:banana-bread:1.0"))
+        self.assertIn("org.fruit:banana-bread:1.0: Gradle holds no POM", notes.getvalue())
 
     def test_a_pom_takes_the_license_of_its_parent(self):
         fields = "<groupId>org.fruit</groupId><artifactId>tree</artifactId><version>3</version>"

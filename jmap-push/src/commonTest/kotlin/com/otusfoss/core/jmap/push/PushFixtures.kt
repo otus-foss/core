@@ -46,6 +46,8 @@ internal fun subscriptions(
     at: Instant = now,
     logins: LoginStore = InMemoryLoginStore().apply { save(login, "secret") },
     types: List<String> = listOf("EmailDelivery"),
+    deviceClientId: (String) -> String = { "otus-mail-device" },
+    formerDeviceClientId: String? = null,
     beforeCreate: suspend (String) -> Unit = {},
 ): PushSubscriptions {
     val clock =
@@ -55,9 +57,10 @@ internal fun subscriptions(
     return PushSubscriptions(
         JmapConnections(JmapClient(server.engine), logins),
         store,
-        deviceClientId = "otus-mail-device",
+        deviceClientId = deviceClientId,
         types = types,
         clock = clock,
+        formerDeviceClientId = formerDeviceClientId,
         beforeCreate = beforeCreate,
     )
 }

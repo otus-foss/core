@@ -49,7 +49,7 @@ internal class RuleExpansion(
         return generateSequence(first) { it + 1 }
             .takeWhile { it <= last }
             .flatMap { dates.datesIn(it) }
-            .distinct()
+            .withoutRepeats()
             .filter { it > start.date }
             .map { it.atTime(start.time) }
             .takeWhile { until == null || it <= until }
@@ -74,6 +74,16 @@ internal class RuleExpansion(
         return target to 1 + inFirst + (target - 1) * each
     }
 }
+
+/** These dates, which come in order, without repeats. Only the last one is kept, however long the series. */
+private fun Sequence<LocalDate>.withoutRepeats(): Sequence<LocalDate> =
+    sequence {
+        var last: LocalDate? = null
+        this@withoutRepeats.forEach { date ->
+            if (date != last) yield(date)
+            last = date
+        }
+    }
 
 // The last date JSCalendar can write, where a search without an end gives up.
 private val LAST_DATE = LocalDate.parse("9999-12-31")

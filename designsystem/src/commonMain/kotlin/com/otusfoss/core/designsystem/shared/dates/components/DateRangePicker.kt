@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.otusfoss.core.dateformat.DateFormatter
 import com.otusfoss.core.dateformat.currentLocalDate
+import com.otusfoss.core.dateformat.formatLongDay
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLayout
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipRole
@@ -31,6 +32,7 @@ import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.yearMonth
@@ -40,7 +42,8 @@ import kotlinx.datetime.yearMonth
  * rest of its room, where taps pick the start and then the end, and a hold and drag picks a range.
  * [start] and [end] are ISO dates; [onChange] gets the new pair, with a null end while only the start
  * is chosen. The dates end at [latest] when one is given, such as to search coming events. Past
- * dates have the [shortcuts] Today, Last 7 days, and Last 30 days unless others are given.
+ * dates have the [shortcuts] Today, Last 7 days, and Last 30 days unless others are given. Its weeks
+ * start on [weekStart].
  */
 @Composable
 public fun DateRangePicker(
@@ -51,9 +54,10 @@ public fun DateRangePicker(
     today: LocalDate = currentLocalDate(),
     latest: LocalDate? = null,
     shortcuts: List<DateShortcut>? = null,
+    weekStart: DayOfWeek = DayOfWeek.MONDAY,
     onChange: (String?, String?) -> Unit,
 ) {
-    val calendar = rememberRangeCalendar(start, today, days, latest)
+    val calendar = rememberRangeCalendar(start, today, days, latest, weekStart, dateFormatter)
     BoxWithConstraints(Modifier.fillMaxSize().sheetInset()) {
         val controlsHeight = maxHeight * CalendarTokens.CONTROLS_HEIGHT_FRACTION
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(SheetTokens.gap)) {
@@ -62,8 +66,10 @@ public fun DateRangePicker(
                 verticalArrangement = Arrangement.spacedBy(SheetTokens.gap),
             ) {
                 DateRangeSummary(start, end, dateFormatter, calendar.today, days)
-                val offered = shortcuts ?: pastShortcuts(calendar.today).takeIf { days == RangeDays.UntilToday }
-                if (offered != null) {
+                val offered =
+                    (shortcuts ?: pastShortcuts(calendar.today).takeIf { days == RangeDays.UntilToday })
+                        ?.filter { it.first in calendar.weeks.selectable && it.last in calendar.weeks.selectable }
+                if (!offered.isNullOrEmpty()) {
                     DateRangeShortcuts(offered, start, end) { chosen ->
                         calendar.goToMonth(chosen.last)
                         onChange(chosen.first.toString(), chosen.last.toString())
@@ -98,8 +104,13 @@ private fun rememberRangeCalendar(
     today: LocalDate,
     days: RangeDays,
     latest: LocalDate?,
+    weekStart: DayOfWeek,
+    dateFormatter: DateFormatter,
 ): RangeCalendar {
-    val weeks = remember(today, days, latest) { CalendarWeeks(today, days, latest) }
+    val weeks =
+        remember(today, days, latest, weekStart, dateFormatter) {
+            CalendarWeeks(today, days, latest, weekStart) { dateFormatter.formatLongDay(it, withYear = true) }
+        }
     val listState = rememberLazyListState(weeks.indexOf(opensOn(start?.let(LocalDate::parse) ?: today, days)))
     val scope = rememberCoroutineScope()
     val scroll = motionTween<Float>(MotionSpeed.Relaxed)

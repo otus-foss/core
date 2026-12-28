@@ -20,6 +20,17 @@ class OccurrenceTimesTest {
         more: String = "",
     ) = event("""{"start": "$start", "duration": "$duration"$more}""")
 
+    // Searching back as far as such a date lasts would build every date the series ever had.
+    @Test
+    fun aDateThatLastsForCenturiesIsSearchedForAYearBack() {
+        val series = series("0001-01-01T10:00:00", daily, """{"duration": "P800000D"}""")
+
+        val found = series.found("2026-03-01", "2026-03-31")
+
+        assertEquals("2026-03-31T10:00", found.last().start.toString())
+        assertTrue(found.size < 400, "${found.size}")
+    }
+
     @Test
     fun aSeriesKeepsItsTimeOfDayOverBothTimeChanges() {
         val series = series("2026-03-22T09:00:00", weekly, """{"timeZone": "Europe/Zurich"}""")
@@ -197,4 +208,40 @@ class OccurrenceTimesTest {
     @Test
     fun aRangeThatEndsBeforeItStartsIsEmpty() =
         assertTrue(series("2026-10-14T09:00:00", daily).found("2026-10-20", "2026-10-19").isEmpty())
+
+    @Test
+    fun anEventThatStartsTooFarForADateIsLeftOut() {
+        val zone = """, "timeZone": "America/New_York""""
+        val farStart = single("+999999999-12-31T23:00:00", "PT1H", zone)
+        val farSeries = series("+999999999-12-31T23:00:00", daily)
+
+        listOf(farStart, farSeries).forEach {
+            assertEquals(emptyList(), it.found("2026-03-01", "2026-03-31"))
+        }
+    }
+
+    @Test
+    fun theDaysOfAStartTheClockSkipsAreCountedFromTheWrittenTime() {
+        val event = single("2027-03-14T02:30:00", "P1D", """, "timeZone": "America/New_York"""")
+
+        assertEquals(
+            listOf("2027-03-14T03:30 2027-03-15T02:30"),
+            periods(event.found("2027-03-14", "2027-03-15", newYork)),
+        )
+    }
+
+    @Test
+    fun aLengthKeepsTheFractionOfItsSeconds() {
+        assertEquals(
+            listOf("2026-03-01T10:00 2026-03-01T10:00:59.500"),
+            periods(single("2026-03-01T10:00:00", "PT59.5S").found("2026-03-01", "2026-03-01")),
+        )
+    }
+
+    @Test
+    fun aLengthThatNamesNoAmountDoesNotRead() {
+        listOf("P", "PT", "P1DT").forEach {
+            assertEquals(emptyList(), single("2026-03-01T10:00:00", it).found("2026-03-01", "2026-03-01"), it)
+        }
+    }
 }

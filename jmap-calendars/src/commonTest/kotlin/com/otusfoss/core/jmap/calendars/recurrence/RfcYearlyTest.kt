@@ -125,4 +125,10 @@ class RfcYearlyTest {
             listOf("1997-06-15", "1998-06-15", "1999-06-15"),
             dates("1997-06-15", RecurrenceRule(Frequency.Yearly, byMonthDay = listOf(15))).take(3),
         )
+
+    @Test
+    fun aYearDayOutsideTheNamedWeekIsNotTaken() {
+        val rule = RecurrenceRule(Frequency.Yearly, byYearDay = listOf(1, 100), byWeekNo = listOf(15))
+        assertEquals(listOf("2026-04-10", "2029-04-10"), dates("2026-04-10", rule, to = "2029-12-31"))
+    }
 }

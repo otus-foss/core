@@ -17,11 +17,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_event
 import com.otusfoss.core.designsystem.resources.symbol_expand_more
@@ -33,6 +36,8 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.content.InviteTokens
 import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * An invite as a mail's [MailItem], with the answers in a row under it, or its one step as the item's
@@ -66,7 +71,9 @@ public fun InviteCard(
     GrownCard(
         progress,
         modifier,
-        top = { InviteTitle(content, open = true, onFold) { GrownDetail(content, progress) } },
+        top = {
+            InviteTitle(content, open = true, onFold, Modifier.unwrapping(progress)) { GrownDetail(content, progress) }
+        },
         footer = { InviteAnswerRow(content.footer) },
     ) {
         Column {
@@ -82,19 +89,31 @@ private fun InviteTitle(
     content: InviteContent,
     open: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     detail: @Composable () -> Unit,
 ) {
     val step = content.footer as? InviteStep
     MailItem(
         Res.drawable.symbol_event,
         step?.note ?: content.title,
+        modifier = modifier,
         detail = { content.calendar?.takeIf { it.asDetail }?.let { CalendarLabel(it) } ?: detail() },
         action = step?.action,
         open = open.takeIf { step == null },
         onClickLabel = if (open) "Hide the event" else "Show the event",
         onClick = onClick,
+        unfolded = open,
     )
 }
+
+/** Opens the room for the lines only the open card shows as it grows, from the height of the folded item. */
+private fun Modifier.unwrapping(progress: () -> Float): Modifier =
+    clipToBounds().layout { measurable, constraints ->
+        val full = measurable.measure(constraints)
+        val rows = ReadTokens.itemTitleLineHeight.roundToPx() + ReadTokens.lineTextLineHeight.roundToPx()
+        val folded = max(rows + ReadTokens.itemTextMargin.roundToPx() * 2, ReadTokens.itemHeight.roundToPx())
+        layout(full.width, lerp(min(folded, full.height), full.height, progress())) { full.place(0, 0) }
+    }
 
 /** The short detail of the folded item, which gives way to how the invite fits into the day. */
 @Composable
@@ -106,9 +125,10 @@ private fun GrownDetail(
     Box {
         content.detail?.let { detail ->
             val leaving = if (fit == null) Modifier else Modifier.clearAndSetSemantics {}
-            ItemText(detail, leaving.graphicsLayer { alpha = if (fit == null) 1f else 1f - progress() })
+            val fading = leaving.graphicsLayer { alpha = if (fit == null) 1f else 1f - progress() }
+            ItemText(detail, fading, maxLines = Int.MAX_VALUE)
         }
-        fit?.let { ItemText(it, Modifier.graphicsLayer { alpha = progress() }) }
+        fit?.let { ItemText(it, Modifier.graphicsLayer { alpha = progress() }, maxLines = Int.MAX_VALUE) }
     }
 }
 

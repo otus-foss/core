@@ -49,6 +49,16 @@ public class JmapOwnAvatars(
         name: String,
     ): ResolvedAvatar = service.resolve(AvatarRequest(accountKey, email, name), options())
 
+    override suspend fun cardOf(
+        accountKey: String,
+        email: String,
+    ): String? =
+        nullOnFailure {
+            val (connection, account) = contactsAccount(accountKey)
+            val books = writableBooks(connection, account)
+            selfCard(connection, account, accountKey, avatarEmailKey(email), books)?.id
+        }
+
     override suspend fun save(
         accountKey: String,
         email: String,
@@ -70,9 +80,8 @@ public class JmapOwnAvatars(
         avatar: ContactAvatar?,
     ) {
         val (connection, account) = contactsAccount(accountKey)
-        val books = connection.call(GetMethod(BookType, account)).list.filter { it.myRights.mayWrite }
-        val madeId = madeLock.withLock { made[accountKey to email] }
-        val card = selfCard(connection, account, email, books.map { it.id }.toSet(), madeId)
+        val books = writableBooks(connection, account)
+        val card = selfCard(connection, account, accountKey, email, books)
         val method =
             when {
                 card != null -> SetMethod(CardType, account, update = card.update(avatar))
@@ -100,18 +109,25 @@ public class JmapOwnAvatars(
         return account.connection to account.id
     }
 
+    private suspend fun writableBooks(
+        connection: JmapConnection,
+        account: String,
+    ): List<AddressBook> = connection.call(GetMethod(BookType, account)).list.filter { it.myRights.mayWrite }
+
     /**
-     * A card with [email] in a writable book, preferring one whose avatar Otus wrote. The card
-     * [made] here is read by its id when the search does not find it yet.
+     * A card with [email] in one of the writable [books], preferring one whose avatar Otus wrote. A
+     * card made here is read by its id when the search does not find it yet.
      */
     private suspend fun selfCard(
         connection: JmapConnection,
         account: String,
+        accountKey: String,
         email: String,
-        writable: Set<String>,
-        made: String?,
-    ): Card? =
-        withCardProperties { properties ->
+        books: List<AddressBook>,
+    ): Card? {
+        val made = madeLock.withLock { made[accountKey to email] }
+        val writable = books.map { it.id }.toSet()
+        return withCardProperties { properties ->
             lateinit var get: JmapCall<GetResult<Card>>
             lateinit var byId: JmapCall<GetResult<Card>>
             val response =
@@ -128,6 +144,7 @@ public class JmapOwnAvatars(
         }.filter { it.isSelfCard(email, writable) }
             .sortedWith(compareBy({ !it.isAvatarCard }, { it.id }))
             .firstOrNull()
+    }
 }
 
 /** Whether this card has [email] and sits in one of the [writable] books. */

@@ -15,7 +15,7 @@ One-time setup in each repository:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-quality.txt
-git config --local core.hooksPath .githooks
+cp .githooks/commit-msg .githooks/pre-commit .git/hooks/
 ```
 
 Gradle uses the repository's Python virtual environment when present. A linked worktree without
@@ -62,7 +62,7 @@ version they read comes from `gradle/libs.versions.toml`.
 | `otus.kmp-library` | Core's modules without UI | iOS and Android targets, SDKs, JVM 11, warnings as errors, explicit API, the package `com.otusfoss.core.<module>` |
 | `otus.kmp-compose-library` | Core's Compose modules | the same, with Compose and Android resources |
 | `otus.kmp-app` | an app's `shared` module | the same targets and SDKs, Compose, and the static `Shared` iOS framework |
-| `otus.android-app` | an app's `androidApp` module | namespace and application id `com.otusfoss.core.<app>`, SDKs, JVM 11, lint, warnings as errors |
+| `otus.android-app` | an app's `androidApp` module | namespace and application id `com.otusfoss.<app>`, SDKs, JVM 11, lint, warnings as errors |
 | `otus.screenshots` | modules with Roborazzi tests | the baseline folder as a test input, and `-Proborazzi.record` |
 
 Each repository's root build file adds only its own `checkAll` parts, which CI runs as parallel
@@ -138,7 +138,10 @@ visual element, component, token, and drawable comes from Core. Both kinds share
 - packages that read whole messages walk their matches with one matcher; see [text](text.md). An app lists
   them as `whole_text` in its `config/checks.toml`;
 - the file-length limits below;
-- no repository secret reaches a Gradle step or a shared workflow `env`.
+- no repository secret reaches a Gradle step or a shared workflow `env`, and in a workflow that runs
+  Gradle, a shared `env` does not hold the job's token either;
+- a workflow that holds the nightly key downloads artifacts under `runner.temp`, so a build job
+  cannot put files into the checkout that signs and publishes.
 
 An app also fails when `androidApp/src/main/res/values/colors.xml` differs from what
 `launch_colors.py` writes from the Otus theme, so the launch window always matches the first

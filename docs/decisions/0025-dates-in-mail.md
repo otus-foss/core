@@ -7,6 +7,9 @@ shared visuals.
 Changed by [decision 0026](0026-date-model.md) on 2026-12-23: a model that the user can turn on
 judges the days in mail whose words the finder does not know. Everything else here stands.
 
+Points 2 and 5 changed on 2026-12-27. The user asked that Mail shows no date it is unsure about,
+while a hunch is enough. Before, every word between a phrase and its date had to be a known one.
+
 ## Problem
 
 Much mail matters until a date and not after it: a one-time code, a ticket, a bill, a renewal.
@@ -23,12 +26,16 @@ the inbox. Mail content is also private, so where it is read matters as much as 
    reading. No cloud service or language model takes part, and nothing about a date leaves the
    device, except an event the user saves to their own calendar. Calendar files are parsed by the
    user's own mail server, which holds them anyway and does the same for the invite card.
-2. **Sure or nothing.** A date shows only when its source is one of three: a calendar file with an
-   event to keep, booking data the sender adds for apps (schema.org reservations), or a full date
-   beside a known phrase such as "due on" or "zahlbar bis". It must read only one way, and nothing
-   in the mail may contradict it. In a sentence, every word between the phrase and the date must be
-   one the finder knows, because a list of words to avoid is never complete. The sender must pass
-   the same DMARC check as parcel tracking. Offers and sales never count.
+2. **A hunch or nothing.** A date shows only when all three hold. One that fails any of them does
+   not show, and nothing on screen says so.
+   - Something says what the date is for: a phrase such as "due on" or "zahlbar bis", a label, a
+     sentence, a statement of the whole mail, a calendar file with an event to keep, booking data the
+     sender adds for apps (schema.org reservations), or the model of decision 0026. One is enough.
+   - The day reads only one way.
+   - Neither the mail nor a newer one of the conversation leaves open whether the date still holds.
+
+   A word the finder does not know is no doubt by itself. The sender must pass the same DMARC check
+   as parcel tracking. Offers and sales never count.
 3. **Every found date names its source.** The user sees the words it came from and can change or
    remove it.
 4. **What was found and what the user decided are kept apart.** The finder's record sits in the
@@ -38,9 +45,9 @@ the inbox. Mail content is also private, so where it is read matters as much as 
 5. **One date counts at a time.** It is the first one still ahead, so a return trip moves on to its
    next leg. A date is over once its day is over. In a conversation, a newer mail speaks for the
    older ones: it replaces their dates of the same kind, and takes them back when it says that the
-   visit is off, the bill is paid, or the plan has ended. An event today or tomorrow that no newer
-   mail speaks for counts before any date on a later day, whichever mail of the conversation holds
-   it.
+   visit is off, the bill is paid, or the plan has ended, or when it leaves one of these in doubt.
+   An event today or tomorrow that no newer mail speaks for counts before any date on a later day,
+   whichever mail of the conversation holds it.
 6. **A date changes what a list shows, never where mail is filed.** Mail does not move, delete,
    flag, or mark a message because of a date. A list places mail by date when it loads, not while
    the user looks at it, as decision 0021 asks for everything that sorts.

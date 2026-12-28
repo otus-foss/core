@@ -52,7 +52,7 @@ class JmapConnectionTest {
     @Test
     fun requestsPastTheServersLimitWaitTheirTurn() =
         runTest {
-            val limited = session().replace("jmap:core\": {}", "jmap:core\": {\"maxConcurrentRequests\": 2}")
+            val limited = limitedSession(most = 2)
             var running = 0
             var most = 0
             var answered = 0
@@ -71,6 +71,40 @@ class JmapConnectionTest {
             assertEquals(2, most)
             assertEquals(5, answered)
         }
+
+    @Test
+    fun aLowerLimitAlsoCountsTheRequestsUnderWay() =
+        runTest {
+            var state = "s1"
+            var started = 0
+            var running = 0
+            var runningWithTheThird = 0
+            val engine =
+                MockEngine { request ->
+                    if (request.url.encodedPath == "/jmap/session") {
+                        return@MockEngine json(limitedSession(most = if (state == "s1") 2 else 1, state))
+                    }
+                    val number = ++started
+                    running++
+                    if (number == 3) runningWithTheThird = running
+                    delay(if (number == 1) 300L else 100L)
+                    if (number == 2) state = "s2"
+                    running--
+                    json("""{"methodResponses": [], "sessionState": "$state"}""")
+                }
+            engine.config.dispatcher = StandardTestDispatcher(testScheduler)
+            val busy = JmapConnection(JmapClient(engine), "https://mail.example.org/jmap/session", ADA)
+            val first = launch { busy.send {} }
+            launch { busy.send {} }.join()
+            busy.send {}
+            first.join()
+            assertEquals(1, runningWithTheThird)
+        }
+
+    private fun limitedSession(
+        most: Int,
+        state: String = "s1",
+    ) = session(state = state).replace("jmap:core\": {}", "jmap:core\": {\"maxConcurrentRequests\": $most}")
 
     @Test
     fun answersAreDecodedBeforeTheCallerReadsThem() =

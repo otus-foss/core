@@ -21,8 +21,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_archive
+import com.otusfoss.core.designsystem.resources.symbol_delete
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
+import com.otusfoss.core.designsystem.shared.swipe.components.SwipeAction
+import com.otusfoss.core.designsystem.shared.swipe.components.SwipeActions
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
 import org.junit.Rule
@@ -110,6 +116,42 @@ class EntryRowTapsTest {
                 ) { Text(DemoPeople.mira.name) }
             }
         }
+    }
+
+    @Test
+    fun screenReadersFindTheRowsSwipesBesideSelect() {
+        compose.setContent {
+            OtusTheme {
+                SwipeActions(
+                    startToEnd = SwipeAction(UiAction("Archive", Res.drawable.symbol_archive) {}),
+                    endToStart = SwipeAction(UiAction("Delete", Res.drawable.symbol_delete) {}),
+                ) {
+                    EntryRow(
+                        EntryTaps({}, onSelect = {}),
+                        leading = {},
+                        Modifier.width(300.dp).testTag(ROW),
+                    ) { Text("Lunch") }
+                }
+            }
+        }
+        val offered = row.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf("Select", "Archive", "Delete"), offered.map { it.label })
+    }
+
+    @Test
+    fun screenReadersFindTheSwipesOfARowWithoutSelect() {
+        compose.setContent {
+            OtusTheme {
+                SwipeActions(
+                    startToEnd = SwipeAction(UiAction("Accept", Res.drawable.symbol_archive) {}),
+                    endToStart = SwipeAction(UiAction("Decline", Res.drawable.symbol_delete) {}),
+                ) {
+                    EntryRow(EntryTaps({}), leading = {}, Modifier.width(300.dp).testTag(ROW)) { Text("Lunch") }
+                }
+            }
+        }
+        val offered = row.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf("Accept", "Decline"), offered.map { it.label })
     }
 
     private companion object {

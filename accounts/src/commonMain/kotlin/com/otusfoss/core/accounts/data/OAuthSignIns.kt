@@ -8,7 +8,6 @@ import com.otusfoss.core.accounts.domain.ProviderSignIns
 import com.otusfoss.core.accounts.domain.SignInBrowser
 import com.otusfoss.core.accounts.domain.SignInProvider
 import com.otusfoss.core.jmap.JmapException
-import com.otusfoss.core.jmap.login.AuthMethod
 import com.otusfoss.core.jmap.login.LoginStore
 import com.otusfoss.core.jmap.oauth.OAuthClient
 import com.otusfoss.core.jmap.oauth.OAuthGrant
@@ -53,37 +52,35 @@ public class OAuthSignIns(
     override suspend fun offeredBy(sessionUrl: String): SignInProvider? {
         val host = sessionUrl.substringAfter("://").substringBefore('/')
         return try {
-            serverOf(sessionUrl)?.let { SignInProvider(id = host, name = host, sessionUrl) }
+            oauth.serverOf(sessionUrl)?.let { SignInProvider(id = host, name = host, sessionUrl) }
         } catch (expected: JmapException) {
             // The password fields stay, and the server's own check says what is wrong.
             null
         }
     }
 
-    /** Fastmail wants an agreed client id, so it is only offered by its own declaration. */
-    private suspend fun serverOf(sessionUrl: String): OAuthServer? =
-        oauth.discover(sessionUrl)?.takeUnless { it.issuer == FASTMAIL.issuer }?.let { server ->
-            server.copy(scopes = server.scopes intersect SERVER_SCOPES)
-        }
-
     override suspend fun start(provider: SignInProvider): ConnectFailure? =
         try {
             val pending = prepare(provider)
-            if (pending == null) {
-                ConnectFailure.ClientRefused
-            } else {
-                cancel()
-                lock.withLock { waiting.write(pending) }
-                ConnectFailure.SignInUnfinished.takeUnless { browser.open(pending.pageUrl()) }
-            }
+            if (pending == null) ConnectFailure.ClientRefused else open(pending)
         } catch (error: JmapException) {
             error.toSignInFailure()
         }
 
+    /** The page opens only once the sign-in is saved, since Android may end the app behind it. */
+    private suspend fun open(pending: PendingSignIn): ConnectFailure? {
+        cancel()
+        return when {
+            !lock.withLock { waiting.save(pending) } -> ConnectFailure.StorageFailed
+            !browser.open(pending.pageUrl()) -> ConnectFailure.SignInUnfinished
+            else -> null
+        }
+    }
+
     private suspend fun prepare(provider: SignInProvider): PendingSignIn? {
         val redirectUri = "${app.redirectScheme}:/oauth/${provider.id}"
         val declared = app.declared.firstOrNull { it.provider == provider }
-        val server = declared?.server ?: serverOf(provider.sessionUrl) ?: return null
+        val server = declared?.server ?: oauth.serverOf(provider.sessionUrl) ?: return null
         return PendingSignIn(
             provider,
             server,
@@ -110,7 +107,7 @@ public class OAuthSignIns(
         lock.withLock {
             val pending = waiting.read() ?: return@withLock null
             val answer = pending.answer(redirect, clock.now())
-            if (answer != SignInAnswer.Foreign) waiting.write(null)
+            if (answer != SignInAnswer.Foreign) waiting.clear()
             pending to answer
         }
 
@@ -139,7 +136,7 @@ public class OAuthSignIns(
                     grant.auth(),
                     pending.trustedOrigins,
                 ) { login ->
-                    logins.save(login.copy(method = AuthMethod.OAuth), grant)
+                    logins.save(login, grant)
                     isKept = true
                 }
             if (outcome is ConnectOutcome.ConfirmHost) {
@@ -160,12 +157,18 @@ public class OAuthSignIns(
     override suspend fun cancel() {
         val unused =
             lock.withLock {
-                if (waiting.read() != null) waiting.write(null)
+                if (waiting.read() != null) waiting.clear()
                 untrusted.also { untrusted = null }
             }
         unused?.let { (_, grant) -> accounts.revocations.revoke(grant) }
     }
 }
+
+/** Fastmail wants an agreed client id, so it is only offered by its own declaration. */
+private suspend fun OAuthClient.serverOf(sessionUrl: String): OAuthServer? =
+    discover(sessionUrl)?.takeUnless { it.issuer == FASTMAIL.issuer }?.let { server ->
+        server.copy(scopes = server.scopes intersect SERVER_SCOPES)
+    }
 
 /** What a self-hosted server is asked for, as far as it knows these scopes. */
 private val SERVER_SCOPES =

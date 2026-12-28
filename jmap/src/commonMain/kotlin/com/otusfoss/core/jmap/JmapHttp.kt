@@ -144,6 +144,26 @@ internal suspend fun HttpResponse.limitedBytes(limit: Long): ByteArray {
 internal suspend fun HttpResponse.limitedText(limit: Long): String = limitedBytes(limit).decodeToString()
 
 /**
+ * This JSON text, unless it holds more values than a phone can build a tree of. Millions of tiny ones
+ * fit under the byte limit of [limitedText], so such a text counts as too large as well.
+ */
+internal fun String.requireFewValues(limitBytes: Long): String {
+    var values = 0
+    var inText = false
+    var index = 0
+    while (index < length) {
+        when (this[index]) {
+            '"' -> inText = !inText
+            '\\' -> index++
+            '{', '[', ',' -> if (!inText) values++
+        }
+        index++
+    }
+    if (values > MAX_VALUES) throw JmapException.ResponseTooLarge(limitBytes)
+    return this
+}
+
+/**
  * A blob transfer takes longer the larger the blob and the slower the link, so it has no total time
  * limit; [JmapPolicy.socketTimeoutMillis] still ends one that stalls.
  */
@@ -179,6 +199,7 @@ private fun templateValue(
 internal fun String.isDotSegment(): Boolean = this in DOT_SEGMENTS
 
 private val DOT_SEGMENTS = setOf(".", "..")
+private const val MAX_VALUES = 1_000_000
 
 // Android's ICU regex engine rejects an unescaped "}", which the JVM accepts.
 private val TEMPLATE_VARIABLE = Regex("\\{([^{}]+)\\}")

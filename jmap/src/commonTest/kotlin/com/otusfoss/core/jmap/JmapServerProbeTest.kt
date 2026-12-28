@@ -6,6 +6,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -26,6 +27,19 @@ class JmapServerProbeTest {
                     }
                 }
             assertTrue(JmapClient(engine).isJmapServer(wellKnown))
+        }
+
+    @Test
+    fun aRedirectToAnotherHostIsNotFollowedAndMayStillBeJmap() =
+        runTest {
+            val hosts = mutableListOf<String>()
+            val engine =
+                MockEngine { request ->
+                    hosts += request.url.host
+                    redirect("https://login.example.net/session")
+                }
+            assertTrue(JmapClient(engine).isJmapServer(wellKnown))
+            assertEquals(listOf("mail.example.org"), hosts)
         }
 
     @Test

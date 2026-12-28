@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Lets HideOverlayWindows keep other apps' windows off a password or server field. -->
+  <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+</manifest>

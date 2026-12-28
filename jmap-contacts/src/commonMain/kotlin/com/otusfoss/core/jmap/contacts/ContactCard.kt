@@ -12,10 +12,11 @@ import kotlinx.serialization.json.JsonObject
  * properties `id` and `addressBookIds`. It works with the generic `/get`, `/changes`, `/query`,
  * `/queryChanges`, `/set`, and `/copy` methods. A `/get` with `properties` returns partial cards.
  * Unknown properties survive decoding; update cards with [cardPatch] so that only the changed
- * properties go back to the server.
+ * properties go back to the server. A `/get` leaves out a card it cannot read, so one bad card does
+ * not hide the others; page by the query's ids, not by the cards returned.
  */
 public val ContactCardType: JmapType<Card> =
-    JmapType("ContactCard", JmapCapability.CONTACTS, Card.serializer())
+    JmapType("ContactCard", JmapCapability.CONTACTS, Card.serializer(), skipsUnreadable = true)
 
 /**
  * Every [Card] property plus `vCard`, for a `ContactCard/get` that needs a card's extra vCard

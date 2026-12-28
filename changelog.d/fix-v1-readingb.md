@@ -1,0 +1,11 @@
+- Mail: list rows offer no sign-in code from mailing list mail, counted replies, order numbers, or gift card and sort codes.
+- Mail: a reply made before the body loads says the rest of the original is missing, and Print waits for the body.
+- Mail: a time picked in the hour the clock repeats means the one still ahead.
+- Mail: an app file shows as an app whatever type it declares.
+- Mail: a bar whose main button was Zen keeps its other buttons.
+- Mail: a link whose text a style sheet hides or writes, or that names another site among other words, shows its address before it opens.
+- Design system: `shownHtml`, a mail's markup without what its reader does not see.
+- Mail: a sign-in code is read only from what the open mail shows, and hidden preview text is left out of text, dates, and parcels.
+- Mail: a reply or forward of a mail with HTML quotes the text that its page shows, not its plain alternative.
+- Design system: `HtmlLink.text` is set for a tapped mail or phone link and null when a page goes to such an address by itself.
+- Mail: a mail or phone address that no link was tapped for shows before it opens.

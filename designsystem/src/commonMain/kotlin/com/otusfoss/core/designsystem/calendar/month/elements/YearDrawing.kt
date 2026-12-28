@@ -5,11 +5,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.selection.CalendarTokens
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.Month
-import kotlinx.datetime.YearMonth
-import kotlinx.datetime.plus
 
 /**
  * The titles of all twelve months, the shown one's in the accent color, and the days of the eleven
@@ -19,12 +14,12 @@ internal fun DrawScope.drawYear(
     scene: DateScene,
     pose: DatePose,
 ) {
-    Month.entries.forEachIndexed { index, month ->
+    repeat(scene.months.size) { index ->
         // The shown month's title arrives with its grid; the others come in faster behind it.
         val current = index == scene.monthIndex
         val alpha = if (current) pose.shrunk else pose.shrunk * pose.shrunk
         drawTitle(scene, pose, index, alpha)
-        if (!current) drawMiniMonth(scene, pose, YearMonth(scene.page.month.year, month), index, alpha)
+        if (!current) drawMiniMonth(scene, pose, index, alpha)
     }
 }
 
@@ -45,27 +40,24 @@ private fun DrawScope.drawTitle(
 private fun DrawScope.drawMiniMonth(
     scene: DateScene,
     pose: DatePose,
-    month: YearMonth,
     index: Int,
     alpha: Float,
 ) {
-    val offset = (month.firstDay.dayOfWeek.ordinal - scene.dates.weekStart.ordinal).mod(CalendarTokens.DAYS_PER_WEEK)
+    val month = scene.months[index]
+    val selected = scene.page.selected.let { it.start.toEpochDays()..it.endInclusive.toEpochDays() }
+    val today = scene.dates.today.toEpochDays()
     val year = pose.year
     val scale = year.miniScale(scene.glyphs)
-    repeat(month.numberOfDays) { day ->
-        val date = month.firstDay.plus(day, DateTimeUnit.DAY)
-        val cell = offset + day
+    repeat(month.days) { day ->
+        val date = month.first + day
+        val cell = month.column + day
         val column = (cell % CalendarTokens.DAYS_PER_WEEK).toFloat()
         val center = year.place(year.day(index, column, cell / CalendarTokens.DAYS_PER_WEEK), pose.shrunk)
-        if (scene.dates.showsSelection && date in scene.page.selected) drawMiniFill(pose, center, alpha)
-        drawGlyph(scene.glyphs.mini(date.day), center, miniColor(scene, date), alpha, scale)
+        if (scene.dates.showsSelection && date in selected) drawMiniFill(pose, center, alpha)
+        val color = if (date == today) scene.todayColor else OtusColors.text2
+        drawGlyph(scene.glyphs.mini(day + 1), center, color, alpha, scale)
     }
 }
-
-private fun miniColor(
-    scene: DateScene,
-    date: LocalDate,
-) = if (date == scene.dates.today) OtusColors.accentLight else OtusColors.text2
 
 private fun DrawScope.drawMiniFill(
     pose: DatePose,

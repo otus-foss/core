@@ -93,6 +93,7 @@ internal fun WheelPicker(
             .distinctUntilChanged()
             .collect { choose(it) }
     }
+    SettlesWithSheet(scroll, options.size, selected, { positioning }, choose)
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val density = LocalDensity.current
         val rowHeight = maxOf(WheelTokens.rowHeight, with(density) { WheelTokens.lineHeight.toDp() })
@@ -122,7 +123,7 @@ internal fun WheelPicker(
     }
 }
 
-private fun LazyListState.centeredIndex(): Int? {
+internal fun LazyListState.centeredIndex(): Int? {
     val layout = layoutInfo
     val center = (layout.viewportStartOffset + layout.viewportEndOffset) / 2
     return layout.visibleItemsInfo.minByOrNull { abs(it.offset + it.size / 2 - center) }?.index

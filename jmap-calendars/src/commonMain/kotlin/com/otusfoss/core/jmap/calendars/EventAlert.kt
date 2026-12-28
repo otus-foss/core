@@ -6,6 +6,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 /** A reminder of an event, or a calendar's default for one (JSCalendar Alert). */
 public data class EventAlert(
@@ -19,10 +20,13 @@ public data class EventAlert(
      * Null for a trigger that is not an offset, such as a fixed time, which stays as it is.
      */
     public val before: Duration?
-        get() {
-            val offset = trigger?.takeIf { (it.text("@type") ?: OFFSET) == OFFSET }?.text("offset")
-            return offset?.let(::signedDuration)?.unaryMinus()
-        }
+        get() = offset?.let(::signedDuration)?.unaryMinus()
+
+    /** Whether the offset is written in days or weeks, which count on the calendar, unlike hours. */
+    public val inDays: Boolean get() = offset?.any { it == 'D' || it == 'W' } == true
+
+    /** When the user last dismissed it, on any device; null when they did not. */
+    public val acknowledged: Instant? get() = json.text("acknowledged")?.let(Instant::parseOrNull)
 
     /** Whether [before] counts from the event's end rather than its start. */
     public val fromEnd: Boolean get() = trigger?.text("relativeTo") == "end"
@@ -34,6 +38,9 @@ public data class EventAlert(
     public val isReminder: Boolean get() = action == DISPLAY && !fromEnd && before?.isNegative() == false
 
     private val trigger: JsonObject? get() = json["trigger"] as? JsonObject
+
+    private val offset: String?
+        get() = trigger?.takeIf { (it.text("@type") ?: OFFSET) == OFFSET }?.text("offset")
 }
 
 /**

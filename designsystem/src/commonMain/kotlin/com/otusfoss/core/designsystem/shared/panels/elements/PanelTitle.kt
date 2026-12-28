@@ -28,5 +28,5 @@ public fun PanelTitle(
             lineHeight = PanelTokens.titleLineHeight,
             fontWeight = FontWeight.SemiBold,
         )
-    FadingText(AnnotatedString(text), modifier.semantics { heading() }, style, maxLines, onTextLayout)
+    FadingText(AnnotatedString(text), modifier.semantics { heading() }, style, maxLines, onTextLayout = onTextLayout)
 }

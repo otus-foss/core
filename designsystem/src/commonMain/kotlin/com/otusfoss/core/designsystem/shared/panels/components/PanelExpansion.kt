@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -41,6 +42,9 @@ public class PanelExpansion internal constructor(
     startsAt: Int = 0,
 ) {
     internal var stops: List<Float> = listOf(0f)
+
+    /** Holds the grown room's content, so a keyboard can be sent into it. */
+    internal val room = FocusRequester()
     private var motionScale = 1f
     private var flingSpeed = 0f
     private var running: Job? = null
@@ -54,6 +58,9 @@ public class PanelExpansion internal constructor(
 
     /** Whether the panel was opened straight to its stop, past the ones in between. */
     private var direct = false
+
+    /** The last stop past the start, which a panel opened straight to it goes back to while it closes. */
+    private var openedStop = 0
     private var content: Any? = null
 
     /** The extra height in pixels, between 0 and the last stop. */
@@ -129,6 +136,7 @@ public class PanelExpansion internal constructor(
         if (jumps && index > 0) direct = true
         skipping = jumps || direct
         stop = index
+        if (index > 0) openedStop = index
         dragging = false
         resizing = false
         running?.cancel()
@@ -161,8 +169,7 @@ public class PanelExpansion internal constructor(
     /**
      * Takes the panel to [held], the height its stop has now. A moving panel already heads there. A
      * resting one moves on the motion curve for new content, and else follows at once, as with the
-     * keyboard, rather than stand off its stop and read as dragged. New content during such a move
-     * starts it again from here.
+     * keyboard, rather than stand off its stop and read as dragged. Newer content restarts the move.
      */
     private fun follow(
         held: Float,
@@ -210,7 +217,7 @@ public class PanelExpansion internal constructor(
 
     internal fun release(velocity: Float) {
         // Opened straight to a stop, the panel only goes back to it or to the start.
-        val choices = if (direct) listOf(0, stop) else stops.indices.toList()
+        val choices = if (direct) listOf(0, if (stop > 0) stop else openedStop) else stops.indices.toList()
         val target =
             when {
                 velocity > flingSpeed -> choices.firstOrNull { stops[it] > height } ?: choices.last()

@@ -1,12 +1,33 @@
 """Sidebar owl color variations convert cleanly into clipped body drawables."""
 
+import re
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from brand_drawables import art, check_custom_variant_name, convert_sidebar_owl_svg
+from brand_drawables import (
+    ACCENTS,
+    ROOT,
+    art,
+    check_custom_variant_name,
+    convert_sidebar_owl_svg,
+)
+
+
+class AccentIconTests(unittest.TestCase):
+    def test_the_icons_use_the_colors_of_the_accent_presets(self) -> None:
+        source = ROOT / "src/commonMain/kotlin/com/otusfoss/core/designsystem/theme/colors"
+        presets = {
+            re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower(): f"#{color}"
+            for name, color in re.findall(
+                r"^    (\w+)\(Color\(0xFF(\w{6})\)\)",
+                (source / "AccentPreset.kt").read_text(),
+                re.MULTILINE,
+            )
+        }
+        self.assertEqual(presets, ACCENTS)
 
 
 class SidebarOwlSvgTests(unittest.TestCase):

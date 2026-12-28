@@ -91,6 +91,7 @@ private class RuleReader(
     private fun requireAllowed(rule: RecurrenceRule) {
         val frequency = rule.frequency
         val numbered = rule.byDay.any { it.nthOfPeriod != null }
+        require(FILLED.none { (present(it) as? JsonArray)?.isEmpty() == true }) { "an empty list" }
         require(rule.count == null || rule.until == null) { "both count and until" }
         require(rule.byWeekNo.isEmpty() || (frequency == Frequency.Yearly && !numbered)) { "byWeekNo" }
         require(!numbered || frequency == Frequency.Monthly || frequency == Frequency.Yearly) { "nthOfPeriod" }
@@ -162,6 +163,7 @@ private const val MAX_INTERVAL = 100_000
 private const val MAX_MONTH_DAY = 31
 private const val MAX_YEAR_DAY = 366
 private const val MAX_WEEK = 53
+private val FILLED = listOf("byMonth", "byMonthDay", "byYearDay", "byWeekNo", "bySetPosition")
 private val DAY_PROPERTIES = setOf("@type", "day", "nthOfPeriod")
 private val PROPERTIES =
     setOf(

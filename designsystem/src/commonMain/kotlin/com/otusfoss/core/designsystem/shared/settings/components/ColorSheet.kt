@@ -12,13 +12,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.input.elements.InputField
@@ -55,23 +59,27 @@ public fun ColorSheet(
     onDismiss: () -> Unit,
     onReset: (() -> Unit)? = null,
 ) {
-    var color by remember { mutableStateOf(initial) }
-    var hex by remember { mutableStateOf(initial.toHex()) }
-    var hsl by remember { mutableStateOf(initial.toHsl()) }
+    // Saved, so a rotation keeps what was typed or slid.
+    var argb by rememberSaveable { mutableIntStateOf(initial.toArgb()) }
+    var hex by rememberSaveable { mutableStateOf(initial.toHex()) }
+    var hsl by rememberSaveable(stateSaver = HslSaver) { mutableStateOf(initial.toHsl()) }
+    val color = Color(argb)
     var resetting by remember { mutableStateOf(false) }
     val slide = { changed: Hsl ->
+        val slid = hslColor(changed.hue, changed.saturation, changed.lightness)
         hsl = changed
-        color = hslColor(changed.hue, changed.saturation, changed.lightness)
-        hex = color.toHex()
+        argb = slid.toArgb()
+        hex = slid.toHex()
     }
     SheetFrame(
         title,
         onDismiss = onDismiss,
+        // Off while the field holds half a code, which is not the color Done would save.
         done =
-            UiAction("Done", onClick = {
-                if (resetting) onReset?.invoke() else onPick(color)
+            UiAction("Done", enabled = parseHexColor(hex) != null) {
+                if (resetting) onReset?.invoke() else onPick(Color(argb))
                 onDismiss()
-            }),
+            },
         leadingAction =
             onReset?.let {
                 { done ->
@@ -97,7 +105,7 @@ public fun ColorSheet(
                     hex = text
                     val parsed = parseHexColor(text)
                     if (parsed != null) {
-                        color = parsed
+                        argb = parsed.toArgb()
                         hsl = parsed.toHsl()
                     }
                 },
@@ -108,6 +116,12 @@ public fun ColorSheet(
         }
     }
 }
+
+private val HslSaver =
+    listSaver<Hsl, Float>(
+        save = { listOf(it.hue, it.saturation, it.lightness) },
+        restore = { (hue, saturation, lightness) -> Hsl(hue, saturation, lightness) },
+    )
 
 @Composable
 private fun PickedColor(color: Color) {

@@ -1,0 +1,16 @@
+- Mail contacts: saving keeps the birthday, companies, labels and preferred address the editor did not change.
+- Mail contacts: Merge on import keeps the preferred address and adds further addresses, companies and notes.
+- Mail contacts: phone numbers that differ only in their letters both stay.
+- Mail contacts: a removed account, a slow refresh or a refused change no longer loses or brings back cards.
+- `ContactCard/get` leaves out a card without an `id` or in the wrong shape instead of failing, in Mail and Calendar. `JmapType` takes `skipsUnreadable` for this.
+- Mail contacts: merging keeps the person in their groups and gives a new card its own uid.
+- Mail contacts: writing to a group uses the cards of its own account, and your own photo shows ahead of a shared one.
+- Mail subscriptions: a list name with angle brackets keeps its own row, and a removed account stores no unsubscribe.
+- Mail: a reply stays in the account of the original, and an address that two accounts list no longer picks the account of a new message.
+- Mail: a catch-all identity sends as the address the mail reached, and a Reply-To under the sender's name shows its address.
+- Mail: a photo without a file type is cleaned too, and cleaned photos lose content credentials and JFXX thumbnails.
+- Mail: a reply reminder counts from when a held message goes out, and Undo keeps the draft's reminder.
+- Mail: Retry, Undo and removing an account no longer leave a message unsent, saved twice or kept.
+- Mail contacts: an edit the server refused can be discarded from the contact's page. `SettingRow` takes `below`, content under its text.
+- Mail contacts: the import preview lists every address of each card, and those a merge would add come first.
+- Mail notifications: an address that follows a wildcard identity says so in its sheet, as in "Same as *@example.org".

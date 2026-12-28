@@ -39,6 +39,7 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   `send { … }` for several results.
 - `JmapConnections(client, logins)`: one connection per saved login; `forget(id)` after it changes.
   Credential loading and cache insertion share the invalidation lock, including concurrent first access.
+  A new connection is built from the login as it is saved then, also when the caller read it earlier.
   `account(login, capability)` returns a `JmapLoginAccount` (login, connection, session, and the
   account id for that capability) and throws `Unsupported` when no account offers it;
   `account(loginId, capability)` does the same for a saved login, or returns null once it was
@@ -80,7 +81,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   `getBatch`, `setBatch`, and `callBatch` are the sizes to send: the limit, at most 256 objects or
   16 calls, which is also the default without one.
 - `JmapConnection` keeps to `maxConcurrentRequests`: API requests past it wait their turn, since the
-  server refuses them (section 3.6.1). Uploads and downloads do not count. The limit holds for each
+  server refuses them (section 3.6.1). A request under way still counts after the limit changed. Uploads
+  and downloads do not count. The limit holds for each
   connection, so another device or app on the same login can still use up the server's turns.
 - `UtcDateSerializer` (in `json-types`) reads and writes a UTCDate (section 1.4) as a
   `kotlin.time.Instant`. It writes the `Z` form with a fraction of a second only when it is not
@@ -95,7 +97,9 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   may pass on a later try. `jmapCallOr(fallback) { … }` returns the fallback when the server fails
   or the saved logins cannot be read, for optional work such as a count.
 - `SetMethod` sends creations, patches, and destructions as JSON, with optional `ifInState` and
-  type-specific arguments. `SetResult` keeps each object's outcome; `SetError` carries `type`,
+  type-specific arguments. A type made with `skipsUnreadable`, such as `ContactCardType`, has its
+  `/get` leave out an object that has no `id` or does not decode, so page such a type by the query's
+  ids, not by the objects returned. `SetResult` keeps each object's outcome; `SetError` carries `type`,
   `description`, and `properties`. Refer to an object created earlier in the same
   request as `#creationId`. A `stateMismatch` fails the whole call as `MethodError`.
   A response must contain `newState`, IDs for created objects, and outcomes for submitted literal
@@ -126,7 +130,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   that answers with the whole blob makes `restart` run before the first piece. Any other answer, such
   as a 416, makes it ask for the whole blob once more, except 401, 403, and 404, which throw as before.
 - `upload(accountId, bytes, mediaType)` stores a blob through the session's `uploadUrl` (section 6.1)
-  with the same https and trusted-origin checks as downloads. Redirects are not followed. A blob over
+  with the same https and trusted-origin checks as downloads. A media type that does not parse is sent as
+  `application/octet-stream`. Redirects are not followed. A blob over
   the advertised `maxSizeUpload` throws `UploadTooLarge` before anything is sent.
 - `JmapPolicy` time limits: `connectTimeoutMillis` (15 s) for each connection, `requestTimeoutMillis`
   (30 s) for a whole session or API request, and `socketTimeoutMillis` (30 s) for any request that
@@ -153,14 +158,17 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   authorization server. A renewal that may work later is `Unreachable` instead.
 - `LoginStore.replaceSecret(id, expected, secret)` swaps a secret in one step, only while the saved
   one is still `expected`.
+- `externalHttpClient` is the platform's plain client for hosts a stranger may have named, and
+  `leadsIntoLocalNetwork` says whether a web address does. Both check addresses on Android only; see
+  [avatars](avatar.md).
 
 ## Security model
 
 | Threat | Mitigation |
 | --- | --- |
 | Credentials sent in clear | Every URL must be https: the session URL, each redirect, `apiUrl`, and each expanded blob URL. `JmapPolicy.allowInsecureHttp` exists only for local test servers. |
-| Credentials leaked by a redirect | Authorization headers go only to the origin the user entered and origins the user approved. Discovery can probe another origin without authorization, then raises `RedirectedElsewhere`; Mail asks the user and stores the approval. RFC 3986 resolution prevents the old query and URL credentials from being copied to the new host. RFC 8620 allows `downloadUrl` and `uploadUrl` on another host. With `requireTrustedBlobOrigins`, which the `accounts` sign-in passes, discovery checks their origins, with every template variable filled by a placeholder, and raises `RedirectedElsewhere` for one the user has not approved, so the user approves blob hosts before the login is saved. Without it, as when a saved connection rediscovers its session, an unapproved blob host fails only blob calls. The API and blob endpoints require a trusted origin before each request, checked on the expanded URL. |
-| Hostile or broken responses | Responses are capped at 16 MiB, except a streamed blob, which the caller bounds as it receives it. Envelope invocations are checked, and decoding failures become `NotJmap`. Custom decoders must use serializers, checked JSON accessors, or `require`; serialization, argument, cast, and missing-key errors are normalized. Cancellation and other programming errors propagate. |
+| Credentials leaked by a redirect | Authorization headers go only to the origin the user entered and origins the user approved. Discovery sends nothing at all to another origin until the user approves it: it raises `RedirectedElsewhere` with that address, Mail asks the user, stores the approval and goes on from there. The server probe and browser sign-in discovery stop there too. RFC 3986 resolution prevents the old query and URL credentials from being copied to the new host. RFC 8620 allows `downloadUrl` and `uploadUrl` on another host. With `requireTrustedBlobOrigins`, which the `accounts` sign-in passes, discovery checks their origins, with every template variable filled by a placeholder, and raises `RedirectedElsewhere` for one the user has not approved, so the user approves blob hosts before the login is saved. Without it, as when a saved connection rediscovers its session, an unapproved blob host fails only blob calls. The API and blob endpoints require a trusted origin before each request, checked on the expanded URL. |
+| Hostile or broken responses | Responses are capped at 16 MiB, except a streamed blob, which the caller bounds as it receives it. A session or API answer of more than a million JSON values is `ResponseTooLarge` before it is parsed. Envelope invocations are checked, and decoding failures become `NotJmap`. Custom decoders must use serializers, checked JSON accessors, or `require`; serialization, argument, cast, and missing-key errors are normalized. Cancellation and other programming errors propagate. |
 | Secrets in logs or crash reports | `JmapAuth`, `LoginSecret`, `OAuthGrant`, and drafts print `***`. OAuth failures never quote an answer or what was sent. Secrets are not readable through public API; only headers are built from them. |
 | OAuth code or tokens stolen | PKCE `S256` binds a code to the app that asked for it. A redirect counts only for the sign-in in progress. Endpoints must be https, no redirect is followed with a token, and no token request is repeated. Refresh tokens go only to the token endpoint of their grant, and access tokens only to the session's trusted origins. |
 | OAuth tokens lost or left behind | A renewed grant is saved before it is used, by one renewal at a time. Tokens of a removed or replaced login are revoked where the server allows it. |
@@ -176,7 +184,7 @@ only), and sharing logins between the two installed apps.
 | Section | Behavior | Tests |
 | --- | --- | --- |
 | 2, 2.2 | Session resource; `/.well-known/jmap` with redirects (relative `Location` included); RFC 3986 URL resolution | `JmapDiscoveryTest`, `JmapUrlResolutionTest` |
-| 2 | `isJmapServer` probes a session URL without credentials, following the same redirects: a 401 or a session with the core capability counts as JMAP | `JmapServerProbeTest` |
+| 2 | `isJmapServer` probes a session URL without credentials, following redirects on the same origin: a 401, a session with the core capability, or a redirect to another origin, which is not followed, counts as JMAP | `JmapServerProbeTest` |
 | 3.2–3.4 | Request envelope with `using`, invocations, `sessionState` | `JmapRequestTest`, `JmapConnectionTest` |
 | 3.6.1 | Request-level problem details become `RequestFailed(type, limit)` | `JmapDiscoveryTest` |
 | 3.6.2 | Method-level errors become `MethodError(type)` for that call only | `JmapRequestTest` |
@@ -208,10 +216,11 @@ size their calls with `getBatch`, `setBatch`, and `callBatch`.
 Apps depend on `com.otusfoss.core:jmap` and define their own data types with `JmapType` and the matching
 capability, such as `MailboxType` in Mail or a `CalendarEvent` type in Calendar, and resolve the
 account with `JmapConnections.account`. Each installed app passes its own storage names to `AndroidLoginStore`
-and `IosLoginStore`, so apps never share a stored login. On Android, `LoginProvider` lets the other app copy one
+and `IosLoginStore`, so apps never share a stored login. `IosLoginStore` keeps the list of logins in a
+file the app names, in a folder left out of backups, and the secrets in the Keychain. On Android, `LoginProvider` lets the other app copy one
 through `AppLoginOffers`; see [decision 0023](decisions/0023-copy-sign-in.md). Mail keeps the names of its first release
-(`otus_accounts` and `otus.account.credentials` on Android, `otus.accounts` and
-`otus.mail.account` on iOS) so earlier accounts keep working.
+(`otus_accounts` and `otus.account.credentials` on Android, the Keychain service `otus.mail.account`
+on iOS), so earlier accounts keep working on Android.
 
 ## Checks
 

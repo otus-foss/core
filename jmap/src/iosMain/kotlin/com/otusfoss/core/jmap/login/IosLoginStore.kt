@@ -21,9 +21,10 @@ import platform.Foundation.NSData
 import platform.Foundation.NSLock
 import platform.Foundation.NSString
 import platform.Foundation.NSUTF8StringEncoding
-import platform.Foundation.NSUserDefaults
 import platform.Foundation.create
 import platform.Foundation.dataUsingEncoding
+import platform.Foundation.stringWithContentsOfFile
+import platform.Foundation.writeToFile
 import platform.Security.errSecItemNotFound
 import platform.Security.errSecSuccess
 import platform.Security.kSecAttrAccessible
@@ -37,19 +38,20 @@ import platform.Security.kSecMatchLimitOne
 import platform.Security.kSecReturnData
 import platform.Security.kSecValueData
 
-/** Logins in user defaults; secrets in the Keychain, only on this device and after first unlock. */
+/**
+ * Logins in the file [listFile], which the app puts in a folder that stays out of backups; secrets
+ * in the Keychain, only on this device and after first unlock.
+ */
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 public class IosLoginStore internal constructor(
-    private val defaults: NSUserDefaults,
-    private val listKey: String,
+    private val listFile: String,
     private val service: String,
     private val keychain: KeychainAccess,
 ) : LoginStore {
     public constructor(
-        defaults: NSUserDefaults = NSUserDefaults.standardUserDefaults,
-        listKey: String = "otus.logins",
+        listFile: String,
         service: String = "otus.login",
-    ) : this(defaults, listKey, service, SystemKeychainAccess)
+    ) : this(listFile, service, SystemKeychainAccess)
 
     private val lock = NSLock()
 
@@ -74,7 +76,7 @@ public class IosLoginStore internal constructor(
         locked {
             val encoded = LoginCodec.encode(readLogins().filterNot { it.id == login.id } + login)
             secret.asKeychainData { writeSecret(login.id, it) }
-            defaults.setObject(encoded, listKey)
+            writeFile(listFile, encoded)
         }
 
     override fun replaceSecret(
@@ -83,7 +85,7 @@ public class IosLoginStore internal constructor(
         secret: String,
     ): Boolean =
         locked {
-            val isExpected = (secret(id) as? LoginSecret.Found)?.value == expected
+            val isExpected = secret(id).isStill(expected)
             if (isExpected) secret.asKeychainData { writeSecret(id, it) }
             isExpected
         }
@@ -95,7 +97,7 @@ public class IosLoginStore internal constructor(
             if (status != errSecSuccess && status != errSecItemNotFound) {
                 throw LoginStoreException("The Keychain refused deletion (status $status).")
             }
-            defaults.setObject(encoded, listKey)
+            writeFile(listFile, encoded)
         }
 
     private fun writeSecret(
@@ -118,7 +120,7 @@ public class IosLoginStore internal constructor(
     }
 
     private fun readLogins(): List<JmapLogin> {
-        val raw = defaults.stringForKey(listKey)
+        val raw = readFile(listFile)
         return when (val decoded = LoginCodec.decode(raw)) {
             is LoginCodec.Decoded.Logins -> decoded.logins
             is LoginCodec.Decoded.Unreadable -> setAsideUnreadable(raw)
@@ -127,8 +129,8 @@ public class IosLoginStore internal constructor(
 
     /** Copies an unreadable list aside once, so a later save cannot destroy it, and reads it as empty. */
     private fun setAsideUnreadable(raw: String?): List<JmapLogin> {
-        val backup = listKey + LoginCodec.UNREADABLE_SUFFIX
-        if (defaults.stringForKey(backup) == null) defaults.setObject(raw, backup)
+        val backup = listFile + LoginCodec.UNREADABLE_SUFFIX
+        if (raw != null && readFile(backup) == null) writeFile(backup, raw)
         return emptyList()
     }
 
@@ -161,6 +163,20 @@ public class IosLoginStore internal constructor(
             CFRelease(serviceRef)
             CFRelease(accountRef)
         }
+    }
+}
+
+/** The text of the file at [path]; null when there is none. */
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+private fun readFile(path: String): String? = NSString.stringWithContentsOfFile(path, NSUTF8StringEncoding, null)
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+private fun writeFile(
+    path: String,
+    text: String,
+) {
+    if (!NSString.create(string = text).writeToFile(path, true, NSUTF8StringEncoding, null)) {
+        throw LoginStoreException("The login list could not be saved.")
     }
 }
 

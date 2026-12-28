@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.header
 import io.ktor.client.request.preparePost
 import io.ktor.client.request.setBody
+import io.ktor.http.BadContentTypeFormatException
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.Url
@@ -38,7 +39,7 @@ internal class JmapUploads(
                     .preparePost(target) {
                         header(HttpHeaders.Authorization, auth.header())
                         header(HttpHeaders.Accept, ContentType.Application.Json.toString())
-                        setBody(ByteArrayContent(bytes, ContentType.parse(mediaType)))
+                        setBody(ByteArrayContent(bytes, uploadType(mediaType)))
                         blobTransfer()
                     }.execute { RawResponse(it.status.value, location = null, it.limitedText(policy.maxResponseBytes)) }
             }
@@ -56,6 +57,14 @@ internal class JmapUploads(
         return urls.trustedTarget(session, expandUriTemplate(template, mapOf("accountId" to accountId)))
     }
 }
+
+// The type of a mail's file is whatever its sender wrote, such as "pdf" without a slash.
+private fun uploadType(mediaType: String): ContentType =
+    try {
+        ContentType.parse(mediaType)
+    } catch (expected: BadContentTypeFormatException) {
+        ContentType.Application.OctetStream
+    }
 
 /** Refuses before sending anything the server would reject for size. */
 private fun checkUploadSize(

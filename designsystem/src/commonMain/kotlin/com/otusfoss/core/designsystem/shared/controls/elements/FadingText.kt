@@ -24,7 +24,8 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * [text] on one line or up to [maxLines], that fades out where it is cut. With [wholeWords], a text that
  * would have to break inside a word takes one line and fades instead. [style] sets what the other
- * parameters leave open, for text that takes its look from its surroundings.
+ * parameters leave open, for text that takes its look from its surroundings. With [keepsEnd], one
+ * line that is too long shows its end and fades at its start.
  */
 @Composable
 internal fun FadingText(
@@ -37,12 +38,13 @@ internal fun FadingText(
     maxLines: Int = 1,
     wholeWords: Boolean = false,
     style: TextStyle = panelTextStyle(),
+    keepsEnd: Boolean = false,
 ) {
     // A line break would end the visible line early, with no sign of what follows it.
     val flowing = remember(text) { AnnotatedString(text.lineSequence().joinToString(" ")) }
     val changes = TextStyle(color, fontSize, fontWeight, lineHeight = lineHeight)
     var broke by remember(text, maxLines) { mutableStateOf(false) }
-    FadingText(flowing, modifier, style.merge(changes), if (broke) 1 else maxLines) {
+    FadingText(flowing, modifier, style.merge(changes), if (broke) 1 else maxLines, keepsEnd) {
         if (wholeWords && it.breaksAWord()) broke = true
     }
 }
@@ -57,12 +59,13 @@ internal fun FadingText(
     modifier: Modifier,
     style: TextStyle,
     maxLines: Int = 1,
+    keepsEnd: Boolean = false,
     onTextLayout: (TextLayoutResult) -> Unit = {},
 ) {
     var layout by remember { mutableStateOf<TextLayoutResult?>(null, referentialEqualityPolicy()) }
     Text(
         text,
-        modifier.fadeHidden { layout },
+        modifier.fadeHidden(keepsEnd) { layout },
         style = style.ownDirection(),
         maxLines = maxLines,
         softWrap = maxLines > 1,

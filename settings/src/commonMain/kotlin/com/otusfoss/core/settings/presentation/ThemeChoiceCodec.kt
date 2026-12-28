@@ -114,7 +114,7 @@ private fun String.unescaped(): String = escapes.replace(this) { if (it.value ==
 
 private val escapes = Regex("%2[05]")
 
-private const val SELECTED = "custom="
+internal const val SELECTED = "custom="
 private const val NAME = "name="
 private const val ACCENT = "accent="
 private const val SYSTEM = "system"

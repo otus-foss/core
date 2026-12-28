@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.shared.forms.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -45,6 +46,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.forms.elements.FormRow
 import com.otusfoss.core.designsystem.shared.forms.elements.FormRowStyle
 import com.otusfoss.core.designsystem.shared.input.elements.EditedText
+import com.otusfoss.core.designsystem.shared.input.elements.FadingField
 import com.otusfoss.core.designsystem.shared.people.components.Recipient
 import com.otusfoss.core.designsystem.shared.people.components.RecipientChip
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
@@ -183,7 +185,10 @@ private fun AddressBox(
                     Symbol(Res.drawable.symbol_error, size = PersonPillTokens.problemIconSize)
                 }
             }
-            field()
+            FadingField {
+                // A text field is at least ten letters wide, which would fade a short address in its chip.
+                Box(Modifier.width(IntrinsicSize.Max), propagateMinConstraints = true) { field() }
+            }
         }
     }
 }

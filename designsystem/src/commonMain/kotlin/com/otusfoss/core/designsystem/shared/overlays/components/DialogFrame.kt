@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
@@ -28,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
 import com.otusfoss.core.designsystem.shared.overlays.elements.Scrim
 import com.otusfoss.core.designsystem.theme.LocalMenuDim
 import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
@@ -42,12 +45,14 @@ import com.otusfoss.core.designsystem.theme.typography.wholeLineStyle
 
 /**
  * A centered popup over a scrim, with a title. Dismissing changes nothing; the popup's own buttons,
- * such as Cancel, are the way out besides the scrim.
+ * such as Cancel, are the way out besides the scrim. The [title] and [content] scroll where they do
+ * not fit, while the [buttons] under them stay.
  */
 @Composable
 internal fun DialogFrame(
     title: String,
     onDismiss: () -> Unit,
+    buttons: @Composable () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val density = LocalDensity.current
@@ -56,7 +61,7 @@ internal fun DialogFrame(
             UndimmedWindow()
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Scrim("Dismiss $title", visible = 1f, onClick = onDismiss)
-                DialogSurface(title, content)
+                DialogSurface(title, buttons, content)
             }
         }
     }
@@ -65,6 +70,7 @@ internal fun DialogFrame(
 @Composable
 private fun DialogSurface(
     title: String,
+    buttons: @Composable () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     DialogPanel(
@@ -79,13 +85,20 @@ private fun DialogSurface(
         PaddingValues(SheetTokens.inset, DialogTokens.top, SheetTokens.inset, SheetTokens.inset),
         DialogTokens.textGap,
     ) {
-        Text(
-            title,
-            Modifier.semantics { heading() },
-            fontWeight = FontWeight.SemiBold,
-            style = wholeLineStyle(SheetTokens.titleSize, TypeScale.titleLineHeight),
-        )
-        content()
+        val scroll = rememberScrollState()
+        Column(
+            Modifier.weight(1f, fill = false).fadeEdges(scroll).verticalScroll(scroll),
+            verticalArrangement = Arrangement.spacedBy(DialogTokens.textGap),
+        ) {
+            Text(
+                title,
+                Modifier.semantics { heading() },
+                fontWeight = FontWeight.SemiBold,
+                style = wholeLineStyle(SheetTokens.titleSize, TypeScale.titleLineHeight),
+            )
+            content()
+        }
+        buttons()
     }
 }
 

@@ -74,10 +74,13 @@ internal fun AvatarBadge(
         when {
             image != null -> AvatarPhoto(image, Modifier.matchParentSize())
             symbol != null -> AvatarSymbol(symbol, AvatarTokens.badgeSize, content)
-            else -> BadgeInitial(initials.take(1), content)
+            else -> BadgeInitial(initials.firstCharacter(), content)
         }
     }
 }
+
+/** The first character, with both halves of one that takes two, such as an emoji. */
+private fun String.firstCharacter(): String = take(if (firstOrNull()?.isHighSurrogate() == true) 2 else 1)
 
 @Composable
 private fun BadgeInitial(

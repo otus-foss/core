@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.breaksAWord
 import com.otusfoss.core.designsystem.shared.day.elements.mutedBy
@@ -28,14 +29,19 @@ internal fun BlockText(
     look: DayBlockLook,
     declined: Float,
 ) {
-    BoxWithConstraints(Modifier.padding(start = look.textStart, end = DayTokens.blockTextEnd)) {
+    BoxWithConstraints {
+        val narrow = maxWidth < DayTokens.narrowBlock
+        val pastBar = look.barStart + DayTokens.barWidth
+        val start = if (narrow) pastBar + DayTokens.narrowTextGap else look.textStart
+        val end = if (narrow) DayTokens.narrowTextEnd else DayTokens.blockTextEnd
+        val width = (maxWidth - start - end).coerceAtLeast(0.dp)
         val density = LocalDensity.current
         val fit =
             when (look) {
                 DayBlockLook.Flat -> density.flatFit(height, face.detail != null)
-                DayBlockLook.Raised -> density.raisedFit(height, linesOf(face.title, maxWidth), face.detail != null)
+                DayBlockLook.Raised -> density.raisedFit(height, linesOf(face.title, width), face.detail != null)
             }
-        Column(Modifier.padding(top = fit.top)) {
+        Column(Modifier.padding(start = start, top = fit.top, end = end)) {
             FadingText(
                 face.title,
                 Modifier,

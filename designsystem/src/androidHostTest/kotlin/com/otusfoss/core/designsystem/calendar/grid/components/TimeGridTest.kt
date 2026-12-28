@@ -1,11 +1,14 @@
 package com.otusfoss.core.designsystem.calendar.grid.components
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
@@ -21,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -28,8 +32,10 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -131,6 +137,34 @@ class TimeGridTest {
         val expected =
             listOf("Free until 02:00", early.description, "Free, 03:00 to 06:00", dinner.description, "Free from 07:00")
         assertEquals(expected, read)
+    }
+
+    @Test
+    fun theTimeOfAnInvitationThatIsNotBusyIsReadAsFree() {
+        val invitation = meeting("Lunch talk", "09:00", "10:00").copy(declined = true, busy = false)
+        show(listOf(meeting("Standup", "08:00", "09:00"), invitation, meeting("Review", "10:00", "11:00")))
+        compose.onNodeWithContentDescription("Free, 09:00 to 10:00").assert(hasClickLabel("New event"))
+        compose.onNodeWithContentDescription("${invitation.description}, declined").assertHasClickAction()
+    }
+
+    @Test
+    fun manyWholeDaysLeaveTheHoursInSight() = assertLunchShowsBelowFourFairs(contentPadding = PaddingValues())
+
+    @Test
+    fun inAWindowTooLowForBothTheWholeDaysScrollWithTheHours() =
+        assertLunchShowsBelowFourFairs(contentPadding = PaddingValues(bottom = 100.dp))
+
+    private fun assertLunchShowsBelowFourFairs(contentPadding: PaddingValues) {
+        val fairs =
+            (1..4).map { DemoGrid.wholeDays("Fair $it", FolderColor.Teal, wednesday, until = LocalDate(2026, 10, 15)) }
+        val lunch = meeting("Lunch", "13:00", "14:00")
+        compose.setContent {
+            val days = DemoGrid.threeDays
+            val size = Modifier.requiredSize(412.dp, 180.dp)
+            TimeGrid(days, fairs + lunch, wednesday, scroll, {}, {}, size, contentPadding = contentPadding)
+        }
+        val shown = compose.onNodeWithContentDescription(lunch.description).performScrollTo().fetchSemanticsNode()
+        assertTrue(shown.boundsInRoot.height >= Sizes.touchTarget.value, "${shown.boundsInRoot}")
     }
 
     @Test

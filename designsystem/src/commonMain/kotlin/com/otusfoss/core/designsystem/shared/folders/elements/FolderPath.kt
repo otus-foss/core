@@ -4,7 +4,10 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -24,10 +27,14 @@ public fun FolderPath(
 ) {
     Layout(
         content = {
+            // The slash follows the layout's direction, so it stays between the two names, and each name
+            // keeps its own.
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            val direction = if (rtl) TextDirection.Rtl else TextDirection.Ltr
             path.dropLast(1).forEach { parent ->
                 Text(
-                    parent + SEPARATOR,
-                    style = panelTextStyle(),
+                    (if (rtl) "$ISOLATE$parent$END_ISOLATE" else parent) + SEPARATOR,
+                    style = panelTextStyle().copy(textDirection = direction),
                     color = OtusColors.text3,
                     fontSize = fontSize,
                     maxLines = 1,
@@ -61,3 +68,7 @@ public fun FolderPath(
 }
 
 internal const val SEPARATOR = " / "
+
+/** Unicode's "first strong isolate" and its end, around a name whose direction may differ. */
+private const val ISOLATE = '\u2068'
+private const val END_ISOLATE = '\u2069'
