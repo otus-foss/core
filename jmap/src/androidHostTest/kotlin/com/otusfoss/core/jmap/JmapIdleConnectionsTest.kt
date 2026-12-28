@@ -39,6 +39,22 @@ class JmapIdleConnectionsTest {
         }
 
     @Test
+    fun aMinuteWithoutARequestClosesIdleConnections() =
+        withClient { server, client ->
+            val session = client.session(server.sessionUrl, ADA)
+
+            suspend fun requestAfter(millis: Long): Int {
+                client.idle.lastRequest = client.idle.lastRequest!! - millis
+                client.mailboxes(session)
+                return server.connections.get()
+            }
+            assertEquals(1, requestAfter(50_000), "Under a minute keeps the connection")
+            server.silenceOpenConnections()
+            assertEquals(2, requestAfter(61_000))
+            assertEquals(3, requestAfter(-61_000), "A clock set back hides how long it was")
+        }
+
+    @Test
     fun aChangeAfterTheConnectionWentSilentReachesTheServerOnce() =
         withClient { server, client ->
             val session = client.session(server.sessionUrl, ADA)

@@ -4,8 +4,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.okhttp.OkHttp
 import okhttp3.ConnectionPool
-import okhttp3.Interceptor
-import okhttp3.Response
 
 /**
  * OkHttp, which by default sends a request again after its connection fails, even a POST the
@@ -19,9 +17,11 @@ internal actual fun platformHttpClient(
         engine {
             config {
                 retryOnConnectionFailure(false)
-                // Ktor gives every OkHttp client of the process one pool, which only a built client tells.
-                val pool = lazy { build().connectionPool }
-                addInterceptor(OutdatedConnections(idle, pool))
+                // Ktor gives every OkHttp client of the process one pool.
+                addInterceptor { chain ->
+                    idle.closeOutdated(chain.connectionPool)
+                    chain.proceed(chain.request())
+                }
             }
         }
         configure()
@@ -29,23 +29,20 @@ internal actual fun platformHttpClient(
     }
 
 /**
- * Empties [pool] of idle connections before a request once [idle] is outdated. It runs on the
- * request's own thread, since closing a TLS connection writes to the network, which Android refuses
- * on the main thread. Requests that start meanwhile wait, so none takes a connection about to close.
+ * Empties [pool] of idle connections once they may be dead: after [closeIdleConnections], and after
+ * more than a minute without a request, when a router or server may have forgotten them without a
+ * sign. It runs on the request's thread, as closing TLS writes to the network, which Android refuses
+ * on the main thread. Requests that start meanwhile wait, so none takes a closing connection.
  */
-private class OutdatedConnections(
-    private val idle: IdleConnections,
-    pool: Lazy<ConnectionPool>,
-) : Interceptor {
-    private val pool by pool
-
-    override fun intercept(chain: Interceptor.Chain): Response {
-        synchronized(idle) {
-            if (idle.outdated) {
-                idle.outdated = false
-                pool.evictAll()
-            }
+private fun IdleConnections.closeOutdated(pool: ConnectionPool) =
+    synchronized(this) {
+        val now = System.currentTimeMillis()
+        // A clock set back hides how long it was, so that counts as long.
+        if (outdated || now - (lastRequest ?: now) !in 0..UNUSED_MILLIS) {
+            outdated = false
+            pool.evictAll()
         }
-        return chain.proceed(chain.request())
+        lastRequest = now
     }
-}
+
+private const val UNUSED_MILLIS = 60_000
