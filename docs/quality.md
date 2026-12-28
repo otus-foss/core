@@ -135,6 +135,8 @@ visual element, component, token, and drawable comes from Core. Both kinds share
 - animations take their timing from `Motion`: no spring or new curve, and no common Compose call,
   such as `animateFloatAsState` or a one-argument `tween`, left on its default spring. Core's components may build a `tween` with a named easing and a duration
   from `Motion`; apps use `motionTween` or `Motion.tween` only;
+- packages that read whole messages walk their matches with one matcher; see [text](text.md). An app lists
+  them as `whole_text` in its `config/checks.toml`;
 - the file-length limits below;
 - no repository secret reaches a Gradle step or a shared workflow `env`.
 

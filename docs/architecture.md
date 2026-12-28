@@ -59,6 +59,7 @@ module. Calendar consumes only `designsystem` so far. Both apps build Core from 
 | 11 | `storage` | Mail `core/preferences`, the four `*PreferenceStore`s, the stored-name digest | Key-value and string-map stores with Android and iOS implementations, `StoredChoice`, and `storedName`. See [shared features](shared-features.md#stored-choices). |
 | 12 | `avatar-ui` | `accounts` presentation | Avatar looks and the own-avatar editor, so `accounts` needs no `avatar`. See [avatars](avatar.md). |
 | 13 | `jmap-calendars` | New | JMAP Calendars (IETF draft) on `jmap`: calendars, events and their edits, participant identities, free time, and parsing iCalendar files, consumed by Mail for invitations and by Calendar. See [calendars](calendars.md). |
+| 14 | `text` | New | Regular expressions over whole messages, for the design system's HTML reader and Mail's `domain` and `data`. See [text](text.md). |
 
 Later modules come from the roadmap issues once their APIs exist in one app and the second app
 needs them. Candidates are storage (SQLDelight drivers, migrations, blob files), sync cursors,
@@ -80,8 +81,8 @@ The checker in `tools/check_architecture.py` enforces these rules at source leve
   other groups. Shared UI cannot depend on Mail or Calendar UI groups, and the two app-specific
   groups cannot depend on each other. Theme code lives under the root `theme` subtree, with
   subpackages for colors, motion, branding, typography, and token families. None may depend on
-  these UI groups. The module may format dates through `dateformat`, but cannot depend on account or
-  settings features, protocol clients, networking, or storage. See
+  these UI groups. The module may format dates through `dateformat` and match text through `text`, but cannot
+  depend on account or settings features, protocol clients, networking, or storage. See
   [decision 0018](decisions/0018-ui-domain-packages.md).
 - The shared `accounts`, `avatar-ui`, and `settings` features may use Compose in `presentation`
   only.

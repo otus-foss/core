@@ -14,6 +14,7 @@ kotlin {
             api(libs.compose.resources)
             api(projects.dateformat)
             api(libs.kotlinx.datetime)
+            implementation(projects.text)
             implementation(libs.navigation.event.compose)
             // Only the editor's foundation parts are used. Its Material 3 variants would put a second
             // design library on the apps' classpath, which Android lint rejects beside Material.

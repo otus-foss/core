@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.mail.read.html
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
+import com.otusfoss.core.text.findAllWithOneMatcher
 
 /**
  * Plain [text] as HTML: escaped, with its line breaks kept, and its links as links, as the body
@@ -13,7 +14,7 @@ internal fun textHtml(text: String): String =
     buildString {
         // A plain loop: the text between links is escaped piece by piece, and each piece needs the last end.
         var last = 0
-        LINK.findAll(text).forEach { link ->
+        LINK.findAllWithOneMatcher(text).forEach { link ->
             val (label, target, bare) = link.destructured
             val url = target.ifEmpty { bare }
             append(escaped(text.substring(last, link.range.first)))
