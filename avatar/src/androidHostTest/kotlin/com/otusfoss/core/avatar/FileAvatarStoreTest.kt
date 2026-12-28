@@ -79,4 +79,24 @@ class FileAvatarStoreTest {
                 directory.deleteRecursively()
             }
         }
+
+    @Test
+    fun theSendersOfALongListSurviveARestartAndAccountRemovalDeletesThemAll() =
+        runTest {
+            val directory = Files.createTempDirectory("otus-avatars").toFile()
+            try {
+                val senders = List(1_000) { contact.copy(value = "sender$it") }
+                val earlier = FileAvatarStore(directory.path)
+                senders.forEach { earlier.write(it, StoredAvatar(null, 1)) }
+                earlier.write(domain, StoredAvatar(null, 1))
+                val store = FileAvatarStore(directory.path)
+                store.write(contact, StoredAvatar(null, 2))
+                assertEquals(0, senders.count { store.read(it) == null })
+                store.removeAccount("private-login")
+                assertEquals(1, directory.listFiles().orEmpty().size)
+                assertEquals(1L, store.read(domain)?.created)
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
 }
