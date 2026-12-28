@@ -67,8 +67,13 @@ version's, are deleted when the secret is made. Every image is capped at 512 KiB
 or icon-proxy lookup that found nothing is retried after five minutes, and a website that was asked
 directly is asked again after a day, as the [brand logos](#brand-logos) section explains. A contact
 lookup that could not reach the server, or whose search took too long, is not stored, so the next one
-asks again. Existing
-images remain visible during an expired/offline lookup. The OS may reclaim cache files. Reconnecting an account deletes its private
+asks again. An app that keeps the user's contacts can answer sooner for senders who are on no card:
+it passes the service a `ContactAvatarSource` that returns null for them and asks
+`JmapContactAvatarSource` for all others. It must first make sure with the server that its copy is
+complete and current, since a miss stays for five minutes. Mail does this with one request for all
+senders of a list; see its
+[avatar guide](https://github.com/otus-foss/mail/blob/main/docs/avatars.md#senders-who-are-no-contacts).
+Existing images remain visible during an expired/offline lookup. The OS may reclaim cache files. Reconnecting an account deletes its private
 contact records; removing one empties the cache, public website icons included, since they show whom
 the account had mail from. Icons still needed are fetched again. Callers must not mutate image bytes.
 The store reads the size of its records once, on its first write, and keeps it in memory. It reads
