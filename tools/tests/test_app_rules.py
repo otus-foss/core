@@ -12,13 +12,14 @@ from source_code import suppression_violations
 LAYERS = frozenset({"app", "core", "feature"})
 
 
-def check(package, body, filename="Example.kt", app="mail"):
+def check(package, body, filename="Example.kt", app="mail", whole_text=frozenset()):
     path = Path(f"shared/src/commonMain/kotlin/com/otusfoss/{app}") / package.replace(".", "/")
     return violations(
         path / filename,
         f"package com.otusfoss.{app}.{package}\n{body}",
         f"com.otusfoss.{app}",
         LAYERS,
+        whole_text,
     )
 
 
@@ -29,6 +30,13 @@ class AppRuleTests(unittest.TestCase):
             "import com.otusfoss.mail.feature.inbox.presentation.screens.InboxScreen as View",
         )
         self.assertIn("components cannot depend on screens", errors)
+
+    def test_packages_that_read_whole_messages_walk_them_with_one_matcher(self):
+        body = "val a = TAG.findAll(html)"
+        packages = frozenset({"core.messages.data"})
+        self.assertTrue(check("core.messages.data", body, whole_text=packages))
+        self.assertEqual(check("core.codes.domain", body, whole_text=packages), [])
+        self.assertEqual(check("core.messages.data", body), [])
 
     def test_domain_cannot_import_data(self):
         errors = check(

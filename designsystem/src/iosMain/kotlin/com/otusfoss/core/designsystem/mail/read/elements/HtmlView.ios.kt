@@ -3,6 +3,7 @@ package com.otusfoss.core.designsystem.mail.read.elements
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -69,6 +70,7 @@ internal actual fun SandboxedWebView(
         val follower = remember { ScrollFollower(scroll) }
         var loaded by remember { mutableStateOf<WKWebView?>(null) }
         SideEffect { delegate.onLoaded = { loaded = it } }
+        LaunchedEffect(loaded) { if (loaded != null) callbacks.shown() }
         UIKitView(
             factory = {
                 // WebKit keeps the handler for as long as the view lives.

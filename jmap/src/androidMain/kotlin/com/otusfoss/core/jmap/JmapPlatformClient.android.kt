@@ -25,6 +25,7 @@ internal actual fun platformHttpClient(
             }
         }
         configure()
+        engine { limitRequestsPerHost() }
     }
 
 /**

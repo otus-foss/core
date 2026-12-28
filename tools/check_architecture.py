@@ -6,6 +6,7 @@ repository's config/checks.toml says what it is:
     namespace = "com.otusfoss.mail"     # the app's package root; Core uses "com.otusfoss.core"
     kind = "app"                    # "app" or "library"
     layers = ["app", "core", "feature"]   # an app's top-level packages in shared/commonMain
+    whole_text = ["core.messages.data"]   # optional: an app's packages that read whole messages
 """
 
 import sys
@@ -37,7 +38,9 @@ def repository_violations(root: Path) -> list[str]:
         failures = library_violations(root, library_modules(root))
     else:
         layers = frozenset(config["layers"])
-        failures = app_violations(root, config["namespace"], layers)
+        failures = app_violations(
+            root, config["namespace"], layers, frozenset(config.get("whole_text", []))
+        )
         failures += launch_color_violations(root)
         failures += shared_file_violations(root, CORE)
     return failures + workflow_violations(root)
