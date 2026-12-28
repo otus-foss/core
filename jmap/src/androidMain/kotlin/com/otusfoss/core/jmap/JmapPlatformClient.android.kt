@@ -12,4 +12,5 @@ internal actual fun platformHttpClient(configure: HttpClientConfig<*>.() -> Unit
     HttpClient(OkHttp) {
         engine { config { retryOnConnectionFailure(false) } }
         configure()
+        engine { limitRequestsPerHost() }
     }

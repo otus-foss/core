@@ -24,6 +24,8 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   Without an injected engine, Android uses OkHttp with `retryOnConnectionFailure` off, because
   OkHttp would otherwise send a POST again after its connection fails, and JMAP has no idempotency
   keys. An injected engine keeps its own retry settings.
+  All logins on one host share 8 running requests, where OkHttp allows 5. Downloads and uploads count
+  separately from API requests, because Ktor gives each set of time limits its own OkHttp client.
 - A request whose connection fails is sent once more only when it reads: a session fetch, or a
   request whose calls are all `/get`, `/changes`, `/query`, or `/queryChanges`. This covers a
   pooled connection the server has already closed. A timeout is not repeated, and neither is any
@@ -218,6 +220,7 @@ connection-cache tests, and Android preference-store tests with an injected ciph
 by `checkAll` and the Android CI job. Tests cover explicit and implicit responses, method-name mismatches,
 network failures and cancellation, capability checks, changes, account replacement, storage failures,
 and corrupt-list preservation. Mail's app tests also cover storage-error recovery and same-named accounts.
+`JmapRequestsPerHostTest` counts the requests of several logins that one server sees at once.
 `JmapBlobRecoveryTest` covers endpoint rediscovery, cancellation, late failures after session replacement,
 and the failures that keep the session. `JmapTimeoutTest` runs slow servers in virtual time.
 `JmapReplayTest` drops a POST on a kept-alive connection through the real OkHttp engine: a `/set`
