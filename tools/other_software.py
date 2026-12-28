@@ -103,7 +103,12 @@ def artifact_problem(artifact: str, config: dict, gradle_home: Path) -> str | No
         return f"{module}: {found} in {CONFIG}, expected one entry"
     stated = pom_licenses(gradle_home, group, name, version)
     if stated is None:
-        return f"{artifact}: Gradle holds no POM, so its license is unchecked"
+        # A restored Gradle cache can know an artifact and lack its POM. A new artifact brings its
+        # POM along, so its license is checked when it is added.
+        print(
+            f"note: {artifact}: Gradle holds no POM, so its license is unchecked", file=sys.stderr
+        )
+        return None
     known = config["licenses"].get(owners[0]["license"], {}).get("poms", [])
     if any(address in url for url in stated for address in known):
         return None

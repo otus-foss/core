@@ -117,8 +117,9 @@ After a change to the dependencies or the entries, run this in each app and comm
 ```
 
 `qualityCheck` runs `otherSoftwareCheck`, which fails when an artifact has no entry, when the license in an artifact's
-POM is not the one its entry names, or when a list is out of date. It cannot see code copied into a library or into
-Otus, so look for that by hand when you add or update one. An artifact whose license is not clear goes under
+POM is not the one its entry names, or when a list is out of date. It prints a note for an artifact whose POM Gradle
+does not hold, as after a restored cache, and leaves that license unchecked. It cannot see code copied into a library
+or into Otus, so look for that by hand when you add or update one. An artifact whose license is not clear goes under
 `[[unclear]]` with the reason, and the page leaves it out until someone finds out.
 
 `LICENSES/Unicode-3.0-ICU.txt` leaves out the comment signs of its original, and
