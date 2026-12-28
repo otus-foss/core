@@ -199,13 +199,15 @@ parameter only when a caller needs it.
 - **Sheets.** `SheetFrame` is the one sheet chrome: a grab handle over a centered title, with the word
   that finishes the sheet at the end, such as Done, Save, or Add 2, in the accent. A sheet has no ✕. One
   whose answer is a pair of buttons, such as a warning, passes `done = null`. A sheet opened inside another's
-  content becomes a page of it, with a back arrow at its start. A sheet about a person passes
+  content becomes a page of it, with a back arrow at its start. A page that closes fades out before its
+  action runs, as a sheet slides away first. A sheet about a person passes
   `showsTitle = false` and starts with a `PersonHeading`, which names it larger than the header could; a
   picture that is still on its way goes into its avatar slot as an `ArrivingAvatar`. Without a title or
   an action, a sheet has no header row, only the grab handle. `ListSheet` adds a
   search slot and Clear for sheets that list things, whose list may end with a `SheetFootnote`. `ChoiceSheet`
   picks one option, at once or on Done with `saveOnDone`, and marks it with a check at the row's end.
   A `search` text gives it a search field, and an option that `opens` one more choice ends in a chevron.
+  An `info` puts an `InfoTip` at the header's start, for a choice whose trade-offs need more than a line.
   `OrderedChoiceSheet` picks several in an order, with a handle on each chosen row.
 - **Preview cards.** `PreviewCard` names a part of the app over the real thing, such as an action bar with
   `onSurface = true`. The whole card opens its editor.
@@ -265,12 +267,13 @@ Every animation in the design system and in Mail takes its duration and curve fr
 `theme/motion/Motion.kt`. The rules for picking a speed and a curve are in
 [mail design foundations](suite/mail-design.md#motion).
 
-`MotionCurve` holds five cubic Bézier curves:
+`MotionCurve` holds these curves:
 
 | Curve | Bézier | Use |
 | --- | --- | --- |
 | `Standard` | (0.4, 0, 0.2, 1) | The default, for anything that changes in place |
 | `Reverse` | (0.8, 0, 0.6, 1) | `Standard` played backward, for undoing a change so it retraces its steps |
+| `Linear` | None | For a change that a finger drives, such as a part pulled open on the card above a mail's action bar |
 | `Enter` | (0.2, 0, 0, 1) | Decelerates, for sheets, the sidebar, and text that arrive |
 | `Exit` | (0.4, 0, 1, 1) | Accelerates, for the same things as they leave |
 | `Rise` | (0.2, 0.8, 0.25, 1) | Jumps off at once and settles slowly, for the launch animation only |
@@ -386,7 +389,8 @@ converts them into drawables. Change the SVG, or an `AccentPreset` color, and ru
   with its foreground as WebP at each density, because a vector cannot shade metal; those chrome
   assets are committed as they are.
 - `brand_calendar_icon` is Calendar's icon without its background, from `otus-calendar-icon.svg`, which `CalendarAppIcon`
-  shows on its tile.
+  shows on its tile. Android uses the same artwork for the adaptive and legacy launcher icons
+  and an alpha mask for reminder notifications.
 - `brand_mail_icon_<name>` are Compose copies of the launcher icons' foregrounds. `MailAppIcon`
   draws one in a rounded square, as the App icon setting's grid shows them.
 - `SidebarOwl` stacks the animated beak, glancing eyes, glints, and happy smile arcs over one body
@@ -605,6 +609,25 @@ The dates are drawn on a canvas, so a drag only places and scales text that is a
 Invisible targets over the drawing take taps and name each day for screen readers, and custom
 actions such as "Next week" stand in for the swipe. Where seven 48 dp columns do not fit between
 the side margins, the margins shrink.
+
+## Zoomable pages
+
+`ZoomablePages` in `mail/attachments/components` shows an open file: a PDF's pages in one column, or a
+single picture whole. A `ZoomPages` gives each page's ratio, its name for screen readers, and `render`,
+which draws a page or a part of it at a size in pixels. `ZoomablePages` calls `render` on the main
+thread, one call at a time, and cancels one the view has moved past, so `render` moves its drawing to
+another thread, stops when cancelled, and answers null instead of throwing.
+
+- **Gestures.** Pinch zooms around the fingers up to five times the fit, a double tap goes to 2.5 times
+  and back, and a drag pans with the platform's fling. A drag is consumed even where the pages cannot
+  move, so a sidebar or pager around them stays put. A mouse wheel scrolls, and zooms with Ctrl. The
+  arrow keys and Page Up and Down scroll. Screen readers get "Zoom in" and "Zoom out".
+- **Drawing.** Only pages within a screen of the view are composed and hold a bitmap, so a document can
+  have thousands. A page shows `bgLight` until its bitmap fades in. Once a zoomed view holds still, the
+  visible part is drawn again at screen resolution and laid over the page. A bitmap stays under 4
+  million pixels and 4096 a side, and a part is never larger than the viewport.
+- **Place.** The zoom and scroll position are saved as a page and a point on it, so they survive a
+  rotation and a recreated screen. A right-to-left screen does not mirror the pages.
 
 ## Tests
 

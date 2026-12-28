@@ -246,13 +246,45 @@ def icon_place(center_x: float, center_y: float) -> dict[str, str]:
 
 
 def calendar_icon() -> None:
-    """Calendar's icon for Compose, without its background."""
-    icon = art("otus-calendar-icon.svg")[1:]
+    """Use the same owl and calendar page on the tile, launcher and reminders."""
+    background, *icon = art("otus-calendar-icon.svg")
     place = icon_place(63.96, 65.46)
-    write(
-        COMPOSE / "brand_calendar_icon.xml",
-        vector(108, group(place, vector_paths(icon, "    "))),
+    foreground = vector(108, group(place, vector_paths(icon, "    ")))
+    write(COMPOSE / "brand_calendar_icon.xml", foreground)
+    write(ANDROID / "drawable/otus_calendar_icon_foreground.xml", foreground)
+    full = group(
+        {"translateX": "-0.96", "translateY": "-0.96"}, vector_paths([background, *icon], "    ")
     )
+    write(ANDROID / "mipmap-anydpi/otus_calendar_icon.xml", vector(126.075, full, 108))
+    _write_adaptive_icon("otus_calendar_icon")
+    _calendar_status(icon)
+
+
+def _calendar_status(icon: list[dict[str, str]]) -> None:
+    # Android tints the alpha mask. Cut the dark features out of each light shape.
+    head, left, right, glint_l, glint_r, beak, page, *details = icon
+
+    def mask(*parts: dict[str, str]) -> str:
+        return vector_path(
+            {"d": " ".join(p["d"] for p in parts), "fill": "#FFFFFF", "fill-rule": "evenodd"},
+            "    ",
+        )
+
+    owl = group(
+        {},
+        [
+            '    <clip-path android:pathData="M0,0H128V71H0Z" />',
+            mask(head, left, right, glint_l, glint_r, beak),
+        ],
+    )
+    sheet = group(
+        {},
+        [
+            f'    <clip-path android:pathData="{page["d"]}" />',
+            mask(page, *details),
+        ],
+    )
+    write(ANDROID / "drawable/otus_calendar_status_icon.xml", vector(128, owl + sheet, 24))
 
 
 def launcher_icons() -> None:

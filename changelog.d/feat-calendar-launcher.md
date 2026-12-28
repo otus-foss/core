@@ -1,0 +1,1 @@
+- Design system: Android Calendar uses the Otus owl and calendar page for launcher and reminder icons.
