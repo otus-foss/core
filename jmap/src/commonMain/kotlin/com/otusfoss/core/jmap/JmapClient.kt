@@ -29,8 +29,9 @@ public class JmapClient(
     engine: HttpClientEngine? = null,
     internal val policy: JmapPolicy = JmapPolicy(),
 ) : AutoCloseable {
+    internal val idle = IdleConnections()
     internal val http =
-        if (engine == null) platformHttpClient { configure(policy) } else HttpClient(engine) { configure(policy) }
+        if (engine == null) platformHttpClient(idle) { configure(policy) } else HttpClient(engine) { configure(policy) }
     internal val urls = JmapUrls(policy)
 
     /**

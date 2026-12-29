@@ -4,7 +4,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import java.io.BufferedInputStream
 import java.io.Closeable
-import java.io.InputStream
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -63,8 +62,8 @@ private class DroppingServer : Closeable {
     private fun serve(socket: Socket) {
         val input = BufferedInputStream(socket.getInputStream())
         while (true) {
-            val body = input.readRequest() ?: return
-            val answer = if (body.isEmpty()) ok(session(apiUrl = "/jmap/")) else apiAnswer(body)
+            val body = input.readRequest()?.body ?: return
+            val answer = if (body.isEmpty()) okResponse(session(apiUrl = "/jmap/")) else apiAnswer(body)
             if (answer == null) return
             socket.getOutputStream().write(answer.toByteArray())
         }
@@ -79,35 +78,12 @@ private class DroppingServer : Closeable {
             } else {
                 """["Mailbox/set", {"accountId": "d1", "newState": "s2", "created": {"n": {"id": "m1"}}}, "c0"]"""
             }
-        return ok("""{"methodResponses": [$method], "sessionState": "s1"}""")
-    }
-
-    private fun ok(json: String): String {
-        val bytes = json.toByteArray()
-        return "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\n\r\n$json"
+        return okResponse("""{"methodResponses": [$method], "sessionState": "s1"}""")
     }
 
     override fun close() {
         listener.close()
     }
-}
-
-/** The body of the next request on this connection, empty for none, or null once the client closed it. */
-private fun InputStream.readRequest(): String? {
-    val head = StringBuilder()
-    while (!head.endsWith("\r\n\r\n")) {
-        val byte = read()
-        if (byte < 0) return null
-        head.append(byte.toChar())
-    }
-    val length =
-        head
-            .lines()
-            .firstOrNull { it.startsWith("Content-Length:", ignoreCase = true) }
-            ?.substringAfter(':')
-            ?.trim()
-            ?.toInt() ?: 0
-    return readNBytes(length).takeIf { it.size == length }?.decodeToString()
 }
 
 private const val BACKLOG = 4
