@@ -17,19 +17,23 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 
 class JmapConnectionTest {
     private var sessionFetches = 0
     private var serverState = "s1"
+    private var serverHasMail = true
     private var rejectApi = false
+    private var rejection = HttpStatusCode.Unauthorized
 
     private val engine =
         MockEngine { request ->
             if (request.url.encodedPath == "/jmap/session") {
                 sessionFetches++
-                json(session(state = serverState))
+                json(session(state = serverState, mail = serverHasMail))
             } else if (rejectApi) {
-                respond("", HttpStatusCode.Unauthorized)
+                respond("", rejection)
             } else {
                 json("""{"methodResponses": [], "sessionState": "$serverState"}""")
             }
@@ -110,6 +114,52 @@ class JmapConnectionTest {
             rejectApi = false
             connection.send {}
             assertEquals(2, sessionFetches)
+        }
+
+    @Test
+    fun aNewStateThatBringsNothingElseRefetchesAtMostOnceAMinute() =
+        runTest {
+            engine.config.dispatcher = StandardTestDispatcher(testScheduler)
+            val time = TestTimeSource()
+            val url = connection.sessionUrl
+            val paced = JmapConnection(JmapClient(engine), url, FixedCredentials(ADA), emptySet(), time)
+            paced.send {}
+            serverState = "s2"
+            repeat(2) { paced.send {} }
+            assertEquals(2, sessionFetches, "The first new state is picked up at once")
+            serverState = "s3"
+            serverHasMail = false
+            time += 59.seconds
+            repeat(3) { paced.send {} }
+            assertEquals(2, sessionFetches, "Within the minute the session stays")
+            time += 1.seconds
+            repeat(2) { paced.send {} }
+            assertEquals(3, sessionFetches, "The next answer after the minute still reports the change")
+            assertEquals("s3", paced.session().state)
+
+            serverState = "s4"
+            serverHasMail = true
+            List(5) { launch { paced.send {} } }.joinAll()
+            paced.send {}
+            assertEquals(4, sessionFetches, "After a real change the next one is at once, one fetch for all answers")
+
+            rejectApi = true
+            assertFailsWith<JmapException.Unauthorized> { paced.send {} }
+            rejectApi = false
+            paced.send {}
+            assertEquals(5, sessionFetches, "A failure does not wait for the minute")
+        }
+
+    @Test
+    fun aRateLimitedRequestKeepsTheSession() =
+        runTest {
+            connection.send {}
+            rejectApi = true
+            rejection = HttpStatusCode.TooManyRequests
+            repeat(2) { assertFailsWith<JmapException.RequestFailed> { connection.send {} } }
+            rejectApi = false
+            connection.send {}
+            assertEquals(1, sessionFetches)
         }
 
     @Test
