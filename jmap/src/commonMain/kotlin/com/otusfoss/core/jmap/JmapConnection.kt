@@ -97,8 +97,24 @@ private class SessionCache {
     private val lock = Mutex()
     private var cached: JmapSession? = null
 
-    suspend fun get(fetch: suspend () -> JmapSession): JmapSession =
-        lock.withLock { cached ?: fetch().also { cached = it } }
+    @kotlin.concurrent.Volatile
+    private var timedOut: JmapException.Unreachable? = null
+
+    suspend fun get(fetch: suspend () -> JmapSession): JmapSession {
+        val before = timedOut
+        return lock.withLock {
+            cached ?: try {
+                // A fetch that timed out while this request waited answers it too, so waits do not add up.
+                if (timedOut !== before) throw checkNotNull(timedOut)
+                fetch().also { cached = it }
+            } catch (error: JmapException.Unreachable) {
+                // Ktor throws what cancelled a fetch, such as another server's timeout: not this one's.
+                val job = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]
+                if (job?.isCancelled != true && error.isTimeout()) timedOut = error
+                throw error
+            }
+        }
+    }
 
     /** Forgets [session], but not a newer one that took its place. */
     suspend fun drop(session: JmapSession) {
