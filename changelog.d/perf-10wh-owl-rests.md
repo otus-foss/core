@@ -1,0 +1,1 @@
+- With Android's "Remove animations" on, the sidebar and onboarding owl no longer wakes the app on every frame.
