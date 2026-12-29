@@ -4,12 +4,21 @@ import com.otusfoss.core.jmap.login.InMemoryLoginStore
 import com.otusfoss.core.jmap.login.JmapLogin
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
@@ -176,7 +185,89 @@ class JmapConnectionTest {
             assertEquals(false, first === connections.connection(login), "A replaced login gets a new connection")
         }
 
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun requestsWaitingForASessionFetchThatTimesOutFailWithIt() =
+        runTest {
+            val busy = hanging()
+            List(3) { launch { assertFailsWith<JmapException.Unreachable> { busy.send {} } } }.joinAll()
+            assertEquals(1, sessionFetches)
+            assertEquals(30_000, testScheduler.currentTime, "The waits do not add up")
+            assertFailsWith<JmapException.Unreachable> { busy.send {} }
+            assertEquals(2, sessionFetches, "A later request tries again")
+        }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun aCancelledSessionFetchIsNoFailureForTheRequestsWaiting() =
+        runTest {
+            val busy = hanging(unanswered = 1)
+            val elsewhere = JmapException.Unreachable(SocketTimeoutException("another server"))
+            // A load fails as a whole, and Ktor throws what cancelled the fetch from inside it.
+            val load =
+                async {
+                    assertFailsWith<JmapException.Unreachable> {
+                        coroutineScope {
+                            launch { busy.send {} }
+                            launch {
+                                delay(1)
+                                throw elsewhere
+                            }
+                        }
+                    }
+                }
+            runCurrent()
+            val waiting = async { busy.session() }
+            load.join()
+            assertEquals("s1", waiting.await().state)
+            assertEquals(2, sessionFetches)
+        }
+
+    @Test
+    fun aSessionFetchThatFailsAtOnceIsNotShared() =
+        runTest {
+            val refused = failing(IOException("connection refused"))
+            List(3) { launch { assertFailsWith<JmapException.Unreachable> { refused.send {} } } }.joinAll()
+            assertEquals(6, sessionFetches, "Each request asks, and once more as after any failed connection")
+        }
+
+    @Test
+    fun aSessionFetchThatCannotConnectInTimeIsNotShared() =
+        runTest {
+            val unreachable = failing(ConnectTimeoutException("no route yet"), after = 15_000)
+            List(3) { launch { assertFailsWith<JmapException.Unreachable> { unreachable.send {} } } }.joinAll()
+            assertEquals(3, sessionFetches, "The network may be back for the next one, so each request asks")
+        }
+
+    /** A connection whose every session fetch fails with [failure], [after] this many milliseconds. */
+    private fun TestScope.failing(
+        failure: IOException,
+        after: Long = 0,
+    ): JmapConnection {
+        val engine =
+            MockEngine {
+                sessionFetches++
+                delay(after)
+                throw failure
+            }
+        engine.config.dispatcher = StandardTestDispatcher(testScheduler)
+        return JmapConnection(JmapClient(engine), "https://mail.example.org/jmap/session", ADA)
+    }
+
+    /** A connection whose server leaves the first [unanswered] session fetches without an answer. */
+    private fun TestScope.hanging(unanswered: Int = Int.MAX_VALUE): JmapConnection {
+        val engine =
+            MockEngine { request ->
+                if (request.url.encodedPath != "/jmap/session") return@MockEngine json(NOTHING_ANSWERED)
+                if (++sessionFetches <= unanswered) awaitCancellation()
+                json(session())
+            }
+        engine.config.dispatcher = StandardTestDispatcher(testScheduler)
+        return JmapConnection(JmapClient(engine), "https://mail.example.org/jmap/session", ADA)
+    }
+
     private companion object {
+        const val NOTHING_ANSWERED = """{"methodResponses": [], "sessionState": "s1"}"""
         const val ECHOES =
             """{"methodResponses": [["Core/echo", {"n": 7}, "c0"], ["Core/echo", {}, "c1"]], "sessionState": "s1"}"""
     }
