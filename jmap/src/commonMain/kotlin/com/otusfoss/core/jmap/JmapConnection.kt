@@ -110,7 +110,9 @@ private class SessionCache {
             } catch (error: JmapException.Unreachable) {
                 // Ktor throws what cancelled a fetch, such as another server's timeout: not this one's.
                 val job = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]
-                if (job?.isCancelled != true && error.isTimeout()) timedOut = error
+                // Not shared: a connect timeout is often a network on its way back, so each waiting request tries.
+                val connecting = error.cause is io.ktor.client.network.sockets.ConnectTimeoutException
+                if (job?.isCancelled != true && error.isTimeout() && !connecting) timedOut = error
                 throw error
             }
         }

@@ -4,6 +4,7 @@ import com.otusfoss.core.jmap.login.InMemoryLoginStore
 import com.otusfoss.core.jmap.login.JmapLogin
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -175,16 +176,33 @@ class JmapConnectionTest {
     @Test
     fun aSessionFetchThatFailsAtOnceIsNotShared() =
         runTest {
-            val engine =
-                MockEngine {
-                    sessionFetches++
-                    throw IOException("connection refused")
-                }
-            engine.config.dispatcher = StandardTestDispatcher(testScheduler)
-            val refused = JmapConnection(JmapClient(engine), "https://mail.example.org/jmap/session", ADA)
+            val refused = failing(IOException("connection refused"))
             List(3) { launch { assertFailsWith<JmapException.Unreachable> { refused.send {} } } }.joinAll()
             assertEquals(6, sessionFetches, "Each request asks, and once more as after any failed connection")
         }
+
+    @Test
+    fun aSessionFetchThatCannotConnectInTimeIsNotShared() =
+        runTest {
+            val unreachable = failing(ConnectTimeoutException("no route yet"), after = 15_000)
+            List(3) { launch { assertFailsWith<JmapException.Unreachable> { unreachable.send {} } } }.joinAll()
+            assertEquals(3, sessionFetches, "The network may be back for the next one, so each request asks")
+        }
+
+    /** A connection whose every session fetch fails with [failure], [after] this many milliseconds. */
+    private fun TestScope.failing(
+        failure: IOException,
+        after: Long = 0,
+    ): JmapConnection {
+        val engine =
+            MockEngine {
+                sessionFetches++
+                delay(after)
+                throw failure
+            }
+        engine.config.dispatcher = StandardTestDispatcher(testScheduler)
+        return JmapConnection(JmapClient(engine), "https://mail.example.org/jmap/session", ADA)
+    }
 
     /** A connection whose server leaves the first [unanswered] session fetches without an answer. */
     private fun TestScope.hanging(unanswered: Int = Int.MAX_VALUE): JmapConnection {
