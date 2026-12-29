@@ -21,6 +21,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
@@ -92,7 +93,8 @@ public class PhoneExpansion internal constructor(
 public fun rememberPhoneExpansion(): PhoneExpansion {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    return remember(scope) { PhoneExpansion(scope) }.apply {
+    // The reach is measured while shrunk, so a new window size starts from a shrunk phone.
+    return remember(scope, LocalWindowInfo.current.containerSize) { PhoneExpansion(scope) }.apply {
         fling = with(density) { PanelTokens.sheetCloseFling.toPx() }
         this.density = density.density
         motionScale = LocalMotionScale.current

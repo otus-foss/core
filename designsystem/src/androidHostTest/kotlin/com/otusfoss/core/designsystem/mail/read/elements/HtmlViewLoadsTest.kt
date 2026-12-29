@@ -6,6 +6,7 @@ import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -14,8 +15,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.SizedWindow
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 import org.junit.Assert.assertEquals
@@ -31,8 +35,8 @@ import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowWebView
 
 /**
- * How often [HtmlView] loads its page and how far its view reaches below its box, and how often
- * [HtmlViewWarmUp] starts the web engine.
+ * How often [HtmlView] loads its page, where a new one opens, how far its view reaches below its
+ * box, and how often [HtmlViewWarmUp] starts the web engine.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [RecordingWebView::class])
@@ -158,6 +162,38 @@ class HtmlViewLoadsTest {
         assertEquals("Reach of the new page", (documentRoomBelow * density).toInt(), reach())
     }
 
+    /** The web view on screen, once it has laid its page out. */
+    private fun laidOut(): WebView {
+        settle()
+        val view = checkNotNull(compose.activity.findViewById<View>(android.R.id.content).webView())
+        compose.runOnUiThread { view.webViewClient.onPageFinished(view, null) }
+        settle()
+        return view
+    }
+
+    @Test
+    fun aNewPageOpensAtTheLastPlaceOnlyAtTheSameWidth() {
+        val window = SizedWindow()
+        var loadRemote by mutableStateOf(false)
+        compose.setContent {
+            CompositionLocalProvider(LocalWindowInfo provides window) {
+                OtusTheme { HtmlView("<p>Hello</p>", loadRemote, {}, Modifier.fillMaxSize()) }
+            }
+        }
+        compose.waitUntil(WAIT_MILLIS) { RecordingWebView.loads.isNotEmpty() }
+        val first = laidOut()
+        compose.runOnUiThread { first.scrollTo(0, SCROLLED) }
+
+        compose.runOnUiThread { loadRemote = true }
+        assertEquals("Place after an image arrives", SCROLLED, laidOut().scrollY)
+
+        compose.runOnUiThread {
+            window.containerSize = IntSize(2400, 1080)
+            loadRemote = false
+        }
+        assertEquals("Place after a turn", 0, laidOut().scrollY)
+    }
+
     @Test
     fun aWidePageZoomedOutToFitKeepsItsRoomAsTallOnScreen() {
         assertEquals(documentRoomBelow * 3f, roomOnScreen(pageWidths = 1f, scale = 3f), 0.01f)
@@ -220,6 +256,7 @@ class HtmlViewLoadsTest {
         const val STRIP = 140
         const val TALL_STRIP = 220
         const val ZOOMED_OUT = 1.25f
+        const val SCROLLED = 500
         const val SETTLE_ROUNDS = 12
         const val ROUND_MILLIS = 100L
         const val ROUND_SLEEP_MILLIS = 25L

@@ -28,12 +28,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
@@ -77,6 +79,12 @@ internal fun SheetSurface(
     val position = remember { SheetPosition(motionScale) }
     val held = remember { HeldHeight() }
     val pages = remember { SheetPages() }
+    // A turn takes a few frames to report its insets, some of which would hold the sheet too tall.
+    LaunchedEffect(LocalWindowInfo.current.containerSize) {
+        held.release()
+        repeat(SETTLE_FRAMES) { withFrameNanos {} }
+        held.hold()
+    }
     // Read when the slide ends, so a draft changed during the animation is the one finished.
     val currentOnDismiss by rememberUpdatedState(onDismiss)
     val currentOnDone by rememberUpdatedState(onDone)
@@ -161,6 +169,8 @@ private fun Modifier.holdHeight(held: HeldHeight): Modifier =
         if (held.holding) held.px = maxOf(held.px, placeable.height)
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
+
+private const val SETTLE_FRAMES = 3
 
 private val SheetShape = SmoothCornerShape(topStart = SheetTokens.radius, topEnd = SheetTokens.radius)
 
