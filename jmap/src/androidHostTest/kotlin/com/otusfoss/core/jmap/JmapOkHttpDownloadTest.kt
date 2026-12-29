@@ -5,6 +5,7 @@ import kotlinx.coroutines.test.runTest
 import java.io.ByteArrayOutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.util.concurrent.CountDownLatch
 import java.util.zip.GZIPOutputStream
 import kotlin.concurrent.thread
 import kotlin.random.Random
@@ -50,10 +51,12 @@ class JmapOkHttpDownloadTest {
                     }.toByteArray()
             ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { listener ->
                 var held = ByteArray(0)
+                val received = CountDownLatch(1)
                 val requests = mutableListOf<String>()
                 val answering =
                     thread(isDaemon = true) {
-                        listener.answer(requests) {
+                        // Closing sooner can drop bytes the client has not read, and then nothing is left to continue.
+                        listener.answer(requests, beforeClosing = received::await) {
                             head("200 OK", zipped.size, "Content-Encoding: gzip") + zipped.copyOf(zipped.size / 2)
                         }
                         listener.answer(requests) {
@@ -69,6 +72,7 @@ class JmapOkHttpDownloadTest {
                         val resume = JmapResume(held.size.toLong(), blob.size.toLong()) { held = ByteArray(0) }
                         client.downloadStream(session(origin), ADA, "contacts", "b1", "text/plain", resume = resume) {
                             held += it
+                            received.countDown()
                         }
                     }
                 assertFailsWith<JmapException.Unreachable> { download() }
@@ -86,11 +90,13 @@ class JmapOkHttpDownloadTest {
 
     private fun ServerSocket.answer(
         requests: MutableList<String>,
+        beforeClosing: () -> Unit = {},
         answer: () -> ByteArray,
     ) = accept().use { socket ->
         val buffer = ByteArray(REQUEST_BYTES)
         requests += String(buffer, 0, socket.getInputStream().read(buffer))
         socket.getOutputStream().write(answer())
+        beforeClosing()
     }
 
     private fun head(
