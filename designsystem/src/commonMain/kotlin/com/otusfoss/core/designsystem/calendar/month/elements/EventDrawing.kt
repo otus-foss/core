@@ -39,6 +39,19 @@ internal fun DrawScope.drawEvents(
         val stay = if (place.stays) 1f else (1f - named / LEFT_BY).coerceAtLeast(0f)
         if (arrival * stay > 0f) drawEvent(scene, pose, row, place, shown * arrival * stay)
     }
+    scene.places[row].leftOut.forEach { (count, from) ->
+        drawLeftOut(scene, pose.lastBarRect(from, row, scene.barRows), count, shown * named.spelled)
+    }
+}
+
+/** "+2" in the last bar's place [rect] on a day with [count] events more than it has room for. */
+private fun DrawScope.drawLeftOut(
+    scene: DateScene,
+    rect: Rect,
+    count: Int,
+    alpha: Float,
+) {
+    if (alpha > 0f) drawName(scene, "+$count", rect, OtusColors.text2.copy(alpha = alpha))
 }
 
 /** How much of the names shows in a month open by this share. */
