@@ -7,15 +7,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.SizedWindow
 import com.otusfoss.core.designsystem.calendar.month.DESIGN_PHONE
 import com.otusfoss.core.designsystem.mail.inbox.components.InboxPhoneScreen
 import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
@@ -105,6 +110,18 @@ class ThemePhoneDragTest {
         compose.runOnIdle { assertEquals(0, page.value) }
     }
 
+    @Test
+    fun aWindowOfAnotherSizeStartsWithTheSmallPhone() {
+        val window = SizedWindow()
+        show(window)
+        drag { swipeDown() }
+        compose.runOnIdle { assertTrue(phone.expanded) }
+
+        window.containerSize = IntSize(2400, 1080)
+
+        compose.runOnIdle { assertFalse(phone.expanded) }
+    }
+
     /** Drags down by [pixels], or up, and holds still before letting go, so nothing flings on. */
     private fun TouchInjectionScope.pull(pixels: Float) {
         down(center)
@@ -118,14 +135,16 @@ class ThemePhoneDragTest {
         compose.onNodeWithContentDescription("Preview of the app in this theme").performTouchInput(gesture)
     }
 
-    private fun show() =
+    private fun show(window: WindowInfo? = null) =
         compose.setContent {
-            OtusTheme {
-                WithBackDispatcher {
-                    phone = rememberPhoneExpansion()
-                    Column(Modifier.fillMaxSize().verticalScroll(page)) {
-                        ThemePhonePreview(OtusPalette.Otus, phone) { InboxPhoneScreen(OtusPalette.Otus, phone) }
-                        Box(Modifier.fillMaxWidth().height(BELOW))
+            CompositionLocalProvider(LocalWindowInfo provides (window ?: LocalWindowInfo.current)) {
+                OtusTheme {
+                    WithBackDispatcher {
+                        phone = rememberPhoneExpansion()
+                        Column(Modifier.fillMaxSize().verticalScroll(page)) {
+                            ThemePhonePreview(OtusPalette.Otus, phone) { InboxPhoneScreen(OtusPalette.Otus, phone) }
+                            Box(Modifier.fillMaxWidth().height(BELOW))
+                        }
                     }
                 }
             }

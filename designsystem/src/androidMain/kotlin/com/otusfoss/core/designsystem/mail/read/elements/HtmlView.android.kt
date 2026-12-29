@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.offset
@@ -62,9 +63,9 @@ internal actual fun SandboxedWebView(
     modifier: Modifier,
 ) {
     val palette = OtusColors.palette
-    // A new page of the same document opens where the last one was scrolled to, such as when an
-    // image it waited for arrives; another document starts at the top.
-    val memory = remember(html) { ScrollMemory() }
+    // A new page of the same document and width opens where the last one was scrolled to, such as when
+    // an image it waited for arrives. After a turn the text flows differently, so it starts at the top.
+    val memory = remember(html, LocalWindowInfo.current.containerSize.width) { ScrollMemory() }
     key(page) {
         val session = remember { PageSession(memory) }
         AndroidView(
