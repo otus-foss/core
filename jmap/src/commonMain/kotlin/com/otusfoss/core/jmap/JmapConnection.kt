@@ -1,14 +1,17 @@
 package com.otusfoss.core.jmap
 
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeSource
 
 /**
  * One signed-in server. Caches the session, refetches it when a response reports a new session
- * state (RFC 8620, section 3.4), and drops it after a failure so the next request starts fresh.
- * A missing blob or an unapproved origin keeps the session, because a new one would not help.
+ * state (RFC 8620, section 3.4), at most once a minute while a new one brings nothing else, and drops it after a
+ * failure so the next request starts fresh. A new one would not help a missing blob, unapproved origin or 429.
  * Requests past the session's [JmapSession.maxConcurrentRequests] wait their turn, since the server
  * refuses them (section 3.6.1).
  */
@@ -17,6 +20,7 @@ public class JmapConnection internal constructor(
     public val sessionUrl: String,
     private val credentials: JmapCredentials,
     private val trustedOrigins: Set<String>,
+    private val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
     public constructor(
         client: JmapClient,
@@ -27,6 +31,8 @@ public class JmapConnection internal constructor(
 
     private val cache = SessionCache()
     private var turns = RequestTurns(limit = null)
+    private var replaced: JmapSession? = null
+    private var heldUntil = timeSource.markNow()
 
     public suspend fun session(): JmapSession = credentials.authorized(::session)
 
@@ -73,7 +79,12 @@ public class JmapConnection internal constructor(
     private suspend fun exchange(calls: List<JmapCall<*>>): JmapResponse =
         withSession { session, auth ->
             val response = turns.take { client.send(session, auth, calls) }
-            if (response.isOutdated(session)) cache.drop(session)
+            val broughtNothing = replaced?.copy(state = session.state) == session
+            if (response.isOutdated(session) && (!broughtNothing || heldUntil.hasPassedNow())) {
+                replaced = session
+                heldUntil = timeSource.markNow() + 1.minutes
+                cache.drop(session)
+            }
             response
         }
 
@@ -125,4 +136,5 @@ private class RequestTurns(
  * has not approved stays unapproved, so neither costs another session request.
  */
 private fun JmapException.mayMeanStaleSession(): Boolean =
-    this !is JmapException.BlobNotFound && this !is JmapException.RedirectedElsewhere
+    this !is JmapException.BlobNotFound && this !is JmapException.RedirectedElsewhere &&
+        (this as? JmapException.RequestFailed)?.status != HttpStatusCode.TooManyRequests.value

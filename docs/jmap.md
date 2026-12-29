@@ -31,9 +31,9 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   pooled connection the server has already closed. A timeout is not repeated, and neither is any
   request with another method, an upload, or a download.
 - `JmapConnection`: one signed-in server. Caches the session, refetches it when a response reports
-  a different `sessionState` (RFC 8620, section 3.4), and drops it after a transport failure.
+  a different `sessionState` (section 3.4; once a minute if only that is new), and drops it after a transport failure.
   Upload and download failures also invalidate the session for the next attempt, except
-  `BlobNotFound` and `RedirectedElsewhere`, which a new session would not change. It never replays
+  `BlobNotFound`, `RedirectedElsewhere`, and HTTP 429, which a new session would not change. It never replays
   a failed request itself, and a late failure cannot discard a newer cached session.
   `call(method)` for one call, `request { …; call(x) }` returning the last call's typed result, and
   `send { … }` for several results.
