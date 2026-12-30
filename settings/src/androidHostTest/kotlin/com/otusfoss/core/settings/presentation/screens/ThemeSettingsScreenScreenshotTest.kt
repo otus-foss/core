@@ -37,6 +37,6 @@ class ThemeSettingsScreenScreenshotTest {
         act: ComposeContentTestRule.() -> Unit = {},
     ) {
         val state = ThemeSettingsState(inMemoryChoice()).apply { select(choice) }
-        compose.screenScreenshot(name, act, state.palette) { ThemeSettingsScreen(state, onBack = {}) }
+        compose.screenScreenshot(name, act, state.palette) { ThemeScreenWithInbox(state) }
     }
 }

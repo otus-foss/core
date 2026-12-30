@@ -1,11 +1,15 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.otusfoss.core.designsystem.shared.controls.components.ButtonPair
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.tokens.overlays.DialogTokens
 import com.otusfoss.core.designsystem.theme.typography.TypeScale
+import com.otusfoss.core.designsystem.theme.typography.wholeLineStyle
 
 /**
  * Asks before a destructive change, such as removing an account or deleting a folder. [message]
@@ -31,10 +35,13 @@ public fun ConfirmDialog(
         action()
     }
     DialogFrame(title, { closeThen(onCancel) }) {
-        if (message != null) Text(message, color = OtusColors.text2, fontSize = TypeScale.label)
+        if (message != null) {
+            Text(message, color = OtusColors.text2, style = wholeLineStyle(TypeScale.label, DialogTokens.messageLine))
+        }
         ButtonPair(
             UiAction(alternative?.label ?: dismissLabel) { closeThen(alternative?.onClick ?: onCancel) },
             UiAction(confirmLabel) { closeThen(onConfirm) },
+            Modifier.padding(top = DialogTokens.buttonsGap),
         )
     }
 }

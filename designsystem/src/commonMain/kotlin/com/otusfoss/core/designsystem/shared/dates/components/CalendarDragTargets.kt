@@ -12,7 +12,7 @@ import kotlin.math.floor
 
 /** Live week coordinates keep held range selection accurate as rows scroll and recycle. */
 internal class CalendarDragTargets(
-    val allowedDates: ClosedRange<LocalDate>,
+    val weeks: CalendarWeeks,
 ) {
     var viewport: LayoutCoordinates? = null
     val rows = mutableMapOf<LocalDate, LayoutCoordinates>()
@@ -23,7 +23,7 @@ internal class CalendarDragTargets(
     ): LocalDate? {
         val container = viewport?.takeIf { it.isAttached } ?: return null
         return rows.entries.firstNotNullOfOrNull { (week, row) ->
-            dateInRow(week, row, container, position, rtl)?.takeIf { it in allowedDates }
+            dateInRow(week, row, container, position, rtl)?.takeIf { it in weeks.selectable }
         }
     }
 }

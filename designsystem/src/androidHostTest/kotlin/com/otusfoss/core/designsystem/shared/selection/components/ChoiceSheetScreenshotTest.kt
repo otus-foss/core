@@ -1,13 +1,17 @@
 package com.otusfoss.core.designsystem.shared.selection.components
 
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_archive
 import com.otusfoss.core.designsystem.resources.symbol_delete
 import com.otusfoss.core.designsystem.resources.symbol_flag
+import com.otusfoss.core.designsystem.resources.symbol_folder
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
+import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
 import com.otusfoss.core.designsystem.shared.people.components.NamedAvatar
 import com.otusfoss.core.designsystem.theme.typography.AppFont
@@ -77,6 +81,44 @@ class ChoiceSheetScreenshotTest {
                 onSelect = {},
                 onDismiss = {},
             )
+        }
+
+    @Test
+    fun searchNarrowsTheOptions() {
+        compose.setContent {
+            val options = ChoiceOptions(listOf("Receipts", "Travel"), "Travel")
+            ChoiceSheet("Move to folder", options, { ChoiceRow(it) }, {}, {}, search = "Search folders")
+        }
+        compose.onNode(hasSetTextAction()).performTextInput("rec")
+        compose.onNodeWithText("Receipts").assertExists()
+        compose.onNodeWithText("Travel").assertDoesNotExist()
+    }
+
+    @Test
+    fun optionsThatOpenMore() =
+        compose.screenScreenshot("choice_sheet_opens") {
+            ChoiceSheet(
+                "Swipe right",
+                ChoiceOptions(listOf("Archive", "Move to folder…", "Label as Travel"), selected = "Label as Travel"),
+                row = { ChoiceRow(it, opens = it != "Archive") },
+                onSelect = {},
+                onDismiss = {},
+            )
+        }
+
+    @Test
+    fun searchAsAPage() =
+        compose.screenScreenshot("choice_sheet_search") {
+            SheetFrame("Swipe right", {}) {
+                ChoiceSheet(
+                    "Move to folder",
+                    ChoiceOptions(listOf("Receipts", "Receipts / Amazon", "Travel"), selected = "Receipts"),
+                    row = { ChoiceRow(it, icon = Res.drawable.symbol_folder) },
+                    onSelect = {},
+                    onDismiss = {},
+                    search = "Search folders",
+                )
+            }
         }
 
     @Test

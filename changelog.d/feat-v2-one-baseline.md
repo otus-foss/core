@@ -1,0 +1,3 @@
+- Design system: Ink and Black use the same Otus blue as the default dark theme, so the main button looks the same in every dark theme.
+- Design system: letters in setting rows, sheet titles, and other plain text no longer stand further apart than elsewhere.
+- Design system: the name on a blue "Continue as" button is light in the light theme too, so it is easy to read.

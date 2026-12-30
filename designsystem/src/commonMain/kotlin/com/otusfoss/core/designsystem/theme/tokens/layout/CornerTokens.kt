@@ -18,15 +18,15 @@ internal object CornerTokens {
     /** How far each corner eases into its edges, as in Figma's corner smoothing; 0.6 matches iOS. */
     const val SMOOTHING: Float = 0.6f
 
-    /** Where grouped entry cards meet. */
+    /** Where selected entries of a list meet. */
     val tiny: Dp = 4.dp
 
     /** Compact rule chips and the bars of a theme sketch. */
     val small: Dp = 8.dp
 
     /**
-     * Chips, value buttons, and tokens, such as recipients, quotes, and dates, and the ends of a
-     * date range in the calendar.
+     * Chips, value buttons, and tokens, such as recipients and dates, and the ends of a date
+     * range in the calendar.
      */
     val chip: Dp = 10.dp
 
@@ -35,6 +35,9 @@ internal object CornerTokens {
 
     /** The control panel at the top of a page, and the filter panel that grows out of it. */
     val panel: Dp = 16.dp
+
+    /** The lower corners of the control panel, which runs across the whole page. */
+    val page: Dp = 26.dp
 
     /** Rows and cards inside pages, menus, and sheets, and sidebar entries. */
     val row: Dp = 18.dp

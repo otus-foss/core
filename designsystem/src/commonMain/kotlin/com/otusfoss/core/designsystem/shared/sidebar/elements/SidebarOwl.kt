@@ -17,7 +17,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.TransformOrigin
@@ -49,6 +51,7 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.KeyframeTrack
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.Motion
+import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
@@ -71,7 +74,12 @@ internal fun SidebarOwl(
 
         // Tests and other hosts that stop endless animations can stop the idle loop this way.
         suspend fun idle(): Nothing {
-            while (true) playback.run(OwlTimeline.Idle, motionScale)
+            val system = coroutineContext[MotionDurationScale]
+            while (true) {
+                // "Remove animations" ends each run at once. Read it outside the flow first: that read writes state.
+                if (system?.scaleFactor == 0f) snapshotFlow { system.scaleFactor }.first { it != 0f }
+                playback.run(OwlTimeline.Idle, motionScale)
+            }
         }
         coroutineContext[InfiniteAnimationPolicy]?.onInfiniteOperation { idle() } ?: idle()
     }

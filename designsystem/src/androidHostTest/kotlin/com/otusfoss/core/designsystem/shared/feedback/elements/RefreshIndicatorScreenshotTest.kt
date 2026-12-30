@@ -15,12 +15,12 @@ class RefreshIndicatorScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    /** Before 0.4 nothing draws; the arc grows to the threshold at 1, then overshoot turns it. */
+    /** The arc grows to the threshold at 1, where the circle gets its full strength. */
     @Test
     fun pulling() =
         compose.screenshot("refresh_indicator_pulling") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(0.3f, 0.6f, 0.9f, 1f, 1.8f).forEach { RefreshIndicator({ it }, refreshing = false) }
+                listOf(0.3f, 0.6f, 0.9f, 1f).forEach { RefreshIndicator({ it }, refreshing = false) }
             }
         }
 

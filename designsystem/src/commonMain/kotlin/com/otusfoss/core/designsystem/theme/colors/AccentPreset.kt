@@ -2,7 +2,7 @@ package com.otusfoss.core.designsystem.theme.colors
 
 import androidx.compose.ui.graphics.Color
 
-/** The accent colors offered before a custom one. [OtusBlue] is the default. */
+/** The accent colors offered before a custom one. [OtusBlue] is the default; some themes tune its shades by hand. */
 public enum class AccentPreset(
     public val color: Color,
 ) {
@@ -21,6 +21,9 @@ public enum class AccentPreset(
 
         /** The preset nearest to [color], for places that offer only presets, such as the app icon. */
         public fun closest(color: Color): AccentPreset =
+            OtusBlue.takeIf { ThemeBase.entries.any { base -> base.otusBlue.regular == color } } ?: nearest(color)
+
+        private fun nearest(color: Color): AccentPreset =
             entries.minBy { preset ->
                 val red = preset.color.red - color.red
                 val green = preset.color.green - color.green

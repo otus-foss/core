@@ -1,8 +1,11 @@
 package com.otusfoss.core.designsystem.shared.controls.components
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import org.junit.Rule
@@ -35,15 +38,20 @@ class ButtonPairScreenshotTest {
         }
 
     @Test
+    fun largestText() =
+        compose.screenshot("button_pair_largest_text") {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                ButtonPair(UiAction("Keep editing", onClick = {}), UiAction("Switch to Always", onClick = {}))
+            }
+        }
+
+    @Test
     fun eachHalfRunsItsOwnAction() {
         val calls = mutableListOf<String>()
         compose.setContent {
             ButtonPair(
                 UiAction("Cancel", onClick = { calls += "cancel" }),
-                UiAction("Delete", onClick = {
-                    calls +=
-                        "delete"
-                }),
+                UiAction("Delete", onClick = { calls += "delete" }),
             )
         }
         compose.onNodeWithText("Cancel").performClick()

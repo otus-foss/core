@@ -22,6 +22,12 @@ class SearchFieldScreenshotTest {
     fun query() =
         compose.screenshot("search_field_query") { SearchField("receipts from Ada", {}, "Search Inbox", WIDTH) }
 
+    @Test
+    fun aQueryThatDoesNotFitFades() =
+        compose.screenshot("search_field_long_query") {
+            SearchField("receipts from Ada and everyone at the gallery", {}, "Search Inbox", WIDTH)
+        }
+
     private companion object {
         val WIDTH = Modifier.width(240.dp)
     }

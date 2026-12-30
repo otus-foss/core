@@ -71,9 +71,9 @@ jobs:
       - uses: ./.github/actions/setup-build
       - run: ./gradlew ${{ matrix.tasks }} --console=plain
 
-  # Compiles each app against this Core, at the app branch with this branch's name when there is one,
-  # else its main, so a Core change that breaks an app shows here before it lands. The apps are
-  # public, so the checkout needs no key.
+  # Compiles each app against this Core, at the app branch with this branch's name, else with the name
+  # of the pull request's base, else main, so a Core change that breaks an app shows here before it
+  # lands. The apps are public, so the checkout needs no key.
   apps:
     needs: changes
     if: needs.changes.outputs.build == 'true'
@@ -104,10 +104,14 @@ jobs:
       - name: Use the app partner branch
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
+          BASE_BRANCH: ${{ github.base_ref }}
         run: |
-          if git rev-parse --verify --quiet "origin/$BRANCH" > /dev/null; then
-            git checkout --quiet --detach "origin/$BRANCH"
-          fi
+          for name in "$BRANCH" "$BASE_BRANCH"; do
+            if git rev-parse --verify --quiet "origin/$name" > /dev/null; then
+              git checkout --quiet --detach "origin/$name"
+              break
+            fi
+          done
           git log --oneline -1
       - uses: ./core/.github/actions/setup-build
         with:

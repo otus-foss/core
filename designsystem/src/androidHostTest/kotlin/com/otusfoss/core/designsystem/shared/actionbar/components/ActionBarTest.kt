@@ -131,7 +131,7 @@ class ActionBarTest {
     }
 
     @Test
-    fun thePrimaryIconAndItsBorderStayPutThroughTheTransition() {
+    fun thePrimaryIconAndItsEndStayPutThroughTheTransition() {
         val shell = shellBounds("Move")
         val before = actionEnd(saveScreenshot("transition-start"), shell)
         compose.mainClock.autoAdvance = false
@@ -145,24 +145,24 @@ class ActionBarTest {
     }
 
     @Test
-    fun theActionBorderCoversTheShellBorderWhereTheyMeet() {
+    fun theActionFillsTheShellsEndUpToItsEdge() {
         context = contexts.getValue("people")
         val shell = shellBounds("Move, 5 people")
         val density = compose.activity.resources.displayMetrics.density
-        val bitmap = saveScreenshot("border-overlap")
+        val bitmap = saveScreenshot("filled-end")
         val x = (shell.right - ActionBarTokens.collapsedActionWidth.value * density / 2).toInt()
         val edges = listOf(shell.top.toInt() + 1, shell.bottom.toInt() - 2)
-        edges.forEach { y -> assertEquals("Edge at y=$y", OtusColors.accentRegular.toArgb(), bitmap.getPixel(x, y)) }
+        edges.forEach { y -> assertEquals("Edge at y=$y", OtusColors.accentDark.toArgb(), bitmap.getPixel(x, y)) }
         val endX = shell.right.toInt() - 2
-        assertEquals(OtusColors.accentRegular.toArgb(), bitmap.getPixel(endX, shell.center.y.toInt()))
+        assertEquals(OtusColors.accentDark.toArgb(), bitmap.getPixel(endX, shell.center.y.toInt()))
     }
 
     @Test
-    fun aDisabledPrimaryHasTheRegularStrokeInsteadOfTheAccent() {
+    fun aDisabledPrimaryLooksLikeTheShell() {
         primaryEnabled = false
         val shell = shellBounds("Move")
         val bitmap = saveScreenshot("primary-disabled")
-        assertEquals(OtusColors.strokeBgDark.toArgb(), bitmap.getPixel(shell.center.x.toInt(), shell.top.toInt() + 1))
+        assertEquals(OtusColors.surfaceEdge.toArgb(), bitmap.getPixel(shell.center.x.toInt(), shell.top.toInt() + 1))
         assertEquals(OtusColors.bgDark.toArgb(), bitmap.getPixel(shell.center.x.toInt(), shell.top.toInt() + 6))
     }
 
@@ -210,6 +210,16 @@ class ActionBarTest {
         val shell = shellBounds("Move, 5 people")
         assertTrue(shell.height > ActionBarTokens.height.value * density)
         assertEquals(shell.center.y, group.center.y, 1f)
+    }
+
+    @Test
+    fun aContextThatLeftNoLongerGrowsTheShell() {
+        fontScale = 2f
+        val before = shellBounds("Move")
+        context = contexts.getValue("people")
+        assertTrue(shellBounds("Move, 5 people").height > before.height)
+        context = null
+        assertEquals(before, shellBounds("Move"))
     }
 
     private fun shellBounds(description: String): Rect =

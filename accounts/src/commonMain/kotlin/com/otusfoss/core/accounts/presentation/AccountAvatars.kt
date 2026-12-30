@@ -18,9 +18,15 @@ public interface AccountAvatars {
     /** The avatar that leads [account]'s row. */
     public fun accountAvatar(account: ConnectedAccount): ChipAvatar
 
-    /** The avatar on the pill of [email], one of [account]'s own addresses. */
+    /** The avatar of [email], one of [account]'s own addresses. */
     public fun avatar(
         account: ConnectedAccount,
         email: String,
     ): ChipAvatar
+
+    /** What kind of avatar [email] of [account] has, such as "Letters" or "Photo". */
+    public fun kind(
+        account: ConnectedAccount,
+        email: String,
+    ): String
 }

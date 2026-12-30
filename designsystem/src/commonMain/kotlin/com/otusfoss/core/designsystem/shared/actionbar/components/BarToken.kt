@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
 import com.otusfoss.core.designsystem.shared.people.elements.Avatar
@@ -64,7 +67,7 @@ internal fun BarTokenView(token: BarToken) {
         is BarToken.Person -> TokenAvatar(token.avatar)
         is BarToken.People -> PeopleToken(token)
         is BarToken.Count -> NumberCircle(token.count.toString(), ring = false)
-        is BarToken.Date -> DateSquare(token)
+        is BarToken.Date -> AtDefaultTextSize { DateSquare(token) }
     }
 }
 
@@ -105,7 +108,18 @@ private fun NumberCircle(
         if (ring) Modifier.border(ActionBarTokens.tokenRing, OtusColors.bgDark, CircleShape) else Modifier,
         fill = OtusColors.bgLight,
         size = ActionBarTokens.tokenSize,
+        content = OtusColors.text1,
     )
+}
+
+/**
+ * Keeps the [content]'s text at its own size whatever the device's text size, for a drawing with a
+ * fixed frame. What it shows has to be said in full elsewhere.
+ */
+@Composable
+private fun AtDefaultTextSize(content: @Composable () -> Unit) {
+    val density = Density(LocalDensity.current.density, fontScale = 1f)
+    CompositionLocalProvider(LocalDensity provides density, content = content)
 }
 
 @Composable

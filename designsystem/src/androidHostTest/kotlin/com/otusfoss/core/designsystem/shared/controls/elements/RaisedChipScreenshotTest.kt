@@ -37,18 +37,18 @@ class RaisedChipScreenshotTest {
 @Composable
 private fun Chips() {
     Column {
-        Chip("Unread", {}, selected = true, style = ChipStyle(look = ChipLook.Raised)) {
+        Chip("Unread", {}, selected = true) {
             Symbol(Res.drawable.symbol_mark_email_unread, size = ControlTokens.chipIconSize)
         }
-        Chip("Last 7 days", {}, style = ChipStyle(ChipRole.Radio, ChipLook.Raised))
+        Chip("Last 7 days", {}, role = ChipRole.Radio)
         Chip(ChipLabel("Invoices", "Finance"), {
-        }, selected = true, style = ChipStyle(look = ChipLook.Raised)) {
+        }, selected = true) {
             FolderGlyph(
                 FolderColor.Yellow,
                 size = ControlTokens.chipIconSize,
             )
         }
-        Chip("All folders…", {}, style = ChipStyle(ChipRole.Button, ChipLook.Raised)) {
+        Chip("All folders…", {}, role = ChipRole.Button) {
             FolderGlyph(FolderColor.Default, size = ControlTokens.chipIconSize)
         }
     }

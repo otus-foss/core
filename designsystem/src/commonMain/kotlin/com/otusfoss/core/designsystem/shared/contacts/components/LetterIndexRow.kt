@@ -22,9 +22,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.tokens.rows.LetterIndexTokens
@@ -94,13 +94,11 @@ private fun LetterDetail(
     letter: IndexLetter,
     current: Boolean,
 ) {
-    Text(
+    FadingText(
         letter.preview.takeIf { current } ?: letter.count.toString(),
-        style = panelTextStyle(),
-        color = if (current) OtusColors.text2 else OtusColors.text3,
-        fontSize = TypeScale.detail,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        Modifier,
+        if (current) OtusColors.text2 else OtusColors.text3,
+        TypeScale.detail,
     )
 }
 

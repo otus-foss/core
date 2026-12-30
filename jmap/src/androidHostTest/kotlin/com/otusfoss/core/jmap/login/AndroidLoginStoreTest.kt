@@ -11,8 +11,10 @@ import org.robolectric.annotation.Config
 import java.security.GeneralSecurityException
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], manifest = Config.NONE)
@@ -36,6 +38,18 @@ class AndroidLoginStoreTest {
         assertEquals("new", assertIs<LoginSecret.Found>(store.secret("a")).value)
         store.remove("a")
         assertEquals(emptyList(), store.logins())
+        assertIs<LoginSecret.Missing>(store.secret("a"))
+    }
+
+    @Test
+    fun aSecretIsReplacedOnlyWhileItIsTheExpectedOne() {
+        store.save(login, "old")
+        assertFalse(store.replaceSecret("a", expected = "older", secret = "new"))
+        assertTrue(store.replaceSecret("a", expected = "old", secret = "new"))
+        assertEquals("new", assertIs<LoginSecret.Found>(store.secret("a")).value)
+        assertEquals(listOf(login), store.logins())
+        store.remove("a")
+        assertFalse(store.replaceSecret("a", expected = "new", secret = "newer"))
         assertIs<LoginSecret.Missing>(store.secret("a"))
     }
 

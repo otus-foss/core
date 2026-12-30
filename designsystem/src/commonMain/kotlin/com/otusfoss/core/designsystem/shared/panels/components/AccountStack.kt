@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -14,6 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
@@ -76,7 +81,7 @@ private fun FoldingAvatars(
             avatars.forEachIndexed { index, avatar ->
                 PersonAvatar(
                     avatar,
-                    PanelTokens.stackAvatarSize - PanelTokens.stackRing * 2,
+                    PanelTokens.stackAvatarSize,
                     Modifier
                         .graphicsLayer { if (index > 0) alpha = 1f - CollapseSteps.stack(collapse()) }
                         .panelRing(),
@@ -102,8 +107,7 @@ private fun BoxScope.PlusBadge(
     count: Int,
     collapse: () -> Float,
 ) {
-    Text(
-        "+$count",
+    Box(
         Modifier
             .align(Alignment.BottomEnd)
             .graphicsLayer {
@@ -111,16 +115,22 @@ private fun BoxScope.PlusBadge(
                 alpha = shown
                 scaleX = lerp(PanelTokens.BADGE_START_SCALE, 1f, shown)
                 scaleY = scaleX
-                translationX = PanelTokens.badgeOffset.toPx()
+                translationY = PanelTokens.badgeOverhang.toPx()
             }.panelRing()
             .background(OtusColors.bgLight, CircleShape)
+            .defaultMinSize(PanelTokens.badgeWidth, PanelTokens.badgeHeight)
             .padding(horizontal = PanelTokens.badgePadding),
-        style = panelTextStyle(),
-        color = OtusColors.text1,
-        fontSize = PanelTokens.badgeTextSize,
-        fontWeight = FontWeight.SemiBold,
-        maxLines = 1,
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            "+$count",
+            style = panelTextStyle(),
+            color = OtusColors.text1,
+            fontSize = PanelTokens.badgeTextSize,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
+    }
 }
 
 /**
@@ -128,5 +138,12 @@ private fun BoxScope.PlusBadge(
  * border on top would leave the content's anti-aliased edge showing outside it as a light hairline.
  */
 private fun Modifier.panelRing(): Modifier =
-    background(OtusColors.bgDark, CircleShape)
-        .padding(PanelTokens.stackRing)
+    drawBehind {
+        val ring = PanelTokens.stackRing.toPx()
+        drawRoundRect(
+            OtusColors.bgDark,
+            topLeft = Offset(-ring, -ring),
+            size = Size(size.width + ring * 2, size.height + ring * 2),
+            cornerRadius = CornerRadius(size.height / 2 + ring),
+        )
+    }

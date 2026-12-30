@@ -1,0 +1,1 @@
+- Design system: `AttachmentChip` fades a name that does not fit instead of ending it in "…".

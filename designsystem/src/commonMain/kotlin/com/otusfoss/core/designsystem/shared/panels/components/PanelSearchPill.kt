@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
@@ -24,11 +23,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.util.lerp
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_close
 import com.otusfoss.core.designsystem.resources.symbol_search
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
@@ -36,10 +35,9 @@ import com.otusfoss.core.designsystem.shared.input.elements.SearchField
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.PanelTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * A search prompt as a page-colored pill in the control panel's header, such as "Search Inbox".
+ * A search prompt as a gray pill in the control panel's header, such as "Search Inbox".
  * As the panel [collapse]s, the [filter] button grows in at its end once the pills above the list
  * have faded, so filters stay one tap away. With a [search], the pill itself is the field, its prompt
  * the placeholder, so starting a search moves nothing.
@@ -59,6 +57,7 @@ public fun PanelSearchPill(
     // The 44 dp pill sits in a 48 dp touch target, so the prompt keeps an accessible size.
     Box(
         modifier
+            .padding(start = PanelTokens.searchFieldStart)
             .fillMaxWidth()
             .heightIn(min = Sizes.touchTarget)
             .tappable(search == null, label, interactions, onClick),
@@ -78,21 +77,16 @@ private fun PillContent(
         Modifier
             .fillMaxWidth()
             .height(PanelTokens.searchPillHeight)
-            .background(OtusColors.bgRegular, CircleShape)
-            .padding(start = PanelTokens.searchPillStart, end = PanelTokens.searchPillEnd),
+            .background(OtusColors.bgLight, CircleShape)
+            .padding(start = PanelTokens.searchPillStart),
         horizontalArrangement = Arrangement.spacedBy(PanelTokens.searchIconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CompositionLocalProvider(LocalContentColor provides OtusColors.text2) { Symbol(Res.drawable.symbol_search) }
+        CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
+            Symbol(Res.drawable.symbol_search, size = PanelTokens.searchIconSize)
+        }
         if (search == null) {
-            Text(
-                label,
-                Modifier.weight(1f),
-                style = panelTextStyle(),
-                color = OtusColors.text2,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            FadingText(label, Modifier.weight(1f), OtusColors.text2)
         } else {
             SearchField(search.query, search.onQueryChange, label, search.fieldModifier.weight(1f), search.onSubmit)
             if (search.query.isNotEmpty()) {

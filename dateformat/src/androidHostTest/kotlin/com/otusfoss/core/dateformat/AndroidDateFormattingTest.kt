@@ -1,5 +1,6 @@
 package com.otusfoss.core.dateformat
 
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -18,6 +19,14 @@ class AndroidDateFormattingTest {
         assertEquals("10/04/2026", DateFormatter(localeIdentifier = "en-US").format(date))
         assertEquals("04/10/2026", DateFormatter(localeIdentifier = "en-GB").format(date))
         assertEquals("04.10.2026", DateFormatter(localeIdentifier = "de-DE").format(date))
+    }
+
+    @Test
+    fun theRegionDecidesWhereAWeekStarts() {
+        assertEquals(DayOfWeek.MONDAY, firstDayOfWeek("de-CH"))
+        assertEquals(DayOfWeek.MONDAY, firstDayOfWeek("en_GB"))
+        assertEquals(DayOfWeek.SUNDAY, firstDayOfWeek("en-US"))
+        assertEquals(DayOfWeek.SATURDAY, firstDayOfWeek("ar-EG"))
     }
 
     @Test

@@ -1,8 +1,13 @@
 package com.otusfoss.core.designsystem.mail.quickview.components
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.mail.attachments.components.AttachmentKind
 import com.otusfoss.core.designsystem.screenshot.screenshot
@@ -30,10 +35,18 @@ class QuickFacesScreenshotTest {
     @Test
     fun scrolling() =
         compose.screenshot("quick_faces_scrolling") {
-            ScrollingFaces(FACES + MORE, Modifier.width(344.dp))
+            ScrollingFaces(FACES + MORE, Modifier.width(344.dp).padding(top = 8.dp))
         }
 
+    /** A search folds its faces away as its mail scrolls. */
+    @Test
+    fun foldsToNothing() {
+        compose.setContent { ScrollingFaces(FACES, Modifier.height(0.dp).testTag(ROW)) }
+        compose.onNodeWithTag(ROW).assertHeightIsEqualTo(0.dp)
+    }
+
     private companion object {
+        const val ROW = "row"
         val FACES =
             listOf(
                 QuickFace("Mira", "Mira Chen, 3 new", QuickFaceLook.Person(DemoPeople.mira.avatar), {}, count = 3),

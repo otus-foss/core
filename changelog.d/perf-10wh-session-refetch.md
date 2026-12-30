@@ -1,0 +1,1 @@
+- JMAP: the session is refetched at most once a minute while only its state is new, and HTTP 429 keeps it.

@@ -12,6 +12,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.overlays.components.MenuLook
 import com.otusfoss.core.designsystem.shared.overlays.components.MenuPopup
 import com.otusfoss.core.designsystem.shared.overlays.components.menuSurface
 import com.otusfoss.core.designsystem.shared.overlays.elements.AbovePopup
@@ -35,7 +36,7 @@ public fun QuickActionBar(
     val gap = with(density) { MenuTokens.barGap.roundToPx() }
     val position = remember(at, edge, gap) { AbovePopup(gap, edge, PopupAlign.Center, at.round()) }
     MenuPopup(position, onDismiss) {
-        Row(Modifier.menuSurface().padding(MenuTokens.inset)) {
+        Row(Modifier.menuSurface(MenuLook.Held).padding(MenuTokens.inset)) {
             actions.forEach { action ->
                 IconButton(
                     action.label,
@@ -43,7 +44,7 @@ public fun QuickActionBar(
                         onDismiss()
                         action.onClick()
                     },
-                    look = IconButtonLook.Plain,
+                    look = IconButtonLook.Bare,
                 ) {
                     val icon = action.symbol
                     if (icon != null) Symbol(icon)

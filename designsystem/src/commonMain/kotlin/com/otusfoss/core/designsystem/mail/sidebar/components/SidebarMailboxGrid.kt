@@ -2,7 +2,6 @@ package com.otusfoss.core.designsystem.mail.sidebar.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -27,12 +26,7 @@ public fun <T> SidebarMailboxGrid(
     val slots = tileSlots(items.map(sizeOf))
     Layout(
         content = { items.forEach { item -> Box(propagateMinConstraints = true) { tile(item) } } },
-        modifier =
-            modifier
-                .fillMaxWidth()
-                // Inset like a SidebarDivider, so the grid's edges line up with the hairlines.
-                .padding(horizontal = SidebarTokens.entryPadding)
-                .selectableGroup(),
+        modifier = modifier.fillMaxWidth().selectableGroup(),
     ) { measurables, constraints ->
         val gap = SidebarTokens.tileGap.roundToPx()
         val widths = slots.map { tileWidth(it.size.columns, constraints.maxWidth, gap) }

@@ -25,8 +25,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_expand_more
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
+import com.otusfoss.core.designsystem.shared.input.elements.FadingField
 import com.otusfoss.core.designsystem.shared.input.elements.FieldLabel
 import com.otusfoss.core.designsystem.shared.input.elements.InputKind
 import com.otusfoss.core.designsystem.shared.input.elements.inputFrame
@@ -75,8 +77,8 @@ public fun <U> AmountField(
             decorationBox = { field ->
                 Row(Modifier.inputFrame(endsWithButton = true), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                        if (amount.isEmpty()) Text(placeholder, style = style, color = OtusColors.text3, maxLines = 1)
-                        field()
+                        if (amount.isEmpty()) FadingText(placeholder, Modifier, OtusColors.text3)
+                        FadingField(field)
                     }
                     UnitButton(unit, units, unitLabel, onUnitChange)
                 }

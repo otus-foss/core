@@ -36,6 +36,7 @@ internal fun SidebarBadge(
         Text(
             text,
             style = panelTextStyle(),
+            color = OtusColors.onAccent,
             fontSize = SidebarTokens.badgeSize,
             lineHeight = SidebarTokens.badgeSize,
             fontWeight = FontWeight.SemiBold,

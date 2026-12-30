@@ -7,6 +7,7 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CalendarWeeksTest {
@@ -61,5 +62,15 @@ class CalendarWeeksTest {
         assertEquals(LocalDate(2026, 12, 1), weeks.visibleMonth(weeks.count - 1))
         assertEquals(0, weeks.indexOf(LocalDate(1969, 12, 31)))
         assertEquals(weeks.count - 1, weeks.indexOf(LocalDate(2027, 1, 1)))
+    }
+
+    @Test
+    fun futureDaysStartThisMonthButOnlyTodayAndLaterCanBePicked() {
+        val future = CalendarWeeks(LocalDate(2026, 10, 30), RangeDays.FromToday)
+        assertEquals(LocalDate(2026, 10, 1), future.first)
+        assertEquals(LocalDate(2027, 10, 30), future.last)
+        assertEquals(LocalDate(2026, 10, 1), future.visibleMonth(0))
+        assertFalse(LocalDate(2026, 10, 29) in future.selectable)
+        assertTrue(LocalDate(2026, 10, 30) in future.selectable)
     }
 }

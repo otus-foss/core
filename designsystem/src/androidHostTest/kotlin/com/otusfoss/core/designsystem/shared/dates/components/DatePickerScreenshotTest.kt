@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.shared.dates.components
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
+import com.otusfoss.core.designsystem.shared.overlays.components.WithBackDispatcher
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import org.junit.Rule
@@ -19,18 +20,12 @@ class DatePickerScreenshotTest {
     @Test
     fun monthYearAnyDay() =
         compose.screenScreenshot("month_year_picker_any_day") {
-            MonthYearPicker(YearMonth(2026, 3), allowed, {}, { _, _ -> })
+            WithBackDispatcher { MonthYearPicker(YearMonth(2026, 3), allowed, {}, { _, _ -> }) }
         }
 
     @Test
-    fun specificDateChosen() =
-        compose.screenScreenshot("specific_date_picker_day") {
-            SpecificDatePicker(YearMonth(2025, 11), allowed, {}, {}, initialDay = 14)
-        }
-
-    @Test
-    fun specificDateUnchosen() =
-        compose.screenScreenshot("specific_date_picker_pick") {
-            SpecificDatePicker(YearMonth(2026, 3), allowed, {}, {})
+    fun birthday() =
+        compose.screenScreenshot("birthday_picker") {
+            WithBackDispatcher { BirthdayPicker(YearlyDate(9, 14, null), {}, {}, onRemove = {}) }
         }
 }

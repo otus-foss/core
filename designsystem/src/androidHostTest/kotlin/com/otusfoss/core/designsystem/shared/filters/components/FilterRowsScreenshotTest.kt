@@ -9,7 +9,6 @@ import com.otusfoss.core.designsystem.resources.symbol_folder
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
 import com.otusfoss.core.designsystem.shared.people.components.PersonAvatar
-import com.otusfoss.core.designsystem.shared.people.components.Recipient
 import com.otusfoss.core.designsystem.shared.selection.components.PickMark
 import com.otusfoss.core.designsystem.shared.selection.components.PickRow
 import com.otusfoss.core.designsystem.shared.selection.components.PickStyle
@@ -26,48 +25,10 @@ class FilterRowsScreenshotTest {
     @Test
     fun valueRows() =
         compose.screenshot("filter_value_row") {
-            FilterRowCard(
-                listOf(
-                    { FilterValueRow(Res.drawable.symbol_folder, "Folders", "Any", {}) },
-                    {
-                        FilterValueRow(
-                            Res.drawable.symbol_calendar_today,
-                            "Date",
-                            "Last 7 days",
-                            {},
-                            set = true,
-                        )
-                    },
-                ),
-            )
-        }
-
-    @Test
-    fun peopleEmpty() =
-        compose.screenshot("people_line_empty") {
-            FilterRowCard(
-                listOf(
-                    { PeopleLine("From", emptyList(), "Add people…", {}, {}) },
-                    { PeopleLine("To", emptyList(), "Anyone", {}, {}) },
-                ),
-            )
-        }
-
-    @Test
-    fun peopleWithChips() =
-        compose.screenshot("people_line_chips") {
-            val people =
-                listOf(
-                    Recipient("Grace Hopper", DemoPeople.grace, "Grace Hopper"),
-                    Recipient("Ada Lovelace", DemoPeople.ada, "Ada Lovelace"),
-                    Recipient("Linus Torvalds", DemoPeople.linus, "Linus Torvalds"),
-                )
-            FilterRowCard(
-                listOf(
-                    { PeopleLine("From", people, "Add people…", {}, {}) },
-                    { PeopleLine("To", emptyList(), "Anyone", {}, {}) },
-                ),
-            )
+            FilterRows {
+                FilterValueRow(Res.drawable.symbol_folder, "Folders", "Any", {})
+                FilterValueRow(Res.drawable.symbol_calendar_today, "Date", "Last 7 days", {})
+            }
         }
 
     @Test

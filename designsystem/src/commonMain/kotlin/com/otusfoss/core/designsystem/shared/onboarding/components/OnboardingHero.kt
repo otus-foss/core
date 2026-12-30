@@ -11,13 +11,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
 import com.otusfoss.core.designsystem.shared.controls.elements.TextLink
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.controls.elements.wideButtonSize
+import com.otusfoss.core.designsystem.shared.onboarding.elements.OnboardingTitle
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarOwl
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.layout.PageTokens
@@ -26,7 +26,7 @@ import com.otusfoss.core.designsystem.theme.typography.TypeScale
 
 /**
  * The first or last step inside an [OnboardingFrame]: the owl, a large [title] over an optional [body], then
- * [content], such as what the user chose, centered in the room above the buttons. [primary] is
+ * [content], such as [OnboardingAnswers], near the middle of the room above the buttons. [primary] is
  * the one accent button at the bottom, with [secondary] below it, then [link] as underlined text.
  */
 @Composable
@@ -40,18 +40,25 @@ public fun ColumnScope.OnboardingHeroBody(
 ) {
     Column(
         Modifier.weight(1f).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(OnboardingTokens.heroGap, Alignment.CenterVertically),
+        verticalArrangement =
+            Arrangement.spacedBy(OnboardingTokens.heroGap, BiasAlignment.Vertical(PageTokens.CENTER_BIAS)),
     ) {
         HeroText(title, body)
         content()
     }
     Column(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().padding(horizontal = PageTokens.floatInset).padding(bottom = PageTokens.floatInset),
         verticalArrangement = Arrangement.spacedBy(PageTokens.rowGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ActionButton(primary.label, primary.onClick, Modifier.fillMaxWidth(), primary = true, enabled = primary.enabled)
-        secondary?.let { ActionButton(it.label, it.onClick, Modifier.fillMaxWidth(), enabled = it.enabled) }
+        ActionButton(
+            primary.label,
+            primary.onClick,
+            Modifier.wideButtonSize(),
+            primary = true,
+            enabled = primary.enabled,
+        )
+        secondary?.let { ActionButton(it.label, it.onClick, Modifier.wideButtonSize(), enabled = it.enabled) }
         link?.let { TextLink(it.label, it.onClick) }
     }
 }
@@ -63,19 +70,15 @@ private fun HeroText(
     body: String?,
 ) {
     Column(
-        Modifier.padding(horizontal = OnboardingTokens.heroInset - PageTokens.pageInset),
+        Modifier.padding(horizontal = OnboardingTokens.heroInset),
         verticalArrangement = Arrangement.spacedBy(OnboardingTokens.heroGap),
     ) {
         SidebarOwl(Modifier.height(OnboardingTokens.owlHeight))
-        Text(
-            title,
-            Modifier.semantics { heading() },
-            fontSize = OnboardingTokens.heroTitleSize,
-            lineHeight = OnboardingTokens.heroTitleLineHeight,
-            fontWeight = FontWeight.SemiBold,
-        )
-        if (body != null) {
-            Text(body, color = OtusColors.text2, fontSize = TypeScale.body, lineHeight = TypeScale.titleLineHeight)
+        Column(verticalArrangement = Arrangement.spacedBy(OnboardingTokens.heroBodyGap)) {
+            OnboardingTitle(title)
+            if (body != null) {
+                Text(body, color = OtusColors.text2, fontSize = TypeScale.body, lineHeight = TypeScale.titleLineHeight)
+            }
         }
     }
 }

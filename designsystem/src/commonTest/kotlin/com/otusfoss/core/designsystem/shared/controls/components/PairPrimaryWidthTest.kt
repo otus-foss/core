@@ -5,17 +5,20 @@ import kotlin.test.assertEquals
 
 class PairPrimaryWidthTest {
     @Test
-    fun shortLabelsKeepTheUsualShare() = assertEquals(620, pairPrimaryWidth(1000, 200, 300))
+    fun shortLabelsShareTheWidth() = assertEquals(500, pairPrimaryWidth(1000, 200, 300))
 
     @Test
     fun aLongPrimaryLabelWidensUntilItFits() = assertEquals(700, pairPrimaryWidth(1000, 200, 700))
 
     @Test
-    fun aLongSecondaryLabelNarrowsThePrimary() = assertEquals(550, pairPrimaryWidth(1000, 450, 300))
+    fun aLongSecondaryLabelNarrowsThePrimary() = assertEquals(350, pairPrimaryWidth(1000, 650, 300))
 
     @Test
-    fun whenBothCannotFitTheSecondaryKeepsOneLine() = assertEquals(800, pairPrimaryWidth(1000, 200, 900))
+    fun whenBothCannotFitAShortSecondaryKeepsOneLine() = assertEquals(800, pairPrimaryWidth(1000, 200, 900))
 
     @Test
-    fun aVeryLongSecondaryStopsAtItsUsualShare() = assertEquals(620, pairPrimaryWidth(1000, 600, 900))
+    fun whenBothCannotFitAShortPrimaryKeepsOneLine() = assertEquals(300, pairPrimaryWidth(1000, 900, 300))
+
+    @Test
+    fun twoLongLabelsWrapInEqualHalves() = assertEquals(500, pairPrimaryWidth(1000, 600, 900))
 }

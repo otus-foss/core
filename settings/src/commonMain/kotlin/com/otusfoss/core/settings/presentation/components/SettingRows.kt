@@ -67,6 +67,15 @@ public class PageRowSpec(
     public val content: () -> List<SettingsSectionSpec> = { emptyList() },
 ) : SettingRowSpec
 
+/** A row that runs [onClick] at once, such as one that opens the system's file picker. It ends in a chevron. */
+public class ActionRowSpec(
+    override val title: String,
+    public val onClick: () -> Unit,
+    override val description: String? = null,
+    override val icon: DrawableResource? = null,
+    override val keywords: List<String> = emptyList(),
+) : SettingRowSpec
+
 /** Lists [sections] for search as their page shows them, each under its heading. */
 public fun SettingsIndexScope.sections(sections: List<SettingsSectionSpec>) {
     sections.forEach { spec ->
@@ -92,6 +101,7 @@ public fun SettingsIndexScope.row(row: SettingRowSpec) {
         is ToggleRowSpec -> toggle(row.title, row.checked, row.icon, row.keywords)
         is ChoiceRowSpec -> setting(row.title, row.value, row.options, row.icon, row.keywords)
         is PageRowSpec -> pageRow(row)
+        is ActionRowSpec -> setting(row.title, icon = row.icon, keywords = row.keywords)
         is WaitingRowSpec -> unavailable(row.reason) { this.row(row.row) }
     }
 }

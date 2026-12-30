@@ -29,6 +29,12 @@ class ResizableImageScreenshotTest {
     fun uploading() = compose.screenshot("resizable_image_uploading") { Image(selected = false, status = "Uploading…") }
 
     @Test
+    fun failed() =
+        compose.screenshot("resizable_image_failed") {
+            Image(selected = true, status = "Couldn't upload", failed = true)
+        }
+
+    @Test
     fun selected() = compose.screenshot("resizable_image_selected") { Image(selected = true) }
 
     /** Mid-drag on the handle: the preset guides, and the pill naming the size under the handle. */
@@ -45,11 +51,12 @@ class ResizableImageScreenshotTest {
     private fun Image(
         selected: Boolean,
         status: String? = null,
+        failed: Boolean = false,
     ) {
-        // Room around the image for the guides above it and the handle past its corner.
-        Box(Modifier.padding(start = 8.dp, top = 32.dp, end = 96.dp, bottom = 72.dp)) {
+        // Room around the image for the guides under it and the handle past its corner.
+        Box(Modifier.padding(start = 8.dp, top = 8.dp, end = 96.dp, bottom = 120.dp)) {
             ResizableImage(
-                EditableImage(BitmapPainter(picture()), "Company logo", status),
+                EditableImage(BitmapPainter(picture()), "Company logo", status, failed),
                 ImageSizing(132.dp, PRESETS, onWidthChange = {}),
                 selected = selected,
                 onSelect = {},

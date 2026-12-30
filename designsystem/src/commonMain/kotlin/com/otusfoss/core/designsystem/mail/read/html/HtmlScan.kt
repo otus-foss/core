@@ -8,14 +8,16 @@ package com.otusfoss.core.designsystem.mail.read.html
 internal fun scanHtml(html: String): HtmlScan = HtmlScanner(html).scan()
 
 /**
- * What [scanHtml] found: the [tags] in order, the ranges of [text] between them, and the
- * [rawTexts] they enclose. Markup cut off at the end starts at [keep], and [tail] closes a comment
- * or raw text element left open there.
+ * What [scanHtml] found: the [tags] in order, the ranges of [text] between them, the [rawTexts]
+ * they enclose, and where the [comments] are, along with the other markup that a browser reads as
+ * one. Markup cut off at the end starts at [keep], and [tail] closes a comment or raw text element
+ * left open there.
  */
 internal class HtmlScan(
     val tags: List<HtmlTag>,
     val text: List<IntRange>,
     val rawTexts: List<HtmlRawText>,
+    val comments: List<IntRange>,
     val keep: Int,
     val tail: String,
 ) {
@@ -98,13 +100,14 @@ private class HtmlScanner(
     private val tags = mutableListOf<HtmlTag>()
     private val text = mutableListOf<IntRange>()
     private val rawTexts = mutableListOf<HtmlRawText>()
+    private val comments = mutableListOf<IntRange>()
     private var keep = html.length
     private var tail = ""
 
     fun scan(): HtmlScan {
         var index: Int? = 0
         while (index != null) index = next(index)
-        return HtmlScan(tags, text, rawTexts, keep, tail)
+        return HtmlScan(tags, text, rawTexts, comments, keep, tail)
     }
 
     /** Scans the markup from [from], and returns where to go on, or null at the end. */
@@ -141,6 +144,7 @@ private class HtmlScanner(
                 else -> commentEnd(open)
             }
         if (end == null) tail = COMMENT_END
+        comments += start until (end ?: html.length)
         return end
     }
 
@@ -161,7 +165,9 @@ private class HtmlScanner(
     /** A doctype or other `<!` and `<?` markup ends at the first `>`. */
     private fun bogusComment(start: Int): Int? {
         val end = html.indexOf('>', start)
-        return if (end < 0) cut(start) else end + 1
+        if (end < 0) return cut(start)
+        comments += start..end
+        return end + 1
     }
 
     /**
@@ -174,7 +180,7 @@ private class HtmlScanner(
             // A browser shows a trailing `</` as text, which markup added after it would turn into a tag.
             kind == null -> cut(start)
 
-            kind == '>' -> start + EMPTY_END_TAG.length
+            kind == '>' -> bogusComment(start)
 
             isAsciiLetter(kind) -> tag(start, closing = true)
 
@@ -254,7 +260,6 @@ private fun isAsciiLetter(char: Char): Boolean = char in 'a'..'z' || char in 'A'
 
 private const val COMMENT_START = "<!--"
 private const val COMMENT_END = "-->"
-private const val EMPTY_END_TAG = "</>"
 
 /** Elements whose content is text up to their own end tag, so they would swallow what follows. */
 private val RAW_TEXT = setOf("style", "script", "textarea", "title", "xmp", "iframe", "noembed", "noframes")

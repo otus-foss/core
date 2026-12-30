@@ -23,9 +23,6 @@ public class TurnProgress(
     public val ready: Boolean get() = fraction >= 1f
 }
 
-/** The page a position shows for [current]: the one a [ready][TurnProgress.ready] drag heads to, else [current]. */
-internal fun TurnProgress?.shown(current: Int): Int = this?.takeIf { it.ready }?.toward ?: current
-
 /**
  * Dims the page at [index] while a drag heads between two pages, so the bright page is the one
  * letting go lands on. [turn] is read as the page draws, so a drag does not recompose it.

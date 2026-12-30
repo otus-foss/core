@@ -1,20 +1,14 @@
 package com.otusfoss.core.designsystem.shared.contacts.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.LocalContentColor
@@ -36,22 +30,24 @@ import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_star
 import com.otusfoss.core.designsystem.resources.symbol_star_fill
 import com.otusfoss.core.designsystem.resources.symbol_unfold_more
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButton
 import com.otusfoss.core.designsystem.shared.controls.elements.IconButtonLook
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
+import com.otusfoss.core.designsystem.shared.input.elements.FadingField
+import com.otusfoss.core.designsystem.shared.input.elements.InputIcon
 import com.otusfoss.core.designsystem.shared.input.elements.InputKind
 import com.otusfoss.core.designsystem.shared.input.elements.RemoveFieldButton
+import com.otusfoss.core.designsystem.shared.input.elements.inputFrame
 import com.otusfoss.core.designsystem.shared.overlays.components.OptionsItem
 import com.otusfoss.core.designsystem.shared.overlays.components.OptionsMenu
+import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.shared.rows.components.TrailingIcons
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
-import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
-import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
+import com.otusfoss.core.designsystem.theme.tokens.editing.FormTokens
 import com.otusfoss.core.designsystem.theme.tokens.people.ContactTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
@@ -79,7 +75,7 @@ public class PrimaryStar(
 
 /**
  * One editable address or number of a contact: the field, the label button, and, with [primary],
- * a star; the primary field fills with the accent so it stands out among the others. [onRemove]
+ * a star, in the accent on the primary field. [onRemove]
  * puts a ✕ at the end that removes the field. [description] names the field to screen readers,
  * such as "Email 2". [look]'s error shows below the field once focus leaves it, so it never
  * interrupts typing.
@@ -96,48 +92,34 @@ public fun ContactFieldRow(
 ) {
     var focused by remember { mutableStateOf(false) }
     Column(modifier.fillMaxWidth()) {
-        FieldFrame(primary?.on == true, endsWithButton = primary != null || onRemove != null) {
-            FieldIcon(look.icon)
+        Row(
+            Modifier.inputFrame(endsWithButton = primary != null || onRemove != null),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (look.icon != null) InputIcon(look.icon)
             FieldText(value, onValueChange, description, look, Modifier.weight(1f)) { focused = it }
             LabelButton(look.label, description, look.labelChoices)
             TrailingButtons(description, primary, onRemove)
         }
-        if (look.error != null && !focused) {
-            Text(
-                look.error,
-                Modifier.padding(start = SheetTokens.inset, top = Spacing.iconGap),
-                style = panelTextStyle(),
-                color = OtusColors.text2,
-                fontSize = ContactTokens.detailSize,
-            )
-        }
+        FieldError(look.error.takeUnless { focused })
     }
 }
 
-/** The field's rounded box, filled with `selectedFill` while [highlighted]; see [ContactFieldRow]. */
+/** [error] below a field, whose space opens and closes as it comes and goes. */
 @Composable
-private fun FieldFrame(
-    highlighted: Boolean,
-    endsWithButton: Boolean,
-    content: @Composable RowScope.() -> Unit,
-) {
-    val shape = SmoothCornerShape(SheetTokens.rowRadius)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = ContactTokens.fieldHeight)
-            .background(if (highlighted) OtusColors.selectedFill else OtusColors.bgDark, shape)
-            .strokeBorder(
-                Sizes.borderWidth,
-                if (highlighted) OtusColors.selectedFill else OtusColors.strokeBgDark,
-                shape,
-            )
-            // A trailing button's touch target spaces it from the edge; without one, the label needs the inset.
-            .padding(start = SheetTokens.inset, end = if (endsWithButton) Spacing.iconGap else SheetTokens.inset),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
+private fun FieldError(error: String?) {
+    // The last error stays while its line closes.
+    var last by remember { mutableStateOf(error) }
+    if (error != null) last = error
+    Collapsible(error != null) {
+        Text(
+            last.orEmpty(),
+            Modifier.padding(start = FormTokens.fieldInset, end = FormTokens.fieldInset, top = Spacing.iconGap),
+            style = panelTextStyle(),
+            color = OtusColors.text2,
+            fontSize = ContactTokens.detailSize,
+        )
+    }
 }
 
 /** The text of a [ContactFieldRow], which reports through [onFocus] whether it has focus. */
@@ -160,8 +142,10 @@ private fun FieldText(
         cursorBrush = SolidColor(OtusColors.accentLight),
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = look.kind.keyboardType),
         decorationBox = { field ->
-            if (value.isEmpty()) Text(look.placeholder, style = style, color = OtusColors.text3, maxLines = 1)
-            field()
+            Box(contentAlignment = Alignment.CenterStart) {
+                if (value.isEmpty()) FadingText(look.placeholder, Modifier, OtusColors.text2)
+                FadingField(field)
+            }
         },
     )
 }
@@ -182,19 +166,19 @@ private fun TrailingButtons(
     )
 }
 
-/** The star that marks the field primary, filled while it is. */
+/** The star that marks the field primary, filled and in the accent while it is. */
 @Composable
 private fun StarButton(star: PrimaryStar) {
     IconButton(if (star.on) "Primary" else "Make primary", star.onClick, look = IconButtonLook.Bare) {
-        CompositionLocalProvider(LocalContentColor provides if (star.on) OtusColors.text1 else OtusColors.text2) {
+        CompositionLocalProvider(LocalContentColor provides if (star.on) OtusColors.accentLight else OtusColors.text2) {
             Symbol(if (star.on) Res.drawable.symbol_star_fill else Res.drawable.symbol_star)
         }
     }
 }
 
 /**
- * The label of a [ContactFieldRow] as a small outlined pill that opens [choices] below it. The pill
- * sits in a 48 dp touch target, which shows the press only on the pill.
+ * The label of a [ContactFieldRow], with arrows that say it opens [choices] below it. It sits in a
+ * 48 dp touch target, which shows the press only on the label.
  */
 @Composable
 private fun LabelButton(
@@ -212,26 +196,15 @@ private fun LabelButton(
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            Modifier
-                .height(ContactTokens.labelChipHeight)
-                .border(Sizes.borderWidth, OtusColors.bgLight, CircleShape)
-                .controlPressFeedback(interactions)
-                .padding(start = ControlTokens.chipPadding, end = Spacing.iconGap),
+            Modifier.controlPressFeedback(interactions).padding(horizontal = Spacing.iconGap),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.iconGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(label, style = panelTextStyle(), color = OtusColors.text2, fontSize = ContactTokens.detailSize)
             CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
-                Symbol(Res.drawable.symbol_unfold_more, size = Sizes.iconSize * 0.8f)
+                Symbol(Res.drawable.symbol_unfold_more, size = ContactTokens.labelArrowsSize)
             }
         }
-        if (open) OptionsMenu(choices) { open = false }
-    }
-}
-
-@Composable
-private fun FieldIcon(icon: DrawableResource?) {
-    if (icon == null) return
-    CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
-        Box(Modifier.padding(end = SheetTokens.gap - Spacing.iconGap)) { Symbol(icon) }
+        OptionsMenu(choices, open) { open = false }
     }
 }

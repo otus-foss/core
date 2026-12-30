@@ -45,7 +45,7 @@ class ContextMenuScreenshotTest {
                     UiAction("Reply all", Res.drawable.symbol_reply_all) {},
                     UiAction("Forward", Res.drawable.symbol_forward) {},
                 )
-            MenuRows(rows, onDismiss = {}, surface = Modifier.menuSurface())
+            MenuRows(rows, onDismiss = {}, surface = Modifier.menuSurface(MenuLook.Raised))
         }
 
     @Test

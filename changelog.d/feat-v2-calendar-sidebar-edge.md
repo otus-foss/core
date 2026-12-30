@@ -1,0 +1,1 @@
+- Design system: the sidebar has an outline along the page in a theme whose surfaces look like it, such as Black.

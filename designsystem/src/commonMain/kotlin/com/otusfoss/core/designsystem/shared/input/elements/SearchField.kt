@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -14,6 +13,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
@@ -31,10 +31,7 @@ public fun SearchField(
         value = value,
         onValueChange = onValueChange,
         modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = Sizes.touchTarget)
-                .semantics { contentDescription = placeholder },
+            modifier.fillMaxWidth().heightIn(min = Sizes.touchTarget).semantics { contentDescription = placeholder },
         singleLine = true,
         textStyle = style,
         cursorBrush = SolidColor(OtusColors.accentLight),
@@ -42,8 +39,8 @@ public fun SearchField(
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),
         decorationBox = { field ->
             Box(contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) Text(placeholder, style = style, color = OtusColors.text2, maxLines = 1)
-                field()
+                if (value.isEmpty()) FadingText(placeholder, Modifier, OtusColors.text2)
+                FadingField(field)
             }
         },
     )

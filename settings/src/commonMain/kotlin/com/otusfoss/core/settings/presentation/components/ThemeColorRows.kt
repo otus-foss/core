@@ -2,62 +2,46 @@ package com.otusfoss.core.settings.presentation.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_palette
 import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
-import com.otusfoss.core.designsystem.shared.settings.components.SettingRow
-import com.otusfoss.core.designsystem.shared.settings.elements.SwatchStack
-import com.otusfoss.core.designsystem.shared.settings.elements.ValueButton
-import com.otusfoss.core.designsystem.theme.colors.OtusPalette
+import com.otusfoss.core.designsystem.shared.settings.components.SettingPageRow
+import com.otusfoss.core.designsystem.shared.settings.components.SettingToggleRow
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import com.otusfoss.core.designsystem.theme.colors.ThemeColor
 import com.otusfoss.core.designsystem.theme.colors.get
-import com.otusfoss.core.designsystem.theme.colors.toHex
 import com.otusfoss.core.settings.presentation.description
 import com.otusfoss.core.settings.presentation.title
 
 /**
- * A row showing the main colors of [choice]'s theme that unfolds all of them while [expanded];
- * [onEdit] opens one. On a built-in theme it says a change makes a custom theme; on a custom theme
- * it counts the changed colors.
+ * A switch that unfolds a row for each color of [choice]'s theme while [expanded]; [onEdit] opens one.
+ * It counts the colors that differ from the built-in theme, or says that a change makes a custom one.
  */
 @Composable
 internal fun ThemeColorRows(
     choice: ThemeChoice,
     expanded: Boolean,
-    onExpand: () -> Unit,
+    onExpand: (Boolean) -> Unit,
     onEdit: (ThemeColor) -> Unit,
 ) {
     val palette = choice.palette
-    val custom = choice.customTheme
-    SettingRow(
+    SettingToggleRow(
         "Customize colors",
+        expanded,
         onExpand,
         description =
-            if (custom == null) {
+            if (choice.changedColors == 0) {
                 "Changes make a custom theme"
             } else {
-                "${custom.colors.size} changed from ${custom.base.title}"
+                "${choice.changedColors} changed from ${choice.origin.title}"
             },
-    ) { SwatchStack(stacked.map { palette[it] }) }
+        icon = Res.drawable.symbol_palette,
+    )
     Collapsible(expanded) {
         Column {
             ThemeColor.entries.forEach { color ->
-                ThemeColorRow(color, palette) { onEdit(color) }
+                SettingPageRow(color.title, { onEdit(color) }, description = color.description, dot = palette[color])
             }
         }
     }
 }
-
-@Composable
-private fun ThemeColorRow(
-    color: ThemeColor,
-    palette: OtusPalette,
-    onEdit: () -> Unit,
-) {
-    SettingRow(color.title, onEdit, description = color.description) {
-        ValueButton(palette[color].toHex(), fill = palette[color])
-    }
-}
-
-/** The colors that set a theme apart at a glance. */
-private val stacked =
-    listOf(ThemeColor.Page, ThemeColor.Raised, ThemeColor.Controls, ThemeColor.Text, ThemeColor.AccentOutline)

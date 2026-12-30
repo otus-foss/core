@@ -1,5 +1,6 @@
 package com.otusfoss.core.dateformat
 
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSCalendarIdentifierGregorian
@@ -13,6 +14,15 @@ import platform.Foundation.localeIdentifier
 import platform.Foundation.timeZoneForSecondsFromGMT
 
 public actual fun currentDateLocaleIdentifier(): String = NSLocale.currentLocale.localeIdentifier
+
+// Foundation counts weekdays from 1 for Sunday, and ISO from 1 for Monday.
+public actual fun firstDayOfWeek(localeIdentifier: String): DayOfWeek {
+    val calendar =
+        NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian).apply {
+            locale = NSLocale(localeIdentifier = localeIdentifier)
+        }
+    return DayOfWeek.entries[(calendar.firstWeekday.toInt() + SUNDAY_TO_ISO) % DayOfWeek.entries.size]
+}
 
 internal actual fun createLocalizedDateFormatter(
     localeIdentifier: String,
@@ -30,4 +40,5 @@ internal actual fun createLocalizedDateFormatter(
     }
 }
 
+private const val SUNDAY_TO_ISO = 5
 private const val SECONDS_PER_DAY = 86_400.0

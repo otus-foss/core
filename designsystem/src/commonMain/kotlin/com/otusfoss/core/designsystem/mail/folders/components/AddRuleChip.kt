@@ -3,39 +3,26 @@ package com.otusfoss.core.designsystem.mail.folders.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.LocalContentColor
-import androidx.compose.material.Text
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_add
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
-import com.otusfoss.core.designsystem.shared.settings.elements.outlineDash
-import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.toPath
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.selection.RuleChipTokens
 
-/**
- * A dashed [RuleChip][com.otusfoss.core.designsystem.mail.folders.components.RuleChip]-sized button that
- * adds a rule or part of one, such as "Add rule": a plus at the start, then [label].
- */
+/** Adds a rule under a list of [RuleSummary] cards: a plus, then [label], on a surface as wide as they are. */
 @Composable
 public fun AddRuleChip(
     label: String,
@@ -43,44 +30,18 @@ public fun AddRuleChip(
     modifier: Modifier = Modifier,
 ) {
     val interactions = remember { MutableInteractionSource() }
-    val shape = SmoothCornerShape(RuleChipTokens.radius)
     Row(
         modifier
-            .dashedOutline(OtusColors.bgLight)
+            .fillMaxWidth()
             .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
-            .controlPressFeedback(interactions, shape)
-            .height(RuleChipTokens.height)
-            .padding(horizontal = RuleChipTokens.padding),
-        horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.gap),
+            .controlPressFeedback(interactions, CircleShape)
+            .raisedSurface(CircleShape)
+            .heightIn(min = Sizes.touchTarget)
+            .padding(horizontal = RuleChipTokens.cardPadding),
+        horizontalArrangement = Arrangement.spacedBy(RuleChipTokens.addIconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(RuleChipTokens.slot), contentAlignment = Alignment.Center) {
-            CompositionLocalProvider(LocalContentColor provides OtusColors.text2) {
-                Symbol(Res.drawable.symbol_add, size = RuleChipTokens.slotIcon)
-            }
-        }
-        Text(
-            label,
-            color = OtusColors.text1,
-            fontSize = RuleChipTokens.valueSize,
-            lineHeight = RuleChipTokens.valueLineHeight,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Symbol(Res.drawable.symbol_add)
+        FadingText(label, Modifier)
     }
 }
-
-/** A dashed [color] outline inside the bounds, with a rule chip's corners. */
-private fun Modifier.dashedOutline(color: Color): Modifier =
-    drawBehind {
-        val width = Sizes.borderWidth.toPx()
-        drawPath(
-            SmoothCornerShape(RuleChipTokens.radius).toPath(
-                Rect(width / 2, width / 2, size.width - width / 2, size.height - width / 2),
-                layoutDirection,
-                this,
-            ),
-            color,
-            style = Stroke(width, pathEffect = outlineDash()),
-        )
-    }

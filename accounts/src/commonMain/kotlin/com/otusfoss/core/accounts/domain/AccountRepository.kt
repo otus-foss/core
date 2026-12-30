@@ -30,6 +30,18 @@ public enum class ConnectFailure {
     Insecure,
     ServerError,
     StorageFailed,
+
+    /** The user said no on the provider's page. */
+    SignInDenied,
+
+    /** The user came back from the browser before the sign-in was finished. */
+    SignInUnfinished,
+
+    /** The answer from the browser came too late or does not belong to this sign-in. */
+    SignInExpired,
+
+    /** The provider does not let this app sign anyone in. */
+    ClientRefused,
 }
 
 public sealed interface ConnectOutcome {
@@ -53,6 +65,12 @@ public sealed interface ConnectOutcome {
 
 public interface AccountRepository {
     public suspend fun accounts(): List<ConnectedAccount>
+
+    /**
+     * The [accounts] as the device knows them, without asking a server, so their addresses count as
+     * missing. Empty when a repository cannot tell them apart from [accounts].
+     */
+    public suspend fun savedAccounts(): List<ConnectedAccount> = emptyList()
 
     /** Verifies the server and credentials before anything is saved. */
     public suspend fun connect(draft: JmapAccountDraft): ConnectOutcome

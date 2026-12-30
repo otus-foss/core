@@ -92,8 +92,7 @@ private fun SharedTransitionScope.part(
         ).graphicsLayer {
             val radius = BLUR_RADIUS.toPx() * morph.blurShare(if (arriving) shown else 1f - shown)
             renderEffect = if (radius > 0f) BlurEffect(radius, radius, TileMode.Clamp) else null
-            // The rounder bar's corners lie inside the less round clip, so neither bar loses an edge.
-            shape = SmoothCornerShape(minOf(ActionBarTokens.formatBarRadius, ActionBarTokens.radius))
+            shape = SmoothCornerShape(ActionBarTokens.radius)
             clip = true
         }
 }

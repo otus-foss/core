@@ -1,6 +1,7 @@
 package com.otusfoss.core.designsystem.shared.actionbar.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -14,25 +15,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
-import com.otusfoss.core.designsystem.shared.actionbar.elements.BarAddButton
+import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_add
 import com.otusfoss.core.designsystem.shared.actionbar.elements.BarIconButton
+import com.otusfoss.core.designsystem.shared.actionbar.elements.BarTextButton
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
-import com.otusfoss.core.designsystem.theme.shapes.darkSurface
+import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.overlays.ActionBarTokens
 
 /**
  * The bar's secondary [actions] in one surface. A button with a menu grows the group into it, and
  * a drag up anywhere on the group grows it into [allActions]; see [GroupMenu]. The open menu
- * draws the group's icons again, so the group's own hide at once.
+ * draws the group's icons again, so the group's own hide at once. [onSurface] fills it for a card or sheet.
  */
 @Composable
 internal fun SecondaryGroup(
     actions: List<BarAction>,
     onAdd: (() -> Unit)?,
     allActions: List<UiAction>,
+    onSurface: Boolean,
     modifier: Modifier,
 ) {
     val shape = SmoothCornerShape(ActionBarTokens.radius)
@@ -49,7 +54,7 @@ internal fun SecondaryGroup(
             .onSizeChanged { menu.group = it }
             .pullsUp(menu, allActions)
             .clip(shape)
-            .darkSurface(shape),
+            .then(if (onSurface) Modifier.background(OtusColors.bgLight) else Modifier.raisedSurface(shape)),
     ) {
         GroupIcons(actions, onAdd, Modifier.align(Alignment.CenterStart).graphicsLayer { alpha = hidden }) {
             if (it.menu.isEmpty()) it.action.onClick() else menu.open(it.menu)
@@ -79,9 +84,21 @@ private fun GroupIcons(
         horizontalArrangement = Arrangement.spacedBy(ActionBarTokens.slotGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        actions.forEach {
-            BarIconButton(it.action.label, it.symbol, { onClick(it) }, enabled = it.action.enabled, on = it.on)
-        }
-        if (onAdd != null) BarAddButton("Add action", onAdd)
+        actions.forEach { GroupButton(it) { onClick(it) } }
+        if (onAdd != null) BarIconButton("Add action", Res.drawable.symbol_add, onAdd)
+    }
+}
+
+/** An action of the group: its symbol, or its label as a word when it has none. */
+@Composable
+private fun GroupButton(
+    action: BarAction,
+    onClick: () -> Unit,
+) {
+    val symbol = action.symbol
+    if (symbol == null) {
+        BarTextButton(action.action.label, onClick, enabled = action.action.enabled, on = action.on)
+    } else {
+        BarIconButton(action.action.label, symbol, onClick, enabled = action.action.enabled)
     }
 }

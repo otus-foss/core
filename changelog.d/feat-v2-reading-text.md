@@ -1,0 +1,2 @@
+- Design system, breaking: `ReadTokens.textLineHeight`, for a mail's text and its quotes, replaces `quoteLineHeight`.
+- Design system, breaking: `ReadTokens.partGap` is 16 dp and replaces `quoteGap`.

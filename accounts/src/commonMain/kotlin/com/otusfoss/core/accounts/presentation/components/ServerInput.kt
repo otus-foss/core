@@ -17,7 +17,8 @@ import kotlinx.coroutines.delay
 
 /**
  * The server field. A moment after the last keystroke it asks the server, through [check], whether
- * JMAP answers there, and marks the field with a check or ✕.
+ * JMAP answers there, and marks the field with a check or ✕. [onFound] then runs with the address
+ * of a server that does.
  */
 @Composable
 internal fun ServerInput(
@@ -25,6 +26,7 @@ internal fun ServerInput(
     onValueChange: (String) -> Unit,
     service: AccountService,
     check: suspend (sessionUrl: String) -> ConnectFailure?,
+    onFound: suspend (sessionUrl: String) -> Unit = {},
 ) {
     val address = parseJmapServer(value)
     // Starts empty, so a restored address is not marked before it has been checked.
@@ -33,7 +35,9 @@ internal fun ServerInput(
         delay(SERVER_CHECK_DELAY_MILLIS)
         checked = ServerCheck(address, checking = address is JmapServerAddress.Valid)
         if (address is JmapServerAddress.Valid) {
-            checked = ServerCheck(address, failure = check(address.sessionUrl))
+            val failure = check(address.sessionUrl)
+            checked = ServerCheck(address, failure = failure)
+            if (failure == null) onFound(address.sessionUrl)
         }
     }
     // Until the check catches up with the typing, nothing is marked.

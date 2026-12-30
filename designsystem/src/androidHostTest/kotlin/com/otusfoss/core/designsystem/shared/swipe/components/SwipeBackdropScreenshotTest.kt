@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.shared.swipe.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
@@ -25,15 +26,16 @@ class SwipeBackdropScreenshotTest {
     private val archive = SwipeAction(UiAction("Archive", Res.drawable.symbol_archive) {})
     private val delete = SwipeAction(UiAction("Delete", Res.drawable.symbol_delete) {}, dismisses = true)
     private val band = Modifier.width(340.dp).height(64.dp)
+    private val inset = PaddingValues(horizontal = 16.dp)
 
-    // Just started with a small icon, past the threshold at full size, and flashing on a committed release.
+    // Before the threshold with a small icon, past it with the word, and flashing on a committed release.
     @Test
     fun stages() =
         compose.screenshot("swipe_backdrop") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SwipeBackdrop(archive, distance = 20f, fromStart = true, flash = 0f, 16.dp, band) {}
-                SwipeBackdrop(delete, distance = 600f, fromStart = false, flash = 0f, 16.dp, band) {}
-                SwipeBackdrop(delete, distance = 600f, fromStart = false, flash = FLASH, 16.dp, band) {}
+                SwipeBackdrop(archive, armed = false, fromStart = true, flash = 0f, inset, band)
+                SwipeBackdrop(delete, armed = true, fromStart = false, flash = 0f, inset, band)
+                SwipeBackdrop(delete, armed = true, fromStart = false, flash = FLASH, inset, band)
             }
         }
 

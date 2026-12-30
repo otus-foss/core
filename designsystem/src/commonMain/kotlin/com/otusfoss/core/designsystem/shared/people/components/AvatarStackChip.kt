@@ -19,7 +19,7 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 /**
  * A selected pill showing up to [ControlTokens.CHIP_AVATAR_LIMIT] overlapping avatars. The caller
  * chooses the [label], such as a first name or a "+3" count, the spoken [description], and an
- * optional [detail] shown after a divider line. A small `text2` [prefix], such as "To", comes
+ * optional [detail] shown after a divider line. A small [prefix], such as "To", comes
  * before the avatars, so pills of different people filters never look alike.
  */
 @Composable
@@ -43,9 +43,9 @@ public fun AvatarStackChip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (prefix != null) {
-                Text(prefix, style = panelTextStyle(), color = OtusColors.text2, fontSize = TypeScale.label)
+                Text(prefix, style = panelTextStyle(), color = OtusColors.onAccent, fontSize = TypeScale.label)
             }
-            AvatarStack(avatars, ring = OtusColors.selectedFill)
+            AvatarStack(avatars, ring = OtusColors.accentDark)
         }
     }
 }

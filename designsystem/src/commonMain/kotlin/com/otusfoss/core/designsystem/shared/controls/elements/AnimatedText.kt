@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.shared.controls.elements
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,7 +10,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.material.LocalTextStyle
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +28,7 @@ import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
  * Replace a label with a clipped vertical slide and fade. Increasing order moves upward;
  * decreasing order moves downward. The caller supplies ordering, without calendar knowledge here.
  * Unchanged text does not animate. [LocalMotionScale] and the system animator scale set the pace.
+ * It keeps to one line; see [FittingText].
  */
 @Composable
 internal fun AnimatedText(
@@ -35,7 +36,6 @@ internal fun AnimatedText(
     order: Int,
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
-    textAlign: TextAlign = TextAlign.Center,
 ) {
     val motionScale = LocalMotionScale.current
     AnimatedContent(
@@ -43,10 +43,13 @@ internal fun AnimatedText(
         modifier = modifier.clipToBounds().clearAndSetSemantics { this.text = AnnotatedString(text) },
         contentKey = { it.text },
         contentAlignment = Alignment.Center,
-        transitionSpec = { roll(if (targetState.order >= initialState.order) 1 else -1, motionScale) using null },
+        transitionSpec = {
+            roll(if (targetState.order >= initialState.order) 1 else -1, motionScale) using
+                SizeTransform(clip = false) { _, _ -> textEnterSpec(motionScale) }
+        },
         label = "Text replacement",
     ) { label ->
-        Text(label.text, style = style, textAlign = textAlign)
+        FittingText(label.text, style.copy(textAlign = TextAlign.Center))
     }
 }
 

@@ -23,6 +23,14 @@ internal class JmapUrls(
 ) {
     fun parse(text: String): Url = checked(build(text) { takeFrom(text) }, text)
 
+    /** [text] as a URL the policy allows, or null. */
+    fun parseOrNull(text: String): Url? =
+        try {
+            parse(text)
+        } catch (expected: JmapException.InsecureUrl) {
+            null
+        }
+
     fun resolve(
         base: Url,
         reference: String,

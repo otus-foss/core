@@ -25,7 +25,7 @@ private const val SHOT_TAG = "screenshot"
 private fun shotPath(name: String) = "src/androidHostTest/screenshots/$name.png"
 
 /**
- * Renders [content] in [palette] on the raised background and compares it with
+ * Renders [content] in [palette] on the page color and compares it with
  * `src/androidHostTest/screenshots/<name>.png`, or records that file with `-Proborazzi.record`.
  * [act] runs between composing and capturing. A copy of the design system's helper.
  */
@@ -40,7 +40,7 @@ internal fun ComposeContentTestRule.screenshot(
             OtusTheme(palette) {
                 // OtusTheme's Surface stretches its child, so the tagged box sits inside a wrapper.
                 Box(contentAlignment = Alignment.TopStart) {
-                    Box(Modifier.testTag(SHOT_TAG).background(OtusColors.bgDark).padding(8.dp)) { content() }
+                    Box(Modifier.testTag(SHOT_TAG).background(OtusColors.bgRegular).padding(8.dp)) { content() }
                 }
             }
         }

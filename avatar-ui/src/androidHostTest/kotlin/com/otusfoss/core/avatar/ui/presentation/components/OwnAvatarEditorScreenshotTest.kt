@@ -18,13 +18,13 @@ class OwnAvatarEditorScreenshotTest {
     fun oneAddress() = shot("own_avatar_editor_address", "countess@example.org")
 
     @Test
-    fun everyAddress() = shot("own_avatar_editor_account", email = null)
+    fun everyAddress() = shot("own_avatar_editor_every", email = null)
 
     private fun shot(
         name: String,
         email: String?,
     ) {
         val avatars = DemoAvatars.state()
-        compose.screenScreenshot(name) { OwnAvatarEditor(avatars, DemoAvatars.account, email, onDismiss = {}) }
+        compose.screenScreenshot(name) { OwnAvatarEditor(avatars, listOf(DemoAvatars.account), email, onDismiss = {}) }
     }
 }

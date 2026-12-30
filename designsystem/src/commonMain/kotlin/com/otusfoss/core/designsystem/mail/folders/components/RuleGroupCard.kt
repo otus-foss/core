@@ -6,13 +6,15 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.otusfoss.core.designsystem.shared.selection.components.valueOutline
+import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
+import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
+import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.selection.RuleChipTokens
 
 /**
  * A group of conditions inside a rule, such as "any of these senders": an outline around
- * [content], usually its all-or-any switch, its [RuleChip]s, and an [AddRuleChip]. Its corners
+ * [content], usually its all-or-any switch, its [RuleChip]s, and a chip that adds one. Its corners
  * follow the chips' inside it.
  */
 @Composable
@@ -22,7 +24,7 @@ public fun RuleGroupCard(
 ) {
     Column(
         modifier
-            .valueOutline(SmoothCornerShape(RuleChipTokens.radius + RuleChipTokens.groupInset))
+            .strokeBorder(Sizes.borderWidth, OtusColors.bgLight, SmoothCornerShape(RuleChipTokens.groupRadius))
             .padding(RuleChipTokens.groupInset),
         verticalArrangement = Arrangement.spacedBy(RuleChipTokens.groupInset),
         content = content,

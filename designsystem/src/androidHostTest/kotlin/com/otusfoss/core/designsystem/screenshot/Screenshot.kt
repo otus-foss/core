@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -14,6 +15,7 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.otusfoss.core.designsystem.theme.OtusTheme
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSurface
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.colors.OtusPalette
 
@@ -36,7 +38,9 @@ fun ComposeContentTestRule.screenshot(
         OtusTheme(palette) {
             // OtusTheme's Surface stretches its child, so the tagged box sits inside a wrapper.
             Box(contentAlignment = Alignment.TopStart) {
-                Box(Modifier.testTag(SHOT_TAG).background(OtusColors.bgDark).padding(8.dp)) { content() }
+                Box(Modifier.testTag(SHOT_TAG).background(OtusColors.bgDark).padding(8.dp)) {
+                    CompositionLocalProvider(LocalOnSurface provides true, content)
+                }
             }
         }
     }

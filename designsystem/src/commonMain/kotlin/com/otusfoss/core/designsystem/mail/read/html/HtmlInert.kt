@@ -1,5 +1,7 @@
 package com.otusfoss.core.designsystem.mail.read.html
 
+import com.otusfoss.core.text.replaceWithOneMatcher
+
 /**
  * [html] with its frames, plugins, and forms made inert. A frame or plugin opens a document of its
  * own, and a `srcdoc` frame fills it from markup that reaches this page only as escaped text, so
@@ -20,8 +22,8 @@ package com.otusfoss.core.designsystem.mail.read.html
  * form, a control has nowhere to send anything.
  */
 internal fun inertFramesAndForms(html: String): String =
-    html
-        .replace(DOCUMENT_OR_FORM_TAG) { "<${it.groupValues[1]}$INERT_PREFIX${it.groupValues[2].lowercase()}" }
+    DOCUMENT_OR_FORM_TAG
+        .replaceWithOneMatcher(html) { "<${it.groupValues[1]}$INERT_PREFIX${it.groupValues[2].lowercase()}" }
         .let { renamed -> renamed.withEdits(scanHtml(renamed).tags.mapNotNull(::disabledEdit)) }
 
 /**

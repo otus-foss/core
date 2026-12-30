@@ -1,6 +1,7 @@
 package com.otusfoss.core.storage
 
 import android.content.Context
+import android.content.SharedPreferences
 
 /**
  * A [StringMapStore] in the app-private shared preferences file [name], replaced whole on each
@@ -19,8 +20,16 @@ public class PreferenceMap(
             .toMap()
 
     override fun write(values: Map<String, String>) {
+        val editor = replacing(values)
+        if (commit) editor.commit() else editor.apply()
+    }
+
+    /** A failed commit still changes what [read] returns in this process, so a caller puts the old values back. */
+    override fun commit(values: Map<String, String>): Boolean = replacing(values).commit()
+
+    private fun replacing(values: Map<String, String>): SharedPreferences.Editor {
         val editor = preferences.edit().clear()
         values.forEach { (key, value) -> editor.putString(key, value) }
-        if (commit) editor.commit() else editor.apply()
+        return editor
     }
 }

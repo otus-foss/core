@@ -1,0 +1,1 @@
+- Design system: a block of a `TimeGrid` shows its whole title before its place, on two closer lines where it is low.

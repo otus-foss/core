@@ -1,6 +1,9 @@
 package com.otusfoss.core.designsystem.shared.overlays.components
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -8,8 +11,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.theme.colors.ThemeBase
+import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -32,6 +38,21 @@ class DialogScreenshotTest {
                 {},
             )
         }
+
+    @Test
+    fun confirmDialogLight() =
+        compose.screenScreenshot("confirm_dialog_light", palette = ThemeChoice(ThemeBase.Light).palette) { Discard() }
+
+    @Test
+    fun confirmDialogLargestText() =
+        compose.screenScreenshot("confirm_dialog_largest_text") {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                Discard()
+            }
+        }
+
+    @Composable
+    private fun Discard() = ConfirmDialog("Discard this event?", null, "Discard", {}, {}, "Keep editing")
 
     @Test
     fun confirmRunsAfterClosing() {

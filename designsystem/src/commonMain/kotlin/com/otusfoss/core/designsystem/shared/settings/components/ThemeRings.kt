@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -24,9 +25,10 @@ import com.otusfoss.core.designsystem.theme.tokens.settings.ThemeTokens
 @Composable
 internal fun ThemeRings(palette: OtusPalette) {
     val rows = listOf(palette.surfaces, palette.inks)
-    Box(Modifier.fillMaxWidth().height(ThemeTokens.sketchHeight), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(
+            // Required, so on a narrow card the rings reach evenly into its padding.
+            Modifier.requiredSize(
                 width = ThemeTokens.ringSize + ThemeTokens.ringStep * (rows.maxOf { it.size } - 1),
                 height = ThemeTokens.ringSize + ThemeTokens.ringDrop * (rows.size - 1),
             ),
@@ -59,9 +61,9 @@ private fun Ring(
     )
 }
 
-/** The raised surface, page, and controls. */
+/** The page, the raised surface, and the controls. */
 private val OtusPalette.surfaces: List<Color>
-    get() = listOf(bgDark, bgRegular, bgLight)
+    get() = listOf(bgRegular, bgDark, bgLight)
 
 /** The strongest text and the accent outline. */
 private val OtusPalette.inks: List<Color>

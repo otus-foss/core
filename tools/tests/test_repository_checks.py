@@ -54,6 +54,16 @@ class WorkflowSecretTests(unittest.TestCase):
                     ["step 'Sign' runs Gradle with a secret"], workflow_secret_violations(text)
                 )
 
+    def test_only_the_signing_step_gets_the_nightly_key(self):
+        text = WORKFLOW.replace("secrets.KEY", "secrets.OTUS_NIGHTLY_KEYSTORE")
+        self.assertEqual(
+            ["step 'Sign' gets the nightly key; only 'Sign the APK' may"],
+            workflow_secret_violations(text),
+        )
+        self.assertEqual(
+            [], workflow_secret_violations(text.replace("name: Sign", "name: Sign the APK"))
+        )
+
     def test_workflow_and_job_env_share_no_secrets(self):
         for text in (
             "env:\n  TOKEN: ${{ secrets.TOKEN }}\n" + WORKFLOW,
@@ -85,16 +95,16 @@ class SharedFileTests(unittest.TestCase):
 class LaunchColorTests(unittest.TestCase):
     def test_colors_come_from_the_otus_theme_and_default_accent(self):
         xml = launch_colors_xml()
-        self.assertIn('<color name="otus_bg_regular">#161617</color>', xml)
-        self.assertIn('<color name="otus_text_1">#EBECED</color>', xml)
-        self.assertIn('<color name="otus_accent_regular">#5A7EA4</color>', xml)
+        self.assertIn('<color name="otus_bg_regular">#0E0E10</color>', xml)
+        self.assertIn('<color name="otus_text_1">#F4F4F5</color>', xml)
+        self.assertIn('<color name="otus_accent_regular">#6CA6F5</color>', xml)
 
     def test_a_stale_or_missing_file_fails(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             self.assertTrue(launch_color_violations(root))
             (root / LAUNCH_COLORS).parent.mkdir(parents=True)
-            (root / LAUNCH_COLORS).write_text(launch_colors_xml().replace("#161617", "#000000"))
+            (root / LAUNCH_COLORS).write_text(launch_colors_xml().replace("#0E0E10", "#000000"))
             self.assertTrue(launch_color_violations(root))
             (root / LAUNCH_COLORS).write_text(launch_colors_xml())
             self.assertEqual([], launch_color_violations(root))

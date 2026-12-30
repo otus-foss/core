@@ -1,0 +1,1 @@
+- Design system: an event in the day and 3 days views no longer has a faint second outline around its corners.

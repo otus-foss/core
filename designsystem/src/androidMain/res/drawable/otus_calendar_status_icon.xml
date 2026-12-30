@@ -1,0 +1,19 @@
+<!--
+  Calendar's notification small icon: a calendar with a marked day. Android keeps only its alpha,
+  so the line under the header and the day are holes.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:fillColor="#FFFFFF"
+      android:fillType="evenOdd"
+      android:pathData="M7.5,4H16.5C19,4 21,6 21,8.5V17.5C21,20 19,22 16.5,22H7.5C5,22 3,20 3,17.5V8.5C3,6 5,4 7.5,4Z M3,9H21V10.8H3Z M13.6,13H16.4C17.1,13 17.6,13.5 17.6,14.2V16.8C17.6,17.5 17.1,18 16.4,18H13.6C12.9,18 12.4,17.5 12.4,16.8V14.2C12.4,13.5 12.9,13 13.6,13Z" />
+  <path
+      android:pathData="M8,2.8V5.2 M16,2.8V5.2"
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="2.6"
+      android:strokeLineCap="round" />
+</vector>

@@ -115,7 +115,10 @@ public class HttpAvatarImageLoader(
 
     private companion object {
         val SUCCESS = 200..299
-        val RASTER_TYPES = setOf("image/png", "image/jpeg", "image/webp", "image/x-icon", "image/vnd.microsoft.icon")
+
+        /** Of an animated GIF, the apps draw the first picture. */
+        val RASTER_TYPES =
+            setOf("image/png", "image/jpeg", "image/gif", "image/webp", "image/x-icon", "image/vnd.microsoft.icon")
         const val AVATAR_TIMEOUT_MILLIS = 5_000L
         const val MAX_REDIRECTS = 3
         const val MAX_HTML_BYTES = 64 * 1024L

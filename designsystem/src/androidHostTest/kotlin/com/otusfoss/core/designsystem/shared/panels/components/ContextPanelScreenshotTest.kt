@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_tune
+import com.otusfoss.core.designsystem.screenshot.OnPage
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.controls.elements.Chip
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLabel
@@ -43,7 +44,7 @@ class ContextPanelScreenshotTest {
     @Test
     fun inboxLight() =
         compose.screenshot("context_panel_inbox_light", palette = ThemeChoice(ThemeBase.Light).palette) {
-            Inbox(0f)
+            OnPage { Inbox(0f) }
         }
 
     @Test

@@ -7,6 +7,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
+import com.otusfoss.core.designsystem.theme.colors.ThemeBase
+import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -40,6 +42,19 @@ class ScopeRowScreenshotTest {
                     {},
                     expanded = false,
                 )
+            }
+        }
+
+    @Test
+    fun aChosenRowsAvatarsShowInLight() =
+        compose.screenshot("scope_row_light", palette = ThemeChoice(ThemeBase.Light).palette) {
+            Column(Modifier.width(340.dp)) {
+                ScopeRow(
+                    ScopeOption("All mail", listOf(DemoPeople.ada, DemoPeople.grace), subtitle = "2 accounts"),
+                    chosen = true,
+                    {},
+                )
+                ScopeRow(ScopeOption("Work", listOf(DemoPeople.ada), subtitle = "2 addresses"), chosen = false, {})
             }
         }
 }

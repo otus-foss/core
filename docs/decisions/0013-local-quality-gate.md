@@ -56,3 +56,13 @@ laptop shared with other work.
   2026-11-01 this moved to the agents' own settings, and the hook now only checks the message.
 - Pushes after a pull request's one CI run, direct pushes to `main`, and release tags now go
   unchecked unless someone runs `checkAll`. The `publish` workflow still runs the host tests.
+
+## Amendment: the base branch before `main`
+
+Accepted by the user on 2026-12-23, while the first release collected on `v1-launch` in every
+repository.
+
+- A job that finds no branch of the same name in the other repository uses the branch named after
+  the pull request's base, and `main` only when that is missing too. Before this, a pull request
+  into `v1-launch` without a partner built against Core's `main` and failed on APIs that only
+  `v1-launch` has.

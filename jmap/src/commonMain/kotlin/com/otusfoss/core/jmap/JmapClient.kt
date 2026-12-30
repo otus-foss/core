@@ -13,6 +13,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.Url
 import io.ktor.http.contentType
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -28,8 +29,9 @@ public class JmapClient(
     engine: HttpClientEngine? = null,
     internal val policy: JmapPolicy = JmapPolicy(),
 ) : AutoCloseable {
+    internal val idle = IdleConnections()
     internal val http =
-        if (engine == null) platformHttpClient { configure(policy) } else HttpClient(engine) { configure(policy) }
+        if (engine == null) platformHttpClient(idle) { configure(policy) } else HttpClient(engine) { configure(policy) }
     internal val urls = JmapUrls(policy)
 
     /**
@@ -100,7 +102,7 @@ public class JmapClient(
             .looksLikeSession()
 
     /** The URL that finally answered a GET of [start], and its answer; [auth] picks each hop's credentials. */
-    private suspend fun getFollowingRedirects(
+    internal suspend fun getFollowingRedirects(
         start: Url,
         auth: (Url) -> JmapAuth?,
     ): Pair<Url, RawResponse> {
@@ -132,22 +134,29 @@ public class JmapClient(
         build: JmapRequestBuilder.() -> Unit,
     ): JmapResponse = send(session, auth, JmapRequestBuilder().apply(build).calls)
 
+    /**
+     * Writing the request and reading its answer runs on the engine's threads, since the caller is often the
+     * UI's: a page of mail or one long newsletter is hundreds of kilobytes of JSON.
+     */
     internal suspend fun send(
         session: JmapSession,
         auth: JmapAuth,
         calls: List<JmapCall<*>>,
-    ): JmapResponse {
-        val using = linkedSetOf(JmapCapability.CORE) + calls.map { it.method.capability }
-        checkSupported(session, calls, using)
-        val body =
-            buildJsonObject {
-                put("using", buildJsonArray { using.forEach { add(JsonPrimitive(it)) } })
-                put("methodCalls", buildJsonArray { calls.forEach { add(it.toJson()) } })
-            }
-        val api = urls.parse(session.apiUrl).requireTrusted(session.trustedOrigins)
-        val response = exchange(HttpMethod.Post, api, auth, body.toString(), calls.all { it.method.isReadOnly() })
-        return jmapDecoding { parseResponse(decode(response)) }
-    }
+    ): JmapResponse =
+        withContext(http.engine.dispatcher) {
+            val using = linkedSetOf(JmapCapability.CORE) + calls.flatMap { it.method.extends + it.method.capability }
+            checkSupported(session, calls, using)
+            val body =
+                buildJsonObject {
+                    put("using", buildJsonArray { using.forEach { add(JsonPrimitive(it)) } })
+                    put("methodCalls", buildJsonArray { calls.forEach { add(it.toJson()) } })
+                }
+            val api = urls.parse(session.apiUrl).requireTrusted(session.trustedOrigins)
+            val answer = exchange(HttpMethod.Post, api, auth, body.toString(), calls.all { it.method.isReadOnly() })
+            val response = jmapDecoding { parseResponse(decode(answer)) }
+            calls.forEach { it.readFrom(response) }
+            response
+        }
 
     /**
      * Sends one request. A [readOnly] request is sent once more when its connection fails, such as a

@@ -5,13 +5,11 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
-import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
-import org.jetbrains.compose.resources.DrawableResource
 
 /** How a [RuleSegment] reads. */
 public enum class RuleSegmentStyle {
-    /** How the rule matches, such as "starts with", "over", or "isn't", in `text3`. */
+    /** How the rule matches, such as "starts with", "over", or "isn't", in `text2`. */
     Dim,
 
     /** What the rule matches, such as an address or a quoted subject, in `text1`. */
@@ -35,23 +33,31 @@ public data class RuleChipValue(
     val text: String get() = segments.joinToString("") { it.text }
 }
 
-/**
- * One condition of a rule: its [label], such as "From" or "Subject", and its [value]. The slot
- * between them shows [avatar] for people and domains, or else [icon] in grey. A whole domain uses
- * the domain's letter on grey, and an own address uses that address's avatar; the caller builds
- * the [ChipAvatar].
- */
+/** One condition or action of a rule: its [label], such as "From" or "Subject", and its [value]. */
 public data class RuleChipLine(
     val label: String,
     val value: RuleChipValue,
-    val avatar: ChipAvatar? = null,
-    val icon: DrawableResource? = null,
-)
+) {
+    /** The whole line as plain text, such as "Subject contains receipt". */
+    val text: String get() = listOf(label, value.text).filter { it.isNotEmpty() }.joinToString(" ")
+}
+
+/** The line as one text: its label and dim words in `text2`, the rest in its style's color. A label alone is bright. */
+@Composable
+internal fun RuleChipLine.sentence(): AnnotatedString {
+    val value = value.annotated()
+    val labelColor = if (value.isEmpty()) OtusColors.text1 else OtusColors.text2
+    return buildAnnotatedString {
+        withStyle(SpanStyle(color = labelColor)) { append(label) }
+        if (value.isNotEmpty()) append(" ")
+        append(value)
+    }
+}
 
 /** The segments as one text, each in its style's color. */
 @Composable
 internal fun RuleChipValue.annotated(): AnnotatedString {
-    val dim = OtusColors.text3
+    val dim = OtusColors.text2
     val bright = OtusColors.text1
     val accent = OtusColors.accentLight
     return buildAnnotatedString {

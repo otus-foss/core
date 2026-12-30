@@ -1,0 +1,2 @@
+- Design system: the hours and minutes of a `TimeWheelPicker` go round without an end while all of them can be picked.
+- Design system: the wheels and the month in a sheet have the spacing of the version 2 design.

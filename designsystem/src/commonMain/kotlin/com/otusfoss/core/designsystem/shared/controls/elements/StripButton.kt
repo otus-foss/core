@@ -12,20 +12,17 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Surface
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.rows.StripTokens
-import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
@@ -33,7 +30,8 @@ import org.jetbrains.compose.resources.DrawableResource
  * pill [height] tall with a `bgLight` border, an optional [icon], and a semibold label. It keeps a
  * 48 dp touch target. [maxLabelWidth] reserves space for the strip's text unless the button
  * can move to a line of its own.
- * [minWidth] keeps the pill one size while its label changes, with the label centered.
+ * [minWidth] keeps the pill one size while its label changes, with the label centered. On a card
+ * it is not [outlined] but filled with `bgLight`, and takes a little more room around its label.
  */
 @Composable
 internal fun StripButton(
@@ -44,6 +42,7 @@ internal fun StripButton(
     modifier: Modifier = Modifier,
     minWidth: Dp = 0.dp,
     maxLabelWidth: Dp = StripTokens.buttonLabelMaxWidth,
+    outlined: Boolean = true,
 ) {
     val interactions = remember { MutableInteractionSource() }
     Box(
@@ -55,27 +54,24 @@ internal fun StripButton(
         Surface(
             Modifier.controlPressFeedback(interactions),
             shape = CircleShape,
-            color = OtusColors.bgRegular,
+            color = if (outlined) OtusColors.bgRegular else OtusColors.bgLight,
             contentColor = OtusColors.text1,
-            border = BorderStroke(Sizes.borderWidth, OtusColors.bgLight),
+            border = if (outlined) BorderStroke(Sizes.borderWidth, OtusColors.bgLight) else null,
         ) {
             Row(
                 Modifier
                     .heightIn(min = height)
                     .widthIn(min = minWidth)
-                    .padding(horizontal = StripTokens.buttonPadding),
+                    .padding(horizontal = if (outlined) StripTokens.buttonPadding else StripTokens.plainButtonPadding),
                 horizontalArrangement = Arrangement.spacedBy(StripTokens.glyphGap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (icon != null) Symbol(icon, size = StripTokens.buttonIconSize)
-                Text(
+                FadingText(
                     label,
                     Modifier.widthIn(max = maxLabelWidth),
-                    style = panelTextStyle(),
                     fontSize = StripTokens.buttonTextSize,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

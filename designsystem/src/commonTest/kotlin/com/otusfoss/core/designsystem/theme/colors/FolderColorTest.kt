@@ -106,7 +106,6 @@ private fun contrastCases(
         listOf(
             "bgDark" to palette.bgDark,
             "bgRegular" to palette.bgRegular,
-            "accentDark" to palette.accentDark,
             "selectedFill" to palette.selectedFill,
         ).map { (surface, background) ->
             "${color.name} on $surface of $theme" to contrast(tint, background)

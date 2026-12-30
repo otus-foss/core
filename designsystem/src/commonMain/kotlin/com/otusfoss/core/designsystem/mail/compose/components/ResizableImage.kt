@@ -2,16 +2,20 @@ package com.otusfoss.core.designsystem.mail.compose.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,36 +24,34 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_error
+import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.colors.problemColor
+import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
+import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.tokens.editing.ComposeTokens
 import com.otusfoss.core.designsystem.theme.tokens.editing.SignatureTokens
+import com.otusfoss.core.designsystem.theme.typography.TypeScale
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /** A named image width, such as Medium at 132 px; [short] labels its guide while dragging. */
 public class ImagePreset(
@@ -71,20 +73,21 @@ public class ImageSizing(
 
 /**
  * An image being written: [painter] draws it, [description] names it aloud, and a [status] such as
- * "Uploading…" shows over its corner.
+ * "Uploading…" shows over its corner. Once the upload [failed], the status takes the image's place.
  */
 public class EditableImage(
     public val painter: Painter,
     public val description: String,
     public val status: String? = null,
+    public val failed: Boolean = false,
 )
 
 /**
  * An [image] being written, such as in a signature or a message, at the sizing's width, keeping
- * its aspect ratio. Tapping it runs [onSelect]; a [selected] image gets a `text2` outline and a
+ * its aspect ratio. Tapping it runs [onSelect]; a [selected] image gets an accent outline and a
  * corner handle, and its other controls live in an [ImageBar]. Dragging the handle resizes it
- * within the sizing's range: a dashed guide marks each preset, the width clicks into one within
- * [SignatureTokens.snapDistance] with a haptic tick, and a pill under the handle names it.
+ * within the sizing's range: a guide marks each preset, the width clicks into one within
+ * [SignatureTokens.snapDistance] with a haptic tick, and a pill under the guides names it.
  */
 @Composable
 public fun ResizableImage(
@@ -97,31 +100,57 @@ public fun ResizableImage(
     val intrinsic = image.painter.intrinsicSize
     val height = sizing.width * (intrinsic.height / intrinsic.width)
     val dragging = remember { mutableStateOf(false) }
-    // Where the image's top is when a drag starts decides whether the guide labels sit above or
-    // under it, and they stay there until the drag ends.
-    var topHidden by remember { mutableStateOf(false) }
+    val shape = SmoothCornerShape(ComposeTokens.imageRadius)
     // Above what follows it, which the handle and its guides reach over.
-    Box(
-        modifier
-            .zIndex(if (selected) 1f else 0f)
-            .onGloballyPositioned {
-                if (!dragging.value) topHidden = it.boundsInWindow().top > it.positionInWindow().y + 1f
-            }.sizeGuides(sizing, dragging = dragging.value, labelsBelow = topHidden),
-    ) {
-        Image(
-            image.painter,
-            contentDescription = image.description,
-            modifier =
-                Modifier
-                    .size(sizing.width, height)
-                    .clickable(onClickLabel = "Select", onClick = onSelect)
-                    .selectionOutline(selected),
-            contentScale = ContentScale.Fit,
-        )
-        val status = image.status
-        if (status != null) ImageStatus(status, Modifier.align(Alignment.TopStart))
+    Box(modifier.zIndex(if (selected) 1f else 0f)) {
+        Box(
+            Modifier
+                .size(sizing.width, height)
+                .clip(shape)
+                .clickable(onClickLabel = "Select", onClick = onSelect)
+                .selectionOutline(selected, shape),
+        ) { ImageContent(image) }
+        if (dragging.value) SizeGuides(sizing, Modifier.matchParentSize())
         if (selected) ResizeHandle(sizing, dragging, Modifier.align(Alignment.BottomEnd))
-        if (dragging.value) SizeLabel(sizing, height, below = topHidden, Modifier.align(Alignment.BottomEnd))
+        if (dragging.value) SizeLabel(sizing, height, Modifier.align(Alignment.BottomEnd))
+    }
+}
+
+@Composable
+private fun BoxScope.ImageContent(image: EditableImage) {
+    val status = image.status
+    if (status != null && image.failed) {
+        FailedImage(image.description, status, Modifier.matchParentSize())
+    } else {
+        Image(image.painter, image.description, Modifier.matchParentSize(), contentScale = ContentScale.Fit)
+        if (status != null) ImageStatus(status, Modifier.align(Alignment.TopStart))
+    }
+}
+
+/** What a failed image shows in its place: the red mark of a problem, and [status] saying which. */
+@Composable
+private fun FailedImage(
+    description: String,
+    status: String,
+    modifier: Modifier,
+) {
+    Column(
+        modifier
+            .background(OtusColors.bgDark)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        verticalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides problemColor) {
+            Symbol(Res.drawable.symbol_error, size = ComposeTokens.imageProblemIconSize)
+            Text(
+                status,
+                style = panelTextStyle(),
+                color = LocalContentColor.current,
+                fontSize = TypeScale.label,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
@@ -139,6 +168,7 @@ private fun ImageStatus(
             .padding(horizontal = ControlTokens.chipPadding, vertical = Spacing.iconGap),
         style = panelTextStyle(),
         color = OtusColors.text2,
+        fontSize = TypeScale.label,
     )
 }
 
@@ -184,74 +214,8 @@ private fun ResizeHandle(
         Box(
             Modifier
                 .size(SignatureTokens.handleSize)
-                .background(OtusColors.text1, CircleShape)
-                .border(Sizes.borderWidth, OtusColors.bgDark, CircleShape),
+                .background(OtusColors.accentLight, CircleShape),
         )
-    }
-}
-
-/**
- * The pill under the handle while dragging: the preset's name, or the size in pixels. It moves
- * further down while the guide labels sit [below] the image.
- */
-@Composable
-private fun SizeLabel(
-    sizing: ImageSizing,
-    height: Dp,
-    below: Boolean,
-    modifier: Modifier,
-) {
-    val label =
-        sizing.presets.firstOrNull { it.width == sizing.width }?.name
-            ?: "${sizing.width.value.roundToInt()} × ${height.value.roundToInt()} px"
-    val drop = if (below) ComposeTokens.guideReach + Spacing.iconGap else 0.dp
-    Text(
-        label,
-        modifier
-            .offset(x = Sizes.touchTarget / 2, y = Sizes.touchTarget + drop)
-            .background(OtusColors.text1, CircleShape)
-            .padding(horizontal = ControlTokens.chipPadding, vertical = Spacing.iconGap),
-        style = panelTextStyle(),
-        color = OtusColors.bgDark,
-    )
-}
-
-/**
- * A dashed line at each preset's width, reaching past the image, with its short label centered
- * above it, or under it while [labelsBelow]; the preset the width matches draws in `text1` and bold.
- */
-@Composable
-private fun Modifier.sizeGuides(
-    sizing: ImageSizing,
-    dragging: Boolean,
-    labelsBelow: Boolean,
-): Modifier {
-    if (!dragging) return this
-    val measurer = rememberTextMeasurer()
-    val style = panelTextStyle().merge(TextStyle(fontSize = ComposeTokens.detailSize))
-    return drawBehind {
-        val reach = ComposeTokens.guideReach.toPx()
-        val dashLength = ComposeTokens.guideDash.toPx()
-        val dash = PathEffect.dashPathEffect(floatArrayOf(dashLength, dashLength))
-        sizing.presets.forEach { preset ->
-            val chosen = preset.width == sizing.width
-            val color = if (chosen) OtusColors.text1 else OtusColors.text3
-            val x = preset.width.toPx()
-            drawLine(
-                color,
-                Offset(x, -reach),
-                Offset(x, size.height + reach),
-                Sizes.borderWidth.toPx(),
-                pathEffect = dash,
-            )
-            val weight = if (chosen) FontWeight.Bold else null
-            val text = measurer.measure(preset.short, style.copy(color = color, fontWeight = weight))
-            // Centered on its line, but kept between the image's start and the widest size.
-            val widest = sizing.range.endInclusive.toPx()
-            val left = (x - text.size.width / 2f).coerceIn(0f, (widest - text.size.width).coerceAtLeast(0f))
-            val top = if (labelsBelow) size.height + reach else -reach - text.size.height
-            drawText(text, topLeft = Offset(left, top))
-        }
     }
 }
 
@@ -261,5 +225,7 @@ internal fun snapped(
     presets: List<ImagePreset>,
 ): Dp = presets.firstOrNull { abs((it.width - width).value) <= SignatureTokens.snapDistance.value }?.width ?: width
 
-private fun Modifier.selectionOutline(selected: Boolean): Modifier =
-    if (selected) border(SignatureTokens.selectionOutline, OtusColors.text2) else this
+private fun Modifier.selectionOutline(
+    selected: Boolean,
+    shape: Shape,
+): Modifier = if (selected) strokeBorder(SignatureTokens.selectionOutline, OtusColors.accentLight, shape) else this

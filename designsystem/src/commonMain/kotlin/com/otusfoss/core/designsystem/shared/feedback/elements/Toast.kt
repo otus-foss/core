@@ -27,8 +27,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -41,9 +42,9 @@ import com.otusfoss.core.designsystem.theme.tokens.feedback.ToastTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * A short message in a pill, with an optional [action] at its end. A ring beside the action's
- * label shows the [remaining] share of the toast's time; a toast without a timer passes null and
- * shows no ring. A [lifted] toast, one being dragged, draws a shade lighter.
+ * A short message in a pill, with an optional [action] at its end in the accent's text color. A ring
+ * beside the action's label shows the [remaining] share of the toast's time; a toast without a timer
+ * passes null and shows no ring. A [lifted] toast, one being dragged, draws a shade lighter.
  */
 @Composable
 public fun Toast(
@@ -54,7 +55,7 @@ public fun Toast(
     lifted: Boolean = false,
 ) {
     val fill by animateColorAsState(
-        if (lifted) OtusColors.bgRegular else OtusColors.bgDark,
+        if (lifted) OtusColors.bgLight else OtusColors.bgDark,
         // Slow enough that lifting the whole toast reads as a gentle change, not a flash.
         motionTween(MotionSpeed.Normal),
         label = "Toast fill",
@@ -67,18 +68,16 @@ public fun Toast(
             .heightIn(min = ToastTokens.height)
             .height(IntrinsicSize.Min)
             .background(fill, shape)
-            .strokeBorder(Sizes.borderWidth, OtusColors.strokeBgDark, shape)
+            .strokeBorder(Sizes.borderWidth, OtusColors.surfaceEdge, shape)
             .padding(start = ToastTokens.textInset, end = if (action == null) ToastTokens.textInset else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        FadingText(
             text,
             Modifier.weight(1f).padding(vertical = ToastTokens.textPadding),
-            style = panelTextStyle(),
             maxLines = ToastTokens.MAX_LINES,
-            overflow = TextOverflow.Ellipsis,
         )
-        if (action != null) ToastButton(action, remaining, if (lifted) OtusColors.bgLight else OtusColors.bgRegular)
+        if (action != null) ToastButton(action, remaining, if (lifted) OtusColors.bgDark else OtusColors.bgLight)
     }
 }
 
@@ -107,7 +106,13 @@ private fun ToastButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             remaining?.let { TimerRing(it) }
-            Text(action.label, style = panelTextStyle(), maxLines = 1)
+            Text(
+                action.label,
+                color = OtusColors.accentLight,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                style = panelTextStyle(),
+            )
         }
     }
 }
@@ -115,7 +120,7 @@ private fun ToastButton(
 /** An arc that shrinks from a full circle as the toast's time runs out. */
 @Composable
 private fun TimerRing(remaining: Float) {
-    val color = OtusColors.text1
+    val color = OtusColors.accentLight
     Canvas(Modifier.size(ToastTokens.ringSize)) {
         val stroke = ToastTokens.ringStroke.toPx()
         drawArc(

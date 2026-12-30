@@ -22,8 +22,8 @@ internal data class ChipLayout(
     val width: ChipWidth = ChipWidth.Content,
     val avatarFirst: Boolean = false,
     val height: Dp = Sizes.chipHeight,
-    val start: Dp = ControlTokens.chipPadding,
-    val end: Dp = ControlTokens.chipPadding,
+    val start: Dp = ControlTokens.chipIconStart,
+    val end: Dp = ControlTokens.chipEnd,
 )
 
 internal fun ChipLayout.fillModifier(): Modifier = if (width == ChipWidth.Fill) Modifier.fillMaxWidth() else Modifier
@@ -44,7 +44,13 @@ internal fun ChipLayout.contentModifier(): Modifier =
     }
 
 internal fun ChipLayout.arrangement(): Arrangement.Horizontal =
-    if (width == ChipWidth.Fill) LastAtEnd else Arrangement.spacedBy(Spacing.iconGap, Alignment.CenterHorizontally)
+    if (width ==
+        ChipWidth.Fill
+    ) {
+        LastAtEnd
+    } else {
+        Arrangement.spacedBy(ControlTokens.chipGap, Alignment.CenterHorizontally)
+    }
 
 /** How wide a [ChipFrame] is. */
 internal enum class ChipWidth {
@@ -58,9 +64,9 @@ internal enum class ChipWidth {
     Fill,
 }
 
-/** Packs items from the start [Spacing.iconGap] apart, except the last, which sits at the end. */
+/** Packs items from the start [ControlTokens.chipGap] apart, except the last, which sits at the end. */
 private object LastAtEnd : Arrangement.Horizontal {
-    override val spacing = Spacing.iconGap
+    override val spacing = ControlTokens.chipGap
 
     override fun Density.arrange(
         totalSize: Int,

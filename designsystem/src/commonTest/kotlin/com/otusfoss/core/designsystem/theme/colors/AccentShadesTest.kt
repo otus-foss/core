@@ -9,8 +9,33 @@ import kotlin.test.assertTrue
 
 class AccentShadesTest {
     @Test
-    fun theDefaultChoiceKeepsTheOriginalOtusPalette() {
-        assertEquals(OtusPalette.Otus, ThemeChoice().palette)
+    fun otusBlueTakesTheHandTunedShadesOnOtusAndLight() {
+        assertEquals(Color(0xFF3A70B5), OtusPalette.Otus.accentDark)
+        assertEquals(Color(0xFF6CA6F5), OtusPalette.Otus.accentRegular)
+        assertEquals(Color(0xFF83B4F3), OtusPalette.Otus.accentLight)
+        assertEquals(Color(0xFF2C68D0), ThemeChoice(ThemeBase.Light).palette.accentDark)
+        assertEquals(Color(0xFF245CBE), ThemeChoice(ThemeBase.Light).palette.accentLight)
+    }
+
+    @Test
+    fun everyDarkThemeHasTheSameOtusBlue() {
+        listOf(ThemeBase.Ink, ThemeBase.Black).forEach {
+            assertEquals(OtusPalette.Otus.accentDark, ThemeChoice(it).palette.accentDark, it.name)
+        }
+    }
+
+    @Test
+    fun aNewPageColorKeepsTheHandTunedFill() {
+        val choice = ThemeChoice().withColor(ThemeColor.Page, Color(0xFF3A3A3E))
+        assertEquals(OtusPalette.Otus.accentDark, choice.palette.accentDark)
+        assertTrue(contrast(choice.palette.accentLight, choice.palette.bgRegular) >= READABLE)
+    }
+
+    @Test
+    fun textOnTheAccentIsWhiteUntilTheFillIsPale() {
+        assertEquals(Color.White, OtusPalette.Otus.onAccent)
+        val pale = ThemeChoice().withColor(ThemeColor.AccentFill, Color(0xFFD8E2F0))
+        assertEquals(Color.Black, pale.palette.onAccent)
     }
 
     @Test
@@ -19,19 +44,19 @@ class AccentShadesTest {
             AccentPreset.entries.forEach { preset ->
                 val shades = base.accentShades(preset.color)
                 val where = "${preset.name} on ${base.name}"
-                assertTrue(contrast(base.text1, shades.fill) >= READABLE, "fill under text, $where")
+                assertTrue(contrast(Color.White, shades.fill) >= READABLE, "fill under white, $where")
                 assertTrue(contrast(shades.text, base.page) >= READABLE, "text on the page, $where")
                 assertTrue(contrast(shades.text, base.raised) >= READABLE, "text on raised surfaces, $where")
-                assertEquals(preset.color, shades.regular, "outline, $where")
+                if (preset != AccentPreset.OtusBlue) assertEquals(preset.color, shades.regular, "outline, $where")
             }
         }
     }
 
     @Test
-    fun aLightThemeGetsAPaleFillAndADarkerText() {
+    fun aLightThemeGetsAStrongFillAndADarkerText() {
         val orange = AccentPreset.Orange.color
         val shades = ThemeBase.Light.accentShades(orange)
-        assertTrue(shades.fill.toHsl().lightness > orange.toHsl().lightness)
+        assertTrue(shades.fill.toHsl().lightness <= orange.toHsl().lightness)
         assertTrue(shades.text.toHsl().lightness < orange.toHsl().lightness)
     }
 

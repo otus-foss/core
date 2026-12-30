@@ -63,6 +63,8 @@ internal fun Modifier.calendarRangeGesture(
                             position = it
                             update()
                         }
+                    // The last frame may have scrolled another week under the finger.
+                    if (completed) update()
                 } finally {
                     scrolling.cancel()
                     if (!completed) updateRange(previous.first, previous.second)

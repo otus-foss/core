@@ -10,11 +10,13 @@ import com.otusfoss.core.avatar.ResolvedAvatar
 import com.otusfoss.core.avatar.generatedAvatar
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OwnAvatarsStateTest {
@@ -55,6 +57,30 @@ class OwnAvatarsStateTest {
             advanceUntilIdle()
             assertEquals(first.style, state.avatar(account, "ada@example.org")?.style)
             assertNotNull(state.error)
+        }
+
+    @Test
+    fun oneAvatarForEveryAddressReachesEachAccountThatHasIt() =
+        runTest {
+            val state = OwnAvatarsState(GatedAvatars(), photos = null, this)
+            val grace = OwnAccount("grace", "Grace", listOf("grace@example.org", "hello@example.org"))
+            val accounts = listOf(account, grace)
+            state.saveAll(accounts, listOf("ada@example.org", "hello@example.org"), first)
+            assertEquals(first.style, state.avatar(account, "ada@example.org")?.style)
+            assertEquals(first.style, state.avatar(grace, "hello@example.org")?.style)
+            assertNull(state.avatar(grace, "grace@example.org"))
+            assertEquals(listOf("ada@example.org", "hello@example.org"), state.replaced(accounts, second))
+            coroutineContext.cancelChildren()
+        }
+
+    @Test
+    fun anAddressSaysWhichKindOfAvatarItHas() =
+        runTest {
+            val state = OwnAvatarsState(GatedAvatars(), photos = null, this)
+            assertEquals("Letters", state.kind(account, "ada@example.org"))
+            state.save(account, "ada@example.org", ContactAvatar.Styled(AvatarStyle("Blue", AvatarMark.Icon("work"))))
+            assertEquals("Icon", state.kind(account, "ada@example.org"))
+            coroutineContext.cancelChildren()
         }
 
     private fun styled(letters: String) = ContactAvatar.Styled(AvatarStyle("Blue", AvatarMark.Letters(letters)))

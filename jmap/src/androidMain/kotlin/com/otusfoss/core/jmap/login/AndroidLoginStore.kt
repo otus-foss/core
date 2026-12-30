@@ -33,16 +33,25 @@ public class AndroidLoginStore internal constructor(
         secret: String,
     ): Unit =
         synchronized(lock) {
-            val sealed =
-                try {
-                    cipher.seal(secret)
-                } catch (error: GeneralSecurityException) {
-                    throw LoginStoreException("The secret could not be encrypted.", error)
-                }
+            val sealed = seal(secret)
             commit {
                 putString(LOGINS_KEY, LoginCodec.encode(readLogins().filterNot { it.id == login.id } + login))
                     .putString(secretKey(login.id), sealed)
             }
+        }
+
+    override fun replaceSecret(
+        id: String,
+        expected: String,
+        secret: String,
+    ): Boolean =
+        synchronized(lock) {
+            val isExpected = (secret(id) as? LoginSecret.Found)?.value == expected
+            if (isExpected) {
+                val sealed = seal(secret)
+                commit { putString(secretKey(id), sealed) }
+            }
+            isExpected
         }
 
     override fun remove(id: String): Unit =
@@ -51,6 +60,13 @@ public class AndroidLoginStore internal constructor(
                 putString(LOGINS_KEY, LoginCodec.encode(readLogins().filterNot { it.id == id }))
                     .remove(secretKey(id))
             }
+        }
+
+    private fun seal(secret: String): String =
+        try {
+            cipher.seal(secret)
+        } catch (error: GeneralSecurityException) {
+            throw LoginStoreException("The secret could not be encrypted.", error)
         }
 
     private fun readLogins(): List<JmapLogin> {

@@ -37,12 +37,24 @@ public class KeystoreTextCipher internal constructor(
     override val keyLife: KeyLife get() = loaded.life
     private val random = SecureRandom()
 
+    /**
+     * Each thread's cipher for text. A list opens hundreds of short texts, and finding the cipher by
+     * name takes longer than opening one. Bytes get a cipher of their own, since one that opened a
+     * large file may keep a buffer of its size.
+     */
+    private val textCiphers =
+        object : ThreadLocal<Cipher>() {
+            override fun initialValue(): Cipher = Cipher.getInstance(TRANSFORMATION)
+        }
+    private val textCipher get() = checkNotNull(textCiphers.get())
+
     override fun seal(
         text: String,
         context: String,
     ): String {
         val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
-        val cipher = cipher(Cipher.ENCRYPT_MODE, GCMParameterSpec(TAG_BITS, nonce), context.encodeToByteArray())
+        val parameters = GCMParameterSpec(TAG_BITS, nonce)
+        val cipher = textCipher.started(Cipher.ENCRYPT_MODE, parameters, context.encodeToByteArray())
         val sealed = cipher.doFinal(text.encodeToByteArray())
         return SEALED_PREFIX + Base64.encode(nonce + sealed)
     }
@@ -57,11 +69,12 @@ public class KeystoreTextCipher internal constructor(
                 ?.let { Base64.decode(it.substring(SEALED_PREFIX.length)) }
                 ?.takeIf { it.size >= NONCE_BYTES }
                 ?.let { bytes ->
-                    cipher(
-                        Cipher.DECRYPT_MODE,
-                        GCMParameterSpec(TAG_BITS, bytes, 0, NONCE_BYTES),
-                        context.encodeToByteArray(),
-                    ).doFinal(bytes, NONCE_BYTES, bytes.size - NONCE_BYTES)
+                    textCipher
+                        .started(
+                            Cipher.DECRYPT_MODE,
+                            GCMParameterSpec(TAG_BITS, bytes, 0, NONCE_BYTES),
+                            context.encodeToByteArray(),
+                        ).doFinal(bytes, NONCE_BYTES, bytes.size - NONCE_BYTES)
                         .decodeToString()
                 }
         } catch (_: GeneralSecurityException) {
@@ -75,7 +88,12 @@ public class KeystoreTextCipher internal constructor(
         context: String,
     ): ByteArray {
         val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
-        val cipher = cipher(Cipher.ENCRYPT_MODE, GCMParameterSpec(TAG_BITS, nonce), bytesAssociated(context))
+        val parameters = GCMParameterSpec(TAG_BITS, nonce)
+        val cipher =
+            Cipher
+                .getInstance(
+                    TRANSFORMATION,
+                ).started(Cipher.ENCRYPT_MODE, parameters, bytesAssociated(context))
         val sealed = ByteArray(BYTES_PREFIX + cipher.getOutputSize(bytes.size))
         sealedBytesHeader(BINARY_FORMAT).copyInto(sealed)
         nonce.copyInto(sealed, SEALED_BYTES_HEADER)
@@ -90,11 +108,10 @@ public class KeystoreTextCipher internal constructor(
         try {
             if (hasSealedBytesHeader(sealed, BINARY_FORMAT) && sealed.size >= BYTES_PREFIX + TAG_BYTES) {
                 val nonce = GCMParameterSpec(TAG_BITS, sealed, SEALED_BYTES_HEADER, NONCE_BYTES)
-                cipher(Cipher.DECRYPT_MODE, nonce, bytesAssociated(context)).doFinal(
-                    sealed,
-                    BYTES_PREFIX,
-                    sealed.size - BYTES_PREFIX,
-                )
+                Cipher
+                    .getInstance(TRANSFORMATION)
+                    .started(Cipher.DECRYPT_MODE, nonce, bytesAssociated(context))
+                    .doFinal(sealed, BYTES_PREFIX, sealed.size - BYTES_PREFIX)
             } else {
                 null
             }
@@ -102,12 +119,12 @@ public class KeystoreTextCipher internal constructor(
             null
         }
 
-    private fun cipher(
+    private fun Cipher.started(
         mode: Int,
         nonce: GCMParameterSpec,
         associated: ByteArray,
     ): Cipher =
-        Cipher.getInstance(TRANSFORMATION).apply {
+        apply {
             init(mode, key, nonce)
             updateAAD(associated)
         }

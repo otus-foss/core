@@ -1,6 +1,10 @@
 package com.otusfoss.core.settings.presentation.components
 
 import androidx.compose.runtime.Composable
+import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_content_copy
+import com.otusfoss.core.designsystem.resources.symbol_delete
+import com.otusfoss.core.designsystem.resources.symbol_edit
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.overlays.components.ConfirmDialog
 import com.otusfoss.core.designsystem.shared.overlays.components.InputSheet
@@ -26,9 +30,15 @@ internal fun themeActions(
     // The device's colors change with the wallpaper, so there is nothing fixed to copy.
     if (option.system) return emptyList()
     return buildList {
-        if (custom != null) add(UiAction("Rename") { onDialog(ThemeDialog.Rename(custom)) })
-        add(UiAction("Duplicate") { onChange(option.choice.withCopy(choice.copyName(option))) })
-        if (custom != null) add(UiAction("Delete") { onDialog(ThemeDialog.Delete(custom)) })
+        add(
+            UiAction("Duplicate", Res.drawable.symbol_content_copy) {
+                onChange(option.choice.withCopy(choice.copyName(option)))
+            },
+        )
+        if (custom != null) {
+            add(UiAction("Rename", Res.drawable.symbol_edit) { onDialog(ThemeDialog.Rename(custom)) })
+            add(UiAction("Delete", Res.drawable.symbol_delete) { onDialog(ThemeDialog.Delete(custom)) })
+        }
     }
 }
 

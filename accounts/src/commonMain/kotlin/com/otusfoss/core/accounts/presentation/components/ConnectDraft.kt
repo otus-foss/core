@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.otusfoss.core.accounts.domain.JmapAccountDraft
 import com.otusfoss.core.accounts.domain.JmapServerAddress
+import com.otusfoss.core.accounts.domain.OfferedAccount
 import com.otusfoss.core.accounts.domain.isValidUsername
 import com.otusfoss.core.accounts.domain.parseJmapServer
 import com.otusfoss.core.accounts.presentation.AccountsState
@@ -27,16 +28,21 @@ public class ConnectDraft internal constructor(
     internal var password by mutableStateOf("")
 
     private val address: JmapServerAddress get() = parseJmapServer(server)
+    internal val sessionUrl: String? get() = (address as? JmapServerAddress.Valid)?.sessionUrl
 
     /** Whether there is enough to try a sign-in with. */
     internal val ready: Boolean
-        get() = address is JmapServerAddress.Valid && isValidUsername(username.trim()) && password.isNotEmpty()
+        get() = sessionUrl != null && isValidUsername(username.trim()) && password.isNotEmpty()
 
     internal fun connect(state: AccountsState) {
-        val address = address
-        if (address is JmapServerAddress.Valid) {
-            state.connect(JmapAccountDraft(address.sessionUrl, username.trim(), password))
-        }
+        sessionUrl?.let { state.connect(JmapAccountDraft(it, username.trim(), password)) }
+    }
+
+    /** Leaves only the password of [account] to type. */
+    internal fun fill(account: OfferedAccount) {
+        server = account.sessionUrl.removePrefix("https://").removeSuffix("/.well-known/jmap")
+        username = account.username
+        password = ""
     }
 
     internal fun clear() {

@@ -64,6 +64,17 @@ class PanelExpansionTest {
     }
 
     @Test
+    fun aPanelAskedToStartAtAStopStandsThereFromItsFirstFrame() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                expansion = rememberPanelExpansion(stops, startsAt = 1)
+            }
+        }
+        assertAt(1, QUICK)
+    }
+
+    @Test
     fun aReleaseSettlesOnTheNearerStop() {
         show()
         dragTo(60f)
@@ -127,6 +138,28 @@ class PanelExpansionTest {
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         assertAt(1, 200.dp)
+    }
+
+    @Test
+    fun aDragThatTakesOverAResizeEasesWhatIsHeld() {
+        show()
+        compose.runOnIdle { expansion.expandTo(1) }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        content = "another month"
+        stops = listOf(200.dp, FILTERS)
+        Snapshot.sendApplyNotifications()
+        compose.mainClock.advanceTimeByFrame()
+        // While the panel follows its stop, what a resting room draws holds still.
+        assertEquals(1f, expansion.heldPosition)
+
+        compose.runOnUiThread { expansion.drag(-1f) }
+
+        // No jump in the frame the drag takes over, and then it closes in on where the panel is.
+        assertEquals(1f, expansion.heldPosition, 0.02f)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(expansion.position, expansion.heldPosition)
     }
 
     @Test

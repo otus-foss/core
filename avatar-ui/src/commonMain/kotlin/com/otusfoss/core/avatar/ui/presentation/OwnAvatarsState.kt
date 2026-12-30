@@ -70,23 +70,29 @@ public class OwnAvatarsState(
     public suspend fun pickPhoto(): ContactAvatar.Photo? = photos?.pick()
 
     /**
-     * The addresses of [account] whose own avatar would change if [avatar] went to all of them:
+     * The addresses of [accounts] whose own avatar would change if [avatar] went to all of them:
      * those with a photo or a style of their own that differs from it.
      */
     public fun replaced(
-        account: OwnAccount,
+        accounts: List<OwnAccount>,
         avatar: ContactAvatar?,
     ): List<String> =
-        account.addresses.filter { email ->
-            shown[key(account, email)]?.let { it.isSet && !it.looksLike(avatar.resolved(it.fallback)) } == true
-        }
+        accounts
+            .flatMap { account ->
+                account.addresses.filter { email ->
+                    shown[key(account, email)]?.let { it.isSet && !it.looksLike(avatar.resolved(it.fallback)) } == true
+                }
+            }.distinct()
 
-    /** Saves [avatar] for each of [emails] of [account], as [save] does for one. */
+    /** Saves [avatar] for each of [emails] in every one of [accounts] that has it, as [save] does for one. */
     public fun saveAll(
-        account: OwnAccount,
+        accounts: List<OwnAccount>,
         emails: List<String>,
         avatar: ContactAvatar?,
-    ): Unit = emails.forEach { save(account, it, avatar) }
+    ): Unit =
+        accounts.forEach { account ->
+            account.addresses.filter { it in emails }.forEach { save(account, it, avatar) }
+        }
 
     /** Saves [avatar] for [email], or goes back to the generated avatar when it is null. */
     public fun save(
@@ -163,3 +169,9 @@ private fun OwnAvatarFailure.message(): String =
         OwnAvatarFailure.ReadOnly -> "Couldn't save the avatar: your address book is read-only."
         OwnAvatarFailure.Failed -> "Couldn't save the avatar. Try again."
     }
+
+/** What kind of avatar [email] of [account] shows, such as "Letters" or "Photo". */
+public fun OwnAvatarsState.kind(
+    account: OwnAccount,
+    email: String,
+): String = AvatarKind.of(avatar(account, email)).label

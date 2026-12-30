@@ -17,8 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
@@ -44,19 +42,15 @@ public class ShipmentUpdate(
  * shown while any of them is; a single extra update gets its own row, which takes the same room.
  */
 @Composable
-internal fun ShipmentUpdates(
-    updates: List<ShipmentUpdate>,
-    textSize: TextUnit,
-    endInset: Dp,
-) {
+internal fun ShipmentUpdates(updates: List<ShipmentUpdate>) {
     val rows = ReadTokens.SHIPMENT_UPDATE_ROWS
     val listed = if (updates.size > rows + 1) updates.take(rows) else updates
     val folded = updates.drop(listed.size)
-    Column(Modifier.fillMaxWidth().padding(vertical = ReadTokens.shipmentUpdateGap)) {
-        listed.forEach { UpdateRow(it.label, it.date, it.shown, textSize, endInset, it.onShow) }
+    Column(Modifier.fillMaxWidth()) {
+        listed.forEach { UpdateRow(it.label, it.date, it.shown, it.onShow) }
         if (folded.isNotEmpty()) {
             val label = "+${folded.size} earlier"
-            UpdateRow(label, date = null, folded.any { it.shown }, textSize, endInset, folded.first().onShow)
+            UpdateRow(label, date = null, folded.any { it.shown }, folded.first().onShow)
         }
     }
 }
@@ -67,8 +61,6 @@ private fun UpdateRow(
     label: String,
     date: String?,
     shown: Boolean,
-    textSize: TextUnit,
-    endInset: Dp,
     onShow: () -> Unit,
 ) {
     val color by animateColorAsState(if (shown) OtusColors.text1 else OtusColors.text2, motionTween(MotionSpeed.Fast))
@@ -78,11 +70,19 @@ private fun UpdateRow(
             .heightIn(min = ReadTokens.shipmentUpdateHeight)
             .semantics { selected = shown }
             .clickable(role = Role.Button, onClickLabel = "Show this update", onClick = onShow)
-            .padding(end = endInset),
+            .padding(start = itemTextStart, end = ReadTokens.itemStart),
         horizontalArrangement = Arrangement.spacedBy(ReadTokens.dotsGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FadingText(label, Modifier.weight(1f), color, textSize)
-        if (date != null) Text(date, color = color, fontSize = textSize, style = panelTextStyle(), maxLines = 1)
+        FadingText(label, Modifier.weight(1f), color, ReadTokens.lineTextSize)
+        date?.let {
+            Text(
+                it,
+                color = color,
+                fontSize = ReadTokens.lineTextSize,
+                style = panelTextStyle(),
+                maxLines = 1,
+            )
+        }
     }
 }

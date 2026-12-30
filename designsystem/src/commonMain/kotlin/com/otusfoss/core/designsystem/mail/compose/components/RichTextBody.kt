@@ -20,6 +20,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -30,6 +31,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
 import com.mohamedrejeb.richeditor.ui.BasicRichTextEditor
 import com.otusfoss.core.designsystem.mail.compose.elements.RichBlock
@@ -42,11 +44,12 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * The borderless editor for [text], below the header lines of a message. It grows with the text
- * and takes taps across the area the caller gives it. [placeholder] shows in `text3` while it is
- * empty and names it to accessibility services. Links draw in the accent. Each image shows what
+ * and takes taps across the area the caller gives it. [placeholder] shows in `text2` while it is
+ * empty. [label] names it to accessibility services, the placeholder unless a label on screen
+ * names it otherwise. Links draw in the accent. Each image shows what
  * [images] gives for its `src` between the text around it, a box until it gives one. A tap
  * selects it for an [ImageBar], see [selectedImageSizing]; Backspace at the start of the text
- * after an image removes it.
+ * after an image removes it. [inset] is the space above and below the text.
  */
 @Composable
 public fun RichTextBody(
@@ -54,20 +57,23 @@ public fun RichTextBody(
     placeholder: String,
     modifier: Modifier = Modifier,
     images: @Composable (source: String) -> EditableImage? = { null },
+    label: String = placeholder,
+    inset: Dp = ComposeTokens.bodyInset,
 ) {
+    val look = TextLook(placeholder, label, inset)
     val linkColor = OtusColors.accentLight
     val blocks = text.blocks.toList()
-    SideEffect { blocks.filterIsInstance<RichBlock.Text>().forEach { it.state.config.linkColor = linkColor } }
+    SideEffect { blocks.filterIsInstance<RichBlock.Text>().forEach { it.colorLinks(linkColor) } }
     val only = blocks.singleOrNull() as? RichBlock.Text
     if (only != null) {
-        TextBlock(text, only, index = 0, placeholder, modifier)
+        TextBlock(text, only, index = 0, look, modifier)
         return
     }
     Column(modifier.fillMaxWidth()) {
         blocks.forEachIndexed { index, block ->
             key(block) {
                 when (block) {
-                    is RichBlock.Text -> TextBlock(text, block, index, placeholder, Modifier)
+                    is RichBlock.Text -> TextBlock(text, block, index, look, Modifier)
                     is RichBlock.Image -> ImageBlock(text, block, images(block.source))
                 }
             }
@@ -75,13 +81,25 @@ public fun RichTextBody(
     }
 }
 
-/** One run of text; the first names the editor and shows [placeholder] while all the text is empty. */
+/** Only for a new [color]: setting it rebuilds the text, which takes away the user's selection. */
+private fun RichBlock.Text.colorLinks(color: Color) {
+    if (state.config.linkColor != color) state.config.linkColor = color
+}
+
+/** What the editor shows while empty, what screen readers call it, and the space above and below its text. */
+private class TextLook(
+    val placeholder: String,
+    val label: String,
+    val inset: Dp,
+)
+
+/** One run of text; the first names the editor and shows the placeholder while all the text is empty. */
 @Composable
 private fun TextBlock(
     text: RichText,
     block: RichBlock.Text,
     index: Int,
-    placeholder: String,
+    look: TextLook,
     modifier: Modifier,
 ) {
     val style = panelTextStyle()
@@ -109,14 +127,14 @@ private fun TextBlock(
                     val removesImage = backspace && atStart && index > 0
                     if (removesImage) text.images.removeBefore(index)
                     removesImage
-                }.semantics { contentDescription = if (index == 0) placeholder else "$placeholder, continued" },
+                }.semantics { contentDescription = if (index == 0) look.label else "${look.label}, continued" },
         textStyle = style,
         cursorBrush = SolidColor(OtusColors.accentLight),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         decorationBox = { field ->
-            Box(Modifier.padding(horizontal = PageTokens.textInset, vertical = PageTokens.contentInset)) {
+            Box(Modifier.padding(horizontal = PageTokens.textInset, vertical = look.inset)) {
                 if (index == 0 && text.text.isEmpty() && text.images.sources.isEmpty()) {
-                    Text(placeholder, style = style, color = OtusColors.text3)
+                    Text(look.placeholder, style = style, color = OtusColors.text2)
                 }
                 field()
             }

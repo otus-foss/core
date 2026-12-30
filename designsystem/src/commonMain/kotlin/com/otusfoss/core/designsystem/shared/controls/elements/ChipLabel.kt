@@ -5,10 +5,11 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import com.otusfoss.core.designsystem.theme.colors.LocalOnAccent
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 
 /**
- * What a [Chip] says: its [text], an optional `text3` [prefix] before it, such as the parent
+ * What a [Chip] says: its [text], an optional [prefix] before it, such as the parent
  * folders of a folder whose name repeats, a [detail] after a short divider line, such as the
  * mailboxes beside an account, and what screen readers hear, by default prefix and text, such as
  * a folder's full path. A null [text] leaves only the chip's leading content and the detail.
@@ -32,10 +33,10 @@ public enum class ChipRole {
     Button,
 }
 
-/** The label's text after its `text3` prefix and a slash, such as "Freelancing / Invoices". */
+/** The label's text after its prefix and a slash, such as "Freelancing / Invoices". */
 @Composable
 internal fun ChipLabel.annotated(): AnnotatedString {
-    val faint = OtusColors.text3
+    val faint = if (LocalOnAccent.current) OtusColors.onAccent else OtusColors.text2
     val label = this
     return buildAnnotatedString {
         val prefix = label.prefix

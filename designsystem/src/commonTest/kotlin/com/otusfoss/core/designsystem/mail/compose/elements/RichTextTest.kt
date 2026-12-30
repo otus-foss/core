@@ -53,6 +53,13 @@ class RichTextTest {
     }
 
     @Test
+    fun theTextWithoutImagesKeepsEverythingAroundThem() {
+        val text = RichText("<p>Before</p><img src=\"cid:a\"><p>After</p>")
+        assertEquals("<p>Before</p><p>After</p>", text.htmlWithoutImages)
+        assertEquals("", RichText("<img src=\"cid:a\">").htmlWithoutImages)
+    }
+
+    @Test
     fun anImageTagReadsBackAsItWasWritten() {
         val tag = imageTags(imageHtml("cid:a", 120.dp, "a < \"b\" & c")).single()
         assertEquals("cid:a", tag.source)

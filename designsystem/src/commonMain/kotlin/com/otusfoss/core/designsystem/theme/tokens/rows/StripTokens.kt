@@ -24,22 +24,22 @@ public object StripTokens {
     public val titleSize: TextUnit = 15.sp
     public val chevronSize: Dp = 20.dp
 
-    /** From a strip's end to its chevron, the same in every strip, so stacked strips' chevrons line up. */
-    public val chevronEnd: Dp = 20.dp
-
     /** A newsletter strip's leading symbol. */
     public val iconSize: Dp = 24.dp
 
     /** The outlined button at the end of a strip, with its symbol and label. */
     public val buttonHeight: Dp = 40.dp
     public val buttonPadding: Dp = 12.dp
+
+    /** The padding of the same button without an outline. */
+    internal val plainButtonPadding: Dp = 14.dp
     public val buttonIconSize: Dp = 18.dp
     public val buttonTextSize: TextUnit = 14.sp
 
     /** The narrowest an info strip's button gets, so it keeps its size as its label changes. */
     public val buttonMinWidth: Dp = 136.dp
 
-    /** The widest a strip button's label gets before it ends in an ellipsis. */
+    /** The widest a strip button's label gets before it fades out. */
     public val buttonLabelMaxWidth: Dp = 140.dp
 
     /** A plain text action such as "Save all": its symbol and label. */

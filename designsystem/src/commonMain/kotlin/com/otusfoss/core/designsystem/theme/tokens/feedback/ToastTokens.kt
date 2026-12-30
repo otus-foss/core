@@ -2,9 +2,12 @@ package com.otusfoss.core.designsystem.theme.tokens.feedback
 
 import androidx.compose.ui.unit.dp
 
-/** Sizes and timings of toasts. The sizes were measured from the supplied mockups, not from Figma. */
+/** Sizes and timings of toasts. */
 internal object ToastTokens {
     val height = 52.dp
+
+    /** A toast fills a phone's width, but in a wider window it stops here unless its text needs more. */
+    val width = 480.dp
 
     /** Space between the toast's edge and its text, and inside the dismiss area behind it. */
     val textInset = 20.dp
@@ -17,9 +20,9 @@ internal object ToastTokens {
 
     /** Space around the action button inside the toast; the button's touch area still fills the toast's height. */
     val actionInset = 6.dp
-    val actionPadding = 12.dp
+    val actionPadding = 14.dp
     val actionGap = 8.dp
-    val ringSize = 18.dp
+    val ringSize = 16.dp
     val ringStroke = 2.dp
 
     /** How far each toast behind the front one peeks out above it while the group is stacked. */

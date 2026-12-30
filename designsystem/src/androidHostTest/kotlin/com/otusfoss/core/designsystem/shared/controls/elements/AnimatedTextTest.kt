@@ -41,7 +41,7 @@ class AnimatedTextTest {
         compose.mainClock.advanceTimeBy(64)
         assertTrue(child("February").fetchSemanticsNode().positionInRoot.y > restingTop)
         assertTrue(child("January").fetchSemanticsNode().positionInRoot.y < restingTop)
-        compose.onNodeWithTag("Animated label").assertTextEquals("February")
+        compose.onNodeWithTag(TAG).assertTextEquals("February")
         compose.mainClock.advanceTimeBy(400)
         child("January").assertDoesNotExist()
         assertEquals(restingTop, child("February").fetchSemanticsNode().positionInRoot.y, 1f)
@@ -62,7 +62,7 @@ class AnimatedTextTest {
         replace("December", -1)
         compose.mainClock.advanceTimeBy(64)
         replace("January", 0)
-        compose.onNodeWithTag("Animated label").assertTextEquals("January")
+        compose.onNodeWithTag(TAG).assertTextEquals("January")
         compose.mainClock.advanceTimeBy(500)
         child("February").assertDoesNotExist()
         child("December").assertDoesNotExist()
@@ -83,7 +83,7 @@ class AnimatedTextTest {
         compose.setContent {
             OtusTheme {
                 Box {
-                    AnimatedText(label.value, order.value, Modifier.width(200.dp).testTag("Animated label"))
+                    AnimatedText(label.value, order.value, Modifier.width(200.dp).testTag(TAG))
                 }
             }
         }
@@ -103,5 +103,9 @@ class AnimatedTextTest {
     }
 
     private fun child(text: String) =
-        compose.onNode(hasText(text) and hasAnyAncestor(hasTestTag("Animated label")), useUnmergedTree = true)
+        compose.onNode(hasText(text) and hasAnyAncestor(hasTestTag(TAG)), useUnmergedTree = true)
+
+    private companion object {
+        const val TAG = "Animated label"
+    }
 }

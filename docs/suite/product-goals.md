@@ -44,7 +44,7 @@ Version 0.3.0 adds shared settings/account setup and date-range selection,
 used by Mail's consuming PR. Mail still owns its destinations, filter semantics, and inbox/folder
 flows; Calendar's adoption is deferred. Core also owns all Mail visual tokens and symbols,
 plus value-driven message/detail rows and empty-state rendering. New branded elements and
-reusable visual compositions are developed in Core. Mail connects JMAP accounts over HTTP Basic auth, stores credentials in platform-protected storage, and loads each account's inbox. Folders (JMAP mailboxes) appear in the sidebar, open as pages, and can
+reusable visual compositions are developed in Core. Mail connects JMAP accounts over HTTP Basic auth or OAuth in the browser, stores credentials in platform-protected storage, and loads each account's inbox. Folders (JMAP mailboxes) appear in the sidebar, open as pages, and can
 be created, renamed, nested, and deleted; messages can be moved between them. Rules that file
 arriving mail into folders run on the server as one Sieve script (RFC 9661) where the server
 supports it; see the [Mail folders guide](https://github.com/otus-foss/mail/blob/main/docs/folders.md).

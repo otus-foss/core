@@ -22,7 +22,14 @@ public class SettingsItem internal constructor(
     public val keywords: List<String> get() = facts.keywords
     public val unavailable: String? get() = facts.unavailable
 
+    /** Whether the settings home sets this page apart from the ones before it. */
+    public val startsGroup: Boolean get() = facts.startsGroup
+
     public val isPage: Boolean get() = opens != null
+
+    /** The pages and the section that lead to it, "Appearance › Mail list › Rows", or a top-level page's summary. */
+    public val place: String?
+        get() = (page?.path.orEmpty() + listOfNotNull(detail)).joinToString(" › ").ifEmpty { null }
 
     /** Opens the page this item opens at its top, or this setting's page with the setting found. */
     public fun onOpen() {
@@ -36,6 +43,7 @@ internal class ItemFacts(
     val options: List<String>,
     val keywords: List<String>,
     val unavailable: String?,
+    val startsGroup: Boolean = false,
 )
 
 /**
@@ -76,7 +84,7 @@ public class SettingsIndexScope internal constructor(
     /**
      * A page under this one, which [open] shows at its top for null or with the named setting
      * found. Its [content] lists what the page holds, and may name other words for the page with
-     * [keywords].
+     * [keywords]. A top-level page that [startsGroup] stands apart from the ones before it.
      */
     public fun page(
         title: String,
@@ -85,11 +93,12 @@ public class SettingsIndexScope internal constructor(
         summary: String? = null,
         value: String? = null,
         options: List<String> = emptyList(),
+        startsGroup: Boolean = false,
         content: SettingsIndexScope.() -> Unit = {},
     ) {
         val child = SettingsPage(page?.path.orEmpty() + title, icon ?: this.icon, open)
         val inside = SettingsIndexScope(child, mutableListOf()).apply(content)
-        val facts = ItemFacts(value, options, inside.pageKeywords, waiting)
+        val facts = ItemFacts(value, options, inside.pageKeywords, waiting, startsGroup)
         items += SettingsItem(title, page, section ?: summary, child.icon, facts, opens = child)
         items += inside.items
     }

@@ -1,6 +1,8 @@
 package com.otusfoss.core.jmap.login
 
 import com.otusfoss.core.jmap.JmapAuth
+import com.otusfoss.core.jmap.JmapException
+import com.otusfoss.core.jmap.oauth.OAuthGrant
 import kotlinx.serialization.Serializable
 
 /**
@@ -17,15 +19,27 @@ public data class JmapLogin(
     /** Other origins the user approved to receive these credentials. */
     val trustedOrigins: Set<String> = emptySet(),
     val method: AuthMethod = AuthMethod.Basic,
+    /**
+     * The JMAP account that tells this login from others where the server gives no username, so
+     * [username] is only the account's display name, which two people can share. Null otherwise.
+     */
+    val accountId: String? = null,
 ) {
     public fun auth(secret: String): JmapAuth =
         when (method) {
             AuthMethod.Basic -> JmapAuth.Basic(username, secret)
             AuthMethod.Bearer -> JmapAuth.Bearer(secret)
+            AuthMethod.OAuth -> OAuthGrant.decode(secret)?.auth() ?: throw JmapException.CredentialsUnavailable(id)
         }
 }
 
-public enum class AuthMethod { Basic, Bearer }
+public enum class AuthMethod {
+    Basic,
+    Bearer,
+
+    /** Tokens from a sign-in with a provider, saved together as one [OAuthGrant]. */
+    OAuth,
+}
 
 public sealed class LoginSecret {
     public class Found(
@@ -63,6 +77,16 @@ public interface LoginStore {
         secret: String,
     )
 
+    /**
+     * Replaces the secret of the login [id] in one step, but only while it is still [expected]. False
+     * when the login was removed or its secret changed meanwhile. Throws [LoginStoreException].
+     */
+    public fun replaceSecret(
+        id: String,
+        expected: String,
+        secret: String,
+    ): Boolean
+
     public fun remove(id: String)
 }
 
@@ -80,6 +104,16 @@ public class InMemoryLoginStore : LoginStore {
         secret: String,
     ) {
         entries[login.id] = login to secret
+    }
+
+    override fun replaceSecret(
+        id: String,
+        expected: String,
+        secret: String,
+    ): Boolean {
+        val login = entries[id]?.takeIf { it.second == expected }?.first
+        if (login != null) save(login, secret)
+        return login != null
     }
 
     override fun remove(id: String) {

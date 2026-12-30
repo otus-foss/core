@@ -8,8 +8,8 @@ package com.otusfoss.core.designsystem.mail.read.html
  * and one inside an inert frame's fallback does.
  *
  * An image's address is its `src`, or, without one, the first candidate of its `srcset`, which
- * ends at whitespace. A repeated attribute keeps its first value, `&amp;`, `&quot;`, and `&#39;`
- * read as a browser reads them, and the ends are trimmed. Only web addresses count: `https:`,
+ * ends at whitespace. A repeated attribute keeps its first value, its character
+ * references read as a browser reads them, and the ends are trimmed. Only web addresses count: `https:`,
  * `http:`, and ones without a scheme, such as `//host/a.png`; images of the message itself, such
  * as `data:` or `cid:`, do not. Reading a long message takes a while, so call this off the main
  * thread.
@@ -42,11 +42,3 @@ private fun firstCandidate(srcset: String): String =
         .trimStart { it.isWhitespace() || it == ',' }
         .takeWhile { !it.isWhitespace() }
         .trimEnd(',')
-
-/** [value] with the character references a mail's image address commonly holds read as a browser would. */
-private fun decodedReferences(value: String): String =
-    value
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&#x27;", "'")
-        .replace("&amp;", "&")

@@ -70,5 +70,11 @@ private class FailingLoginStore : LoginStore {
         secret: String,
     ): Unit = throw LoginStoreException("save failed")
 
+    override fun replaceSecret(
+        id: String,
+        expected: String,
+        secret: String,
+    ): Boolean = false
+
     override fun remove(id: String): Unit = throw LoginStoreException("remove failed")
 }

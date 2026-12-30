@@ -5,8 +5,9 @@ is unchanged. Both target Android and iOS; screens compose the common design sys
 
 ## Settings
 
-`com.otusfoss.core:settings` owns `SettingsScreen`, `AppearanceSettingsScreen`, `DateFormatSettingsState`,
-date-format examples, and the settings index. The app builds the index with `settingsIndex`:
+`com.otusfoss.core:settings` owns `SettingsScreen`, `AppearanceSettingsScreen`, `ChangelogScreen`,
+`LicenseScreen`, `DateFormatSettingsState`, date-format examples, and the settings index. The app
+builds the index with `settingsIndex`:
 top-level pages with summaries and icons, and inside each page its sections, settings, current
 values, options, and subpages. The app decides which pages exist and where they lead. The home
 lists the top-level pages. A search finds any page, setting, option, or keyword and groups the
@@ -22,8 +23,9 @@ rows such as `appIconRow`, so `AppearanceSettingsScreen` and the app's index sho
 
 A page can declare its searchable rows once, so its screen and the index cannot drift apart. It
 builds a list of `SettingsSectionSpec`s from its state, each with a heading (or none) and rows:
-`ToggleRowSpec` for a switch, `ChoiceRowSpec` for a value that opens a sheet, and `PageRowSpec`
-for a row that opens a page, whose `content` lists that page's rows for search. Each row holds its
+`ToggleRowSpec` for a switch, `ChoiceRowSpec` for a value that opens a sheet, `ActionRowSpec` for
+a row that acts at once, such as Export settings, and `PageRowSpec` for a row that opens a page,
+whose `content` lists that page's rows for search. Each row holds its
 title, icon, description, and keywords with its action; `row.waitingOn(reason)` dims a row that
 waits on another setting and shows the reason in place of its description. The screen shows the
 list with `SettingSections`, or one row with `SettingSpecRow`, and the index walks the same list
@@ -36,6 +38,90 @@ is, draws its title, icon, value, and switch dimmed, and ignores taps; give it a
 says what it waits on. Prefer it to hiding the row, so the page keeps its shape and search still
 finds the setting.
 
+A row whose description changes while it is on screen, such as one that tells how far a download is,
+needs nothing for it: the new words fade in as the row grows or shrinks to them, and a number that
+counts changes in place.
+
+A top-level page with `startsGroup = true` stands apart from the pages before it on the settings home, by a gap only. An
+app that lists its rows itself, as Calendar does, gives the row `Modifier.settingGroupGap()`.
+
+### Changelog
+
+`ChangelogScreen(read, onBack)` lists everything that changed in an app, newest day first. Each day is a heading in the
+user's date format, and each area of the app is a caption over its lines. The page needs no network: `read` returns
+`changelog.txt`, a file in the app's resources with a date and a commit title on each line:
+
+```text
+2026-12-24 feat(schedule): show events as lines and open the month on their names
+```
+
+`changelogDays` reads the file, off the main thread. `changeGroups` turns commit titles into areas and lines, for this
+page and for Mail's Update sheet.
+
+`tools/app_changelog.py` writes the file from the `feat`, `fix`, and `perf` commits of the app and Core, up to the
+commits that are checked out. Run it from the app's root, beside a Core checkout with its full history:
+
+```sh
+GH_TOKEN=$(gh auth token) python3 ../core/tools/app_changelog.py
+```
+
+It asks GitHub for the merged pull requests of the three repositories, about ten requests, to learn which branch each
+change came from. `GH_TOKEN` is optional, because the repositories are public. These rules decide which of Core's
+changes an app lists. Work on the repositories themselves, such as `fix(ci)`, is in no list (`INTERNAL_SCOPES`):
+
+- A change that landed in Core and the app from branches with the same name keeps only the app's line. An app pull
+  request that is no `feat`, `fix`, or `perf`, such as `docs`, does not count as a partner.
+- A change that landed in Core and only the other app stays out.
+- A change without a partner stays out when every source file it touches sits in the design system's folder for the
+  other app, or when its scope names a part only the other app shows, such as `month` for Calendar (`APP_SCOPES`).
+- Exact doubles appear once, and the pull request's number is dropped.
+
+The file is committed, so a local build has it and Gradle never needs the tool. Nightly builds write it again before
+Gradle runs. The tool stops in a shallow clone, whose history would be cut short.
+
+### License
+
+`LicenseScreen(read, sourceUrl, onOtherSoftware, onBack)` shows the license of Otus in full, then the additional
+permission for app stores, under a row that opens the app's source code in the browser and a row that opens the
+software of others. An app passes `otusLicense` as `read`. The text is `LICENSE` and `LICENSE-EXCEPTION.md` from the
+top of this repository. The build copies both into the module's resources, so there is no second copy to keep. The
+apps have the same two files, and `otherSoftwareCheck` fails when one differs from Core's.
+
+`licenseBlocks` turns the plain text of a license into titles, headings, paragraphs, and points, because its file breaks
+lines at a fixed width that no phone has. It drops rules, boxes, `#` marks, and link addresses, and it keeps every word.
+`LicenseWordsTest` checks that for each license in this repository.
+
+### Other software
+
+`OtherSoftwareScreen(read, onOpen, onBack)` lists the software and data of others inside an app, each with the name of
+its license. `SoftwareLicenseScreen(name, read, onBack)` shows one's copyright line and the full license. `read`
+returns what `readSoftware` makes of `files/other_software.json`, a file in the app's resources. Android and iOS have
+a list each, in `androidMain` and `iosMain`, because each contains libraries the other does not.
+
+`tools/other_software.py` writes the lists from three sources:
+
+- What Gradle resolves for the app's Android release and its iOS framework. Test libraries and build tools are not
+  part of either.
+- `config/software.toml` in Core, for what both apps contain, and in the app, for what only it contains. An entry names
+  a project, its license, its copyright line, and the artifacts it covers. Fonts, data, and code inside another library
+  have entries too, because Gradle knows nothing of them.
+- The license texts, most of them in `LICENSES/`.
+
+After a change to the dependencies or the entries, run this in each app and commit the lists:
+
+```sh
+./gradlew updateOtherSoftware
+```
+
+`qualityCheck` runs `otherSoftwareCheck`, which fails when an artifact has no entry, when the license in an artifact's
+POM is not the one its entry names, or when a list is out of date. It cannot see code copied into a library or into
+Otus, so look for that by hand when you add or update one. An artifact whose license is not clear goes under
+`[[unclear]]` with the reason, and the page leaves it out until someone finds out.
+
+`LICENSES/Unicode-3.0-ICU.txt` leaves out the comment signs of its original, and
+`LICENSES/BSD-3-Clause-IJG-libjpeg-turbo.txt` puts together the parts of libjpeg-turbo's `LICENSE.md` and `README.ijg`
+that apply.
+
 ### Stored choices
 
 The theme, app icon, animation speed, and date format are each a `StoredChoiceState<T>`:
@@ -43,7 +129,8 @@ The theme, app icon, animation speed, and date format are each a `StoredChoiceSt
 `DateFormatSettingsState`. Each takes a `StoredChoice` from `com.otusfoss.core:storage`, one text value
 under a key in a `KeyValueStore`. The app chooses the file and key; `SharedPreferenceValues` keeps
 them in Android shared preferences and `UserDefaultsValues` in iOS user defaults. Previews and
-tests pass `inMemoryChoice()`.
+tests pass `inMemoryChoice()`. `text` is the choice as the store keeps it and `parse` reads such
+text back, so an app can write a choice to a settings file and restore it with `select`.
 
 Selection writes the choice before showing it, so a store that throws leaves the shown choice
 unchanged. The platform stores save in the background, with `SharedPreferences.apply()` and
@@ -72,7 +159,7 @@ text the cipher did not seal or that changed. Sealed text starts with `SEALED_PR
   one alone. `keyLife` tells which: `First`, `Kept`, or `ProcessOnly`.
 - `SealedMapStore` keeps a `StringMapStore` as one sealed value, so its keys are hidden too.
   While the key is `ProcessOnly`, its writes stay in memory, so they never replace what the kept
-  key sealed.
+  key sealed. A `commit` returns false then and changes nothing, so a screen can say that nothing was saved.
 - A store saved before sealing began is taken in only when the `SealedMapStore` is built by the
   process that made the device's first key, which is `First` only when the Keystore or Keychain
   key is new as well. No later start can tell such a store from one planted in the app's files,
@@ -91,18 +178,37 @@ The appearance screen offers date formatting as a flat `SettingRow` with the pat
 `ValueButton`; tapping it opens a `ChoiceSheet`. Its trailing `content` slot places app-owned
 sections below it, such as Mail's swipe actions. Its Look section starts with a Theme row that
 shows the theme's name and accent and opens `ThemeSettingsScreen`, and an app adds its own rows
-to the section through the `look` slot. `ThemeSettingsScreen` shows the app's preview, the four
+to the section through the `look` slot. `ThemeSettingsScreen` shows a phone with the app on it,
+from its `phoneScreen` and `phonePanel` slots (see the
+[theme preview](designsystem.md#theme-preview)), the four
 themes as cards, the accent presets with a custom color sheet, and the three accent shades. A
 choice applies at once and is written to the theme's `StoredChoice` first. Pass
 `ThemeSettingsState.palette` to `OtusTheme`.
+
+### Contributors
+
+`ContributorsScreen` shows everyone who contributed to Otus as faces around the one with the most
+contributions, and a tap opens a sheet with the way to their GitHub profile. Its row and page share
+`CONTRIBUTORS_TITLE`. The app builds one `ContributorsState` per process over a `ContributorSource`:
+`GitHubContributors` asks GitHub, without a token, for the contributors of `mail`, `calendar`, `core`, and
+`relay-server`, and adds up what each person did. It leaves out bots, names GitHub would not allow, and
+pictures from any host but `avatars.githubusercontent.com`. Nothing is asked before the page opens, and what
+arrived stays in memory, so opening the page again asks nothing. An app that lists the hosts it contacts lists
+these two.
 
 ## Accounts
 
 `com.otusfoss.core:accounts` owns account models/contracts, JMAP server-address parsing,
 `JmapAccountRepository`, `AccountsState`, `AccountSetupScreen`, and `ConnectedAccountRow`.
+`ProvidersSheet` answers "Which providers work?" on a first run: each app passes its `Provider`
+values and a note, and labels its link `PROVIDERS_LABEL`.
 The app supplies its login store, transport, connection cache, coroutine scope, required
 `AccountService`, and the `LoginLifecycle`s that follow each login. Screen titles are app
 supplied.
+
+`AccountsState` shows the saved accounts at once and asks their servers for the sending addresses
+behind. Until those come, `ConnectedAccount.addressesMissing` is true. Wait for it to clear before
+removing anything saved for an address.
 
 `LoginLifecycle` (in `jmap`) has four steps, each a no-op unless overridden: `connected` after a
 login is saved, `removing` while its credentials still exist, `removeFailed` when a removal stopped
@@ -111,7 +217,10 @@ and the login is still saved, and `removed` once it is gone. A `removing` that t
 avatar service, so no wrapper repository has to undo a failed removal.
 
 `AccountSetupScreen` takes the avatars it shows as an `AccountAvatars` and the avatar editor as a
-slot, so `accounts` does not depend on `avatar`. Mail fills both from `avatar-ui`.
+slot, so `accounts` does not depend on `avatar`. Mail and Calendar fill both from `avatar-ui`. The
+accounts come first, then "Address avatars", a row for each address that opens the editor. With
+several addresses the first row changes them all, and `avatarsNote` says there where the app shows
+the avatars, as in Mail.
 
 Mail defines its service with `JmapCapability.MAIL` and `Mailbox`. Setup checks the advertised
 account capability and verifies
@@ -121,6 +230,18 @@ account capability and verifies
 No calendar or contact service is assumed. The generic contract lets a future consumer choose
 its own capability and probe without introducing a provider-specific account flow.
 
+An app that passes `ProviderSignIns` to `AccountsState` also offers sign-in with a provider.
+`OAuthSignIns` implements it over a `SignInBrowser`, which the platform supplies, and a protected
+`StringMapStore` for the sign-in that waits. Each declared provider, such as `fastmail(clientId)`, is
+a button above the fields. A typed server that supports it adds its own button below the Server field.
+A failed sign-in says why under its button, which then tries again. The password fields work the whole
+time. Without `ProviderSignIns` the form has a server and a password only, as in an app without a
+browser. The rules are in [decision 0024](decisions/0024-provider-sign-in.md).
+
+Signing in again as the same user on the same server replaces that login. A server may give no username
+after a sign-in in the browser. The login then shows the account's name, and `JmapLogin.accountId` tells
+two people with the same account name apart.
+
 HTTPS discovery, HTTP Basic authentication, explicit consent for a redirect, API endpoint, or
 blob endpoint on another host, credential redaction, and app-private protected storage retain the existing Mail behavior.
 The accounts page hides the form behind "Connect an account". The button opens the design system's
@@ -129,6 +250,13 @@ Done, the scrim, Back, and a downward swipe dismiss it and discard the draft. Th
 password in memory. Dismissal cancels pending connection work and drops credentials awaiting host
 consent. Each
 installed app has its own store; sharing the library does not share credentials.
+
+`AccountsState` takes the other app's `OfferedAccounts`, which `LoginOfferedAccounts` reads from its `LoginOffers`.
+`AccountsState.offers` asks for them, and `OfferedAccountsAction` shows those that are not connected yet: one as a
+"Continue as" button, several as a `DockedCard` to pick from, with all of them picked at first. The app passes the
+avatars, as for the account page, from `AccountOffers.picture`, which arrives after the accounts. Connecting copies each login in turn, and one that fails does not stop the rest.
+The first that fails fills the form, so it is explained and can be corrected in the same place. Each app
+offers its logins, and `ConnectStep`, the sign-in step of both first runs, shows the other's; see [decision 0023](decisions/0023-copy-sign-in.md).
 
 Saved mail accounts discover sending addresses through `Identity/get`, following
 [RFC 8621, section 6](https://www.rfc-editor.org/rfc/rfc8621.html#section-6). Discovery checks

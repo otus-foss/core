@@ -45,8 +45,11 @@ close an explicitly owned `HttpAvatarImageLoader` when its owning scope ends.
 
 ## Caching and domain icons
 
-The service keeps up to 64 recently used contact/domain records in memory. Contact keys include the
-login, normalized email and external-image policy. Website icons use the registrable website domain
+The service keeps recently used contact/domain records in memory, up to 8 MiB of images and cache keys
+and at most 4,096 records. The least recently used go first. The limits are `AvatarCacheConfig.maxBytes`
+and `maxEntries`. A lookup that found nothing takes a record without an image, so a long list of senders
+fits. Every load of a list looks up all its senders, so a limit below their number would fetch them all
+again each time. Contact keys include the login, normalized email and external-image policy. Website icons use the registrable website domain
 and proxy policy, shared across senders and accounts. Two addresses at `proton.me` fetch the website
 icon once, and so do `a@mail.example.com` and `b@news.example.com`;
 their individual contact photos still take priority and remain separate. Display names never enter
@@ -54,17 +57,27 @@ cache keys, so initials always follow the current name.
 
 App entry points supply `FileAvatarStore` in the app's private cache directory. It survives
 process restarts and uses hashed filenames, atomic record replacement, a 32 MiB disk limit and at most
-256 records. Every image is capped at 512 KiB. Successful images are reused for 30 days. A contact
+2,048 records. Every image is capped at 512 KiB. Successful images are reused for 30 days. A contact
 or icon-proxy lookup that found nothing is retried after five minutes, and a website that was asked
-directly is asked again after a day, as the [brand logos](#brand-logos) section explains. Existing
-images remain visible during an expired/offline lookup. The OS may reclaim cache files. Removing or reconnecting an account deletes its private
-contact records while retaining public website icons. Callers must not mutate image bytes.
-The store reads the size and age of its records once, on its first write, and keeps them in
-memory, so a write deletes the oldest records without opening the others. Use one store per
+directly is asked again after a day, as the [brand logos](#brand-logos) section explains. A contact
+lookup that could not reach the server, or whose search took too long, is not stored, so the next one
+asks again. An app that keeps the user's contacts can answer sooner for senders who are on no card:
+it passes the service a `ContactAvatarSource` that returns null for them and asks
+`JmapContactAvatarSource` for all others. It must first make sure with the server that its copy is
+complete and current, since a miss stays for five minutes. Mail does this with one request for all
+senders of a list; see its
+[avatar guide](https://github.com/otus-foss/mail/blob/main/docs/avatars.md#senders-who-are-no-contacts).
+Existing images remain visible during an expired/offline lookup. The OS may reclaim cache files.
+Removing or reconnecting an account deletes its private contact records while retaining public website icons. Callers must not mutate image bytes.
+The store reads the size of its records once, on its first write, and keeps it in memory. It reads
+their ages, which means opening each record, only once a limit is exceeded, and keeps those too, so
+later writes delete the oldest records without opening the others. A prune frees a sixteenth of the
+limits, so the next processes have room and open no records. Use one store per
 directory: records another store writes there are not counted until the next process.
 
 Concurrent lookups share a pending result for each contact or domain key. At most eight fetches run
-at once. Cancellation of the owner lets waiting callers retry. Cache invalidation also covers
+at once, and at most two of them look up contacts of the same account, since those requests go to the
+server that also loads its mail. Cancellation of the owner lets waiting callers retry. Cache invalidation also covers
 lookups waiting for a fetch permit and prevents old results from repopulating memory or disk.
 
 `HttpWebsiteIconSource` first reads a bounded portion of the website's HTML and tries advertised raster icon links,
@@ -121,7 +134,8 @@ sender's website, sees those requests.
 `files/public_suffix_list.dat`; tests pass their own loader. The parser is common Kotlin, loads
 once off the UI thread, and never downloads rules at runtime. Without a resolver, the service
 treats the whole hostname as the website domain. IDNs require an ASCII hostname supplied by the
-caller.
+caller. `site` answers for the host of any web address, such as a link in a mail, private names
+included, and says whether its ending is a known one.
 
 The list snapshot is `2026-10-01_23-02-52_UTC`, upstream commit
 `6cd82aff889e3d64e5e03bc5c1f43da1934a960a`, from
@@ -138,8 +152,8 @@ hostname, and absence of URL credentials. Relative paths and public CDN redirect
 Image loads refuse credential-bearing URLs, SVG/HTML responses, oversized bodies, and non-HTTPS
 URLs. Website discovery reads at most 64 KiB of HTML; it never executes scripts or displays HTML.
 The entire load, including redirects, times out after five seconds. Domain icons represent a website or organization;
-they are not proof that a sender is authentic. The image cache supports offline display; it does not
-synchronize contacts offline.
+they are not proof that a sender is authentic. An animated GIF shows its first picture. The image cache
+supports offline display; it does not synchronize contacts offline.
 
 A public hostname is an ASCII DNS name of at least two labels whose last label is alphabetic or an
 `xn--` IDN label. The same check covers the sender's domain and every request of the public
@@ -184,7 +198,7 @@ card's extra vCard properties, where the style lives, only when `vCard` is asked
 server that rejects `vCard` with `invalidArguments` gets the query again without it. They search
 readable address books that are subscribed or writable, because Stalwart leaves the user's own
 books unsubscribed (a book without `isSubscribed` counts as subscribed), and fetch up to 32 candidates per
-page. Each candidate must contain the exact normalized email address; server searches may also
+page. The books are read once a minute at most, so the senders of a list share one read. Each candidate must contain the exact normalized email address; server searches may also
 match email labels. On each page, cards in the user's writable books come first, then cards whose
 avatar Otus wrote, so a shared card never hides the user's own. Lookup continues across pages until it finds a usable photo or reaches an empty
 page, including when the server returns fewer candidates than requested. It retains one page at a
@@ -201,6 +215,7 @@ still leave a photo unavailable during slow or changing searches; normal avatar 
 Common tests cover resolution priority, account/options isolation, missing capabilities, exact email
 matching, address-book permissions, blobs/data URIs/external URLs, website-domain resolution,
 provider icons, icon-cache options and domain-only requests, cache expiry/eviction/invalidation,
+memory limits by bytes and records,
 cancellation, credential isolation, redirects, refused private and special-use hosts,
 response-size limits, linear-time parsing of hostile HTML, and the miss lifetimes of websites and
 proxies. Persistent-cache tests cover process recreation, bounded disk usage, pruning by age after a
@@ -252,7 +267,9 @@ and small enough to upload.
 - `ResolvedAvatar.toChipAvatar()`, `AvatarStyle.toChipAvatar()`, and `toChipAvatarOr(name, email)`
   turn a result or a style into the design system's `ChipAvatar`. Each `AvatarColor` maps to a
   `FolderColor` by name in code, and mark names map to `AvatarSymbols`.
+- `rememberOfferedAvatar(picture, name, email)` shows an account the other Otus app offers with the picture
+  it shares. The other app encodes it with `ResolvedAvatar.toShared()`, in the disk cache's format.
 - `OwnAvatarsState` holds the shown avatar of each own address, with optimistic saves that roll
   back on failure. It takes each account as an `OwnAccount(id, name, addresses)`.
-- `OwnAvatarEditor` opens `AvatarSheet` for one address, or `AccountAvatarEditor` for all of an
-  account's addresses. Apps pass it as the account page's editor slot.
+- `OwnAvatarEditor` opens `AvatarSheet` for one address, or `EveryAvatarSheet` for one avatar on every
+  address of all accounts. Apps pass it as the account page's editor slot.

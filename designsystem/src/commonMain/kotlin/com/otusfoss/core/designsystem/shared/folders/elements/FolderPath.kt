@@ -4,9 +4,9 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
+import com.otusfoss.core.designsystem.shared.controls.elements.FadingText
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
@@ -14,7 +14,7 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
  * A folder's place in the tree on one line, such as "Finance / Invoices": the parents in `text3`
  * and the leaf, the folder itself, in `text1`. It never cuts a parent's name. When the whole path
  * does not fit, the parents nearest the root give way first, so the closest ones still tell same
- * named folders apart; the leaf alone shortens only when even it does not fit.
+ * named folders apart; the leaf fades out at its end only when even it does not fit.
  */
 @Composable
 public fun FolderPath(
@@ -34,13 +34,7 @@ public fun FolderPath(
                     softWrap = false,
                 )
             }
-            Text(
-                path.lastOrNull().orEmpty(),
-                style = panelTextStyle(),
-                fontSize = fontSize,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            FadingText(path.lastOrNull().orEmpty(), Modifier, fontSize = fontSize)
         },
         modifier = modifier,
     ) { measurables, constraints ->

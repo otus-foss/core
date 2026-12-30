@@ -139,6 +139,23 @@ class ThemeChoiceTest {
     }
 
     @Test
+    fun theChangedColorsCountAnOwnAccentsShadesOnce() {
+        val copy = ThemeChoice().withCopy("Harbor")
+        assertEquals(0, copy.changedColors)
+        val accent = copy.withAccent(Color(0xFF2A2F3A))
+        assertEquals(3, accent.changedColors)
+        assertEquals(3, accent.withColor(ThemeColor.AccentText, Color.Red).changedColors)
+        assertEquals(4, accent.withColor(ThemeColor.Page, Color.Black).changedColors)
+    }
+
+    @Test
+    fun aWordInTheAccentStaysReadableOnAnAccentTextPickedTooDark() {
+        assertEquals(OtusPalette.Otus.accentLight, OtusPalette.Otus.readableAccent)
+        val dim = ThemeChoice().withColor(ThemeColor.AccentText, Color(0xFF2A2F3A)).palette
+        assertEquals(dim.text1, dim.readableAccent)
+    }
+
+    @Test
     fun pickingAColorTheThemeAlreadyHasChangesNothing() {
         val changed = ThemeChoice(ThemeBase.Ink).withColor(ThemeColor.Borders, Color(0xFF333333))
         assertTrue(changed.withColor(ThemeColor.Borders, ThemeBase.Ink.stroke).customColors.isEmpty())

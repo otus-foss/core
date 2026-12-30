@@ -34,6 +34,17 @@ class HttpAvatarImageLoaderTest {
             }
         }
 
+    /** GitHub serves an animated picture as one, whatever size is asked for. */
+    @Test
+    fun aGifLoads() =
+        runTest {
+            val bytes = byteArrayOf(1, 2, 3)
+            val gif = headersOf(HttpHeaders.ContentType, "image/gif")
+            HttpAvatarImageLoader(avatarEngine { respond(bytes, headers = gif) }).use { loader ->
+                assertContentEquals(bytes, loader.load("https://company.com/face.gif")?.bytes)
+            }
+        }
+
     @Test
     fun insecureCredentialBearingAndInternalUrlsAreRefusedBeforeFetching() =
         runTest {

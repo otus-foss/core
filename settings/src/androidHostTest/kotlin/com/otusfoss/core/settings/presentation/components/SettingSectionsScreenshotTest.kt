@@ -4,7 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.otusfoss.core.designsystem.shared.rows.components.RowDensity
+import com.otusfoss.core.designsystem.resources.Res
+import com.otusfoss.core.designsystem.resources.symbol_upload
 import com.otusfoss.core.settings.presentation.DemoSettings
 import com.otusfoss.core.settings.screenshot.screenScreenshot
 import com.otusfoss.core.settings.screenshot.screenshot
@@ -23,16 +24,11 @@ class SettingSectionsScreenshotTest {
     fun sections() = compose.screenshot("setting_sections") { Column { SettingSections(DemoSettings.sections) } }
 
     @Test
-    fun compactRows() =
-        compose.screenshot("setting_spec_rows_compact") {
-            Column {
-                DemoSettings.sections.flatMap { it.rows }.forEach {
-                    SettingSpecRow(
-                        it,
-                        density = RowDensity.Compact,
-                    )
-                }
-            }
+    fun actionRow() =
+        compose.screenshot("setting_action_row") {
+            SettingSpecRow(
+                ActionRowSpec("Export settings", {}, "Saves a file", Res.drawable.symbol_upload),
+            )
         }
 
     @Test

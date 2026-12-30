@@ -5,11 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
-import com.otusfoss.core.designsystem.resources.Res
-import com.otusfoss.core.designsystem.resources.symbol_group
-import com.otusfoss.core.designsystem.resources.symbol_short_text
 import com.otusfoss.core.designsystem.screenshot.screenshot
-import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
 import com.otusfoss.core.designsystem.shared.reorder.components.ReorderableColumn
 import com.otusfoss.core.designsystem.shared.sidebar.elements.SidebarFolder
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -57,7 +53,6 @@ class FolderSettingRowScreenshotTest {
             RuleChipLine(
                 "Subject",
                 RuleChipValue(listOf(RuleSegment("starts with ", RuleSegmentStyle.Dim), RuleSegment("\"[Acme]\""))),
-                icon = Res.drawable.symbol_short_text,
             )
         val ROWS =
             listOf(
@@ -65,9 +60,9 @@ class FolderSettingRowScreenshotTest {
                 Row(SidebarFolder("Invoices", depth = 1, count = "12"), expanded = null),
                 Row(SidebarFolder("Newsletters", count = "3"), expanded = false),
                 Row(
-                    SidebarFolder("Team projects", icon = Res.drawable.symbol_group),
+                    SidebarFolder("Team projects"),
                     expanded = null,
-                    detail = { FolderOwnerLine(DemoPeople.grace, "Shared by Grace · can read") },
+                    detail = { FolderOwnerLine("Shared by Grace · can read") },
                 ),
             )
     }

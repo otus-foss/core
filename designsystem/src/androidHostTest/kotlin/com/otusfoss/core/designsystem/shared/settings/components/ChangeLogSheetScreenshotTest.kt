@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.shared.settings.components
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.otusfoss.core.designsystem.screenshot.screenScreenshot
+import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,6 +18,7 @@ class ChangeLogSheetScreenshotTest {
         compose.screenScreenshot("change_log_sheet") {
             ChangeLogSheet(
                 "Update",
+                "18.10.26",
                 listOf(
                     ChangeLogSection("Sidebar", listOf("Show only the scoped account's folders")),
                     ChangeLogSection(
@@ -24,10 +26,8 @@ class ChangeLogSheetScreenshotTest {
                         listOf("Attach files and images, and morph the bars", "Add the Write page with sending"),
                     ),
                 ),
-                actionLabel = "Install update",
-                onAction = {},
-                secondaryLabel = "Changelog",
-                onSecondary = {},
+                Install,
+                Changelog,
                 onDismiss = {},
             )
         }
@@ -61,6 +61,11 @@ class ChangeLogSheetScreenshotTest {
     @Test
     fun empty() =
         compose.screenScreenshot("change_log_sheet_empty") {
-            ChangeLogSheet("Update", emptyList(), "Install update", {}, "Changelog", {}, onDismiss = {})
+            ChangeLogSheet("Update", release = null, emptyList(), Install, Changelog, onDismiss = {})
         }
+
+    private companion object {
+        val Install = UiAction("Install update") {}
+        val Changelog = UiAction("Changelog") {}
+    }
 }

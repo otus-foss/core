@@ -27,9 +27,9 @@ import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.layout.SidebarTokens
 
-/** The minus that removes the tile [label] in a tile editor, with a full touch target around it. */
+/** The minus that removes the pinned mailbox [label], with a full touch target around it. */
 @Composable
-internal fun TileRemoveBadge(
+public fun RemovePinButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -42,10 +42,10 @@ internal fun TileRemoveBadge(
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(SidebarTokens.removeBadge).background(OtusColors.bgLight, CircleShape),
+            Modifier.size(SidebarTokens.removeBadge).background(OtusColors.text1, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            CompositionLocalProvider(LocalContentColor provides OtusColors.text1) {
+            CompositionLocalProvider(LocalContentColor provides OtusColors.bgRegular) {
                 Symbol(Res.drawable.symbol_remove, size = SidebarTokens.removeIcon)
             }
         }

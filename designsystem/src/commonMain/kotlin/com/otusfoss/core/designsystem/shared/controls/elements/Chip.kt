@@ -1,45 +1,50 @@
 package com.otusfoss.core.designsystem.shared.controls.elements
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material.LocalContentAlpha
+import androidx.compose.material.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
+import com.otusfoss.core.designsystem.theme.colors.LocalOnAccent
+import com.otusfoss.core.designsystem.theme.colors.LocalOnSelectedFill
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
+import com.otusfoss.core.designsystem.theme.motion.motionTween
+import com.otusfoss.core.designsystem.theme.shapes.controlColors
+import com.otusfoss.core.designsystem.theme.shapes.controlIsLight
+import com.otusfoss.core.designsystem.theme.shapes.strokeBorder
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
- * A compact pill inside a non-overlapping, minimum 48 dp touch target, `selectedFill` while
- * [selected]. [style] sets its fill while off and how it toggles and reads to screen readers; a
- * [ChipRole.Button] ignores [selected].
+ * A compact pill inside a non-overlapping, minimum 48 dp touch target, filled one step up from what it
+ * lies on and with the accent while [selected]. [role] sets how it toggles and reads to screen
+ * readers; a [ChipRole.Button] ignores [selected]. [look] can keep the selection gray.
  *
  * A null [label] shows only [leading]; give the chip a content description through [modifier].
  */
@@ -50,13 +55,14 @@ public fun Chip(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     enabled: Boolean = true,
-    style: ChipStyle = ChipStyle(),
+    role: ChipRole = ChipRole.Checkbox,
+    look: ChipLook = ChipLook.Accent,
     leading: (@Composable () -> Unit)? = null,
 ) {
-    Chip(ChipLabel(label), onClick, modifier, selected, enabled, style, leading)
+    Chip(ChipLabel(label), onClick, modifier, selected, enabled, role, look, leading)
 }
 
-/** A [Chip] whose [label] may have a `text3` prefix or a detail after a divider line. */
+/** A [Chip] whose [label] may have a quieter prefix or a detail after a divider line. */
 @Composable
 public fun Chip(
     label: ChipLabel,
@@ -64,65 +70,37 @@ public fun Chip(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     enabled: Boolean = true,
-    style: ChipStyle = ChipStyle(),
+    role: ChipRole = ChipRole.Checkbox,
+    look: ChipLook = ChipLook.Accent,
     leading: (@Composable () -> Unit)? = null,
 ) {
-    val on = selected && style.role != ChipRole.Button
     ChipFrame(
         onClick,
         modifier.spokenAs(label),
-        selected = on.takeUnless { style.role == ChipRole.Button },
+        selected = selected.takeUnless { role == ChipRole.Button },
         enabled = enabled,
-        style = style.frame,
+        role = role,
+        look = look,
+        layout = if (leading == null) ChipLayout(start = ControlTokens.chipEnd) else ChipLayout(),
     ) {
         leading?.invoke()
         if (label.text != null) ChipText(label.annotated())
         if (label.detail != null) {
-            ChipDivider(on)
+            ChipDivider()
             ChipText(AnnotatedString(label.detail))
         }
     }
-}
-
-/** How a [Chip] toggles and reads ([role]) and what its fill is while off ([look]). */
-public data class ChipStyle(
-    val role: ChipRole = ChipRole.Checkbox,
-    val look: ChipLook = ChipLook.Plain,
-)
-
-/** What the chip's fill is while it is off. */
-public enum class ChipLook {
-    /** `bgDark` with a `strokeBgDark` outline, on a page. */
-    Plain,
-
-    /** `bgRegular` with a `bgLight` outline, on a `bgDark` surface such as a filter panel. */
-    Raised,
 }
 
 /** Reads a prefixed label as its spoken form, such as a folder's full path. */
 private fun Modifier.spokenAs(label: ChipLabel): Modifier =
     if (label.prefix == null) this else semantics(mergeDescendants = true) { contentDescription = label.spoken }
 
-private val ChipStyle.frame: ChipFrameStyle
-    @Composable get() =
-        if (look == ChipLook.Raised) {
-            ChipFrameStyle(OtusColors.bgRegular, OtusColors.bgLight, role)
-        } else {
-            ChipFrameStyle(OtusColors.bgDark, role = role)
-        }
-
-/** A [ChipFrame]'s [fill], the [outline] that strokes it while unselected, and how it toggles. */
-internal data class ChipFrameStyle(
-    val fill: Color,
-    val outline: Color = OtusColors.strokeBgDark,
-    val role: ChipRole = ChipRole.Checkbox,
-)
-
 /**
- * The pill and its 48 dp touch target, shared by [Chip], [IconPill], and the other pills, in
- * [style] while unselected. [layout] sets how wide the pill is and where
- * its content starts. A chip with a [selected] state toggles as the style's role says; one without, a null,
- * is a button.
+ * The pill and its 48 dp touch target, shared by [Chip], [IconPill], and the other pills. It is filled
+ * one step up from what it lies on, or with [fill], and eases to its [look]'s color while [selected]. [layout]
+ * sets how wide the pill is and where its content starts. A chip with a [selected] state toggles as
+ * [role] says; one without, a null, is a button.
  */
 @Composable
 internal fun ChipFrame(
@@ -130,40 +108,81 @@ internal fun ChipFrame(
     modifier: Modifier,
     selected: Boolean?,
     enabled: Boolean,
-    style: ChipFrameStyle,
+    role: ChipRole = ChipRole.Checkbox,
+    fill: Color? = null,
+    look: ChipLook = ChipLook.Accent,
     layout: ChipLayout = ChipLayout(),
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactions = remember { MutableInteractionSource() }
+    val on = selected == true
+    val turned by animateFloatAsState(if (on) 1f else 0f, motionTween(MotionSpeed.Fast), label = "Chip")
+    val light = controlIsLight
+    val quiet = look == ChipLook.Quiet
+    val fills = chipFills(look, fill)
+    val resting = if (enabled) OtusColors.text1 else OtusColors.text3
     Box(
         modifier
+            .pillMiddle()
             .sizeIn(minWidth = Sizes.touchTarget, minHeight = Sizes.touchTarget)
-            .chipAction(interactions, selected, enabled, style.role, onClick),
+            .chipAction(interactions, selected, enabled, role, onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            modifier =
-                Modifier
-                    .then(layout.fillModifier())
-                    .reportControlVisualBounds()
-                    .controlPressFeedback(interactions),
-            shape = CircleShape,
-            color = if (selected == true) OtusColors.selectedFill else style.fill,
-            contentColor = if (enabled) OtusColors.text1 else OtusColors.text3,
-            border =
-                BorderStroke(
-                    Sizes.borderWidth,
-                    if (selected == true) OtusColors.selectedFill else style.outline,
-                ),
+        Row(
+            layout
+                .fillModifier()
+                .reportControlVisualBounds()
+                .controlPressFeedback(interactions)
+                .background(lerp(fills.rest, fills.selected, turned), CircleShape)
+                .strokeBorder(Sizes.borderWidth, lerp(fills.edge, fills.selected, turned), CircleShape)
+                .clip(CircleShape)
+                .then(layout.contentModifier()),
+            horizontalArrangement = layout.arrangement(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                layout.contentModifier(),
-                horizontalArrangement = layout.arrangement(),
-                verticalAlignment = Alignment.CenterVertically,
-                content = content,
-            )
+            CompositionLocalProvider(
+                LocalContentColor provides if (quiet) resting else lerp(resting, OtusColors.onAccent, turned),
+                LocalContentAlpha provides 1f,
+                LocalOnSelectedFill provides (on || (fill == null && light)),
+                LocalOnAccent provides (on && !quiet),
+                LocalSymbolSize provides ControlTokens.chipIconSize,
+            ) { content() }
         }
     }
+}
+
+/** What fills and outlines a chip at rest, and what it eases to while selected. */
+private class ChipFills(
+    val rest: Color,
+    val edge: Color,
+    val selected: Color,
+)
+
+@Composable
+private fun chipFills(
+    look: ChipLook,
+    fill: Color?,
+): ChipFills {
+    val control = controlColors()
+    val rest = fill ?: control.fill
+    val gray = OtusColors.selectedFill
+    return when {
+        look == ChipLook.Accent -> ChipFills(rest, fill ?: control.edge ?: rest, OtusColors.accentDark)
+
+        // On a surface every other chip has this gray, so a quiet one at rest has no fill to stand apart from it.
+        controlIsLight -> gray.copy(alpha = 0f).let { ChipFills(it, it, gray) }
+
+        else -> ChipFills(rest, control.edge ?: rest, gray)
+    }
+}
+
+/** The color of a selected [Chip]. */
+public enum class ChipLook {
+    /** The accent, for what narrows a list or goes into an answer. */
+    Accent,
+
+    /** The gray of a selected row, for which part of the app shows, such as an address book. */
+    Quiet,
 }
 
 @Composable
@@ -173,17 +192,17 @@ internal fun ChipText(text: String) {
 
 @Composable
 internal fun ChipText(text: AnnotatedString) {
-    Text(text, style = panelTextStyle().copy(color = Color.Unspecified), maxLines = 1)
+    FadingText(text, Modifier, panelTextStyle().copy(color = Color.Unspecified))
 }
 
 /** A thin line, shorter than the text beside it, in a color that recedes behind that text. */
 @Composable
-internal fun ChipDivider(selected: Boolean) {
+internal fun ChipDivider() {
     Box(
         Modifier
             .padding(horizontal = Spacing.iconGap)
             .size(Sizes.borderWidth, ControlTokens.chipDividerHeight)
-            .background(if (selected) OtusColors.text3 else OtusColors.bgLight),
+            .background(if (LocalOnAccent.current) OtusColors.onAccent else OtusColors.bgLight),
     )
 }
 

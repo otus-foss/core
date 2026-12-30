@@ -67,29 +67,25 @@ public class IosLoginStore internal constructor(
             }
         }
 
-    /** Takes ownership of the Keychain's [value] and reads it as UTF-8 text. */
-    private fun foundSecret(value: CFTypeRef?): LoginSecret =
-        (CFBridgingRelease(value) as? NSData)
-            ?.let { NSString.create(it, NSUTF8StringEncoding)?.toString() }
-            ?.let { LoginSecret.Found(it) }
-            ?: LoginSecret.Unreadable()
-
     override fun save(
         login: JmapLogin,
         secret: String,
     ): Unit =
         locked {
             val encoded = LoginCodec.encode(readLogins().filterNot { it.id == login.id } + login)
-            val data =
-                NSString.create(string = secret).dataUsingEncoding(NSUTF8StringEncoding)
-                    ?: throw LoginStoreException("The secret could not be encoded.")
-            val retained = CFBridgingRetain(data)
-            try {
-                writeSecret(login.id, retained)
-            } finally {
-                CFRelease(retained)
-            }
+            secret.asKeychainData { writeSecret(login.id, it) }
             defaults.setObject(encoded, listKey)
+        }
+
+    override fun replaceSecret(
+        id: String,
+        expected: String,
+        secret: String,
+    ): Boolean =
+        locked {
+            val isExpected = (secret(id) as? LoginSecret.Found)?.value == expected
+            if (isExpected) secret.asKeychainData { writeSecret(id, it) }
+            isExpected
         }
 
     override fun remove(id: String): Unit =
@@ -165,5 +161,27 @@ public class IosLoginStore internal constructor(
             CFRelease(serviceRef)
             CFRelease(accountRef)
         }
+    }
+}
+
+/** Takes ownership of the Keychain's [value] and reads it as UTF-8 text. */
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+private fun foundSecret(value: CFTypeRef?): LoginSecret =
+    (CFBridgingRelease(value) as? NSData)
+        ?.let { NSString.create(it, NSUTF8StringEncoding)?.toString() }
+        ?.let { LoginSecret.Found(it) }
+        ?: LoginSecret.Unreadable()
+
+/** Runs [block] with this text as UTF-8 data, which is released afterwards. */
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+private fun String.asKeychainData(block: (CFTypeRef?) -> Unit) {
+    val data =
+        NSString.create(string = this).dataUsingEncoding(NSUTF8StringEncoding)
+            ?: throw LoginStoreException("The secret could not be encoded.")
+    val retained = CFBridgingRetain(data)
+    try {
+        block(retained)
+    } finally {
+        CFRelease(retained)
     }
 }

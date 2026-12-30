@@ -77,6 +77,36 @@ if (hasToolTests) {
     }
 }
 
+// An app's "Other software" page names what its release build for Android and its iOS framework contain.
+val isApp = findProject(":androidApp") != null
+if (isApp) {
+    fun registerOtherSoftware(
+        name: String,
+        group: String,
+        description: String,
+        vararg options: String,
+    ) = tasks.register<Exec>(name) {
+        this.group = group
+        this.description = description
+        val reports = mapOf("android" to project(":androidApp"), "ios" to project(":shared"))
+        dependsOn(reports.values.map { "${it.path}:$CONTAINED_ARTIFACTS_TASK" })
+        commandLine("python3", tools.resolve("other_software.py"), *options)
+        args("--gradle-home", gradle.gradleUserHomeDir)
+        args(reports.map { (platform, module) -> "$platform=${module.projectDir}/build/$CONTAINED_ARTIFACTS_FILE" })
+    }
+    registerOtherSoftware(
+        "otherSoftwareCheck",
+        "verification",
+        "Compare the lists of other software and their licenses with the app's dependencies.",
+        "--check",
+    )
+    registerOtherSoftware(
+        "updateOtherSoftware",
+        "build setup",
+        "Write the lists of other software and their licenses from the app's dependencies.",
+    )
+}
+
 tasks.register<Exec>("ruffCheck") {
     group = "verification"
     commandLine(qualityPython.get(), "-m", "ruff", "check", ".")
@@ -108,6 +138,7 @@ tasks.register("qualityCheck") {
     group = "verification"
     dependsOn("spotlessCheck", "detekt", "architectureCheck", "ruffCheck", "ruffFormatCheck")
     if (hasToolTests) dependsOn("architectureTest")
+    if (isApp) dependsOn("otherSoftwareCheck")
 }
 
 // CI splits the tests across jobs with -Potus.testShard=<index>/<count>. A test class runs in the

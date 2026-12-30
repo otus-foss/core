@@ -2,8 +2,8 @@ package com.otusfoss.core.designsystem.shared.rows.components
 
 /**
  * Selection state of a content row while its list is selecting. [joinedAbove] and [joinedBelow]
- * say a selected neighbor touches the row there, so their tints merge into one block with square
- * corners where they meet.
+ * say a selected neighbor touches the row there, so their corners round less where they
+ * meet and the rows read as one block.
  */
 public data class RowSelection(
     public val selected: Boolean,

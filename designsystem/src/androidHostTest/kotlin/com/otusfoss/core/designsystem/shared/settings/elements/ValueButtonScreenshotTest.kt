@@ -1,6 +1,5 @@
 package com.otusfoss.core.designsystem.shared.settings.elements
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.otusfoss.core.designsystem.screenshot.screenshot
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -19,12 +18,6 @@ class ValueButtonScreenshotTest {
 
     @Test
     fun swatch() = compose.screenshot("value_button_swatch") { ValueButton("Blue", swatch = OtusColors.accentRegular) }
-
-    @Test
-    fun darkFill() = compose.screenshot("value_button_fill_dark") { ValueButton("#1F3A5F", fill = Color(0xFF1F3A5F)) }
-
-    @Test
-    fun lightFill() = compose.screenshot("value_button_fill_light") { ValueButton("#F2C94C", fill = Color(0xFFF2C94C)) }
 
     @Test
     fun longValue() =

@@ -296,9 +296,12 @@ sections:
   always case-sensitive; the writer spells out both cases (`[aA]`). `fancy-regex` backtracks on
   lookaround and backreferences, which the subset refuses. Still open: check other servers, such
   as Cyrus, which use POSIX regex.
-- **Vacation reply.** Mail's guide says Stalwart keeps the vacation reply in a script named
-  `vacation`. Stalwart's docs say JMAP `VacationResponse` writes a managed script that can replace
-  the user's active script. Check on a live server.
+- **Vacation reply.** Answered on Stalwart 1.2.2 on 2026-12-21: turning on JMAP `VacationResponse`
+  makes the reserved script `managed` the active one, unless the active script includes it. Turning
+  the reply off does not start the old script again. Versions before 1.2 name the script `vacation`,
+  and it cannot be included. Mail therefore writes `include :personal :once :optional "managed";`
+  into the rules script before it turns the reply on, reads the scripts again afterwards, and keeps
+  the reply off where both cannot run.
 - **Label keywords.** Other mail apps may show a custom keyword raw. Decide the keyword format and
   whether labels ship in the first version.
 - **Script size.** Measure how many rules fit Stalwart's default `maxSizeScript`, since phone

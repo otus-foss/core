@@ -2,19 +2,14 @@ package com.otusfoss.core.designsystem.shared.selection.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_expand_more
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrame
-import com.otusfoss.core.designsystem.shared.controls.elements.ChipFrameStyle
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipLayout
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipText
 import com.otusfoss.core.designsystem.shared.controls.elements.ChipWidth
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.controls.elements.spokenAsButton
 import com.otusfoss.core.designsystem.shared.people.components.AvatarStack
 import com.otusfoss.core.designsystem.shared.people.components.ChipAvatar
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
@@ -35,20 +30,12 @@ public fun PickerChip(
 ) {
     ChipFrame(
         onClick,
-        modifier.clearAndSetSemantics {
-            contentDescription = label
-            role = Role.Button
-            onClick {
-                onClick()
-                true
-            }
-        },
+        modifier.spokenAsButton(label, onClick),
         selected = false,
         enabled = true,
-        style = ChipFrameStyle(OtusColors.bgDark),
         layout = ChipLayout(ChipWidth.Fill),
     ) {
-        if (avatars.isNotEmpty()) AvatarStack(avatars, ring = OtusColors.bgLight)
+        if (avatars.isNotEmpty()) AvatarStack(avatars, ring = OtusColors.bgDark)
         ChipText(label)
         Symbol(Res.drawable.symbol_expand_more)
     }

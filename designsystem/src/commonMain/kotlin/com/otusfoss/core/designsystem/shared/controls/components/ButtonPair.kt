@@ -1,24 +1,19 @@
 package com.otusfoss.core.designsystem.shared.controls.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -27,21 +22,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
-import com.otusfoss.core.designsystem.shared.controls.elements.ActionButton
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.controls.elements.controlPressFeedback
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.shapes.controlSurface
 import com.otusfoss.core.designsystem.theme.tokens.controls.ControlTokens
-import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
-import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
-import kotlin.math.roundToInt
 
 /**
- * A way out and a way forward in one pill, such as Cancel and Delete. [secondary] sits in the
- * outlined track; the wider [primary] pill fills its end and widens for a long label. Each half
- * greys out while it is not enabled. Screen readers announce a changed primary label politely.
+ * A way out and a way forward side by side, such as Cancel and Delete: [secondary] in a control's
+ * grey and [primary] in the accent. Both are equally wide until a label needs more, which it takes
+ * from the other. Each greys out while it is not enabled. Screen readers announce a changed
+ * primary label politely.
  */
 @Composable
 public fun ButtonPair(
@@ -49,118 +42,105 @@ public fun ButtonPair(
     primary: UiAction,
     modifier: Modifier = Modifier,
 ) {
-    // The track paints behind its buttons and clips nothing, so the primary pill's outline stays on top.
     Layout(
         {
-            SecondaryHalf(secondary)
-            ActionButton(primary.label, primary.onClick, primary = true, enabled = primary.enabled) {
-                PrimaryLabel(primary.label, primary.enabled)
-            }
+            PairButton(secondary) { ButtonLabel(secondary.label) }
+            PairButton(primary, accented = true) { PrimaryLabel(primary.label) }
         },
-        modifier
-            .fillMaxWidth()
-            .pairTrack(),
+        modifier.fillMaxWidth(),
     ) { (start, end), constraints ->
-        val width = constraints.maxWidth
+        val gap = ControlTokens.pairGap.roundToPx()
+        val width = constraints.maxWidth - gap
         val primaryWidth = pairPrimaryWidth(width, start.maxIntrinsicWidth(0), end.maxIntrinsicWidth(0))
         val secondaryWidth = width - primaryWidth
         val height =
-            maxOf(start.minIntrinsicHeight(secondaryWidth), end.minIntrinsicHeight(primaryWidth))
-                .coerceAtLeast(constraints.minHeight)
+            maxOf(
+                start.minIntrinsicHeight(secondaryWidth),
+                end.minIntrinsicHeight(primaryWidth),
+                ControlTokens.pairHeight.roundToPx(),
+                constraints.minHeight,
+            )
         val placedSecondary = start.measure(Constraints.fixed(secondaryWidth, height))
         val placedPrimary = end.measure(Constraints.fixed(primaryWidth, height))
-        layout(width, height) {
-            placedSecondary.place(0, 0)
-            placedPrimary.place(secondaryWidth, 0)
+        layout(constraints.maxWidth, height) {
+            placedSecondary.placeRelative(0, 0)
+            placedPrimary.placeRelative(secondaryWidth + gap, 0)
         }
     }
 }
 
 /**
- * The primary pill's usual share of [width], widened so its label fits on one line and narrowed so
- * the secondary label does too. When both cannot fit, the short secondary label keeps one line, up
- * to its usual share, and the primary label wraps.
+ * Half of [width], or what keeps both labels on one line. When both cannot, a label that fits into
+ * its half keeps one line and the other wraps; two long labels wrap in equal halves.
  */
 internal fun pairPrimaryWidth(
     width: Int,
     secondaryNeeds: Int,
     primaryNeeds: Int,
 ): Int {
-    val share = (width * ControlTokens.PAIR_PRIMARY_SHARE).roundToInt()
-    return if (secondaryNeeds + primaryNeeds <= width) {
-        share.coerceIn(primaryNeeds, width - secondaryNeeds)
+    val half = width / 2
+    val spare = width - secondaryNeeds
+    return if (primaryNeeds > half) {
+        primaryNeeds.coerceAtMost(maxOf(spare, half))
     } else {
-        width - secondaryNeeds.coerceAtMost(width - share)
+        half.coerceAtMost(spare).coerceAtLeast(primaryNeeds)
     }
 }
 
-/** The track's fill and outline, drawn under its buttons, where `Modifier.border` would draw over them. */
-private fun Modifier.pairTrack(): Modifier =
-    drawBehind {
-        val stroke = Sizes.borderWidth.toPx()
-        drawRoundRect(OtusColors.bgDark, cornerRadius = CornerRadius(size.height / 2))
-        drawRoundRect(
-            OtusColors.strokeBgDark,
-            topLeft = Offset(stroke / 2, stroke / 2),
-            size = Size(size.width - stroke, size.height - stroke),
-            cornerRadius = CornerRadius((size.height - stroke) / 2),
-            style = Stroke(stroke),
-        )
-    }
-
-/** A primary button's label, greyed out while not [enabled]. */
+/** A primary button's label, in the color its button gives its content. */
 @Composable
-internal fun PrimaryLabel(
+internal fun PrimaryLabel(label: String) {
+    ButtonLabel(label, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+}
+
+@Composable
+private fun ButtonLabel(
     label: String,
-    enabled: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         label,
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier,
         style = panelTextStyle(),
-        color = if (enabled) OtusColors.text1 else OtusColors.text3,
-        fontWeight = FontWeight.SemiBold,
+        color = LocalContentColor.current,
+        fontWeight = FontWeight.Medium,
         textAlign = TextAlign.Center,
     )
 }
 
+/** One of the two, [accented] when it is the way forward. */
 @Composable
-private fun SecondaryHalf(button: UiAction) {
+private fun PairButton(
+    button: UiAction,
+    accented: Boolean = false,
+    label: @Composable () -> Unit,
+) {
     val interactions = remember { MutableInteractionSource() }
+    val filled = accented && button.enabled
+    val content =
+        when {
+            !button.enabled -> OtusColors.text3
+            accented -> OtusColors.onAccent
+            else -> OtusColors.text1
+        }
     Box(
         Modifier
-            .fillMaxHeight()
             .clickable(
                 interactions,
                 indication = null,
                 enabled = button.enabled,
                 role = Role.Button,
                 onClick = button.onClick,
-            ).controlPressFeedback(interactions, UnderPrimary)
-            .padding(horizontal = SheetTokens.inset, vertical = Spacing.iconGap),
+            ).controlPressFeedback(interactions)
+            .then(
+                if (filled) {
+                    Modifier.background(OtusColors.accentDark, CircleShape)
+                } else {
+                    Modifier.controlSurface(CircleShape)
+                },
+            ).padding(horizontal = ControlTokens.pairInset, vertical = Spacing.iconGap),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            button.label,
-            style = panelTextStyle(),
-            color = if (button.enabled) OtusColors.text2 else OtusColors.text3,
-            textAlign = TextAlign.Center,
-        )
+        CompositionLocalProvider(LocalContentColor provides content, content = label)
     }
 }
-
-/**
- * Round at the start like the track, square at the end, and running one height past the end, so a
- * press fills the track behind the primary pill's curve and the square end stays hidden under it.
- */
-private val UnderPrimary =
-    GenericShape { size, _ ->
-        val radius = CornerRadius(size.height / 2)
-        addRoundRect(
-            RoundRect(
-                Rect(0f, 0f, size.width + size.height, size.height),
-                topLeft = radius,
-                bottomLeft = radius,
-            ),
-        )
-    }

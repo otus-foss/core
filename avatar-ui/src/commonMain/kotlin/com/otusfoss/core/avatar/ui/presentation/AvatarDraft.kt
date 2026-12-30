@@ -18,6 +18,17 @@ internal enum class AvatarKind(
     Photo("Photo"),
     Icon("Icon"),
     Letters("Letters"),
+    ;
+
+    companion object {
+        /** What [shown] draws: letters until it loads, since that is what stands in for it. */
+        fun of(shown: ResolvedAvatar?): AvatarKind =
+            when {
+                shown?.style?.mark is AvatarMark.Icon -> Icon
+                shown?.image != null -> Photo
+                else -> Letters
+            }
+    }
 }
 
 /** Where a Photo avatar comes from. */

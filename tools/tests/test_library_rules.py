@@ -114,6 +114,19 @@ class DesignSystemTests(unittest.TestCase):
             )
         )
 
+    def test_may_match_text(self):
+        body = "import com.otusfoss.core.text.findAllWithOneMatcher"
+        self.assertEqual(check("designsystem", "mail.read.html", body), [])
+
+    def test_the_html_reader_walks_matches_with_one_matcher(self):
+        for body in ("val a = TAG.findAll(html)", 'val a = TAG.replace(html) { "" }'):
+            with self.subTest(body=body):
+                self.assertTrue(check("designsystem", "mail.read.html", body))
+                self.assertEqual(check("designsystem", "shared.controls.elements", body), [])
+        for body in ("val a = TAG.findAllWithOneMatcher(html)", 'val a = TAG.replace(html, "")'):
+            with self.subTest(body=body):
+                self.assertEqual(check("designsystem", "mail.read.html", body), [])
+
     def test_aliased_and_decimal_literal_colors_belong_in_theme(self):
         aliased = "import androidx.compose.ui.graphics.Color as Tint\nval c = Tint(0xFFFFFFFF)"
         self.assertTrue(check("designsystem", "shared.controls.elements", aliased))
@@ -284,7 +297,7 @@ class QualifiedExpressionTests(unittest.TestCase):
         (
             "theme.brand",
             "com.otusfoss.core.jmap.LIMIT",
-            "design-system modules may depend only on design-system and dateformat",
+            "design-system modules may depend only on design-system, dateformat, and text",
         ),
         (
             "theme.brand",
