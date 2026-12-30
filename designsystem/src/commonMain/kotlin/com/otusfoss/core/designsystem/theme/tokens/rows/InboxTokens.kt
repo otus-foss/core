@@ -7,6 +7,13 @@ import androidx.compose.ui.unit.sp
 import com.otusfoss.core.designsystem.theme.tokens.core.Spacing
 
 public object InboxTokens {
+    internal val stackCount: Dp = 22.dp
+    internal val stackCountSize: TextUnit = 13.sp
+    internal val stackGap: Dp = 2.dp
+    internal val stackInset: Dp = 12.dp
+    internal val stackStep: Dp = 6.dp
+    internal val stackSeam: Dp = 1.dp
+
     public val pageInset: Dp = 8.dp
 
     // The compact two-line row; see CompactContentRow.

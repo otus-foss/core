@@ -28,6 +28,7 @@ import com.otusfoss.core.designsystem.shared.rows.components.EntryTitle
 import com.otusfoss.core.designsystem.shared.rows.components.RowSelection
 import com.otusfoss.core.designsystem.shared.rows.components.entryDetailStyle
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
+import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
 
 /**
@@ -51,6 +52,8 @@ public fun CompactContentRow(
     size: EntrySize = EntrySize.Compact,
     leading: @Composable () -> Unit,
 ) {
+    val selected = selection?.selected == true
+    val tone = RowTone(read, quiet = read && !selected)
     EntryRow(
         taps,
         leading,
@@ -60,9 +63,8 @@ public fun CompactContentRow(
         },
         selection = selection,
         size = size,
+        decorate = { content -> MailStack(text.countIn(CountPlacement.Stack), tone.title, tone.weight, content) },
     ) {
-        val selected = selection?.selected == true
-        val tone = RowTone(read, quiet = read && !selected)
         EntryLines(Modifier.weight(1f)) {
             FirstLine(text, tone)
             SecondLine(text, tone)
@@ -88,13 +90,17 @@ private fun FirstLine(
 ) {
     CountedLine(
         line = { modifier ->
-            RowLineText(text.first, tone.title, modifier) { EntryTitle(text.first.text, it, tone.title, tone.weight) }
+            RowLineText(text.first, tone.title, EntryTokens.titleSize, modifier) {
+                EntryTitle(text.first.text, it, tone.title, tone.weight)
+            }
         },
         text.countIn(CountPlacement.AfterFirst),
         wraps = text.trailingLeads,
     ) {
         text.countIn(CountPlacement.BeforeTrailing)?.let { CountPill(it) }
-        TrailingDate(text, if (text.trailingLeads) OtusColors.text1 else tone.date)
+        if (text.trailing.isNotEmpty()) {
+            TrailingDate(text, if (text.trailingLeads) OtusColors.text1 else tone.date)
+        }
     }
 }
 
@@ -125,7 +131,9 @@ private fun SecondLine(
 ) {
     CountedLine(
         line = { modifier ->
-            RowLineText(text.second, tone.detail, modifier) { EntryDetail(text.second.text, it, tone.detail) }
+            RowLineText(text.second, tone.detail, EntryTokens.detailSize, modifier) {
+                EntryDetail(text.second.text, it, tone.detail)
+            }
         },
         text.countIn(CountPlacement.AfterSecond),
         wraps = text.end is RowEnd.QuickUse,

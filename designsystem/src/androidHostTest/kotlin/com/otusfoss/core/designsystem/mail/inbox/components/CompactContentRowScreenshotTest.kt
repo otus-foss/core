@@ -12,7 +12,9 @@ import com.otusfoss.core.designsystem.resources.symbol_content_copy
 import com.otusfoss.core.designsystem.resources.symbol_inbox
 import com.otusfoss.core.designsystem.resources.symbol_local_shipping
 import com.otusfoss.core.designsystem.resources.symbol_notifications
+import com.otusfoss.core.designsystem.resources.symbol_reply
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.pages.components.PageText
 import com.otusfoss.core.designsystem.shared.pages.components.pageScreenshot
 import com.otusfoss.core.designsystem.shared.people.components.DemoPeople
 import com.otusfoss.core.designsystem.shared.people.elements.Avatar
@@ -22,15 +24,18 @@ import com.otusfoss.core.designsystem.shared.rows.components.EntrySize
 import com.otusfoss.core.designsystem.shared.rows.components.EntryTaps
 import com.otusfoss.core.designsystem.shared.rows.components.RowSelection
 import com.otusfoss.core.designsystem.shared.rows.components.rowSelection
+import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.colors.FolderColor
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
 import com.otusfoss.core.designsystem.theme.tokens.rows.EntryTokens
 import com.otusfoss.core.designsystem.theme.tokens.rows.InboxTokens
+import com.otusfoss.core.designsystem.theme.typography.AppFont
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.test.Test
 
 @RunWith(RobolectricTestRunner::class)
@@ -83,6 +88,23 @@ class CompactContentRowScreenshotTest {
 
     @Test
     fun kindsBlack() = compose.pageScreenshot("compact_row_kinds_black", BLACK) { Kinds() }
+
+    /** A line's icon stands on the middle of the capitals, on either line of a row. */
+    @Test
+    @Config(qualifiers = ZOOMED)
+    fun lineIcons() = compose.pageScreenshot("compact_row_line_icons") { LineIcons() }
+
+    @Test
+    @Config(qualifiers = ZOOMED)
+    fun lineIconsLight() = compose.pageScreenshot("compact_row_line_icons_light", LIGHT) { LineIcons() }
+
+    /** Figtree's metrics differ most from the system font's. */
+    @Test
+    @Config(qualifiers = ZOOMED)
+    fun lineIconsFigtree() =
+        compose.pageScreenshot("compact_row_line_icons_figtree") {
+            OtusTheme(font = AppFont.Figtree) { PageText { LineIcons() } }
+        }
 
     @Test
     fun selecting() = compose.pageScreenshot("compact_row_selecting") { Selecting() }
@@ -137,6 +159,16 @@ class CompactContentRowScreenshotTest {
             kinds.forEachIndexed { index, text -> Row(text, read = index >= UNREAD_KINDS, size = EntrySize.Compact) }
         }
 
+    @Composable
+    private fun LineIcons() =
+        Page {
+            val replied = RowLine("Martin Keller replied", icon = Res.drawable.symbol_reply)
+            val subject = RowLine("Afterlight print approval")
+            Row(plan.copy(first = subject, second = replied, end = null))
+            Row(plan.copy(first = replied, second = subject))
+            Row(kinds.last(), read = true)
+        }
+
     /** One selected row alone, then two that touch, one of them read, with a count and a shortcut. */
     @Composable
     private fun Selecting() =
@@ -171,6 +203,8 @@ class CompactContentRowScreenshotTest {
     private companion object {
         val LIGHT = ThemeChoice(ThemeBase.Light).palette
         val BLACK = ThemeChoice(ThemeBase.Black).palette
+
+        const val ZOOMED = "w360dp-h640dp-xxxhdpi"
 
         /** How many of [kinds], from the start, are unread. */
         const val UNREAD_KINDS = 3

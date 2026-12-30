@@ -19,7 +19,10 @@ public data class CompactRowText(
     public val first: RowLine,
     /** Line 2, 14sp: text2 while unread, text3 once read. */
     public val second: RowLine,
-    /** The trailing date, 14sp, never cut: text1 while unread, text3 once read, unless [trailingLeads]. */
+    /**
+     * The trailing date, 14sp, never cut: text1 while unread, text3 once read, unless [trailingLeads].
+     * Empty where [end] says the time that matters, and the first line then takes its room.
+     */
     public val trailing: String,
     /** Count pill text, or null for none. Never cut. */
     public val count: String? = null,
@@ -38,7 +41,7 @@ public data class CompactRowText(
 )
 
 /** Where a [CompactRowText.count] pill sits. */
-public enum class CountPlacement { AfterFirst, AfterSecond, BeforeTrailing }
+public enum class CountPlacement { AfterFirst, AfterSecond, BeforeTrailing, Stack }
 
 /** One line of a [CompactContentRow]. [icon], when set, comes first, such as a reminder's bell. */
 public data class RowLine(
