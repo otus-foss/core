@@ -71,9 +71,9 @@ public object ReadTokens {
     internal val itemTitleLineHeight: TextUnit = 22.sp
 
     /**
-     * The row of words in the card: the gap between two, the inset that centers the first one's symbol
-     * under the item's, its symbol, and the width of an action at a word's end. A long name keeps
-     * [wordYieldWidth] of its label before the row wraps.
+     * The words in the card: the inset in each cell's sides, twice over [wordGap], the inset that centers
+     * the first one's symbol under the item's, its symbol, and the width of an action at a word's end. A
+     * long name keeps [wordYieldWidth] of its label before its cell takes a wider share.
      */
     internal val wordGap: Dp = 20.dp
     internal val wordIconSize: Dp = 18.dp
@@ -82,8 +82,18 @@ public object ReadTokens {
     internal val wordActionWidth: Dp = 44.dp
     internal val wordYieldWidth: TextUnit = 96.sp
 
+    /** From this width on, four words can stand in one row; narrower cards set them two by two. */
+    internal val wordWideRow: Dp = 560.dp
+
     /** The least height the card can open to. On a short screen it then covers the header. */
     public val dockRoom: Dp = 240.dp
+
+    /**
+     * A pull on the card opens its part once the finger is [pullToOpen] up, or flicks up faster than
+     * [pullFlick] a second.
+     */
+    internal val pullToOpen: Dp = 56.dp
+    internal val pullFlick: Dp = 400.dp
 
     /** From the header to the mail's text. */
     public val textTop: Dp = Spacing.xl

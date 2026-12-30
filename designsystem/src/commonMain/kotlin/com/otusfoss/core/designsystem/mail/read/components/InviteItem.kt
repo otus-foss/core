@@ -18,9 +18,9 @@ import com.otusfoss.core.designsystem.shared.controls.elements.crossfade
 import com.otusfoss.core.designsystem.shared.controls.elements.textEnterSpec
 import com.otusfoss.core.designsystem.shared.day.components.DayTimeline
 import com.otusfoss.core.designsystem.shared.day.components.InviteDay
-import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.theme.motion.LocalMotionScale
 import com.otusfoss.core.designsystem.theme.motion.motionTween
+import com.otusfoss.core.designsystem.theme.tokens.content.DayTokens
 
 /**
  * An invite as a mail's [MailItem], with the answers in a row under it, or its one step as the item's
@@ -36,9 +36,10 @@ public fun InviteItem(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth()) {
-        Collapsible(open, Modifier.weight(1f, fill = false), from = Alignment.Bottom) {
+        DockCollapsible(open, Modifier.weight(1f, fill = false)) {
             Column {
-                InviteDetails(content)
+                // With a day under them they line up with its hour labels, else with the title.
+                InviteDetails(content, start = if (day != null) DayTokens.hourLabelStart else itemTextStart)
                 if (day != null) DayTimeline(day, Modifier.weight(1f, fill = false))
             }
         }

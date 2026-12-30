@@ -58,6 +58,7 @@ internal fun EntryRow(
     selection: RowSelection? = null,
     size: EntrySize = EntrySize.Compact,
     verticalAlignment: Alignment.Vertical = Alignment.Top,
+    decorate: @Composable (@Composable () -> Unit) -> Unit = { it() },
     content: @Composable RowScope.() -> Unit,
 ) {
     val selected = selection?.selected == true
@@ -72,16 +73,23 @@ internal fun EntryRow(
                 .entryTaps(taps),
             propagateMinConstraints = true,
         ) {
-            Row(
-                Modifier.padding(EntryTokens.paddingHorizontal, size.paddingVertical),
-                horizontalArrangement = Arrangement.spacedBy(EntryTokens.contentGap),
-                verticalAlignment = verticalAlignment,
-            ) {
-                Box {
-                    SelectableLeading(selected, EntryTokens.avatarSize, leading = leading)
-                    Box(Modifier.matchParentSize().clip(CircleShape).indication(avatarPresses, LocalIndication.current))
+            decorate {
+                Row(
+                    Modifier.padding(EntryTokens.paddingHorizontal, size.paddingVertical),
+                    horizontalArrangement = Arrangement.spacedBy(EntryTokens.contentGap),
+                    verticalAlignment = verticalAlignment,
+                ) {
+                    Box {
+                        SelectableLeading(selected, EntryTokens.avatarSize, leading = leading)
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .clip(CircleShape)
+                                .indication(avatarPresses, LocalIndication.current),
+                        )
+                    }
+                    content()
                 }
-                content()
             }
             taps?.onSelect?.let { AvatarSide(avatarPresses, it) }
         }

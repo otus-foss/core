@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEqualTo
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -30,6 +31,7 @@ import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
 import com.otusfoss.core.designsystem.shared.day.components.InviteDay
 import com.otusfoss.core.designsystem.theme.colors.ThemeBase
 import com.otusfoss.core.designsystem.theme.colors.ThemeChoice
+import com.otusfoss.core.designsystem.theme.tokens.content.DayTokens
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -153,6 +155,44 @@ class InviteItemTest {
     fun theDayOpensOnTheInviteAndSaysEachEventsTime() {
         compose.screenshot("invite_item_early") { OpenCard(DemoInvite.content(), DemoInvite.day(start = 0)) }
         compose.onNodeWithContentDescription("Poster design review, 0:00 to 1:30, Studio 3").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h892dp-xhdpi")
+    fun theDetailsStartOnTheHourLabelsEdgeAtAnyTextSize() {
+        var fontScale by mutableStateOf(1f)
+        val lines = listOf("13:00 to 13:45 in UTC", "Studio 3, West Gallery")
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                OpenCard(DemoInvite.content(lines = lines), DemoInvite.day())
+            }
+        }
+        listOf(1f, 1.5f).forEach { scale ->
+            fontScale = scale
+            // The calendar's row starts with its dot.
+            (lines + "Work").forEach {
+                compose
+                    .onNodeWithText(it)
+                    .getUnclippedBoundsInRoot()
+                    .left
+                    .assertIsEqualTo(DayTokens.hourLabelStart, it)
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h892dp-xhdpi")
+    fun withoutADayTheDetailsStayUnderTheTitle() {
+        compose.setContent {
+            MailCard { InviteItem(DemoInvite.content(), day = null, open = true, onToggle = {}) }
+        }
+        val title = compose.onNodeWithText("Wed 14 Oct, 14:00 to 15:30", useUnmergedTree = true)
+        val edge = title.getUnclippedBoundsInRoot().left
+        compose
+            .onNodeWithText("Studio 3")
+            .getUnclippedBoundsInRoot()
+            .left
+            .assertIsEqualTo(edge, "place")
     }
 }
 

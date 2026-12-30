@@ -85,6 +85,41 @@ class SheetPagesTest {
     }
 
     @Test
+    fun aClosingPageStaysUntilItHasFadedOut() {
+        var closed = false
+        var done = false
+        compose.setContent {
+            var open by remember { mutableStateOf(false) }
+            SheetFrame("Templates", {}, done = null) {
+                Text("Open", Modifier.clickable { open = true })
+                if (open) {
+                    SheetFrame(
+                        "Template",
+                        {
+                            closed = true
+                            open = false
+                        },
+                        done = UiAction("Use") { done = true },
+                    ) { Text("Body") }
+                }
+            }
+        }
+        compose.onNodeWithText("Open").performClick()
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.mainClock.advanceTimeBy(CLOSING_MILLIS)
+        compose.onNodeWithText("Body").assertIsDisplayed()
+        compose.onNodeWithText("Open").assertIsDisplayed()
+        assertEquals(false, closed)
+        compose.onNodeWithText("Use").performClick()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.onNodeWithText("Body").assertDoesNotExist()
+        assertEquals(true to false, closed to done)
+    }
+
+    @Test
     fun anInputSheetOpenedFromASheetHasItsFieldFocused() {
         compose.setContent {
             var open by remember { mutableStateOf(false) }
@@ -139,7 +174,7 @@ class SheetPagesTest {
         compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle)).getUnclippedBoundsInRoot().height
 
     private companion object {
-        /** Into the sheet's slide away, which has not ended yet. */
+        /** Into a slide or a fade away, which has not ended yet. */
         const val CLOSING_MILLIS = 64L
     }
 }

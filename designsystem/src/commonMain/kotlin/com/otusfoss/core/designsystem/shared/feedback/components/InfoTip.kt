@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LocalContentColor
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_help
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
+import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
 import com.otusfoss.core.designsystem.theme.colors.OtusColors
 import com.otusfoss.core.designsystem.theme.tokens.core.Sizes
@@ -53,8 +56,9 @@ public fun InfoTip(
     }
     if (open) {
         SheetFrame(info.title, { open = false }) {
+            val scroll = rememberScrollState()
             Column(
-                Modifier.fillMaxWidth().padding(
+                Modifier.fillMaxWidth().fadeEdges(scroll).verticalScroll(scroll).padding(
                     start = SheetTokens.inset,
                     end = SheetTokens.inset,
                     bottom = SheetTokens.inset,

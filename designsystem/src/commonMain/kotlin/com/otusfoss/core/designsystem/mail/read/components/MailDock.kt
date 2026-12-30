@@ -9,18 +9,17 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
 import com.otusfoss.core.designsystem.shared.controls.elements.fadeEdges
 import com.otusfoss.core.designsystem.shared.pages.components.behindBar
 import com.otusfoss.core.designsystem.shared.pages.components.reportClearance
-import com.otusfoss.core.designsystem.shared.rows.components.Collapsible
 import com.otusfoss.core.designsystem.theme.shapes.SmoothCornerShape
 import com.otusfoss.core.designsystem.theme.shapes.raisedSurface
 import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
@@ -33,16 +32,20 @@ import kotlin.math.roundToInt
  * [MailItem] over the [MailWords]. The card stands there at a [fold] of 0 and is gone behind the bar at 1,
  * such as while the page scrolls under it. Folded, it keeps its room in the layout but takes no taps. Its
  * parts open upward, so what was tapped stays under the thumb, up to the height it is given. Toasts float
- * above it and move with it.
+ * above it and move with it. Where the card has a [pull], an upward drag on what [pullsOpen] opens it
+ * with the finger.
  */
 @Composable
 public fun MailDock(
     fold: () -> Float,
     modifier: Modifier = Modifier,
+    pull: DockPull? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val room = modifier.behindBar(-ActionBarTokens.barInset)
-    MailCard(room.sunkBy(fold).then(liftsToasts(fold)), content)
+    CompositionLocalProvider(LocalDockPull provides pull) {
+        MailCard(room.sunkBy(fold).then(liftsToasts(fold)), content)
+    }
 }
 
 /** The surface of a [MailDock]. */
@@ -65,7 +68,7 @@ public fun ColumnScope.MailItemPart(
     open: Boolean,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Collapsible(open, Modifier.weight(1f, fill = false), from = Alignment.Bottom) { ScrollingColumn(content = content) }
+    DockCollapsible(open, Modifier.weight(1f, fill = false)) { ScrollingColumn(content = content) }
 }
 
 /** The full width of a card for [content], which scrolls and fades at its edges where it does not fit. */

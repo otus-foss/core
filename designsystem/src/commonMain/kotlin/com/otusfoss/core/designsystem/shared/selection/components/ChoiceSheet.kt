@@ -32,6 +32,8 @@ import com.otusfoss.core.designsystem.shared.controls.elements.LeadingSymbol
 import com.otusfoss.core.designsystem.shared.controls.elements.LocalIconTint
 import com.otusfoss.core.designsystem.shared.controls.elements.Symbol
 import com.otusfoss.core.designsystem.shared.controls.elements.UiAction
+import com.otusfoss.core.designsystem.shared.feedback.components.InfoText
+import com.otusfoss.core.designsystem.shared.feedback.components.InfoTip
 import com.otusfoss.core.designsystem.shared.folders.elements.FolderColorSwatch
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFootnote
 import com.otusfoss.core.designsystem.shared.overlays.components.SheetFrame
@@ -62,8 +64,10 @@ import org.jetbrains.compose.resources.DrawableResource
  * the scrim, Back, or dragging the sheet down closes it. With [saveOnDone], choosing only moves the
  * check, and Done applies the picked option. [row] says how each option reads, and [footnote] explains
  * the choice in `text2` below the options. A long list gets a [search] field, which that text fills
- * while it is empty and which narrows the options by their labels. Sheets that an option opens go in
- * [pages], so they become pages of this one.
+ * while it is empty and which narrows the options by their labels. [info] puts an [InfoTip] at the
+ * header's start, whose explanation opens as a page of this sheet. It takes the place of a back arrow,
+ * so a sheet that is itself a page leaves it out. Sheets that an option opens go in [pages], so they
+ * become pages of this one.
  */
 @Composable
 public fun <T> ChoiceSheet(
@@ -75,6 +79,7 @@ public fun <T> ChoiceSheet(
     footnote: String? = null,
     saveOnDone: SaveOnDone<T>? = null,
     search: String? = null,
+    info: InfoText? = null,
     pages: @Composable () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -95,7 +100,10 @@ public fun <T> ChoiceSheet(
                 },
             )
         }
-    SheetFrame(title, onDismiss, done = done) {
+    // Inset as a header icon, so the back arrow of the page it opens takes exactly its place.
+    val help: (@Composable (() -> Unit) -> Unit)? =
+        info?.let { text -> { InfoTip(text, Modifier.padding(horizontal = SheetTokens.headerIconInset)) } }
+    SheetFrame(title, onDismiss, done = done, leadingAction = help) {
         if (search != null) {
             PickerSearch(query, { query = it }, search, Modifier.padding(horizontal = PageTokens.floatInset))
         }

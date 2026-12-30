@@ -17,17 +17,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.layer.GraphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.unit.Density
+import com.otusfoss.core.designsystem.shared.pages.components.ignoreTouches
 import com.otusfoss.core.designsystem.theme.motion.MotionSpeed
 import com.otusfoss.core.designsystem.theme.motion.motionTween
 import com.otusfoss.core.designsystem.theme.tokens.overlays.SheetTokens
@@ -48,33 +44,34 @@ internal typealias SheetContent = @Composable ColumnScope.(
 internal class SheetPages {
     val open = mutableStateListOf<SheetPage>()
 
-    /** Pages that just closed, fading out from their last frame. */
-    val leaving = mutableStateListOf<LeavingPage>()
-
-    /** The page on show; null while the sheet's own content shows. */
-    val top: SheetPage? get() = open.lastOrNull()
+    /** The page on show; null while the sheet's own content shows. A closing page is no longer on show. */
+    val top: SheetPage? get() = open.lastOrNull { !it.closing }
 
     /** The top page's close, as Back runs it, or null when no page is open. */
-    val closeTop: (() -> Unit)? get() = top?.let { page -> { page.close() } }
+    val closeTop: (() -> Unit)? get() = top?.let { page -> { page.leave { page.close() } } }
 }
 
 /**
  * One page: its [content] and what its own close and done run. They follow the sheet that opened it,
- * so read them when they run: a new one alone does not recompose the page.
+ * so read them when they run: a new one alone does not recompose the page. Like a sheet, which slides
+ * away before it runs either, a page fades out first, so its content is whole while it goes.
  */
 internal class SheetPage {
     var content: SheetContent by mutableStateOf({ _, _, _ -> })
     var close: () -> Unit = {}
     var done: () -> Unit = {}
 
-    /** The page's last frame, kept so it can fade out after it leaves. */
-    var layer: GraphicsLayer? = null
-}
+    /** What the page runs once it has faded out; null until it starts to close. */
+    var leaving: (() -> Unit)? by mutableStateOf(null)
+        private set
 
-internal class LeavingPage(
-    val layer: GraphicsLayer,
-    val shown: Animatable<Float, *>,
-)
+    val closing: Boolean get() = leaving != null
+
+    /** Fades the page out, then runs [then]. The first action wins. */
+    fun leave(then: () -> Unit) {
+        if (!closing) leaving = then
+    }
+}
 
 /** The pages of the sheet whose content is composing; null outside sheets. */
 internal val LocalSheetPages = staticCompositionLocalOf<SheetPages?> { null }
@@ -135,7 +132,6 @@ internal fun SheetPagesHost(
         from = null
         held.hold()
     }
-    LeavingPages(pages)
     Layout(
         content = {
             Page(
@@ -145,23 +141,19 @@ internal fun SheetPagesHost(
             pages.open.forEach { page ->
                 key(page) {
                     Page(shown = page == top, page = page) {
-                        CompositionLocalProvider(
-                            LocalSheetPages provides pages,
-                        ) { page.content(this, { page.close() }, { page.done() }, false) }
+                        CompositionLocalProvider(LocalSheetPages provides pages) {
+                            // Not marked closing, which would grey the header's Done as the page fades.
+                            page.content(this, { page.leave { page.close() } }, { page.leave { page.done() } }, false)
+                        }
                     }
                 }
             }
         },
-        modifier =
-            Modifier
-                .clipToBounds()
-                .drawWithContent {
-                    pages.leaving.forEach { it.layer.drawFaded(this, it.shown.value) }
-                    drawContent()
-                },
+        modifier = Modifier.clipToBounds(),
     ) { measurables, constraints ->
         val placeables = measurables.map { it.measure(constraints) }
-        val shown = placeables[if (top == null) 0 else placeables.lastIndex]
+        // The root comes first, and a closing page can still follow the one on show.
+        val shown = placeables[pages.open.indexOf(top) + 1]
         target = shown.height
         // Content that grows by itself sets the height at once, so its own animation is not slowed.
         val sheetHeight = if (moving) height.value.roundToInt() else from ?: shown.height
@@ -170,25 +162,9 @@ internal fun SheetPagesHost(
     }
 }
 
-/** Fades out each page that just left, then lets go of its frame. */
-@Composable
-private fun LeavingPages(pages: SheetPages) {
-    val graphics = LocalGraphicsContext.current
-    val spec = motionTween<Float>(MotionSpeed.Normal)
-    pages.leaving.forEach { leaving ->
-        key(leaving) {
-            LaunchedEffect(leaving) {
-                leaving.shown.animateTo(0f, spec)
-                pages.leaving -= leaving
-                graphics.releaseGraphicsLayer(leaving.layer)
-            }
-        }
-    }
-}
-
 /**
  * One page: fades and sharpens in when [shown], fades and blurs out when not, and is not placed
- * once hidden, so it takes no touches. A [page] records its frames, so it can fade out after it closes.
+ * once hidden, so it takes no touches. A [page] that is closing takes none while it fades either.
  */
 @Composable
 private fun Page(
@@ -196,29 +172,13 @@ private fun Page(
     page: SheetPage?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val pages = LocalSheetPages.current
-    val graphics = LocalGraphicsContext.current
     val visible = remember { Animatable(if (page == null) 1f else 0f) }
     val spec = motionTween<Float>(MotionSpeed.Normal)
-    LaunchedEffect(shown) { visible.animateTo(if (shown) 1f else 0f, spec) }
-    val layer = remember(page) { page?.let { graphics.createGraphicsLayer().also { layer -> it.layer = layer } } }
-    DisposableEffect(page) {
-        onDispose {
-            if (layer != null && pages != null) pages.leaving += LeavingPage(layer, Animatable(visible.value))
-        }
+    val leaving = page?.leaving
+    LaunchedEffect(shown, leaving) {
+        visible.animateTo(if (shown) 1f else 0f, spec)
+        leaving?.invoke()
     }
-    val drawn =
-        if (layer == null) {
-            Modifier.graphicsLayer {
-                alpha = visible.value
-                renderEffect = blur(visible.value)
-            }
-        } else {
-            Modifier.drawWithContent {
-                layer.record { this@drawWithContent.drawContent() }
-                layer.drawFaded(this, visible.value)
-            }
-        }
     Column(
         Modifier
             .layout { measurable, constraints ->
@@ -226,19 +186,12 @@ private fun Page(
                 layout(placeable.width, placeable.height) {
                     if (shown || visible.value > 0f) placeable.place(0, 0)
                 }
-            }.then(drawn),
+            }.graphicsLayer {
+                alpha = visible.value
+                renderEffect = blur(visible.value)
+            }.ignoreTouches(leaving != null),
         content = content,
     )
-}
-
-/** Draws this page's frame at [shown]: 1 whole, 0 gone, blurred in between. */
-private fun GraphicsLayer.drawFaded(
-    scope: DrawScope,
-    shown: Float,
-) {
-    alpha = shown
-    renderEffect = scope.blur(shown)
-    scope.drawLayer(this)
 }
 
 /** The page change's blur at [shown]: none when whole or gone, the most halfway. */

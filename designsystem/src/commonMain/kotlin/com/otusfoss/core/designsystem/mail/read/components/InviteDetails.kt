@@ -37,10 +37,13 @@ import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
 
 /**
  * What an [InviteItem] has no room for: the time where a note took its place, the place, and the calendar,
- * which folds away once an answer moves it under the title.
+ * which folds away once an answer moves it under the title. They begin [start] in from the card.
  */
 @Composable
-internal fun InviteDetails(content: InviteContent) {
+internal fun InviteDetails(
+    content: InviteContent,
+    start: Dp,
+) {
     val time = content.title.takeIf { (content.footer as? InviteStep)?.note != null }
     val lines = listOfNotNull(time?.let { InviteLine(it) }) + content.lines
     val calendar = content.calendar?.takeUnless { it.asDetail }
@@ -53,7 +56,7 @@ internal fun InviteDetails(content: InviteContent) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(start = itemTextStart, top = ReadTokens.itemStart, end = ReadTokens.itemEnd, bottom = bottom),
+                .padding(start = start, top = ReadTokens.itemStart, end = ReadTokens.itemEnd, bottom = bottom),
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(InviteTokens.lineGap),

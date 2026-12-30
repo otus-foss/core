@@ -2,6 +2,7 @@ package com.otusfoss.core.designsystem.theme.motion
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidableCompositionLocal
@@ -22,6 +23,9 @@ public enum class MotionCurve(
 
     /** [Standard] played backward, so undoing a change retraces it frame for frame. */
     Reverse(CubicBezierEasing(0.8f, 0f, 0.6f, 1f)),
+
+    /** No easing of its own, for a change that a finger drives, which sets the pace itself. */
+    Linear(LinearEasing),
 
     /** Decelerates, so arriving content settles gently. */
     Enter(CubicBezierEasing(0.2f, 0f, 0f, 1f)),
