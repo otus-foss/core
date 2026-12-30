@@ -22,6 +22,13 @@ class JmapFailureTest {
         }
 
     @Test
+    fun anUnknownMethodErrorMayPassLikeServerFail() {
+        val temporary = { type: String -> JmapException.MethodError(type, description = null).isTemporary }
+        assertEquals(listOf(true, true), listOf("serverFail", "somethingNew").map(temporary))
+        assertEquals(listOf(false, false), listOf("invalidArguments", "stateMismatch").map(temporary))
+    }
+
+    @Test
     fun capabilityMustBelongToTheSelectedAccount() =
         runTest {
             val (engine, requests) = server()

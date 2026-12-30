@@ -97,8 +97,9 @@ Developed and checked against Stalwart. It moved here from mail at version 0.1.0
   because RFC 3339 cannot write it. `jscontact` uses the same serializer.
 - Failures: `JmapException.category` reads any failure as one `JmapErrorCategory` (`Auth`,
   `Permission`, `Credentials`, `Offline`, `Unsupported`, or `Server`), so apps map it once.
-  `MethodError.isTemporary` says whether `serverUnavailable`, `serverFail`, or `serverPartialFail`
-  may pass on a later try. `jmapCallOr(fallback) { … }` returns the fallback when the server fails
+  `MethodError.isTemporary` says whether the call may pass on a later try: after
+  `serverUnavailable`, `serverFail`, `serverPartialFail`, or a type that RFC 8620 and RFC 8621 do
+  not name, which counts as `serverFail` (RFC 8620, section 3.6.2). `jmapCallOr(fallback) { … }` returns the fallback when the server fails
   or the saved logins cannot be read, for optional work such as a count.
 - `SetMethod` sends creations, patches, and destructions as JSON, with optional `ifInState` and
   type-specific arguments. `SetResult` keeps each object's outcome; `SetError` carries `type`,

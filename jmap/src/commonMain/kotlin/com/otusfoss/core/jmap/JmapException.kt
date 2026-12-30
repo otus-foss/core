@@ -130,9 +130,29 @@ public val JmapException.category: JmapErrorCategory
 /**
  * Whether the call waits for the next sync instead of failing for good: `serverUnavailable` (RFC
  * 8620, section 3.6.2) is temporary, while `serverFail` may fail again and `serverPartialFail` asks
- * for a resync. All three are the server's problem, not the call's, so a later try may succeed.
+ * for a resync. All three are the server's problem, not the call's, so a later try may succeed. So
+ * may one after a type this list does not know, which the same section treats as `serverFail`.
  */
 public val JmapException.MethodError.isTemporary: Boolean
-    get() = type in TEMPORARY_METHOD_ERRORS
+    get() = type !in LASTING_METHOD_ERRORS
 
-private val TEMPORARY_METHOD_ERRORS = setOf("serverUnavailable", "serverFail", "serverPartialFail")
+/** The method errors of RFC 8620 and RFC 8621 that name a fault in the call or a limit of the account. */
+private val LASTING_METHOD_ERRORS =
+    setOf(
+        "unknownMethod",
+        "invalidArguments",
+        "invalidResultReference",
+        "forbidden",
+        "accountNotFound",
+        "accountNotSupportedByMethod",
+        "accountReadOnly",
+        "requestTooLarge",
+        "cannotCalculateChanges",
+        "stateMismatch",
+        "fromAccountNotFound",
+        "fromAccountNotSupportedByMethod",
+        "anchorNotFound",
+        "unsupportedSort",
+        "unsupportedFilter",
+        "tooManyChanges",
+    )
