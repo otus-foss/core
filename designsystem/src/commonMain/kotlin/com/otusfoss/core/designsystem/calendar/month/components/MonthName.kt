@@ -49,8 +49,8 @@ internal val YearMonth.fullName: String get() = "${month.fullName} $year"
  * them: a later month comes in from the end and an earlier one from the start. The year holds still while
  * the month turns beside it, and turns along when it changes too.
  *
- * Where the full name is wider than [space] it says "Oct 2026", and where that is too wide as well it
- * shrinks, down to the default text size.
+ * Every month shows its short name, such as "Oct 2026". Where that is wider than [space] it shrinks, down
+ * to the default text size.
  */
 @Composable
 internal fun MonthName(
@@ -60,7 +60,7 @@ internal fun MonthName(
     modifier: Modifier = Modifier,
     yearly: Boolean = false,
 ) {
-    val words = if (yearly) MonthWords(month, "") else month.wordsWithin(space, style)
+    val words = MonthWords(month, if (yearly) "" else month.month.shortName)
     val fitting = style.fitting(words.text, space)
     val later = if (LocalLayoutDirection.current == LayoutDirection.Rtl) SlideDirection.Right else SlideDirection.Left
     val spoken = Modifier.clearAndSetSemantics { text = AnnotatedString(words.text) }
@@ -103,16 +103,10 @@ private data class MonthWords(
 ) {
     val text: String get() = "$name ${month.year}".trim()
 
-    /** 1 to turn to a later month in [next], -1 to an earlier one, 0 where a name only comes, goes, or shortens. */
+    /** 1 to turn to a later month in [next], -1 to an earlier one, 0 where a name only comes or goes. */
     fun turnTo(next: MonthWords): Int =
         if (name.isEmpty() != next.name.isEmpty()) 0 else next.month.compareTo(month).coerceIn(-1, 1)
 }
-
-@Composable
-private fun YearMonth.wordsWithin(
-    space: Dp,
-    style: TextStyle,
-): MonthWords = MonthWords(this, if (style.widthOf(fullName) <= space) month.fullName else month.shortName)
 
 /** This style, as much smaller as [text] needs to fit [space], but not below the default text size. */
 @Composable

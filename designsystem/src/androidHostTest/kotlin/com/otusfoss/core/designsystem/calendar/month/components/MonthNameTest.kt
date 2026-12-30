@@ -18,8 +18,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.otusfoss.core.dateformat.shortName
 import com.otusfoss.core.designsystem.theme.OtusTheme
 import com.otusfoss.core.designsystem.theme.typography.panelTextStyle
+import kotlinx.datetime.Month
 import kotlinx.datetime.YearMonth
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -43,14 +45,14 @@ class MonthNameTest {
     fun aLaterMonthComesInFromTheEndBesideAStillYear() {
         show()
         turnTo(YearMonth(2026, 7))
-        assertTrue(left("July") > 0.dp)
-        assertTrue(left("June") < 0.dp)
+        assertTrue(left("Jul") > 0.dp)
+        assertTrue(left("Jun") < 0.dp)
         // The year only moves over for the other name's width.
         assertEquals(1, nodes("2026"))
         assertTrue(left("2026") in SLIGHTLY)
         settle()
-        assertEquals(0.dp, left("July"))
-        assertEquals(0, nodes("June"))
+        assertEquals(0.dp, left("Jul"))
+        assertEquals(0, nodes("Jun"))
     }
 
     @Test
@@ -58,16 +60,16 @@ class MonthNameTest {
         show()
         turnTo(YearMonth(2026, 5))
         assertTrue(left("May") < 0.dp)
-        assertTrue(left("June") > 0.dp)
+        assertTrue(left("Jun") > 0.dp)
     }
 
     @Test
     fun aRightToLeftScreenTurnsTheOtherWay() {
         show(LayoutDirection.Rtl)
-        val rest = left("June")
+        val rest = left("Jun")
         turnTo(YearMonth(2026, 7))
-        assertTrue(left("July") < rest)
-        assertTrue(left("June") > rest)
+        assertTrue(left("Jul") < rest)
+        assertTrue(left("Jun") > rest)
     }
 
     @Test
@@ -75,11 +77,11 @@ class MonthNameTest {
         month = YearMonth(2026, 12)
         show()
         turnTo(YearMonth(2027, 1))
-        assertTrue(left("2026") < left("January"))
-        assertTrue(left("2027") > right("January"))
+        assertTrue(left("2026") < left("Jan"))
+        assertTrue(left("2027") > right("Jan"))
         settle()
-        assertEquals(0, nodes("2026") + nodes("December"))
-        compose.onNodeWithTag(TAG).assertTextEquals("January 2027")
+        assertEquals(0, nodes("2026") + nodes("Dec"))
+        compose.onNodeWithTag(TAG).assertTextEquals("Jan 2027")
     }
 
     @Test
@@ -87,11 +89,11 @@ class MonthNameTest {
         show()
         val before = left("2026")
         change { yearly = true }
-        assertEquals(0.dp, left("June"))
+        assertEquals(0.dp, left("Jun"))
         assertTrue(left("2026") < before)
         settle()
         assertEquals(0.dp, left("2026"))
-        assertEquals(0, nodes("June"))
+        assertEquals(0, nodes("Jun"))
         compose.onNodeWithTag(TAG).assertTextEquals("2026")
     }
 
@@ -102,12 +104,22 @@ class MonthNameTest {
         turnTo(YearMonth(2027, 1))
         turnTo(YearMonth(2026, 12))
         settle()
-        assertEquals(0.dp, left("December"))
-        assertEquals(0, nodes("January") + nodes("2027"))
+        assertEquals(0.dp, left("Dec"))
+        assertEquals(0, nodes("Jan") + nodes("2027"))
     }
 
     @Test
-    fun aNarrowPlaceShortensTheMonthAndThenShrinksBothAlike() {
+    fun everyMonthShowsItsShortNameHoweverMuchRoomThereIs() {
+        show()
+        Month.entries.forEach { each ->
+            turnTo(YearMonth(2026, each))
+            settle()
+            compose.onNodeWithTag(TAG).assertTextEquals("${each.shortName} 2026")
+        }
+    }
+
+    @Test
+    fun aNarrowPlaceShrinksTheMonthAndYearAlike() {
         month = YearMonth(2026, 9)
         space = 80.dp
         show()
