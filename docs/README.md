@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | [`json-types`](jmap.md) | `com.otusfoss.core:json-types` | RFC 3339 dates and PatchObject paths that JMAP and JSContact share |
 | [`storage`](shared-features.md#stored-choices) | `com.otusfoss.core:storage` | Key-value and string-map stores, stored choices, and stored names |
+| [`scheduling`](scheduling.md) | `com.otusfoss.core:scheduling` | One scheduler per app for all CPU work, by priority |
 | [`jmap`](jmap.md) | `com.otusfoss.core:jmap` | JMAP client (RFC 8620), account lookup, login lifecycle, and protected login storage |
 | [`jscontact`](contacts.md) | `com.otusfoss.core:jscontact` | JSContact cards (RFC 9553) |
 | [`jmap-contacts`](contacts.md) | `com.otusfoss.core:jmap-contacts` | JMAP for Contacts (RFC 9610) |
@@ -45,6 +46,7 @@ More modules follow as code moves out of the apps. See
 - [Calendars](calendars.md): the `jmap-calendars` module's types and edits, and what Stalwart does.
 - [Push subscriptions](push.md): the `jmap-push` module that keeps JMAP push subscriptions current.
 - [Recurring events](recurrence.md): how `jmap-calendars` expands a series, and what each edit does.
+- [Scheduling](scheduling.md): how the apps share the processor between what the user sees and the rest.
 - [Date formatting](dateformat.md): the `dateformat` module's choices, names, and API.
 - [Avatars](avatar.md): the `avatar` and `avatar-ui` modules: lookup order, caching, privacy
   limits, and the own-avatar editor.

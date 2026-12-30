@@ -1,5 +1,7 @@
 package com.otusfoss.core.jmap
 
+import com.otusfoss.core.scheduling.CpuScheduler
+import com.otusfoss.core.scheduling.WorkPriority
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
@@ -23,11 +25,14 @@ import kotlinx.serialization.json.jsonObject
 /**
  * Provider-independent JMAP core client (RFC 8620). One instance per app is enough; it is safe to
  * share. Call [close] when its owner ends. An injected [engine] stays caller-owned and must be
- * closed separately; without one, the client owns the platform engine on the classpath.
+ * closed separately; without one, the client owns the platform engine on the classpath. An app passes
+ * its [cpu], which reads the answers in the caller's place, or as work the screen waits for when the
+ * caller runs elsewhere, such as on the main thread. Without it the engine's threads read them.
  */
 public class JmapClient(
     engine: HttpClientEngine? = null,
     internal val policy: JmapPolicy = JmapPolicy(),
+    private val cpu: CpuScheduler? = null,
 ) : AutoCloseable {
     internal val http =
         if (engine == null) platformHttpClient { configure(policy) } else HttpClient(engine) { configure(policy) }
@@ -134,15 +139,16 @@ public class JmapClient(
     ): JmapResponse = send(session, auth, JmapRequestBuilder().apply(build).calls)
 
     /**
-     * Writing the request and reading its answer runs on the engine's threads, since the caller is often the
-     * UI's: a page of mail or one long newsletter is hundreds of kilobytes of JSON.
+     * Writing the request runs on the engine's threads and reading its answer on [cpu]'s, since the caller is
+     * often the UI's: a page of mail or one long newsletter is hundreds of kilobytes of JSON.
      */
     internal suspend fun send(
         session: JmapSession,
         auth: JmapAuth,
         calls: List<JmapCall<*>>,
-    ): JmapResponse =
-        withContext(http.engine.dispatcher) {
+    ): JmapResponse {
+        val reading = cpu?.inherited(WorkPriority.High) ?: http.engine.dispatcher
+        return withContext(http.engine.dispatcher) {
             val using = linkedSetOf(JmapCapability.CORE) + calls.flatMap { it.method.extends + it.method.capability }
             checkSupported(session, calls, using)
             val body =
@@ -152,10 +158,13 @@ public class JmapClient(
                 }
             val api = urls.parse(session.apiUrl).requireTrusted(session.trustedOrigins)
             val answer = exchange(HttpMethod.Post, api, auth, body.toString(), calls.all { it.method.isReadOnly() })
-            val response = jmapDecoding { parseResponse(decode(answer)) }
-            calls.forEach { it.readFrom(response) }
-            response
+            withContext(reading) {
+                jmapDecoding { parseResponse(decode(answer)) }.also { response ->
+                    calls.forEach { it.readFrom(response) }
+                }
+            }
         }
+    }
 
     /**
      * Sends one request. A [readOnly] request is sent once more when its connection fails, such as a

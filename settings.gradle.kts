@@ -25,6 +25,7 @@ plugins {
 
 // Library modules; see docs/architecture.md.
 include(":json-types")
+include(":scheduling")
 include(":models")
 include(":storage")
 include(":jmap")

@@ -59,6 +59,7 @@ module. Calendar consumes only `designsystem` so far. Both apps build Core from 
 | 11 | `storage` | Mail `core/preferences`, the four `*PreferenceStore`s, the stored-name digest | Key-value and string-map stores with Android and iOS implementations, `StoredChoice`, and `storedName`. See [shared features](shared-features.md#stored-choices). |
 | 12 | `avatar-ui` | `accounts` presentation | Avatar looks and the own-avatar editor, so `accounts` needs no `avatar`. See [avatars](avatar.md). |
 | 13 | `jmap-calendars` | New | JMAP Calendars (IETF draft) on `jmap`: calendars, events and their edits, participant identities, free time, and parsing iCalendar files, consumed by Mail for invitations and by Calendar. See [calendars](calendars.md). |
+| 14 | `scheduling` | New | The one scheduler for an app's CPU work; only kotlinx.coroutines. `jmap` reads answers on it when an app passes it. See [scheduling](scheduling.md). |
 | 15 | `models` | New | Verifies signed model catalogs and bounds downloads. The app owns model files and inference. |
 
 Later modules come from the roadmap issues once their APIs exist in one app and the second app
