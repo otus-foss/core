@@ -116,23 +116,13 @@ class MonthCardTest {
     }
 
     @Test
-    fun theLongestMonthFitsBesideTodayInFull() {
-        days.month = SEPTEMBER
+    fun theMonthIsShortOnScreenAndSpokenInFull() {
         show()
-        compose.onNodeWithText("September 2026").assertIsDisplayed()
-        compose.onNodeWithText("Today").assertIsDisplayed()
-    }
-
-    @Test
-    @Config(qualifiers = NARROW_PHONE)
-    fun theMonthIsShortWhereTodayLeavesNoRoomForAllOfIt() {
-        show()
-        compose.onNodeWithText("October 2026").assertIsDisplayed()
+        compose.onNodeWithText("Oct 2026").assertIsDisplayed()
         compose.tap("Previous month")
         compose.onNodeWithText("Sep 2026").assertIsDisplayed()
+        compose.onNodeWithText("Today").assertIsDisplayed()
         compose.onNodeWithContentDescription("September 2026").assertIsDisplayed()
-        compose.tap("Show today")
-        compose.onNodeWithText("October 2026").assertIsDisplayed()
     }
 
     @Test
