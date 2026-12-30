@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.otusfoss.core.designsystem.mail.read.components.MailCard
 import com.otusfoss.core.designsystem.mail.read.components.MailWord
+import com.otusfoss.core.designsystem.mail.read.components.ScrollingColumn
 import com.otusfoss.core.designsystem.resources.Res
 import com.otusfoss.core.designsystem.resources.symbol_attach_file
 import com.otusfoss.core.designsystem.resources.symbol_download
@@ -20,7 +20,7 @@ import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 /**
  * A mail's [files] as the first word of its row. A single file shows its name, which opens it, with an
  * arrow that saves it. Several show how many there are, and a tap runs [onToggle], which opens or
- * closes the [AttachmentCard] under the row. Their [size] together is for screen readers.
+ * closes the [AttachmentRows] above the row. Their [size] together is for screen readers.
  */
 public fun attachmentWord(
     files: List<AttachmentFile>,
@@ -55,14 +55,17 @@ public fun attachmentWord(
     )
 }
 
-/** Several [files] on a card, each with its picture and its own save, over Save all. */
+/**
+ * Several [files] of a mail, each with its picture and its own save, over Save all. They scroll where they
+ * do not fit.
+ */
 @Composable
-public fun AttachmentCard(
+public fun AttachmentRows(
     files: List<AttachmentFile>,
     actions: AttachmentActions,
     modifier: Modifier = Modifier,
 ) {
-    MailCard(modifier) {
+    ScrollingColumn(modifier) {
         files.forEachIndexed { index, file ->
             FileRow(file, { actions.onOpen(index) }, { actions.onSave(index) }, contentPadding = fileInset)
         }

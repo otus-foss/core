@@ -24,6 +24,14 @@ class MotionTest {
         val spec = Motion.tween<Float>(MotionSpeed.Fast, MotionCurve.Exit, scale = 2f)
         assertEquals(Motion.millis(MotionSpeed.Fast, scale = 2f), spec.durationMillis)
         assertEquals(MotionCurve.Exit.easing, spec.easing)
+        assertEquals(0, spec.delay)
+    }
+
+    @Test
+    fun aTweenAfterAnotherWaitsForItsScaledDuration() {
+        val spec = Motion.tween<Float>(MotionSpeed.Fast, scale = 2f, after = MotionSpeed.Quick)
+        assertEquals(Motion.millis(MotionSpeed.Quick, scale = 2f), spec.delay)
+        assertEquals(Motion.millis(MotionSpeed.Fast, scale = 2f), spec.durationMillis)
     }
 
     @Test

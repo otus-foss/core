@@ -4,6 +4,7 @@ import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
@@ -19,6 +20,10 @@ public class HtmlScroll private constructor(
 
     /** How many pixels the start of the text sits above its resting place; 0 with the page at its top. */
     public var offset: Float by mutableFloatStateOf(0f)
+        private set
+
+    /** Whether the end of the page is on screen, as of its last move. */
+    public var atEnd: Boolean by mutableStateOf(false)
         private set
 
     /** How far the view zoomed its page out to fit a layout wider than the screen; 1 when it did not. */
@@ -57,8 +62,12 @@ public class HtmlScroll private constructor(
         update()
     }
 
-    internal fun scrolledTo(y: Float) {
+    internal fun scrolledTo(
+        y: Float,
+        atEnd: Boolean,
+    ) {
         this.y = y
+        this.atEnd = atEnd
         update()
     }
 

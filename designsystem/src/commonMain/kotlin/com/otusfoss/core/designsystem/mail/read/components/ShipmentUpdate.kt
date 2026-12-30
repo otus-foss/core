@@ -46,7 +46,7 @@ internal fun ShipmentUpdates(updates: List<ShipmentUpdate>) {
     val rows = ReadTokens.SHIPMENT_UPDATE_ROWS
     val listed = if (updates.size > rows + 1) updates.take(rows) else updates
     val folded = updates.drop(listed.size)
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().padding(top = ReadTokens.shipmentUpdatesTop)) {
         listed.forEach { UpdateRow(it.label, it.date, it.shown, it.onShow) }
         if (folded.isNotEmpty()) {
             val label = "+${folded.size} earlier"

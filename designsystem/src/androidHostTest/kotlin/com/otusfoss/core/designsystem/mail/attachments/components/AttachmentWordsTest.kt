@@ -52,7 +52,7 @@ class AttachmentWordsTest {
 
     @Test
     fun severalFilesEachOpenAndSaveTogether() {
-        compose.screenshot("attachment_card") { AttachmentCard(files, actions) }
+        compose.screenshot("attachment_rows") { AttachmentRows(files, actions) }
         compose.onNodeWithText("whiteboard.jpg").performClick()
         compose.onNodeWithText("Save all").performClick()
         assertEquals(listOf("open 1", "save all"), taps)
@@ -63,7 +63,7 @@ class AttachmentWordsTest {
         Column {
             Files(1)
             Files(3)
-            AttachmentCard(files, actions)
+            AttachmentRows(files, actions)
         }
 
     @Composable

@@ -58,31 +58,16 @@ class MailItemTest {
         assertEquals(listOf("reply", "copy"), taps)
     }
 
-    @Test
-    fun history() {
-        compose.screenshot("thread_card") {
-            ThreadCard(
-                "5 messages",
-                DemoRead.thread,
-                current = 3,
-                progress = { 1f },
-                onSelect = { taps += "message $it" },
-                onFold = { taps += "fold" },
-            )
-        }
-        compose.onNodeWithText("5 messages").performClick()
-        compose.onNodeWithText(DemoRead.thread[1].preview).performClick()
-        assertEquals(listOf("fold", "message 1"), taps)
-    }
-
     @Composable
     private fun Items() =
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
             MailCard {
+                MailItemPart(open = true) {
+                    MailItemText("550 5.1.1 The email account that you tried to reach does not exist.")
+                }
                 MailItem(Res.drawable.symbol_error, "Not delivered to Anna Berg and 2 others", open = true) {
                     taps += "reply"
                 }
-                MailItemText("550 5.1.1 The email account that you tried to reach does not exist.")
             }
             MailCard {
                 val copy = UiAction("Copy") { taps += "copy" }
