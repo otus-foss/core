@@ -88,10 +88,6 @@ def unfold_more():
     return one(strokes([(7, 9), (12, 4), (17, 9)], [(7, 15), (12, 20), (17, 15)]))
 
 
-def unfold_less():
-    return one(strokes([(7, 4), (12, 9), (17, 4)], [(7, 20), (12, 15), (17, 20)]))
-
-
 def arrow_upward():
     return one(arrow((12, 4.5), (12, 19.5)))
 
@@ -184,7 +180,6 @@ ICONS = {
     "chevron_right": chevron_right,
     "expand_less": expand_less,
     "expand_more": expand_more,
-    "unfold_less": unfold_less,
     "unfold_more": unfold_more,
     "arrow_upward": arrow_upward,
     "arrow_outward": arrow_outward,
