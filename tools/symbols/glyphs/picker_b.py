@@ -147,14 +147,6 @@ def science():
     return Icon().back(flask).front(liquid)
 
 
-def self_improvement():
-    head = circle(12, 5, 3)
-    arms = stroke([(3.5, 13), (8.5, 10.5), (15.5, 10.5), (20.5, 13)], 3)
-    torso = rbox(9, 9, 6, 9, 2.8)
-    legs = pill(3, 16.5, 18, 4.5)
-    return Icon().front(union(head, (arms | torso | legs).round(1)))
-
-
 def shopping_bag():
     body = rbox(3.5, 8.5, 17, 13, 4.5)
     handle = stroke(arc(12, 8, 4.6, 180, 360, steps=24), 2.8)
@@ -280,7 +272,6 @@ ICONS = {
         savings,
         school,
         science,
-        self_improvement,
         shopping_bag,
         spa,
         sports_basketball,

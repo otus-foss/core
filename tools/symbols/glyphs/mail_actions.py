@@ -110,12 +110,6 @@ def delete():
     return Icon().back(body).front(pill(3.5, 3, 17, 4.6))
 
 
-def delete_sweep():
-    handle = stroke([(12, 2), (12, 10.6)], 3.4)
-    head = poly([(7.5, 11.5), (16.5, 11.5), (20.5, 21.5), (3.5, 21.5)]).round(2.6)
-    return Icon().back(head.rotate(30)).front(handle.rotate(30))
-
-
 def reply_head():
     return poly([(2.6, 10.5), (10.2, 3.6), (10.2, 17.4)]).round(1.6)
 
@@ -151,7 +145,6 @@ ICONS = {
     "report": report,
     "block": block,
     "delete": delete,
-    "delete_sweep": delete_sweep,
     "reply": reply,
     "reply_all": reply_all,
     "forward": forward,

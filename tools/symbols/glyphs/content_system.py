@@ -111,14 +111,6 @@ def call_merge():
     return Icon().front((stems | head).round(0.8))
 
 
-def grid_on():
-    return Icon().front(
-        union(
-            *[rbox(2.8 + 6.6 * i, 2.8 + 6.6 * j, 5.2, 5.2, 1.8) for i in range(3) for j in range(3)]
-        )
-    )
-
-
 def view_agenda():
     return Icon().front(rbox(3, 3, 18, 8, 3.5) | rbox(3, 13, 18, 8, 3.5))
 
@@ -295,7 +287,6 @@ ICONS = {
     "upload": upload,
     "print": print_,
     "call_merge": call_merge,
-    "grid_on": grid_on,
     "view_agenda": view_agenda,
     "view_3_days": view_3_days,
     "short_text": short_text,
