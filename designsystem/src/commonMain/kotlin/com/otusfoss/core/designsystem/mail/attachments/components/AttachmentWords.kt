@@ -20,7 +20,8 @@ import com.otusfoss.core.designsystem.theme.tokens.content.ReadTokens
 /**
  * A mail's [files] as the first word of its row. A single file shows its name, which opens it, with an
  * arrow that saves it. Several show how many there are, and a tap runs [onToggle], which opens or
- * closes the [AttachmentRows] above the row. Their [size] together is for screen readers.
+ * closes the [AttachmentRows] above the row, and an upward drag pulls [pulls] open. Their [size] together
+ * is for screen readers.
  */
 public fun attachmentWord(
     files: List<AttachmentFile>,
@@ -28,6 +29,7 @@ public fun attachmentWord(
     open: Boolean,
     onToggle: () -> Unit,
     actions: AttachmentActions,
+    pulls: Any? = null,
 ): MailWord {
     val only = files.singleOrNull()
     if (only == null) {
@@ -40,6 +42,7 @@ public fun attachmentWord(
             spoken = "$label, $size",
             onClickLabel = if (open) "Hide the files" else "Show the files",
             onClick = onToggle,
+            pulls = pulls,
         )
     }
     return MailWord(
